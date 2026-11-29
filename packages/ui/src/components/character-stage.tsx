@@ -1,192 +1,81 @@
-"use client";
+import { getCharacterById } from "../characters.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-import {
-  forwardRef,
-  useMemo,
-  type ComponentPropsWithoutRef,
-  type ReactNode,
-} from "react";
-import {
-  getCharacterClip,
-  getCharacterPortrait,
-  getCharacterPose,
-  type CharacterId,
-  type KuroClipId,
-  type KuroExpression,
-  type KuroPose,
-  type WalterExpression,
-} from "../lib/asset-registry.js";
-import { cn } from "../lib/cn.js";
-import { useReducedMotion } from "../lib/use-reduced-motion.js";
-import {
-  SpeechBubble,
-  type SpeechBubbleTail,
-  type SpeechBubbleVariant,
-} from "./speech-bubble.js";
-import { SpritePlayer } from "./sprite-player.js";
-
-export type CharacterDisplaySize = "sm" | "md" | "lg";
-
-export type CharacterDisplayProps = Omit<
-  ComponentPropsWithoutRef<"div">,
-  "children"
-> & {
-  characterId?: CharacterId;
-  expression?: KuroExpression | WalterExpression;
-  pose?: KuroPose;
-  animated?: boolean;
-  clipId?: KuroClipId;
-  size?: CharacterDisplaySize;
+export type CharacterDisplayProps = {
+  characterId: string;
+  expression?: string;
+  size?: "sm" | "md" | "lg";
   basePath?: string;
-  alt?: string;
-  decorative?: boolean;
-  reducedMotion?: boolean;
+  fx?: PixelFxProp;
+  className?: string;
 };
 
-/**
- * Displays a MoonWitness character portrait, full pose, or animated sprite clip.
- * Automatically falls back to a static portrait when prefers-reduced-motion is active.
- */
-export const CharacterDisplay = forwardRef<
-  HTMLDivElement,
-  CharacterDisplayProps
->(function CharacterDisplay(
-  {
-    characterId = "kuro-signal",
-    expression = "determined",
-    pose,
-    animated = false,
-    clipId = "idle",
-    size = "md",
-    basePath = "",
-    alt,
-    decorative = false,
-    reducedMotion,
-    className,
-    ...props
-  },
-  ref,
-) {
-  const isReducedMotion = useReducedMotion(reducedMotion);
-  const shouldAnimate =
-    animated && characterId === "kuro-signal" && !isReducedMotion;
+const sizePx = { sm: 64, md: 96, lg: 140 };
 
-  const staticAsset = useMemo(
-    () =>
-      pose && characterId === "kuro-signal"
-        ? getCharacterPose(characterId, pose, { basePath })
-        : getCharacterPortrait(characterId, expression, { basePath }),
-    [basePath, characterId, expression, pose],
-  );
-
-  const clip = useMemo(
-    () => (shouldAnimate ? getCharacterClip(clipId, { basePath }) : null),
-    [basePath, clipId, shouldAnimate],
-  );
-
-  const resolvedAlt = decorative ? "" : (alt ?? staticAsset.alt);
+export function CharacterDisplay({
+  characterId,
+  expression = "idle",
+  size = "md",
+  basePath = "/",
+  fx = "auto",
+  className = "",
+}: CharacterDisplayProps) {
+  const profile = getCharacterById(characterId);
+  const safeBase = basePath.endsWith("/") ? basePath : `${basePath}/`;
+  const dim = sizePx[size];
+  const spriteSrc = `${safeBase}animation/kuro-signal-idle/kuro-signal-idle-frame-01.png`;
+  const pfx = useComponentPixelFx({
+    kind: "character-stage",
+    fx,
+    placement: "background",
+  });
 
   return (
-    <div
-      ref={ref}
-      aria-hidden={decorative ? "true" : undefined}
-      className={cn("mw-ui-character-stage", className)}
-      data-animated={shouldAnimate ? "true" : "false"}
-      data-character={characterId}
-      data-reduced-motion={isReducedMotion ? "true" : "false"}
-      data-size={size}
-      {...props}
+    <figure
+      className={cn("mw-ui-character-display", className)}
+      data-character-id={characterId}
+      data-expression={expression}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        margin: 0,
+        display: "inline-grid",
+        justifyItems: "center",
+        gap: "0.35rem",
+        padding: "0.5rem",
+        border: "2px solid var(--mw-ink)",
+        background: profile?.palette.primary ?? "var(--mw-surface-muted)",
+      }}
     >
-      {shouldAnimate && clip ? (
-        <SpritePlayer
-          clip={clip}
-          label={resolvedAlt}
-          reducedMotion={isReducedMotion}
-          className="mw-ui-character-stage-sprite"
-        />
-      ) : (
-        <picture className="mw-ui-character-stage-media">
-          {staticAsset.src !== staticAsset.fallbackSrc ? (
-            <source srcSet={staticAsset.src} type="image/webp" />
-          ) : null}
-          <img
-            className="mw-ui-character-stage-img"
-            src={staticAsset.fallbackSrc}
-            alt={resolvedAlt}
-            decoding="async"
-          />
-        </picture>
-      )}
-    </div>
-  );
-});
-
-export type CharacterReactionProps = Omit<CharacterDisplayProps, "children"> & {
-  message: ReactNode;
-  speaker?: ReactNode;
-  bubbleVariant?: SpeechBubbleVariant;
-  bubbleTail?: SpeechBubbleTail;
-  statusLabel?: string;
-  live?: "polite" | "assertive" | "off";
-};
-
-/** Pairs CharacterDisplay with a directional SpeechBubble and accessible status region. */
-export const CharacterReaction = forwardRef<
-  HTMLDivElement,
-  CharacterReactionProps
->(function CharacterReaction(
-  {
-    message,
-    speaker,
-    bubbleVariant = "speech",
-    bubbleTail = "left",
-    statusLabel,
-    live = "polite",
-    characterId = "kuro-signal",
-    className,
-    expression,
-    pose,
-    animated,
-    clipId,
-    size,
-    basePath,
-    alt,
-    decorative,
-    reducedMotion,
-    ...props
-  },
-  ref,
-) {
-  return (
-    <div
-      ref={ref}
-      className={cn("mw-ui-character-reaction", className)}
-      data-character={characterId}
-      {...props}
-    >
-      <CharacterDisplay
-        characterId={characterId}
-        expression={expression}
-        pose={pose}
-        animated={animated}
-        clipId={clipId}
-        size={size}
-        basePath={basePath}
-        alt={alt}
-        decorative={decorative}
-        reducedMotion={reducedMotion}
+      {pfx.layer}
+      <img
+        src={spriteSrc}
+        alt={`${profile?.name ?? characterId} (${expression})`}
+        width={dim}
+        height={dim}
+        style={{
+          width: `${dim}px`,
+          height: `${dim}px`,
+          objectFit: "contain",
+          background: "var(--mw-paper)",
+          border: "1.5px solid var(--mw-ink)",
+        }}
       />
-      <SpeechBubble
-        variant={bubbleVariant}
-        tail={bubbleTail}
-        speaker={speaker}
-        reducedMotion={reducedMotion}
-        role={live !== "off" ? "status" : undefined}
-        aria-live={live !== "off" ? live : undefined}
-        aria-label={statusLabel}
+      <figcaption
+        style={{
+          fontSize: "0.72rem",
+          fontWeight: 700,
+          color: "var(--mw-on-magenta)",
+          textTransform: "uppercase",
+          letterSpacing: "0.06em",
+        }}
       >
-        {message}
-      </SpeechBubble>
-    </div>
+        {profile?.name ?? characterId}
+      </figcaption>
+    </figure>
   );
-});
+}

@@ -1,166 +1,120 @@
-"use client";
-
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { cn } from "../lib/cn.js";
+import { useId, useState } from "react";
+import { Label } from "./label.js";
+import { Input } from "./input.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
 export type TagInputProps = {
-  id?: string;
-  name?: string;
   label: string;
-  value: readonly string[];
-  onValueChange: (value: string[]) => void;
-  placeholder?: string;
+  value: string[];
+  onValueChange: (next: string[]) => void;
   maxTags?: number;
-  required?: boolean;
-  disabled?: boolean;
-  invalid?: boolean;
-  error?: string;
+  placeholder?: string;
   description?: string;
+  fx?: PixelFxProp;
   className?: string;
 };
 
-function removeTag(tags: readonly string[], index: number) {
-  return tags.filter((_, tagIndex) => tagIndex !== index);
-}
-
 export function TagInput({
-  id: providedId,
-  name,
   label,
   value,
   onValueChange,
-  placeholder,
   maxTags,
-  required = false,
-  disabled = false,
-  invalid = false,
-  error,
+  placeholder = "Add tag",
   description,
-  className,
+  fx = "auto",
+  className = "",
 }: TagInputProps) {
-  const generatedId = useId();
-  const id = providedId ?? generatedId;
-  const descriptionId = description ? `${id}-description` : undefined;
-  const errorId = error ? `${id}-error` : undefined;
-  const atLimit = maxTags !== undefined && value.length >= maxTags;
-  const limitId = atLimit ? `${id}-limit` : undefined;
-  const invalidState = invalid || Boolean(error);
+  const id = useId();
   const [draft, setDraft] = useState("");
-  const draftRef = useRef<HTMLInputElement>(null);
-  const composingRef = useRef(false);
-  const instructionsId = `${id}-instructions`;
-  const describedBy = [descriptionId, errorId, limitId, instructionsId]
-    .filter(Boolean)
-    .join(" ");
+  const pfx = useComponentPixelFx({
+    kind: "tag-input",
+    fx,
+    placement: "burst",
+  });
 
-  useEffect(() => {
-    const draftInput = draftRef.current;
-    if (!draftInput) return;
-    draftInput.setCustomValidity(
-      error ?? (required && value.length === 0 ? "Add at least one tag." : ""),
-    );
-  }, [error, required, value.length]);
-
-  const commitDraft = () => {
-    const rawValue = draft.trim();
-    if (!rawValue || atLimit || value.includes(rawValue)) return;
-    onValueChange([...value, rawValue]);
+  const addTag = (raw: string) => {
+    const clean = raw.trim().replace(/,+$/u, "");
+    if (!clean) return;
+    if (value.includes(clean)) {
+      setDraft("");
+      return;
+    }
+    if (typeof maxTags === "number" && value.length >= maxTags) return;
+    onValueChange([...value, clean]);
+    pfx.triggerBurst();
     setDraft("");
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (
-      composingRef.current ||
-      event.nativeEvent.isComposing ||
-      event.keyCode === 229
-    )
-      return;
-    if (event.key === "Enter" || event.key === ",") {
-      event.preventDefault();
-      commitDraft();
-      return;
-    }
-    if (event.key === "Backspace" && draft === "" && value.length > 0) {
-      event.preventDefault();
-      onValueChange(removeTag(value, value.length - 1));
-    }
-  };
-
   return (
-    <div className={cn("mw-ui-field", className)} data-slot="tag-input">
-      <label className="mw-ui-field-label" htmlFor={id}>
-        {label}
-        {required ? <span aria-hidden="true"> *</span> : null}
-      </label>
-      <div className="mw-ui-tag-input">
-        {value.map((tag, index) => (
-          <input
-            key={`${tag}-${index}`}
-            disabled={disabled}
-            name={name}
-            type="hidden"
-            value={tag}
-          />
+    <div
+      className={cn("mw-ui-tag-input", className)}
+      {...pfx.dataAttributes}
+      style={{ position: "relative", display: "grid", gap: "0.45rem" }}
+    >
+      {pfx.layer}
+      <Label htmlFor={id}>{label}</Label>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "0.35rem",
+        }}
+      >
+        {value.map((tag) => (
+          <span
+            key={tag}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.3rem",
+              padding: "0.2rem 0.5rem",
+              border: "1.5px solid var(--mw-border-strong)",
+              background: "var(--mw-surface-muted)",
+              fontSize: "0.78rem",
+              fontWeight: 600,
+            }}
+          >
+            <span>{tag}</span>
+            <button
+              type="button"
+              aria-label={`Remove tag ${tag}`}
+              onClick={(e) => {
+                pfx.triggerBurst(e);
+                onValueChange(value.filter((item) => item !== tag));
+              }}
+              style={{
+                border: "none",
+                background: "transparent",
+                color: "var(--mw-foreground)",
+                cursor: "pointer",
+                padding: 0,
+                fontWeight: 700,
+              }}
+            >
+              ×
+            </button>
+          </span>
         ))}
-        <ul className="mw-ui-tag-list">
-          {value.map((tag, index) => (
-            <li className="mw-ui-tag" key={`${tag}-${index}`}>
-              <span>{tag}</span>
-              <button
-                aria-label={`Remove ${tag}`}
-                className="mw-ui-tag-remove"
-                disabled={disabled}
-                onClick={() => onValueChange?.(removeTag(value, index))}
-                type="button"
-              >
-                ×
-              </button>
-            </li>
-          ))}
-        </ul>
-        <input
-          aria-describedby={describedBy}
-          aria-invalid={invalidState ? true : undefined}
-          aria-required={required ? true : undefined}
-          aria-disabled={atLimit ? true : undefined}
-          className="mw-ui-input"
-          data-empty={value.length === 0}
-          disabled={disabled}
-          id={id}
-          onChange={(event) => setDraft(event.target.value)}
-          onCompositionEnd={(event) => {
-            composingRef.current = false;
-            setDraft(event.currentTarget.value);
-          }}
-          onCompositionStart={() => {
-            composingRef.current = true;
-          }}
-          onKeyDown={handleKeyDown}
-          placeholder={atLimit ? "Maximum tags reached" : placeholder}
-          readOnly={atLimit}
-          ref={draftRef}
-          type="text"
-          value={draft}
-        />
       </div>
-      <span className="mw-ui-visually-hidden" id={instructionsId}>
-        Press Enter or comma to add a tag. Text that has not been added as a tag
-        will not be submitted.
-      </span>
-      {atLimit ? (
-        <span className="mw-ui-visually-hidden" id={limitId}>
-          Maximum {maxTags} tags reached.
-        </span>
-      ) : null}
+      <Input
+        id={id}
+        value={draft}
+        placeholder={placeholder}
+        disabled={typeof maxTags === "number" && value.length >= maxTags}
+        onChange={(event) => setDraft(event.currentTarget.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === ",") {
+            event.preventDefault();
+            addTag(draft);
+          }
+        }}
+      />
       {description ? (
-        <div className="mw-ui-field-description" id={descriptionId}>
+        <small style={{ color: "var(--mw-muted-foreground)", fontSize: "0.78rem" }}>
           {description}
-        </div>
-      ) : null}
-      {error ? (
-        <div className="mw-ui-field-error" id={errorId} role="alert">
-          {error}
-        </div>
+        </small>
       ) : null}
     </div>
   );

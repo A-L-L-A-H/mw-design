@@ -1,18 +1,26 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-export type PageHeaderProps = Omit<
-  ComponentProps<"header">,
-  "children" | "title"
-> & {
+export type PageHeaderTreatment = "display" | "brush";
+
+export type PageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title"> & {
   title: ReactNode;
   accentTitle?: ReactNode;
-  accent?: "magenta" | "yellow" | "cyan";
+  accent?: "magenta" | "cyan" | "yellow" | "violet";
   description?: ReactNode;
-  breadcrumbs?: ReactNode;
   actions?: ReactNode;
-  treatment?: "display" | "brush";
-  scale?: "default" | "hero";
-  headingLevel?: 1 | 2 | 3;
+  treatment?: PageHeaderTreatment;
+  headingLevel?: 1 | 2 | 3 | 4;
+  fx?: PixelFxProp;
+};
+
+const accentColorMap = {
+  magenta: "var(--mw-magenta)",
+  cyan: "var(--mw-cyan)",
+  yellow: "var(--mw-yellow)",
+  violet: "var(--mw-violet)",
 };
 
 export function PageHeader({
@@ -20,46 +28,90 @@ export function PageHeader({
   accentTitle,
   accent = "magenta",
   description,
-  breadcrumbs,
   actions,
   treatment = "display",
-  scale = "default",
-  headingLevel = 1,
-  className,
-  ...props
+  headingLevel = 2,
+  fx = "auto",
+  className = "",
+  ...rest
 }: PageHeaderProps) {
   const Heading = `h${headingLevel}` as const;
+  const pfx = useComponentPixelFx({
+    kind: "page-header",
+    variant: accent,
+    fx,
+    placement: "background",
+  });
+
   return (
     <header
-      className={["mw-ui-page-header", className].filter(Boolean).join(" ")}
-      data-accent={accent}
-      data-scale={scale}
+      className={cn("mw-ui-page-header", className)}
       data-treatment={treatment}
-      {...props}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "flex-start",
+        justifyContent: "space-between",
+        gap: "0.75rem",
+        paddingBottom: "0.65rem",
+        borderBottom: "var(--mw-frame-width, 1.5px) solid var(--mw-border)",
+        ...rest.style,
+      }}
+      {...rest}
     >
-      {breadcrumbs ? <nav aria-label="Breadcrumb">{breadcrumbs}</nav> : null}
-      <div className="mw-ui-page-header-main">
-        <div className="mw-ui-page-header-copy">
-          <Heading className="mw-ui-page-header-title">
-            {accentTitle ? (
-              <>
-                <span>{title}</span>{" "}
-                <span className="mw-ui-page-header-title-accent">
-                  {accentTitle}
-                </span>
-              </>
-            ) : (
-              title
-            )}
-          </Heading>
-          {description ? (
-            <p className="mw-ui-page-header-description">{description}</p>
+      {pfx.layer}
+      <div style={{ display: "grid", gap: "0.25rem", minWidth: 0 }}>
+        <Heading
+          style={{
+            margin: 0,
+            fontFamily:
+              treatment === "brush"
+                ? "var(--mw-font-brush)"
+                : "var(--mw-font-display)",
+            fontSize: headingLevel === 1 ? "2.25rem" : headingLevel === 2 ? "1.65rem" : "1.3rem",
+            lineHeight: 1.05,
+            letterSpacing: "0.02em",
+            textTransform: "uppercase",
+          }}
+        >
+          <span>{title}</span>
+          {accentTitle ? (
+            <>
+              {" "}
+              <span style={{ color: accentColorMap[accent] }}>
+                {accentTitle}
+              </span>
+            </>
           ) : null}
-        </div>
-        {actions ? (
-          <div className="mw-ui-page-header-actions">{actions}</div>
+        </Heading>
+        {description ? (
+          <p
+            style={{
+              margin: 0,
+              fontSize: "0.86rem",
+              color: "var(--mw-muted-foreground)",
+            }}
+          >
+            {description}
+          </p>
         ) : null}
       </div>
+      {actions ? (
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: "0.5rem",
+          }}
+        >
+          {actions}
+        </div>
+      ) : null}
     </header>
   );
 }

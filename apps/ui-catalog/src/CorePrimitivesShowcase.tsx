@@ -221,6 +221,35 @@ export function CorePrimitivesShowcase({
               </Button>
             </CardFooter>
           </Card>
+
+          <Card
+            variant="interactive"
+            jagged
+            jaggedColor="var(--mw-cyan)"
+            fxAura="holy/halo"
+            fxPalette="cyber-cyan"
+          >
+            <CardHeader>
+              <CardTitle>PixelFX Zine Card</CardTitle>
+              <CardDescription>
+                Raw Card primitive using centralized JaggedBorderSvg and live
+                patch-gg/pixelfx halo overlay.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="catalog-inline">
+                <Badge variant="cyan">PixelFX Ready</Badge>
+                <Badge variant="magenta" size="sm">
+                  Centralized
+                </Badge>
+              </div>
+            </CardContent>
+            <CardFooter>
+              <Button size="sm" variant="magenta" fx="cta-pow">
+                Ignite PixelFX
+              </Button>
+            </CardFooter>
+          </Card>
         </div>
       </Example>
 

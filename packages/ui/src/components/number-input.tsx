@@ -1,113 +1,72 @@
-"use client";
-
-import { useId, useState } from "react";
-import { cn } from "../lib/cn.js";
+import { useId } from "react";
+import { Label } from "./label.js";
+import { Input } from "./input.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
 export type NumberInputProps = {
-  id?: string;
-  name?: string;
   label: string;
-  value?: number | null;
-  onValueChange?: (value: number | null) => void;
-  currency?: string;
+  value: number | null;
+  onValueChange: (next: number | null) => void;
   min?: number;
   max?: number;
-  step?: number | "any";
+  step?: number;
   integer?: boolean;
-  required?: boolean;
-  disabled?: boolean;
-  invalid?: boolean;
-  error?: string;
   description?: string;
+  fx?: PixelFxProp;
   className?: string;
 };
 
-function formatValue(value: number | null | undefined) {
-  return value === null || value === undefined ? "" : String(value);
-}
-
-export function parseNumber(rawValue: string, integer: boolean): number | null {
-  if (!rawValue) return null;
-  const normalized = rawValue.replace(",", ".");
-  if (!/^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/u.test(normalized)) return null;
-  const parsed = Number(normalized);
-  if (!Number.isFinite(parsed)) return null;
-  if (integer && !Number.isInteger(parsed)) return null;
-  return parsed;
-}
-
 export function NumberInput({
-  id: providedId,
-  name,
   label,
   value,
   onValueChange,
-  currency,
   min,
   max,
   step,
   integer = false,
-  required = false,
-  disabled = false,
-  invalid = false,
-  error,
   description,
-  className,
+  fx = "auto",
+  className = "",
 }: NumberInputProps) {
-  const generatedId = useId();
-  const id = providedId ?? generatedId;
-  const descriptionId = description ? `${id}-description` : undefined;
-  const errorId = error ? `${id}-error` : undefined;
-  const describedBy =
-    [descriptionId, errorId].filter(Boolean).join(" ") || undefined;
-  const invalidState = invalid || Boolean(error);
-  const [uncontrolledValue, setUncontrolledValue] = useState<number | null>(
-    null,
-  );
-  const isControlled = value !== undefined;
-  const currentValue = isControlled ? value : uncontrolledValue;
-
-  const updateValue = (nextValue: number | null) => {
-    if (!isControlled) setUncontrolledValue(nextValue);
-    onValueChange?.(nextValue);
-  };
+  const id = useId();
+  const pfx = useComponentPixelFx({ kind: "number-input", fx });
 
   return (
-    <div className={cn("mw-ui-field", className)} data-slot="number-input">
-      <label className="mw-ui-field-label" htmlFor={id}>
-        {label}
-        {required ? <span aria-hidden="true"> *</span> : null}
-      </label>
-      <input
-        aria-describedby={describedBy}
-        aria-invalid={invalidState ? true : undefined}
-        aria-required={required ? true : undefined}
-        className="mw-ui-input"
-        data-currency={currency}
-        data-slot="number-input-field"
-        disabled={disabled}
+    <div
+      className={cn("mw-ui-number-input", className)}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
+      style={{ position: "relative", display: "grid", gap: "0.4rem" }}
+    >
+      {pfx.layer}
+      <Label htmlFor={id}>{label}</Label>
+      <Input
         id={id}
-        inputMode={integer ? "numeric" : "decimal"}
-        max={max}
-        min={min}
-        name={name}
-        onChange={(event) =>
-          updateValue(parseNumber(event.target.value, integer))
-        }
-        required={required}
-        step={step ?? (integer ? 1 : "any")}
         type="number"
-        value={formatValue(currentValue)}
+        min={min}
+        max={max}
+        step={step ?? (integer ? 1 : "any")}
+        value={value === null ? "" : String(value)}
+        onChange={(event) => {
+          const raw = event.currentTarget.value.trim();
+          if (!raw) {
+            onValueChange(null);
+            return;
+          }
+          let parsed = Number(raw);
+          if (Number.isNaN(parsed)) return;
+          if (integer) parsed = Math.trunc(parsed);
+          if (typeof min === "number") parsed = Math.max(min, parsed);
+          if (typeof max === "number") parsed = Math.min(max, parsed);
+          onValueChange(parsed);
+        }}
       />
       {description ? (
-        <div className="mw-ui-field-description" id={descriptionId}>
+        <small style={{ color: "var(--mw-muted-foreground)", fontSize: "0.78rem" }}>
           {description}
-        </div>
-      ) : null}
-      {error ? (
-        <div className="mw-ui-field-error" id={errorId} role="alert">
-          {error}
-        </div>
+        </small>
       ) : null}
     </div>
   );

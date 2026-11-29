@@ -1,36 +1,63 @@
-import { cn } from "../lib/cn.js";
+import { Badge } from "./badge.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-export type StatusBarState = "active" | "done" | "disabled";
+export type StatusBarStepState = "done" | "active" | "disabled";
+
 export type StatusBarStep = {
   id: string;
   label: string;
-  state?: StatusBarState;
+  state: StatusBarStepState;
   count?: number;
 };
 
 export type StatusBarProps = {
   steps: readonly StatusBarStep[];
+  fx?: PixelFxProp;
   className?: string;
 };
 
-export function StatusBar({ steps, className }: StatusBarProps) {
+export function StatusBar({
+  steps,
+  fx = "auto",
+  className = "",
+}: StatusBarProps) {
+  const pfx = useComponentPixelFx({
+    kind: "status-bar",
+    fx,
+    placement: "background",
+  });
   return (
-    <ol className={cn("mw-ui-status-bar", className)} data-slot="status-bar">
-      {steps.map((step) => (
-        <li
-          aria-current={step.state === "active" ? "step" : undefined}
-          className="mw-ui-status-step"
-          data-count={step.count ?? undefined}
-          data-state={step.state ?? "disabled"}
-          key={step.id}
-        >
-          <span aria-hidden="true" className="mw-ui-status-indicator" />
-          <span className="mw-ui-status-label">{step.label}</span>
-          {step.count !== undefined ? (
-            <span className="mw-ui-status-count">{step.count}</span>
-          ) : null}
-        </li>
-      ))}
+    <ol
+      className={cn("mw-ui-status-bar", className)}
+      aria-label="Workflow status"
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
+    >
+      {pfx.layer}
+      {steps.map((step, index) => {
+        const isActive = step.state === "active";
+        const isDone = step.state === "done";
+        return (
+          <li
+            key={step.id}
+            className="mw-ui-status-step"
+            data-state={step.state}
+            aria-current={isActive ? "step" : undefined}
+          >
+            <span className="mw-ui-status-step-index">
+              {isDone ? "✓" : index + 1}
+            </span>
+            <span>{step.label}</span>
+            {typeof step.count === "number" ? (
+              <Badge size="sm" variant={isActive ? "magenta" : "default"}>
+                {step.count}
+              </Badge>
+            ) : null}
+          </li>
+        );
+      })}
     </ol>
   );
 }

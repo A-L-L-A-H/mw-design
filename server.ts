@@ -1,0 +1,85 @@
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { handleEmpireAiRoute } from "./server/empireAiHandler.ts";
+
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
+const distDir = path.resolve(rootDir, "apps/ui-catalog/dist");
+const assetsDir = path.resolve(rootDir, "packages/assets");
+const PORT = Number(process.env.PORT ?? 3000);
+
+const ASSET_PREFIXES = [
+  "/brand/",
+  "/illustrations/",
+  "/animation/",
+  "/environments/",
+  "/materials/",
+  "/scenes/",
+  "/sounds/",
+];
+
+const MIME_MAP: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".mjs": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".ico": "image/x-icon",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+  ".wav": "audio/wav",
+};
+
+function serveFile(res: http.ServerResponse, filePath: string): void {
+  const ext = path.extname(filePath).toLowerCase();
+  res.statusCode = 200;
+  res.setHeader("Content-Type", MIME_MAP[ext] ?? "application/octet-stream");
+  fs.createReadStream(filePath).pipe(res);
+}
+
+const server = http.createServer(async (req, res) => {
+  const pathname = (req.url ?? "/").split("?")[0];
+
+  // Server-side Gemini AI proxy endpoints (/api/ai/*)
+  if (pathname.startsWith("/api/ai/")) {
+    await handleEmpireAiRoute(req, res, pathname);
+    return;
+  }
+
+  // Workspace assets fallback
+  if (ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+    const rel = decodeURIComponent(pathname.slice(1));
+    const resolved = path.resolve(assetsDir, rel);
+    if (resolved.startsWith(assetsDir + path.sep) && fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
+      serveFile(res, resolved);
+      return;
+    }
+  }
+
+  // Built static catalog files
+  const cleanRel = decodeURIComponent(pathname === "/" ? "index.html" : pathname.slice(1));
+  const target = path.resolve(distDir, cleanRel);
+  if (target.startsWith(distDir + path.sep) && fs.existsSync(target) && fs.statSync(target).isFile()) {
+    serveFile(res, target);
+    return;
+  }
+
+  // SPA fallback to index.html
+  const indexHtml = path.join(distDir, "index.html");
+  if (fs.existsSync(indexHtml)) {
+    serveFile(res, indexHtml);
+    return;
+  }
+
+  res.statusCode = 404;
+  res.end("Not Found");
+});
+
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`A-L-L-A-H.COM — Empire of Light server listening on http://0.0.0.0:${PORT}`);
+});

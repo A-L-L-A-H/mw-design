@@ -1,177 +1,142 @@
-"use client";
+import type {
+  HTMLAttributes,
+  TableHTMLAttributes,
+  TdHTMLAttributes,
+  ThHTMLAttributes,
+} from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-import { useId, type ComponentProps } from "react";
+export type TableDensity = "comfortable" | "compact";
 
-export type TableProps = ComponentProps<"table"> & {
+export type TableProps = TableHTMLAttributes<HTMLTableElement> & {
+  density?: TableDensity;
   scrollLabel?: string;
-  density?: "comfortable" | "compact";
-};
-export type TableCaptionProps = ComponentProps<"caption">;
-export type TableHeadProps = ComponentProps<"thead">;
-export type TableBodyProps = ComponentProps<"tbody">;
-export type TableRowProps = ComponentProps<"tr">;
-export type TableHeaderProps = ComponentProps<"th">;
-export type TableCellProps = ComponentProps<"td">;
-export type TableFooterProps = ComponentProps<"tfoot">;
-export type TableSummaryCellProps = ComponentProps<"td"> & {
-  /** Aggregation type for the summary cell */
-  aggregate?: "sum" | "avg" | "count" | "min" | "max" | "custom";
-  /** Custom value for 'custom' aggregate */
-  customValue?: React.ReactNode;
+  fx?: PixelFxProp;
 };
 
 export function Table({
-  className,
-  scrollLabel,
   density = "comfortable",
-  ...props
+  scrollLabel,
+  fx = "auto",
+  className = "",
+  children,
+  ...rest
 }: TableProps) {
-  const instructionsId = useId();
+  const pfx = useComponentPixelFx({
+    kind: "table",
+    fx,
+    placement: "background",
+  });
   return (
     <div
-      className="mw-ui-table-wrap"
-      data-slot="table-wrap"
-      role={scrollLabel ? "region" : undefined}
-      aria-label={scrollLabel}
-      aria-describedby={scrollLabel ? instructionsId : undefined}
-      tabIndex={scrollLabel ? 0 : undefined}
-      onKeyDown={
-        scrollLabel
-          ? (event) => {
-              if (event.target !== event.currentTarget) return;
-
-              const { currentTarget, key } = event;
-              if (key === "ArrowLeft" || key === "ArrowRight") {
-                event.preventDefault();
-                currentTarget.scrollBy({
-                  left:
-                    (key === "ArrowLeft" ? -1 : 1) *
-                    Math.max(48, currentTarget.clientWidth * 0.8),
-                  behavior: "auto",
-                });
-              } else if (key === "Home" || key === "End") {
-                event.preventDefault();
-                currentTarget.scrollTo({
-                  left: key === "Home" ? 0 : currentTarget.scrollWidth,
-                  behavior: "auto",
-                });
-              }
-            }
-          : undefined
-      }
+      className="mw-ui-table-scroll"
+      role="region"
+      aria-label={scrollLabel ?? "Scrollable data table"}
+      tabIndex={0}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
+      style={{
+        position: "relative",
+        overflowX: "auto",
+        border: "var(--mw-frame-width, 1.5px) solid var(--mw-border)",
+        background: "var(--mw-surface)",
+      }}
     >
-      {scrollLabel ? (
-        <span className="mw-ui-visually-hidden" id={instructionsId}>
-          Use Left and Right Arrow to scroll horizontally, or Home and End to
-          jump to the start or end.
-        </span>
-      ) : null}
+      {pfx.layer}
       <table
+        className={cn("mw-ui-table", className)}
         data-density={density}
-        className={["mw-ui-table", className].filter(Boolean).join(" ")}
-        {...props}
-      />
+        style={{
+          width: "100%",
+          borderCollapse: "collapse",
+          fontSize: density === "compact" ? "0.82rem" : "0.9rem",
+          textAlign: "left",
+          ...rest.style,
+        }}
+        {...rest}
+      >
+        {children}
+      </table>
     </div>
   );
 }
 
-export function TableCaption({ className, ...props }: TableCaptionProps) {
-  return (
-    <caption
-      className={["mw-ui-table-caption", className].filter(Boolean).join(" ")}
-      {...props}
-    />
-  );
-}
-
-export function TableHead({ className, ...props }: TableHeadProps) {
+export function TableHead({
+  className = "",
+  ...rest
+}: HTMLAttributes<HTMLTableSectionElement>) {
   return (
     <thead
-      className={["mw-ui-table-head", className].filter(Boolean).join(" ")}
-      {...props}
+      className={`mw-ui-table-head ${className}`.trim()}
+      style={{
+        background: "var(--mw-surface-muted)",
+        borderBottom: "var(--mw-frame-width, 1.5px) solid var(--mw-border)",
+        ...rest.style,
+      }}
+      {...rest}
     />
   );
 }
 
-export function TableBody({ className, ...props }: TableBodyProps) {
-  return (
-    <tbody
-      className={["mw-ui-table-body", className].filter(Boolean).join(" ")}
-      {...props}
-    />
-  );
+export function TableBody({
+  className = "",
+  ...rest
+}: HTMLAttributes<HTMLTableSectionElement>) {
+  return <tbody className={`mw-ui-table-body ${className}`.trim()} {...rest} />;
 }
 
-export function TableRow({ className, ...props }: TableRowProps) {
+export function TableRow({
+  className = "",
+  ...rest
+}: HTMLAttributes<HTMLTableRowElement>) {
   return (
     <tr
-      className={["mw-ui-table-row", className].filter(Boolean).join(" ")}
-      {...props}
+      className={`mw-ui-table-row ${className}`.trim()}
+      style={{
+        borderBottom: "1px solid var(--mw-border)",
+        ...rest.style,
+      }}
+      {...rest}
     />
   );
 }
 
-export function TableHeader({ className, ...props }: TableHeaderProps) {
+export function TableHeader({
+  className = "",
+  ...rest
+}: ThHTMLAttributes<HTMLTableCellElement>) {
   return (
     <th
-      className={["mw-ui-table-header", className].filter(Boolean).join(" ")}
-      {...props}
+      className={`mw-ui-table-header ${className}`.trim()}
+      style={{
+        padding: "0.65rem 0.85rem",
+        fontWeight: 700,
+        fontSize: "0.78rem",
+        letterSpacing: "0.04em",
+        textTransform: "uppercase",
+        color: "var(--mw-muted-foreground)",
+        ...rest.style,
+      }}
+      {...rest}
     />
   );
 }
 
-export function TableCell({ className, ...props }: TableCellProps) {
+export function TableCell({
+  className = "",
+  ...rest
+}: TdHTMLAttributes<HTMLTableCellElement>) {
   return (
     <td
-      className={["mw-ui-table-cell", className].filter(Boolean).join(" ")}
-      {...props}
+      className={`mw-ui-table-cell ${className}`.trim()}
+      style={{
+        padding: "0.6rem 0.85rem",
+        verticalAlign: "middle",
+        ...rest.style,
+      }}
+      {...rest}
     />
-  );
-}
-
-export function TableFooter({ className, ...props }: TableFooterProps) {
-  return (
-    <tfoot
-      className={["mw-ui-table-footer", className].filter(Boolean).join(" ")}
-      {...props}
-    />
-  );
-}
-
-export function TableSummaryCell({
-  className,
-  aggregate,
-  customValue,
-  ...props
-}: TableSummaryCellProps) {
-  const cellClassName = ["mw-ui-table-summary-cell", className]
-    .filter(Boolean)
-    .join(" ");
-  if (aggregate === "custom") {
-    return (
-      <td className={cellClassName} {...props}>
-        {customValue}
-      </td>
-    );
-  }
-  return (
-    <td className={cellClassName} data-aggregate={aggregate} {...props}>
-      {aggregate === "sum" && (
-        <span className="mw-ui-table-aggregate-label">Sum:</span>
-      )}
-      {aggregate === "avg" && (
-        <span className="mw-ui-table-aggregate-label">Avg:</span>
-      )}
-      {aggregate === "count" && (
-        <span className="mw-ui-table-aggregate-label">Count:</span>
-      )}
-      {aggregate === "min" && (
-        <span className="mw-ui-table-aggregate-label">Min:</span>
-      )}
-      {aggregate === "max" && (
-        <span className="mw-ui-table-aggregate-label">Max:</span>
-      )}
-      <span className="mw-ui-table-aggregate-value">{props.children}</span>
-    </td>
   );
 }

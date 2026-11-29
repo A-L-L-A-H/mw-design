@@ -1,89 +1,90 @@
-"use client";
+import { useState, type HTMLAttributes, type ReactNode } from "react";
+import { PixelFxComponentLayer } from "../pixelfx.js";
+import { resolveComponentPixelFx } from "../pixelfx-registry.js";
 
-import { forwardRef, type ComponentProps, type ReactNode } from "react";
-import { Tooltip, TooltipTrigger, TooltipContent } from "./tooltip.js";
-import { WarningIcon } from "../icons/warning.js";
-
-export type MetricTileProps = Omit<
-  ComponentProps<"article">,
-  "children" | "title"
-> & {
-  label: ReactNode;
-  value: ReactNode;
-  detail?: ReactNode;
+export interface MetricTileProps extends HTMLAttributes<HTMLDivElement> {
+  label: string;
+  value: string | number;
+  detail?: string;
+  accent?: "magenta" | "cyan" | "yellow" | "violet" | "default";
+  surface?: "paper" | "ink";
+  frame?: "line" | "torn";
   icon?: ReactNode;
-  accent?: "magenta" | "cyan" | "yellow" | "green" | "violet";
-  surface?: "default" | "paper" | "ink";
-  frame?: "line" | "torn" | "scuffed" | "grunge";
-  size?: "compact" | "default" | "hero";
-  interactive?: boolean;
-  error?: string;
-};
+  fx?: boolean | "auto";
+}
 
-/** Presentation only: callers own metric meaning, loading, and error states. */
-export const MetricTile = forwardRef<HTMLElement, MetricTileProps>(
-  function MetricTile(
-    {
-      label,
-      value,
-      detail,
-      icon,
-      accent = "cyan",
-      surface = "default",
-      frame = "line",
-      size = "default",
-      interactive = false,
-      error,
-      className,
-      ...props
-    },
-    ref,
-  ) {
-    const hasError = typeof error === "string" && error.length > 0;
-    const displayValue = hasError ? (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span
-            className="mw-ui-metric-tile-error-indicator"
-            aria-label="Error"
-          >
-            <WarningIcon
-              aria-hidden="true"
-              className="mw-ui-metric-tile-error-icon"
-              title={error}
-            />
-          </span>
-        </TooltipTrigger>
-        <TooltipContent>{error}</TooltipContent>
-      </Tooltip>
-    ) : (
-      value
-    );
+export function MetricTile({
+  label,
+  value,
+  detail,
+  accent = "default",
+  surface = "paper",
+  frame = "line",
+  icon,
+  fx = "auto",
+  className,
+  style,
+  onMouseEnter,
+  onMouseLeave,
+  ...props
+}: MetricTileProps) {
+  const [hovered, setHovered] = useState(false);
+  const fxEnabled = fx !== false;
+  const resolvedFx = resolveComponentPixelFx("metric-tile", accent);
+  const accentColor =
+    accent === "magenta"
+      ? "var(--mw-magenta)"
+      : accent === "cyan"
+        ? "var(--mw-cyan)"
+        : accent === "yellow"
+          ? "var(--mw-yellow)"
+          : accent === "violet"
+            ? "var(--mw-violet)"
+            : "var(--mw-border-strong)";
 
-    return (
-      <article
-        ref={ref}
-        className={["mw-ui-metric-tile", className].filter(Boolean).join(" ")}
-        data-accent={accent}
-        data-frame={frame}
-        data-interactive={interactive ? "true" : undefined}
-        data-size={size}
-        data-surface={surface}
-        {...props}
-      >
-        <div className="mw-ui-metric-tile-heading">
-          <p className="mw-ui-metric-tile-label">{label}</p>
-          {icon ? (
-            <span aria-hidden="true" className="mw-ui-metric-tile-icon">
-              {icon}
-            </span>
-          ) : null}
-        </div>
-        <strong className="mw-ui-metric-tile-value">{displayValue}</strong>
-        {detail ? <p className="mw-ui-metric-tile-detail">{detail}</p> : null}
-      </article>
-    );
-  },
-);
-
-MetricTile.displayName = "MetricTile";
+  return (
+    <div
+      className={
+        className ? `mw-ui-metric-tile ${className}` : "mw-ui-metric-tile"
+      }
+      data-surface={surface}
+      data-frame={frame}
+      data-pixelfx={fxEnabled ? resolvedFx.effectId : "none"}
+      data-pixelfx-ready="true"
+      onMouseEnter={(e) => {
+        setHovered(true);
+        onMouseEnter?.(e);
+      }}
+      onMouseLeave={(e) => {
+        setHovered(false);
+        onMouseLeave?.(e);
+      }}
+      style={{
+        borderTopWidth: "4px",
+        borderTopColor: accentColor,
+        ...style,
+      }}
+      {...props}
+    >
+      {fxEnabled ? (
+        <PixelFxComponentLayer
+          effectId={resolvedFx.effectId}
+          paletteId={resolvedFx.paletteId}
+          layer={resolvedFx.layer}
+          loop
+          active={hovered}
+          speed={resolvedFx.speed}
+          seed={resolvedFx.seed}
+          lightK={resolvedFx.lightK}
+          placement="background"
+        />
+      ) : null}
+      <div className="mw-ui-metric-tile-top">
+        <span>{label}</span>
+        {icon ? <span aria-hidden="true">{icon}</span> : null}
+      </div>
+      <strong className="mw-ui-metric-tile-value">{value}</strong>
+      {detail ? <span className="mw-ui-metric-tile-detail">{detail}</span> : null}
+    </div>
+  );
+}

@@ -1,156 +1,74 @@
-"use client";
-
 import type { ReactNode } from "react";
-import { InboxIcon } from "../icons/inbox.js";
-import { NotificationIcon } from "../icons/notification.js";
-import { cn } from "../lib/cn.js";
-import { Button } from "./button.js";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
+import { Button } from "./button.js";
+import { Badge } from "./badge.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
 
 export type InboxPopoverProps = {
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  title: ReactNode;
-  subtitle?: ReactNode;
-  triggerLabel: string;
-  triggerTitle?: string;
-  triggerId?: string;
-  triggerIcon?: ReactNode;
+  title: string;
+  subtitle?: string;
+  triggerLabel?: string;
   unreadCount?: number;
-  unavailable?: boolean;
-  loading?: boolean;
-  loadingLabel?: string;
-  error?: ReactNode;
-  onRetry?: () => void;
-  retryLabel?: string;
-  emptyTitle?: ReactNode;
-  emptyDescription?: ReactNode;
-  emptyIcon?: ReactNode;
   isEmpty?: boolean;
-  headerAction?: ReactNode;
-  footer?: ReactNode;
-  align?: "start" | "center" | "end";
-  className?: string;
-  contentClassName?: string;
+  emptyLabel?: string;
+  fx?: PixelFxProp;
   children?: ReactNode;
 };
 
-/** Shared header inbox popover shell with unread badge, loading, error/retry, and empty states. */
 export function InboxPopover({
-  open,
-  onOpenChange,
   title,
   subtitle,
-  triggerLabel,
-  triggerTitle,
-  triggerId,
-  triggerIcon,
-  unreadCount,
-  unavailable = false,
-  loading = false,
-  loadingLabel = "Loading…",
-  error,
-  onRetry,
-  retryLabel = "Retry",
-  emptyTitle = "You’re all caught up",
-  emptyDescription,
-  emptyIcon,
+  triggerLabel = "Open inbox",
+  unreadCount = 0,
   isEmpty = false,
-  headerAction,
-  footer,
-  align = "end",
-  className,
-  contentClassName,
+  emptyLabel = "All caught up.",
+  fx = "auto",
   children,
 }: InboxPopoverProps) {
-  const badgeText =
-    unreadCount !== undefined && unreadCount > 0
-      ? unreadCount > 9
-        ? "9+"
-        : String(unreadCount)
-      : null;
+  const pfx = useComponentPixelFx({
+    kind: "inbox-popover",
+    fx,
+    placement: "background",
+  });
 
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
+    <Popover>
       <PopoverTrigger asChild>
-        <Button
-          id={triggerId}
-          type="button"
-          variant="outline"
-          size="icon"
-          className={cn("mw-ui-inbox-trigger", className)}
-          aria-label={triggerLabel}
-          title={triggerTitle ?? triggerLabel}
-          data-slot="inbox-popover-trigger"
-          data-unavailable={unavailable ? "true" : undefined}
-        >
-          {triggerIcon ?? <NotificationIcon size={16} aria-hidden="true" />}
-          {badgeText ? (
-            <span aria-hidden="true" className="mw-ui-inbox-badge">
-              {badgeText}
-            </span>
+        <Button size="sm" variant="outline" aria-label={triggerLabel} fx={fx}>
+          <span>{triggerLabel}</span>
+          {unreadCount > 0 ? (
+            <Badge variant="magenta" size="sm">
+              {unreadCount}
+            </Badge>
           ) : null}
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        align={align}
-        data-slot="inbox-popover"
-        className={cn("mw-ui-inbox-popover", contentClassName)}
+        align="end"
+        style={{ width: "20rem" }}
+        fx={fx}
+        {...pfx.dataAttributes}
       >
-        <div className="mw-ui-inbox-header">
-          <div className="mw-ui-inbox-heading">
-            <h2 className="mw-ui-inbox-title">{title}</h2>
+        <div style={{ display: "grid", gap: "0.55rem", position: "relative", zIndex: 2 }}>
+          <div>
+            <strong style={{ display: "block", fontSize: "0.92rem" }}>
+              {title}
+            </strong>
             {subtitle ? (
-              <p className="mw-ui-inbox-subtitle">{subtitle}</p>
+              <small style={{ color: "var(--mw-muted-foreground)" }}>
+                {subtitle}
+              </small>
             ) : null}
           </div>
-          {headerAction ? (
-            <div className="mw-ui-inbox-header-action">{headerAction}</div>
-          ) : null}
-        </div>
-        <div className="mw-ui-inbox-body">
-          {loading && !children ? (
-            <p className="mw-ui-inbox-status" role="status">
-              {loadingLabel}
+          {isEmpty ? (
+            <p style={{ margin: 0, fontSize: "0.84rem", color: "var(--mw-muted-foreground)" }}>
+              {emptyLabel}
             </p>
-          ) : error && !children ? (
-            <div role="alert" className="mw-ui-inbox-error">
-              <p>{error}</p>
-              {onRetry ? (
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="outline"
-                  onClick={onRetry}
-                >
-                  {retryLabel}
-                </Button>
-              ) : null}
-            </div>
-          ) : isEmpty ? (
-            <div className="mw-ui-inbox-empty">
-              <span className="mw-ui-inbox-empty-icon" aria-hidden="true">
-                {emptyIcon ?? <InboxIcon size={24} aria-hidden="true" />}
-              </span>
-              <p className="mw-ui-inbox-empty-title">{emptyTitle}</p>
-              {emptyDescription ? (
-                <p className="mw-ui-inbox-empty-description">
-                  {emptyDescription}
-                </p>
-              ) : null}
-            </div>
           ) : (
-            <>
-              {error ? (
-                <p role="status" className="mw-ui-inbox-stale-banner">
-                  {error}
-                </p>
-              ) : null}
-              {children}
-            </>
+            <div style={{ fontSize: "0.86rem" }}>{children}</div>
           )}
         </div>
-        {footer ? <div className="mw-ui-inbox-footer">{footer}</div> : null}
       </PopoverContent>
     </Popover>
   );

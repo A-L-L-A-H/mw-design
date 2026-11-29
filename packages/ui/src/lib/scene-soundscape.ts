@@ -1,151 +1,72 @@
 export type SceneAmbienceId =
-  "moon-city-night" | "underground-hum" | "archive-quiet" | "street-rain";
-
-export interface AmbienceAudioInstance {
-  loop: boolean;
-  volume: number;
-  paused?: boolean;
-  src?: string;
-  play(): Promise<unknown>;
-  pause(): void;
-}
+  | "moon-city-night"
+  | "underground-hum"
+  | "archive-quiet"
+  | "street-rain";
 
 export interface SceneSoundscapeOptions {
-  readonly sources?: Partial<Record<SceneAmbienceId, string>>;
-  readonly maxVolume?: number;
-  readonly createAudio?: (src: string) => AmbienceAudioInstance;
-}
-
-export interface SceneSoundscapeSnapshot {
-  readonly muted: boolean;
-  readonly activeSceneId: SceneAmbienceId | null;
-  readonly playing: boolean;
+  maxVolume?: number;
+  sources: Partial<Record<SceneAmbienceId, string>>;
 }
 
 export interface SceneSoundscapeController {
-  setMuted(muted: boolean): SceneSoundscapeSnapshot;
-  activateUserGesture(): SceneSoundscapeSnapshot;
-  enterScene(sceneId: SceneAmbienceId): SceneSoundscapeSnapshot;
-  stop(): SceneSoundscapeSnapshot;
-  getSnapshot(): SceneSoundscapeSnapshot;
-  subscribe(listener: (snapshot: SceneSoundscapeSnapshot) => void): () => void;
+  activateUserGesture(): void;
+  setMuted(muted: boolean): void;
+  enterScene(id: SceneAmbienceId): void;
+  stop(): void;
   dispose(): void;
 }
 
-/**
- * Policy-limited scene ambience controller:
- * - Muted by default until explicit user consent (`setMuted(false)` + user gesture).
- * - Strictly 1 active audio instance; switching scenes stops the previous track cleanly.
- * - Never coupled to hover or scroll, and audio errors never propagate.
- */
 export function createSceneSoundscapeController(
-  options: SceneSoundscapeOptions = {},
+  options: SceneSoundscapeOptions,
 ): SceneSoundscapeController {
-  const sources = { ...options.sources };
-  const maxVolume = Math.max(0, Math.min(0.4, options.maxVolume ?? 0.18));
-  const createAudio =
-    options.createAudio ??
-    ((src: string) => {
-      const audio = new Audio(src);
-      return audio;
-    });
-
+  let audio: HTMLAudioElement | null = null;
+  let gestureActivated = false;
   let muted = true;
-  let userActivated = false;
-  let activeSceneId: SceneAmbienceId | null = null;
-  let activeAudio: AmbienceAudioInstance | null = null;
-  let disposed = false;
-  const listeners = new Set<(snapshot: SceneSoundscapeSnapshot) => void>();
+  let currentId: SceneAmbienceId | null = null;
+  const maxVolume = Math.max(0, Math.min(1, options.maxVolume ?? 0.2));
 
-  const getSnapshot = (): SceneSoundscapeSnapshot => ({
-    muted,
-    activeSceneId,
-    playing: Boolean(activeAudio && !muted && userActivated && !disposed),
-  });
-
-  const notify = () => {
-    const snap = getSnapshot();
-    for (const listener of listeners) listener(snap);
-  };
-
-  const stopCurrentAudio = () => {
-    if (!activeAudio) return;
-    try {
-      activeAudio.pause();
-    } catch {
-      /* Audio failure never breaks UX. */
+  function stop() {
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
     }
-    activeAudio = null;
-  };
+    currentId = null;
+  }
 
-  const syncPlayback = () => {
-    if (disposed || muted || !userActivated || !activeSceneId) {
-      stopCurrentAudio();
-      return;
-    }
-    stopCurrentAudio();
-    const src = sources[activeSceneId];
+  function enterScene(id: SceneAmbienceId) {
+    currentId = id;
+    if (!gestureActivated || muted || typeof Audio === "undefined") return;
+    const src = options.sources[id];
     if (!src) return;
-    try {
-      const nextAudio = createAudio(src);
-      nextAudio.loop = true;
-      nextAudio.volume = maxVolume;
-      activeAudio = nextAudio;
-      void nextAudio.play().catch(() => {
-        if (activeAudio === nextAudio) activeAudio = null;
-        notify();
-      });
-    } catch {
-      activeAudio = null;
+    if (audio) {
+      audio.pause();
     }
-  };
+    audio = new Audio(src);
+    audio.loop = true;
+    audio.volume = maxVolume;
+    audio.play().catch(() => {
+      // Autoplay or decoding blocked cleanly
+    });
+  }
 
   return {
-    setMuted(nextMuted: boolean) {
-      if (disposed) return getSnapshot();
-      const nextValue = Boolean(nextMuted);
-      if (muted !== nextValue) {
-        muted = nextValue;
-        syncPlayback();
-      }
-      notify();
-      return getSnapshot();
-    },
     activateUserGesture() {
-      if (disposed) return getSnapshot();
-      if (!userActivated) {
-        userActivated = true;
-        syncPlayback();
+      gestureActivated = true;
+    },
+    setMuted(nextMuted: boolean) {
+      muted = nextMuted;
+      if (muted) {
+        if (audio) audio.pause();
+      } else if (currentId && gestureActivated) {
+        enterScene(currentId);
       }
-      notify();
-      return getSnapshot();
     },
-    enterScene(sceneId: SceneAmbienceId) {
-      if (disposed) return getSnapshot();
-      if (activeSceneId !== sceneId) {
-        activeSceneId = sceneId;
-        syncPlayback();
-        notify();
-      }
-      return getSnapshot();
-    },
-    stop() {
-      activeSceneId = null;
-      stopCurrentAudio();
-      notify();
-      return getSnapshot();
-    },
-    getSnapshot,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    enterScene,
+    stop,
     dispose() {
-      disposed = true;
-      stopCurrentAudio();
-      listeners.clear();
+      stop();
+      audio = null;
     },
   };
 }

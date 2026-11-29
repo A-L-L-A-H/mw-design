@@ -1,0 +1,367 @@
+/* MoonWitness Design Tokens — Neo-Manga Riot + Tactical Anime HUD */
+
+:root {
+  /* Fonts */
+  --mw-font-display: "MoonWitness Grunge", "Anton", Impact, sans-serif;
+  --mw-font-brush: "Road Rage", "Permanent Marker", "MoonWitness Grunge", cursive;
+  --mw-font-grunge: "MoonWitness Grunge", "Permanent Marker", "Anton", sans-serif;
+  --mw-font-hand: "Caveat", "Permanent Marker", cursive;
+  --mw-font-sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --mw-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --mw-font-size-2xs: 0.6875rem;
+  --mw-font-size-xs: 0.75rem;
+  --mw-font-size-sm: 0.875rem;
+  --mw-font-size-md: 1rem;
+  --mw-font-size-lg: 1.125rem;
+  --mw-font-size-xl: 1.375rem;
+  --mw-font-size-2xl: 1.875rem;
+  --mw-line-height-tight: 1.08;
+  --mw-line-height-normal: 1.5;
+
+  /* Core Brand Palette */
+  --mw-paper: #f3efe4;
+  --mw-paper-cream: #f7f3e8;
+  --mw-paper-raised: #fbf8f0;
+  --mw-paper-highlight: #fffdf7;
+  --mw-paper-muted: #e6e0d0;
+  --mw-ink: #0a0b12;
+  --mw-ink-black: #05060b;
+  --mw-ink-soft: #2e3244;
+  --mw-ink-faint: #555b70;
+  --mw-night: #05060b;
+  --mw-night-raised: #0d101c;
+  --mw-night-outline: #262c42;
+  --mw-moon: #f7f5ee;
+
+  /* Signal Accents — Empire of Light Neo-Manga Intensity */
+  --mw-yellow: #ffe600;
+  --mw-magenta: #ff148a;
+  --mw-magenta-readable: #d60f72;
+  --mw-cyan: #00e5ff;
+  --mw-signal-blue: #2563eb;
+  --mw-violet: #a855f7;
+
+  /* Semantic Tokens (Light Mode — Crisp Zine Paper & Heavy Black Ink) */
+  --mw-background: var(--mw-paper);
+  --mw-foreground: var(--mw-ink);
+  --mw-surface: var(--mw-paper-raised);
+  --mw-surface-elevated: var(--mw-paper-highlight);
+  --mw-surface-muted: var(--mw-muted);
+  --mw-surface-foreground: var(--mw-ink);
+  --mw-card: var(--mw-paper-raised);
+  --mw-card-foreground: var(--mw-ink);
+  --mw-popover: var(--mw-paper-highlight);
+  --mw-popover-foreground: var(--mw-ink);
+  --mw-muted: var(--mw-paper-muted);
+  --mw-muted-foreground: var(--mw-ink-faint);
+
+  --mw-primary: var(--mw-ink);
+  --mw-primary-foreground: var(--mw-yellow);
+  --mw-on-accent: var(--mw-ink-black);
+  --mw-on-magenta: var(--mw-moon);
+  --mw-secondary: var(--mw-paper-muted);
+  --mw-secondary-foreground: var(--mw-ink);
+
+  --mw-success: #15803d;
+  --mw-on-success: var(--mw-moon);
+  --mw-warning: #b45309;
+  --mw-on-warning: var(--mw-moon);
+  --mw-info: #0369a1;
+  --mw-error: #be123c;
+  --mw-destructive: #be123c;
+  --mw-destructive-foreground: var(--mw-moon);
+
+  --mw-border: var(--mw-ink);
+  --mw-border-strong: var(--mw-ink-black);
+  --mw-border-subtle: color-mix(in srgb, var(--mw-ink) 24%, transparent);
+  --mw-input: var(--mw-ink);
+  --mw-focus: var(--mw-magenta);
+  --mw-ring: var(--mw-magenta);
+  --mw-backdrop: color-mix(in srgb, var(--mw-night) 72%, transparent);
+  --mw-halftone-dot: color-mix(in srgb, var(--mw-ink) 16%, transparent);
+
+  /* Charts */
+  --mw-chart-1: var(--mw-magenta);
+  --mw-chart-2: var(--mw-cyan);
+  --mw-chart-3: var(--mw-yellow);
+  --mw-chart-4: var(--mw-violet);
+  --mw-chart-5: var(--mw-success);
+
+  /* Spacing & Shape */
+  --mw-space-1: 0.25rem;
+  --mw-space-2: 0.5rem;
+  --mw-space-3: 0.75rem;
+  --mw-space-4: 1rem;
+  --mw-space-5: 1.5rem;
+  --mw-space-6: 2rem;
+  --mw-panel-padding-comfortable: 1.15rem;
+  --mw-avatar-size: 2.5rem;
+  --mw-frame-width: 2px;
+  --mw-comic-border-width: 2.5px;
+  --mw-border-w-sm: 1.5px;
+  --mw-border-w-md: 2px;
+  --mw-border-w-lg: 2.5px;
+
+  --mw-radius-xs: 2px;
+  --mw-radius-sm: 3px;
+  --mw-radius-md: 5px;
+  --mw-radius-lg: 8px;
+
+  /* Shadows */
+  --mw-shadow-ink: 4px 4px 0 var(--mw-ink);
+  --mw-shadow-ink-lg: 6px 6px 0 var(--mw-ink);
+  --mw-shadow-comic: 4px 4px 0 var(--mw-ink), 7px 7px 0 var(--mw-magenta);
+  --mw-shadow-anime-impact: 5px 5px 0 var(--mw-magenta);
+  --mw-shadow-accent-magenta: 4px 4px 0 var(--mw-magenta);
+  --mw-shadow-accent-cyan: 4px 4px 0 var(--mw-cyan);
+  --mw-shadow-accent-yellow: 4px 4px 0 var(--mw-yellow);
+
+  /* Motion */
+  --mw-motion-fast: 140ms;
+  --mw-motion-normal: 220ms;
+  --mw-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mw-motion-ease-emphasis: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --mw-motion-scale: 1;
+
+  /* Z-Layers */
+  --mw-z-fx-bg: 1;
+  --mw-z-content: 2;
+  --mw-z-fx-burst: 5;
+  --mw-z-sticky: 20;
+  --mw-z-popover: 40;
+  --mw-z-modal: 60;
+  --mw-z-transition: 9999;
+  --mw-layer-popover: 40;
+  --mw-layer-dialog: 60;
+  --mw-layer-toast: 80;
+
+  /* Genre DNA & Grunge Clips */
+  --mw-dna-ink-width: 2.5px;
+  --mw-dna-shadow-offset: 5px;
+  --mw-dna-skew: -1.5deg;
+  --mw-dna-halftone-opacity: 0.18;
+  --mw-dna-speedline-opacity: 0.24;
+  --mw-grunge-clip-brush-btn: polygon(1.5% 6%, 98.5% 0%, 100% 91%, 96.5% 100%, 2.5% 95%, 0% 14%);
+  --mw-grunge-clip-banner: polygon(0.8% 10%, 99.4% 0%, 98.8% 92%, 1.4% 100%, 0% 82%);
+  --mw-grunge-clip-card: polygon(1.2% 0.8%, 99.2% 0%, 100% 98.8%, 98.4% 100%, 0.6% 99.4%, 0% 2.5%);
+  --mw-grunge-clip-input: polygon(0.6% 4%, 99.5% 0%, 100% 94%, 99.2% 100%, 0.4% 96%, 0% 8%);
+  --mw-grunge-clip-tag: polygon(3% 8%, 98% 0%, 100% 88%, 96% 100%, 2% 94%, 0% 14%);
+
+  /* Interactive PixelFX Button Tokens */
+  --mw-btn-accent: var(--mw-yellow);
+  --mw-btn-px: 50%;
+  --mw-btn-py: 50%;
+}
+
+/* Dark Theme — Empire of Light Obsidian Ink + Electric Yellow / Magenta / Cyan */
+:root.dark,
+:root[data-theme="dark"] {
+  --mw-paper: #0b0d17;
+  --mw-paper-cream: #101424;
+  --mw-paper-raised: #14192c;
+  --mw-paper-highlight: #1c233b;
+  --mw-paper-muted: #080a12;
+  --mw-ink: #f8f7f2;
+  --mw-ink-soft: #d9dfef;
+  --mw-ink-faint: #9aa5c4;
+
+  --mw-background: var(--mw-night);
+  --mw-foreground: var(--mw-ink);
+  --mw-surface: var(--mw-paper);
+  --mw-surface-elevated: #121626;
+  --mw-surface-foreground: var(--mw-ink);
+  --mw-card: var(--mw-paper);
+  --mw-card-foreground: var(--mw-ink);
+  --mw-popover: #0e111e;
+  --mw-popover-foreground: var(--mw-ink);
+  --mw-muted: #171c2e;
+  --mw-muted-foreground: #b4bcd4;
+
+  --mw-primary: var(--mw-yellow);
+  --mw-primary-foreground: var(--mw-night);
+  --mw-on-accent: var(--mw-night);
+  --mw-yellow: #ffe600;
+  --mw-magenta: #ff148a;
+  --mw-magenta-readable: #ff5cb0;
+  --mw-cyan: #00e5ff;
+  --mw-violet: #b96bff;
+  --mw-secondary: var(--mw-muted);
+  --mw-secondary-foreground: var(--mw-ink);
+
+  --mw-success: #22c55e;
+  --mw-on-success: var(--mw-night);
+  --mw-warning: #fbbf24;
+  --mw-on-warning: var(--mw-night);
+  --mw-info: var(--mw-cyan);
+  --mw-error: #ff4d79;
+  --mw-destructive: #ff2e63;
+  --mw-destructive-foreground: var(--mw-moon);
+
+  --mw-border: #323a56;
+  --mw-border-strong: var(--mw-ink);
+  --mw-border-subtle: color-mix(in srgb, var(--mw-ink) 22%, transparent);
+  --mw-input: #475278;
+  --mw-focus: var(--mw-cyan);
+  --mw-ring: var(--mw-magenta);
+  --mw-backdrop: color-mix(in srgb, var(--mw-night) 84%, transparent);
+  --mw-halftone-dot: color-mix(in srgb, var(--mw-ink) 14%, transparent);
+
+  --mw-shadow-ink: 4px 4px 0 var(--mw-ink-black);
+  --mw-shadow-ink-lg: 6px 6px 0 var(--mw-ink-black), 8px 8px 0 color-mix(in srgb, var(--mw-magenta) 42%, transparent);
+  --mw-shadow-comic: 4px 4px 0 var(--mw-ink-black), 6px 6px 0 var(--mw-magenta);
+  --mw-shadow-anime-impact: 5px 5px 0 var(--mw-magenta);
+}
+
+/* High Contrast Theme */
+:root.high-contrast,
+:root[data-theme="high-contrast"] {
+  --mw-ink: #ffffff;
+  --mw-ink-black: #000000;
+  --mw-ink-soft: #f0f0f0;
+  --mw-ink-faint: #d4d4d4;
+  --mw-paper: #0a0a0a;
+  --mw-paper-cream: #141414;
+  --mw-paper-raised: #1a1a1a;
+  --mw-paper-highlight: #222222;
+  --mw-paper-muted: #111111;
+  --mw-yellow: #ffee00;
+  --mw-magenta: #ff44b4;
+  --mw-magenta-readable: #ff80cc;
+  --mw-cyan: #00f0ff;
+
+  --mw-background: var(--mw-ink-black);
+  --mw-foreground: var(--mw-ink);
+  --mw-surface: var(--mw-paper);
+  --mw-surface-elevated: var(--mw-paper-cream);
+  --mw-surface-foreground: var(--mw-ink);
+  --mw-card: var(--mw-paper);
+  --mw-card-foreground: var(--mw-ink);
+  --mw-popover: var(--mw-paper);
+  --mw-popover-foreground: var(--mw-ink);
+  --mw-muted: var(--mw-paper-raised);
+  --mw-muted-foreground: #e5e5e5;
+
+  --mw-primary: var(--mw-yellow);
+  --mw-primary-foreground: var(--mw-ink-black);
+  --mw-on-accent: var(--mw-ink-black);
+  --mw-secondary: #1f1f1f;
+  --mw-secondary-foreground: var(--mw-ink);
+  --mw-border: var(--mw-ink);
+  --mw-border-strong: var(--mw-ink);
+  --mw-border-subtle: color-mix(in srgb, var(--mw-ink) 55%, transparent);
+  --mw-input: var(--mw-ink);
+  --mw-focus: var(--mw-yellow);
+  --mw-ring: var(--mw-yellow);
+  --mw-shadow-ink: 3px 3px 0 var(--mw-yellow);
+  --mw-shadow-ink-lg: 5px 5px 0 var(--mw-yellow);
+}
+
+/* Built-in Skins */
+:root[data-skin="empire-of-light"] {
+  --mw-yellow: #ffe600;
+  --mw-magenta: #ff148a;
+  --mw-cyan: #00e5ff;
+  --mw-violet: #c026d3;
+  --mw-radius-xs: 1px;
+  --mw-radius-sm: 2px;
+  --mw-radius-md: 3px;
+  --mw-radius-lg: 4px;
+  --mw-comic-border-width: 3px;
+  --mw-shadow-ink: 4px 4px 0 var(--mw-ink-black), 6px 6px 0 color-mix(in srgb, var(--mw-cyan) 42%, transparent);
+  --mw-shadow-ink-lg: 5px 5px 0 var(--mw-ink-black), 8px 8px 0 color-mix(in srgb, var(--mw-magenta) 62%, transparent);
+}
+
+:root.dark[data-skin="empire-of-light"],
+:root[data-skin="empire-of-light"][data-theme="dark"] {
+  --mw-background: var(--mw-night);
+  --mw-foreground: var(--mw-ink);
+  --mw-surface: var(--mw-paper);
+  --mw-surface-foreground: var(--mw-ink);
+  --mw-card: var(--mw-paper);
+  --mw-card-foreground: var(--mw-ink);
+  --mw-border: color-mix(in srgb, var(--mw-cyan) 34%, var(--mw-night-outline));
+  --mw-border-strong: var(--mw-moon);
+  --mw-border-subtle: color-mix(in srgb, var(--mw-moon) 22%, transparent);
+  --mw-focus: var(--mw-cyan);
+  --mw-ring: var(--mw-magenta);
+  --mw-halftone-dot: color-mix(in srgb, var(--mw-moon) 14%, transparent);
+  --mw-shadow-ink: 4px 4px 0 var(--mw-ink-black), 6px 6px 0 color-mix(in srgb, var(--mw-cyan) 44%, transparent);
+  --mw-shadow-ink-lg: 5px 5px 0 var(--mw-ink-black), 8px 8px 0 color-mix(in srgb, var(--mw-magenta) 62%, transparent);
+  --mw-shadow-comic: 4px 4px 0 var(--mw-ink-black), 6px 6px 0 var(--mw-magenta);
+}
+
+:root[data-skin="cartoon-pop"] {
+  --mw-magenta: #ff2e88;
+  --mw-cyan: #00b8d9;
+  --mw-yellow: #ffd600;
+  --mw-radius-sm: 8px;
+  --mw-radius-md: 12px;
+  --mw-comic-border-width: 3px;
+}
+
+:root[data-skin="arcade-neon"] {
+  --mw-magenta: #ff2a9d;
+  --mw-cyan: #00e5ff;
+  --mw-yellow: #facc15;
+  --mw-focus: var(--mw-cyan);
+  --mw-ring: var(--mw-cyan);
+}
+
+:root[data-skin="clean-motion"] {
+  --mw-radius-xs: 4px;
+  --mw-radius-sm: 6px;
+  --mw-radius-md: 8px;
+  --mw-frame-width: 1.5px;
+  --mw-shadow-ink: 0 2px 6px color-mix(in srgb, var(--mw-ink-black) 14%, transparent);
+  --mw-shadow-ink-lg: 0 8px 20px color-mix(in srgb, var(--mw-ink-black) 18%, transparent);
+}
+
+:root[data-skin="cozy-rpg"] {
+  --mw-magenta: #c2410c;
+  --mw-cyan: #0f766e;
+  --mw-yellow: #eab308;
+  --mw-radius-sm: 6px;
+  --mw-radius-md: 10px;
+}
+
+/* Genre DNA Attributes */
+:root[data-dna="shonen-anime"] {
+  --mw-dna-ink-width: 3px;
+  --mw-dna-shadow-offset: 6px;
+  --mw-dna-skew: -3deg;
+  --mw-dna-halftone-opacity: 0.22;
+  --mw-dna-speedline-opacity: 0.35;
+}
+
+:root[data-dna="tactical-hud"] {
+  --mw-dna-ink-width: 1.5px;
+  --mw-dna-shadow-offset: 3px;
+  --mw-dna-skew: 0deg;
+  --mw-dna-halftone-opacity: 0.08;
+  --mw-dna-speedline-opacity: 0.12;
+}
+
+:root[data-dna="zine-riot"] {
+  --mw-dna-ink-width: 2.5px;
+  --mw-dna-shadow-offset: 5px;
+  --mw-dna-skew: -1.5deg;
+  --mw-dna-halftone-opacity: 0.2;
+  --mw-dna-speedline-opacity: 0.25;
+}
+
+:root[data-dna="cozy-story"] {
+  --mw-dna-ink-width: 2px;
+  --mw-dna-shadow-offset: 3px;
+  --mw-dna-skew: 0deg;
+  --mw-dna-halftone-opacity: 0.1;
+  --mw-dna-speedline-opacity: 0.08;
+}
+
+/* Compact Density */
+:root[data-density="compact"] {
+  --mw-panel-padding-comfortable: 0.7rem;
+  --mw-space-3: 0.55rem;
+  --mw-space-4: 0.75rem;
+  --mw-avatar-size: 2rem;
+}

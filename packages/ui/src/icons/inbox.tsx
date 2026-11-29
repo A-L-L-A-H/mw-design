@@ -1,16 +1,13 @@
-import { forwardRef, useId, type SVGProps } from "react";
+import { forwardRef, useId, type SVGProps } from 'react';
 
-export type InboxIconProps = Omit<
-  SVGProps<SVGSVGElement>,
-  "children" | "title"
-> & {
+export type InboxIconProps = Omit<SVGProps<SVGSVGElement>, 'children' | 'title'> & {
   title?: string;
   size?: number | string;
 };
 
 const InboxIcon = forwardRef<SVGSVGElement, InboxIconProps>(function InboxIcon(
   { size = 24, title, ...props },
-  ref,
+  ref
 ) {
   const titleId = useId();
   return (
@@ -19,7 +16,7 @@ const InboxIcon = forwardRef<SVGSVGElement, InboxIconProps>(function InboxIcon(
       aria-hidden={title ? undefined : true}
       aria-labelledby={title ? titleId : undefined}
       height={size}
-      role={title ? "img" : undefined}
+      role={title ? 'img' : undefined}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -36,6 +33,6 @@ const InboxIcon = forwardRef<SVGSVGElement, InboxIconProps>(function InboxIcon(
   );
 });
 
-InboxIcon.displayName = "InboxIcon";
+InboxIcon.displayName = 'InboxIcon';
 
 export { InboxIcon };

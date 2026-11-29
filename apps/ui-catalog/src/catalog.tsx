@@ -43,12 +43,14 @@ import { Avatar } from "@moonwitness/ui/components/avatar";
 import { Badge } from "@moonwitness/ui/components/badge";
 import { Checkbox } from "@moonwitness/ui/components/checkbox";
 import { Button } from "@moonwitness/ui/components/button";
+import { CopyButton } from "@moonwitness/ui/components/copy-button";
 import { ArtworkFrame } from "@moonwitness/ui/components/artwork-frame";
 import homeHeroDesktop from "@moonwitness/assets/illustrations/home-hero-desktop.webp";
 import homeHeroMobile from "@moonwitness/assets/illustrations/home-hero-mobile.webp";
 import lockupDark from "@moonwitness/assets/brand/moonwitness-lockup-dark.svg";
 import lockupLight from "@moonwitness/assets/brand/moonwitness-lockup-light.svg";
 import symbolDark from "@moonwitness/assets/brand/moonwitness-symbol-dark.svg";
+import crownYellow from "@moonwitness/assets/illustrations/allah-brand/allah-asset-crown-yellow.png";
 import tornEdgeTopUrl from "@moonwitness/assets/materials/torn-edge-top.svg";
 import tornCornerTlUrl from "@moonwitness/assets/materials/torn-corner-tl.svg";
 import brushStripShortUrl from "@moonwitness/assets/materials/brush-strip-short.svg";
@@ -61,6 +63,21 @@ import tileHalftoneUrl from "@moonwitness/assets/materials/tile-halftone.svg";
 import scuffedBorderUrl from "@moonwitness/assets/materials/scuffed-border.svg";
 import { MetricTile } from "@moonwitness/ui/components/metric-tile";
 import { CharacterPreview } from "@moonwitness/ui/components/character-preview";
+import {
+  parseEmpireHash,
+  serializeEmpireRoute,
+  type EmpireAppRoute,
+} from "./empireDb.js";
+import { EmpireStoreProvider } from "./EmpireStoreContext.js";
+import { EmpireAuthDialog } from "./EmpireAuthDialog.js";
+import { EmpireWorldWorkspace } from "./EmpireWorldWorkspace.js";
+import { EmpireCommunityApp } from "./EmpireCommunityApp.js";
+import { EmpireAdminDashboard } from "./EmpireAdminDashboard.js";
+import { EmpireCommandPalette } from "./EmpireCommandPalette.js";
+import { EmpireNotificationsDrawer } from "./EmpireNotificationsDrawer.js";
+import { EmpireMobileBottomNav } from "./EmpireMobileBottomNav.js";
+import { OfflineIndicator } from "./usePwaInstall.js";
+import { SdkQuickstartSection } from "./SdkQuickstartSection.js";
 import { ExampleCopyButton } from "./ExampleCopyButton.js";
 import { ComponentPlayground } from "./ComponentPlayground.js";
 import { applyGenreDnaAttribute, type GenreDnaPreset } from "@moonwitness/ui";
@@ -69,6 +86,13 @@ import { VisualUniverseStudio } from "./VisualUniverseStudio.js";
 import { AnimeFxLab } from "./AnimeFxLab.js";
 import { CorePrimitivesShowcase } from "./CorePrimitivesShowcase.js";
 import { TokenExportPanel } from "./TokenExportPanel.js";
+import { EmpireOfLightHero } from "./EmpireOfLightHero.js";
+import { EMPIRE_STICKER_PACK } from "./empireStickerPack.js";
+import {
+  PixelFxProvider,
+  PixelFxTransitionCurtain,
+  usePixelFx,
+} from "@moonwitness/ui/pixelfx";
 import {
   clearSectionViews,
   getMostViewedSections,
@@ -771,7 +795,7 @@ const SECTION_COMPONENTS: Record<string, readonly string[]> = {
     "Timeline",
     "Moon City",
   ],
-  "fx-lab": ["FXLab", "Particles", "Transitions", "Soundscape", "Audio"],
+  "fx-lab": ["FXLab", "PixelFxStudio", "PixelFxCanvas", "pixelfx", "Particles", "Transitions", "Soundscape", "Audio"],
   "extended-controls": [
     "BrandMark",
     "Breadcrumbs",
@@ -806,9 +830,26 @@ const SECTION_COMPONENTS: Record<string, readonly string[]> = {
 const THEME_TRANSITION_MS = 280;
 
 function CatalogContent() {
-  const [themeMode, setThemeMode] = useState<CatalogThemeMode>("light");
-  const [skin, setSkin] = useState<SkinId>(DEFAULT_SKIN_ID);
+  const [themeMode, setThemeMode] = useState<CatalogThemeMode>("dark");
+  const [skin, setSkin] = useState<SkinId>("empire-of-light");
   const [density, setDensity] = useState<SkinDensity>("comfortable");
+  const [route, setRoute] = useState<EmpireAppRoute>(() => {
+    if (typeof window === "undefined") return { view: "portal" };
+    return parseEmpireHash(window.location.hash);
+  });
+  const viewMode = route.view;
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      setRoute(parseEmpireHash(window.location.hash));
+    };
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, []);
+  const { enabled: fxEnabled, reducedMotion: fxReducedMotion } = usePixelFx();
+  const [transitionActive, setTransitionActive] = useState<boolean>(false);
+  const [transitionKey, setTransitionKey] = useState<number>(0);
+  const pendingSectionRef = useRef<string | null>(null);
   const [resolvedTokens, setResolvedTokens] = useState<Record<string, string>>(
     {},
   );
@@ -902,8 +943,7 @@ function CatalogContent() {
   }
 
   function triggerThemeTransition() {
-    if (typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (typeof window === "undefined" || fxReducedMotion) return;
     const root = document.documentElement;
     root.dataset.themeTransitioning = "true";
     if (themeTransitionTimerRef.current !== null) {
@@ -1160,6 +1200,32 @@ function CatalogContent() {
                 <img src={symbolDark} alt="MoonWitness crown symbol" />
                 <figcaption>Compact rail · crown symbol</figcaption>
               </figure>
+            </div>
+          </Example>
+          <Example
+            title="Empire of Light PNG Sticker Pack (16)"
+            description="All 16 hand-brushed neo-manga wordmark & action stickers sliced with clean transparent alpha channels in @moonwitness/assets/illustrations/empire-pack/."
+          >
+            <div className="empire-sticker-pack-grid" data-testid="empire-sticker-pack-grid">
+              {EMPIRE_STICKER_PACK.map((sticker) => (
+                <figure key={sticker.id} className="empire-sticker-pack-card">
+                  <div className="empire-sticker-pack-stage">
+                    <img
+                      src={sticker.src}
+                      alt={`${sticker.label} transparent PNG sticker`}
+                      loading="lazy"
+                    />
+                  </div>
+                  <figcaption className="empire-sticker-pack-meta">
+                    <span className="empire-sticker-pack-label">{sticker.label}</span>
+                    <CopyButton
+                      value={`import sticker from "${sticker.importPath}";`}
+                      label="Copy"
+                      size="sm"
+                    />
+                  </figcaption>
+                </figure>
+              ))}
             </div>
           </Example>
         </>
@@ -1557,15 +1623,11 @@ function CatalogContent() {
         <>
           <Example
             title="Button variants and sizes"
-            description="Native button semantics are preserved at every size."
+            description="Every Button ships with Empire of Light neo-manga jagged framing and living PixelFX energy by default—zero extra props needed. Opt out per button with treatment='solid', treatment='brush', or fx={false}."
           >
-            <div className="catalog-button-grid">
+            <div className="catalog-button-grid" data-testid="pixelfx-living-buttons">
               <Button>Primary action</Button>
-              <Button treatment="brush">Brush action</Button>
               <Button variant="magenta">Magenta CTA</Button>
-              <Button variant="magenta" treatment="brush">
-                Magenta brush
-              </Button>
               <Button variant="secondary">Secondary</Button>
               <Button variant="outline">Outline</Button>
               <Button variant="destructive">Delete record</Button>
@@ -1573,7 +1635,10 @@ function CatalogContent() {
               <Button variant="link">Documentation link</Button>
               <Button size="xs">Extra small</Button>
               <Button size="lg">Large action</Button>
+              <Button loading>Casting Spell</Button>
               <Button disabled>Disabled</Button>
+              <Button treatment="solid">Solid opt-out</Button>
+              <Button treatment="brush">Brush opt-out</Button>
               <Button asChild variant="outline">
                 <a href="#brand">Enabled link action</a>
               </Button>
@@ -2362,6 +2427,14 @@ function CatalogContent() {
       loading: "eager",
       renderer: () => <VisualUniverseStudio />,
     },
+    "sdk-quickstart": {
+      label: "SDK Quickstart & 10-Law Guard",
+      title: "MoonWitness UI SDK Quickstart",
+      description:
+        "Zero-config external developer integration for @moonwitness/ui, token theming, and the 10-Law MoonWitness Constitution Guard.",
+      loading: "eager",
+      renderer: () => <SdkQuickstartSection />,
+    },
   });
 
   const activeSectionId = resolveCatalogSectionHash(
@@ -2437,25 +2510,130 @@ function CatalogContent() {
   }, []);
 
   useEffect(() => {
-    if (!activeSectionId) return;
-    const expectedHash = `#${activeSectionId}`;
+    if (viewMode !== "docs") return;
+    const targetId = pendingSectionRef.current ?? activeSectionId;
+    if (!targetId) return;
+    pendingSectionRef.current = null;
+    const expectedHash = `#${targetId}`;
     if (
       requestedHash === expectedHash &&
       lastTrackedHashRef.current !== expectedHash
     ) {
       lastTrackedHashRef.current = expectedHash;
-      setSectionViews(recordSectionView(activeSectionId));
+      setSectionViews(recordSectionView(targetId));
     }
     const frame = window.requestAnimationFrame(() => {
       document
-        .getElementById(activeSectionId)
-        ?.scrollIntoView({ block: "start" });
+        .getElementById(targetId)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [activeSectionId, requestedHash]);
+  }, [activeSectionId, requestedHash, viewMode]);
+
+  function navigateToRoute(nextRoute: EmpireAppRoute) {
+    if (nextRoute.view === "docs" && nextRoute.sectionId) {
+      pendingSectionRef.current = nextRoute.sectionId;
+      trackSectionView(nextRoute.sectionId);
+    }
+
+    const commitSwitch = () => {
+      setRoute(nextRoute);
+      const serialized = serializeEmpireRoute(nextRoute);
+      if (serialized) {
+        if (window.location.hash !== serialized) {
+          window.location.hash = serialized;
+        }
+      } else {
+        window.history.replaceState(
+          null,
+          "",
+          window.location.pathname + window.location.search,
+        );
+      }
+      if (nextRoute.view !== "docs") {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+    };
+
+    const isSameView = nextRoute.view === route.view;
+    if (!fxEnabled || isSameView) {
+      commitSwitch();
+      if (nextRoute.view === "docs" && nextRoute.sectionId) {
+        window.requestAnimationFrame(() => {
+          document
+            .getElementById(nextRoute.sectionId!)
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+      return;
+    }
+
+    setTransitionKey((prev) => prev + 1);
+    setTransitionActive(true);
+    window.setTimeout(commitSwitch, 140);
+  }
+
+  function transitionToView(nextMode: "portal" | "docs", targetSectionId?: string) {
+    if (nextMode === "portal") {
+      navigateToRoute({ view: "portal" });
+      return;
+    }
+    navigateToRoute({ view: "docs", sectionId: targetSectionId ?? "foundations" });
+  }
+
+  const docsSearchSections = sectionRegistry.map((section) => ({
+    id: section.id,
+    label: section.label,
+    title: section.title,
+    description: section.description,
+  }));
 
   return (
     <TooltipProvider>
+      <PixelFxTransitionCurtain
+        active={transitionActive}
+        triggerKey={transitionKey}
+        variant="transitions/glitch-wipe"
+        onComplete={() => setTransitionActive(false)}
+      />
+      <OfflineIndicator />
+      <EmpireAuthDialog />
+      <EmpireCommandPalette
+        docsSections={docsSearchSections}
+        onNavigate={navigateToRoute}
+      />
+      <EmpireNotificationsDrawer onNavigate={navigateToRoute} />
+      {route.view !== "docs" ? <ToastHost /> : null}
+      {route.view === "portal" ? (
+        <main id="catalog-main" className="empire-portal-root">
+          <EmpireOfLightHero
+            searchQuery={sidebarQuery}
+            onSearchChange={setSidebarQuery}
+            onEnterDocs={(sectionId) =>
+              navigateToRoute({ view: "docs", sectionId: sectionId ?? "foundations" })
+            }
+            onNavigate={navigateToRoute}
+            docsSections={docsSearchSections}
+          />
+        </main>
+      ) : route.view === "world" ? (
+        <EmpireWorldWorkspace
+          worldId={route.worldId}
+          itemId={route.itemId}
+          onNavigate={navigateToRoute}
+        />
+      ) : route.view === "community" ? (
+        <EmpireCommunityApp
+          initialTab={route.tab}
+          postId={route.postId}
+          onNavigate={navigateToRoute}
+        />
+      ) : route.view === "admin" ? (
+        <EmpireAdminDashboard
+          initialTab={route.tab}
+          onNavigate={navigateToRoute}
+        />
+      ) : (
       <div className="catalog-shell">
         <a className="skip-link" href="#catalog-main">
           Skip to components
@@ -2464,12 +2642,20 @@ function CatalogContent() {
           <a
             className="catalog-brand"
             href="#top"
-            aria-label="MoonWitness UI catalog home"
+            aria-label="Return to A-L-L-A-H.COM Empire Portal"
+            onClick={(event) => {
+              event.preventDefault();
+              transitionToView("portal");
+            }}
           >
-            <img className="catalog-brand-symbol" src={symbolDark} alt="" />
+            <img
+              className="catalog-brand-symbol catalog-brand-crown"
+              src={crownYellow}
+              alt=""
+            />
             <span>
-              <strong>MOONWITNESS</strong>
-              <small>UI CATALOG</small>
+              <strong>A-L-L-A-H.COM</strong>
+              <small>MOONWITNESS UI · DOCS</small>
             </span>
           </a>
           <div
@@ -2618,9 +2804,52 @@ function CatalogContent() {
 
         <main id="catalog-main" className="catalog-main">
           <header className="catalog-topbar" id="top">
-            <div>
+            <div className="catalog-topbar-left">
+              <button
+                type="button"
+                className="catalog-return-portal-btn"
+                data-testid="docs-back-to-portal"
+                onClick={() => transitionToView("portal")}
+              >
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="catalog-return-portal-icon"
+                  aria-hidden="true"
+                >
+                  <path d="M13 8H3M7.5 3.5L3 8l4.5 4.5" />
+                </svg>
+                <span>Empire Portal</span>
+              </button>
+              <nav className="catalog-topbar-quick-links" aria-label="Empire destinations">
+                <button
+                  type="button"
+                  className="catalog-quick-link-btn"
+                  onClick={() => navigateToRoute({ view: "world", worldId: "moonwitness" })}
+                >
+                  9 Worlds
+                </button>
+                <button
+                  type="button"
+                  className="catalog-quick-link-btn"
+                  onClick={() => navigateToRoute({ view: "community", tab: "feed" })}
+                >
+                  Community
+                </button>
+                <button
+                  type="button"
+                  className="catalog-quick-link-btn"
+                  onClick={() => navigateToRoute({ view: "admin", tab: "overview" })}
+                >
+                  Admin
+                </button>
+              </nav>
               <span className="catalog-breadcrumb">
-                Design system / UI package
+                Design system / DOCS
               </span>
               <span className="catalog-version">v1.0.0-rc.1</span>
             </div>
@@ -2797,14 +3026,23 @@ function CatalogContent() {
           </div>
         </main>
       </div>
+      )}
+      <EmpireMobileBottomNav
+        activeView={route.view}
+        onNavigate={navigateToRoute}
+      />
     </TooltipProvider>
   );
 }
 
 export function Catalog() {
   return (
-    <SoundProvider>
-      <CatalogContent />
-    </SoundProvider>
+    <PixelFxProvider>
+      <SoundProvider>
+        <EmpireStoreProvider>
+          <CatalogContent />
+        </EmpireStoreProvider>
+      </SoundProvider>
+    </PixelFxProvider>
   );
 }

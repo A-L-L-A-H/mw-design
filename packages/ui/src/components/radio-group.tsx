@@ -1,46 +1,47 @@
-"use client";
+import { RadioGroup as RadixRadioGroup } from "radix-ui";
+import type { ComponentProps } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-import * as React from "react";
-import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
-import { cn } from "../lib/cn.js";
-
-export type RadioGroupProps = React.ComponentPropsWithoutRef<
-  typeof RadioGroupPrimitive.Root
->;
-
-export const RadioGroup = React.forwardRef<
-  React.ComponentRef<typeof RadioGroupPrimitive.Root>,
-  RadioGroupProps
->(function RadioGroup({ className, ...props }, ref) {
+export function RadioGroup({
+  className,
+  fx = "auto",
+  ...props
+}: ComponentProps<typeof RadixRadioGroup.Root> & { fx?: PixelFxProp }) {
+  const pfx = useComponentPixelFx({ kind: "radio-group", fx });
   return (
-    <RadioGroupPrimitive.Root
-      ref={ref}
-      data-slot="radio-group"
+    <RadixRadioGroup.Root
       className={cn("mw-ui-radio-group", className)}
+      {...pfx.dataAttributes}
       {...props}
     />
   );
-});
+}
 
-export type RadioGroupItemProps = React.ComponentPropsWithoutRef<
-  typeof RadioGroupPrimitive.Item
->;
-
-export const RadioGroupItem = React.forwardRef<
-  React.ComponentRef<typeof RadioGroupPrimitive.Item>,
-  RadioGroupItemProps
->(function RadioGroupItem({ className, ...props }, ref) {
+export function RadioGroupItem({
+  className,
+  fx = "auto",
+  onClick,
+  ...props
+}: ComponentProps<typeof RadixRadioGroup.Item> & { fx?: PixelFxProp }) {
+  const pfx = useComponentPixelFx({
+    kind: "radio-group",
+    fx,
+    placement: "burst",
+  });
   return (
-    <RadioGroupPrimitive.Item
-      ref={ref}
-      data-slot="radio-group-item"
+    <RadixRadioGroup.Item
       className={cn("mw-ui-radio-item", className)}
+      {...pfx.dataAttributes}
+      onClick={(e) => {
+        pfx.triggerBurst(e);
+        onClick?.(e);
+      }}
       {...props}
     >
-      <RadioGroupPrimitive.Indicator
-        data-slot="radio-group-indicator"
-        className="mw-ui-radio-indicator"
-      />
-    </RadioGroupPrimitive.Item>
+      <RadixRadioGroup.Indicator className="mw-ui-radio-indicator" />
+      {pfx.layer}
+    </RadixRadioGroup.Item>
   );
-});
+}

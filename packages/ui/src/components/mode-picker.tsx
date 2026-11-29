@@ -1,71 +1,36 @@
-"use client";
-
-import { type ComponentProps } from "react";
-import { Badge } from "./badge.js";
 import { Button } from "./button.js";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "./dialog.js";
-import {
-  CheckCircleIcon,
-  CloseIcon,
-  CodeIcon,
-  ColumnsIcon,
-  SparkleIcon,
-} from "../icons/index.js";
+import { Badge } from "./badge.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
 
-export type DesktopExperienceMode = "workspace" | "developer";
+export type DesktopExperienceMode = "workspace" | "focus" | "compact";
 
-export type ModePickerProps = Omit<
-  ComponentProps<"div">,
-  "children" | "onSelect"
-> & {
-  currentMode?: DesktopExperienceMode;
+export type ModePickerProps = {
+  currentMode: DesktopExperienceMode;
   onSelect: (mode: DesktopExperienceMode) => void;
-  onDismiss?: () => void;
-  title?: string;
-  description?: string;
+  onDismiss: () => void;
+  fx?: PixelFxProp;
 };
 
-interface ModeOption {
+const MODE_OPTIONS: ReadonlyArray<{
   id: DesktopExperienceMode;
-  label: string;
-  subtitle: string;
-  badge: string;
-  badgeVariant: "primary" | "cyan";
-  highlights: readonly string[];
-}
-
-const MODE_OPTIONS: readonly ModeOption[] = [
+  title: string;
+  description: string;
+}> = [
   {
     id: "workspace",
-    label: "Workspace",
-    subtitle: "User Biasa · Focus & Productivity",
-    badge: "Recommended for daily work",
-    badgeVariant: "primary",
-    highlights: [
-      "Tasks & Kanban board",
-      "Knowledge & Notes",
-      "Stories & Workbench",
-      "Offline-first, zero technical clutter",
-    ],
+    title: "Workspace",
+    description: "Full multi-pane desktop shell with side inspector.",
   },
   {
-    id: "developer",
-    label: "DX / Developer",
-    subtitle: "Codex / Agent Harness",
-    badge: "Full Engineering Suite",
-    badgeVariant: "cyan",
-    highlights: [
-      "Full AI Mission Control",
-      "Git Worktrees & Bounded PTY",
-      "MCP Server & VPS Mesh Fleet",
-      "Model Explorer & Dev Mode",
-    ],
+    id: "focus",
+    title: "Focus",
+    description: "Distraction-reduced editorial canvas with minimal chrome.",
+  },
+  {
+    id: "compact",
+    title: "Compact",
+    description: "High-density operational view for narrow screens.",
   },
 ];
 
@@ -73,129 +38,111 @@ export function ModePicker({
   currentMode,
   onSelect,
   onDismiss,
-  title = "Choose Your Desktop Experience",
-  description = "Pick the workspace layout that fits your workflow. You can switch anytime in the sidebar or Settings.",
-  className,
-  ...props
+  fx = "auto",
 }: ModePickerProps) {
+  const pfx = useComponentPixelFx({
+    kind: "mode-picker",
+    fx,
+    placement: "burst",
+  });
+
   return (
-    <Dialog
-      open
-      onOpenChange={(nextOpen) => {
-        if (!nextOpen) onDismiss?.();
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Choose desktop experience mode"
+      {...pfx.dataAttributes}
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: "var(--mw-z-modal, 60)" as unknown as number,
+        background: "var(--mw-backdrop)",
+        display: "grid",
+        placeItems: "center",
+        padding: "1rem",
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onDismiss();
       }}
     >
-      <DialogContent
-        data-slot="mode-picker"
-        aria-modal="true"
-        className={["mw-ui-mode-picker", className].filter(Boolean).join(" ")}
-        showCloseButton={false}
-        onEscapeKeyDown={(event) => {
-          if (!onDismiss) event.preventDefault();
+      <div
+        style={{
+          position: "relative",
+          width: "min(34rem, 100%)",
+          padding: "1.25rem",
+          border: "2px solid var(--mw-border-strong)",
+          background: "var(--mw-surface)",
+          boxShadow: "var(--mw-shadow-ink-lg)",
+          display: "grid",
+          gap: "0.85rem",
+          overflow: "hidden",
         }}
-        onPointerDownOutside={(event) => {
-          if (!onDismiss) event.preventDefault();
-        }}
-        {...props}
       >
-        <div className="mw-ui-mode-picker-inner">
-          <div className="mw-ui-mode-picker-header">
-            <div className="mw-ui-mode-picker-heading">
-              <p className="mw-ui-mode-picker-kicker">MoonWitness Desktop</p>
-              <DialogTitle className="mw-ui-mode-picker-title">
-                {title}
-              </DialogTitle>
-              <DialogDescription className="mw-ui-mode-picker-description">
-                {description}
-              </DialogDescription>
-            </div>
-            {onDismiss ? (
-              <DialogClose asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Close mode selector"
-                >
-                  <CloseIcon
-                    className="mw-ui-mode-picker-close-icon"
-                    aria-hidden="true"
-                  />
-                </Button>
-              </DialogClose>
-            ) : null}
-          </div>
-
-          <div className="mw-ui-mode-picker-grid">
-            {MODE_OPTIONS.map((option) => {
-              const isSelected = currentMode === option.id;
-              const Icon = option.id === "workspace" ? ColumnsIcon : CodeIcon;
-              return (
-                <div
-                  key={option.id}
-                  data-mode-option={option.id}
-                  data-selected={isSelected ? "true" : "false"}
-                  className="mw-ui-mode-picker-card"
-                >
-                  <div className="mw-ui-mode-picker-card-body">
-                    <div className="mw-ui-mode-picker-card-top">
-                      <span className="mw-ui-mode-picker-icon-box">
-                        <Icon
-                          className="mw-ui-mode-picker-icon"
-                          aria-hidden="true"
-                        />
-                      </span>
-                      <Badge variant={option.badgeVariant}>
-                        {option.badge}
-                      </Badge>
-                    </div>
-
-                    <div>
-                      <h3 className="mw-ui-mode-picker-card-title">
-                        {option.label}
-                      </h3>
-                      <p className="mw-ui-mode-picker-card-subtitle">
-                        {option.subtitle}
-                      </p>
-                    </div>
-
-                    <ul className="mw-ui-mode-picker-highlights">
-                      {option.highlights.map((item) => (
-                        <li key={item} className="mw-ui-mode-picker-highlight">
-                          {option.id === "workspace" ? (
-                            <CheckCircleIcon
-                              className="mw-ui-mode-picker-highlight-icon"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <SparkleIcon
-                              className="mw-ui-mode-picker-highlight-icon"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <Button
-                    type="button"
-                    variant={isSelected ? "default" : "outline"}
-                    className="mw-ui-mode-picker-action"
-                    aria-pressed={isSelected}
-                    onClick={() => onSelect(option.id)}
-                  >
-                    {isSelected
-                      ? `Active: ${option.label}`
-                      : `Use ${option.label}`}
-                  </Button>
-                </div>
-              );
-            })}
-          </div>
+        {pfx.layer}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <h3 style={{ margin: 0, fontSize: "1.1rem" }}>
+            Select desktop mode
+          </h3>
+          <Button size="xs" variant="ghost" onClick={onDismiss}>
+            Close
+          </Button>
         </div>
-      </DialogContent>
-    </Dialog>
+        <div style={{ display: "grid", gap: "0.55rem" }}>
+          {MODE_OPTIONS.map((option) => {
+            const active = option.id === currentMode;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                className="mw-ui-mode-btn"
+                aria-pressed={active}
+                onClick={(e) => {
+                  pfx.triggerBurst(e);
+                  onSelect(option.id);
+                }}
+                style={{
+                  textAlign: "left",
+                  padding: "0.8rem",
+                  border: active
+                    ? "2px solid var(--mw-primary)"
+                    : "1.5px solid var(--mw-border)",
+                  background: active
+                    ? "var(--mw-surface-muted)"
+                    : "var(--mw-surface)",
+                  color: "var(--mw-foreground)",
+                  cursor: "pointer",
+                  display: "grid",
+                  gap: "0.25rem",
+                }}
+              >
+                <span
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <strong>{option.title}</strong>
+                  {active ? (
+                    <Badge variant="primary" size="sm">
+                      Active
+                    </Badge>
+                  ) : null}
+                </span>
+                <small style={{ color: "var(--mw-muted-foreground)" }}>
+                  {option.description}
+                </small>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@moonwitness/ui/components/button";
+import { copyToClipboard } from "@moonwitness/ui/utils";
 import {
   buildTokenExportFilename,
   collectActiveDesignTokens,
@@ -17,34 +18,6 @@ const ALL_CATEGORIES: ReadonlyArray<{ id: TokenCategory; label: string }> = [
   { id: "spacing", label: "Spacing & layout" },
   { id: "typography", label: "Typography" },
 ];
-
-async function copyText(text: string): Promise<boolean> {
-  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // Fallback below
-    }
-  }
-  if (typeof document === "undefined") return false;
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.setAttribute("readonly", "");
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  document.body.appendChild(textarea);
-  textarea.select();
-  let ok = false;
-  try {
-    ok = document.execCommand("copy");
-  } catch {
-    ok = false;
-  } finally {
-    document.body.removeChild(textarea);
-  }
-  return ok;
-}
 
 export function TokenExportPanel({
   themeMode,
@@ -149,7 +122,7 @@ export function TokenExportPanel({
   }
 
   async function handleCopy() {
-    const ok = await copyText(exportedOutput);
+    const ok = await copyToClipboard(exportedOutput);
     if (!ok) return;
     setCopied(true);
     if (copyTimerRef.current !== null) {

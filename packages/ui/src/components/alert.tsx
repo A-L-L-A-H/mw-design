@@ -1,104 +1,129 @@
-"use client";
-
+import { useState, type HTMLAttributes } from "react";
+import { JaggedBorderSvg, PixelFxComponentLayer } from "../pixelfx.js";
 import {
-  forwardRef,
-  type ComponentPropsWithoutRef,
-  type ReactNode,
-} from "react";
-import { cn } from "../lib/cn.js";
+  resolveComponentPixelFx,
+  type EmpirePaletteId,
+  type PixelFxEffectId,
+} from "../pixelfx-registry.js";
 
 export type AlertVariant =
-  "default" | "info" | "success" | "warning" | "destructive";
+  | "default"
+  | "info"
+  | "success"
+  | "warning"
+  | "destructive";
 
-export type AlertProps = Omit<ComponentPropsWithoutRef<"div">, "title"> & {
+export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
   variant?: AlertVariant;
-  title?: ReactNode;
-  description?: ReactNode;
-  icon?: ReactNode;
-  action?: ReactNode;
+  jagged?: boolean;
+  fx?: PixelFxEffectId | "auto" | false;
+  fxPalette?: EmpirePaletteId;
+  fxTrigger?: "hover" | "always";
   onDismiss?: () => void;
-  dismissLabel?: string;
+}
+
+const ALERT_VARIANT_BORDER_COLOR: Record<AlertVariant, string> = {
+  default: "var(--mw-yellow)",
+  info: "var(--mw-cyan)",
+  success: "var(--mw-success)",
+  warning: "var(--mw-warning)",
+  destructive: "var(--mw-destructive)",
 };
 
-export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert(
-  {
-    className,
-    variant = "default",
-    title,
-    description,
-    icon,
-    action,
-    onDismiss,
-    dismissLabel = "Dismiss alert",
-    children,
-    role,
-    ...props
-  },
-  ref,
-) {
-  const computedRole =
-    role ??
-    (variant === "destructive" || variant === "warning" ? "alert" : "status");
+export function Alert({
+  variant = "default",
+  jagged = true,
+  fx = "auto",
+  fxPalette,
+  fxTrigger = "always",
+  onDismiss,
+  className,
+  children,
+  onMouseEnter,
+  onMouseLeave,
+  ...props
+}: AlertProps) {
+  const [hovered, setHovered] = useState(false);
+  const autoFx = resolveComponentPixelFx("alert", variant);
+  const resolvedEffectId =
+    fx === false ? null : fx === "auto" ? autoFx.effectId : fx;
+  const fxActive = Boolean(
+    resolvedEffectId && (fxTrigger === "always" || hovered),
+  );
+
   return (
     <div
-      ref={ref}
-      role={computedRole}
-      data-slot="alert"
+      role={variant === "destructive" ? "alert" : "status"}
+      className={className ? `mw-ui-alert ${className}` : "mw-ui-alert"}
       data-variant={variant}
-      className={cn("mw-ui-alert", className)}
+      data-jagged={jagged ? "true" : undefined}
+      data-pixelfx={resolvedEffectId ?? undefined}
+      data-pixelfx-ready={resolvedEffectId ? "true" : undefined}
+      onMouseEnter={(event) => {
+        if (resolvedEffectId && fxTrigger === "hover") setHovered(true);
+        onMouseEnter?.(event);
+      }}
+      onMouseLeave={(event) => {
+        if (resolvedEffectId && fxTrigger === "hover") setHovered(false);
+        onMouseLeave?.(event);
+      }}
       {...props}
     >
-      {icon ? (
-        <span className="mw-ui-alert-icon" aria-hidden="true">
-          {icon}
-        </span>
+      {jagged ? (
+        <JaggedBorderSvg color={ALERT_VARIANT_BORDER_COLOR[variant]} />
       ) : null}
-      <div className="mw-ui-alert-body">
-        {title ? <div className="mw-ui-alert-title">{title}</div> : null}
-        {description ? (
-          <div className="mw-ui-alert-description">{description}</div>
-        ) : null}
-        {children}
-      </div>
-      {action ? <div className="mw-ui-alert-action">{action}</div> : null}
+      {resolvedEffectId ? (
+        <PixelFxComponentLayer
+          effectId={resolvedEffectId}
+          paletteId={fxPalette ?? autoFx.paletteId}
+          layer={autoFx.layer}
+          loop
+          active={fxActive}
+          speed={autoFx.speed}
+          seed={autoFx.seed}
+          lightK={autoFx.lightK}
+          placement="background"
+        />
+      ) : null}
+      {children}
       {onDismiss ? (
         <button
           type="button"
           className="mw-ui-alert-dismiss"
-          aria-label={dismissLabel}
           onClick={onDismiss}
+          aria-label="Dismiss alert"
         >
           ×
         </button>
       ) : null}
     </div>
   );
-});
+}
 
-export const AlertTitle = forwardRef<
-  HTMLDivElement,
-  ComponentPropsWithoutRef<"div">
->(function AlertTitle({ className, ...props }, ref) {
+export function AlertTitle({
+  className,
+  ...props
+}: HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <div
-      ref={ref}
-      data-slot="alert-title"
-      className={cn("mw-ui-alert-title", className)}
+    <h4
+      className={className ? `mw-ui-alert-title ${className}` : "mw-ui-alert-title"}
       {...props}
     />
   );
-});
+}
 
-export const AlertDescription = forwardRef<
-  HTMLDivElement,
-  ComponentPropsWithoutRef<"div">
->(function AlertDescription({ className, ...props }, ref) {
+export function AlertDescription({
+  className,
+  ...props
+}: HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <div
-      ref={ref}
-      data-slot="alert-description"
-      className={cn("mw-ui-alert-description", className)}
+    <p
+      className={
+        className
+          ? `mw-ui-alert-description ${className}`
+          : "mw-ui-alert-description"
+      }
       {...props}
     />
   );
-});
+}

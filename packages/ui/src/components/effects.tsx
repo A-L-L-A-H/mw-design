@@ -1,302 +1,7 @@
-"use client";
-
-import {
-  useId,
-  useMemo,
-  type CSSProperties,
-  type HTMLAttributes,
-  type ReactNode,
-} from "react";
-import { cn } from "../lib/cn.js";
-import { useAnimationVisibility } from "../lib/use-animation-visibility.js";
-import { useReducedMotion } from "../lib/use-reduced-motion.js";
-import { SpeechBubble as CanonicalSpeechBubble } from "./speech-bubble.js";
-
-export function EditorialTexture({
-  className,
-  variant = "halftone",
-  ...props
-}: HTMLAttributes<HTMLDivElement> & {
-  variant?: "halftone" | "grunge" | "scratch";
-}) {
-  return (
-    <div
-      aria-hidden="true"
-      className={cn("mw-ui-editorial-texture", className)}
-      data-variant={variant}
-      {...props}
-    />
-  );
-}
-
-export function AccentMarker({
-  children,
-  className,
-  ...props
-}: HTMLAttributes<HTMLSpanElement>) {
-  return (
-    <span className={cn("mw-ui-accent-marker", className)} {...props}>
-      {children}
-    </span>
-  );
-}
-
-export function SignalOrbit({
-  children,
-  className,
-  ...props
-}: HTMLAttributes<HTMLDivElement> & { children?: ReactNode }) {
-  return (
-    <div className={cn("mw-ui-signal-orbit", className)} {...props}>
-      <span aria-hidden="true" />
-      {children}
-    </div>
-  );
-}
-
-export function LoadingProgress({
-  label = "Loading",
-  className,
-}: {
-  label?: string;
-  className?: string;
-}) {
-  const motion = useAnimationVisibility<HTMLDivElement>();
-  const reduced = useReducedMotion();
-  return (
-    <div
-      ref={motion.ref}
-      className={cn(
-        "mw-ui-loading-progress",
-        motion.visibilityClass,
-        className,
-      )}
-      data-reduced-motion={reduced ? "true" : undefined}
-      role="status"
-      aria-label={label}
-    >
-      <span aria-hidden="true" />
-      <span className="mw-ui-sr-only">{label}</span>
-    </div>
-  );
-}
-
-/** Compact inline indicator for buttons while their associated action is pending. */
-export function LoadingSpinner({ className }: { className?: string }) {
-  const motion = useAnimationVisibility<HTMLSpanElement>();
-  const reduced = useReducedMotion();
-  return (
-    <span
-      ref={motion.ref}
-      aria-hidden="true"
-      data-reduced-motion={reduced ? "true" : undefined}
-      className={cn("mw-ui-loading-spinner", motion.visibilityClass, className)}
-    />
-  );
-}
-
-/** Deterministic PRNG so the ink pattern is identical on every render (no layout jitter). */
-function mulberry32(seed: number) {
-  return () => {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/**
- * Manga focus lines radiating from an origin. Rendered as tapered wedges (not strokes) so
- * they look hand-inked. Pulses subtly; disabled automatically by prefers-reduced-motion.
- */
-export function SpeedLines({
-  className,
-  count = 72,
-  origin = [0.22, 0.5],
-  inner = 0.32,
-  seed = 7,
-  animate = true,
-}: {
-  className?: string;
-  count?: number;
-  /** Focus point as fractions of width/height. */
-  origin?: [number, number];
-  /** Empty radius around the focus point, as a fraction of the diagonal. */
-  inner?: number;
-  seed?: number;
-  animate?: boolean;
-}) {
-  const motion = useAnimationVisibility<SVGSVGElement>();
-  const reduced = useReducedMotion();
-  const originX = origin[0];
-  const originY = origin[1];
-  const paths = useMemo(() => {
-    const rand = mulberry32(seed);
-    const [ox, oy] = [originX * 1000, originY * 1000];
-    const distanceToCanvasEdge = (angle: number) => {
-      const dx = Math.cos(angle);
-      const dy = Math.sin(angle);
-      const xDistance =
-        dx > 0 ? (1000 - ox) / dx : dx < 0 ? -ox / dx : Infinity;
-      const yDistance =
-        dy > 0 ? (1000 - oy) / dy : dy < 0 ? -oy / dy : Infinity;
-      return Math.min(xDistance, yDistance);
-    };
-    return Array.from({ length: count }, (_, i) => {
-      const angle = (i / count) * Math.PI * 2 + rand() * 0.06;
-      const start = 1000 * (inner + rand() * 0.18);
-      const width = 0.004 + rand() * 0.012;
-      const p = (r: number, a: number) =>
-        `${(ox + Math.cos(a) * r).toFixed(1)},${(oy + Math.sin(a) * r).toFixed(1)}`;
-      const innerRadius = Math.min(start, distanceToCanvasEdge(angle));
-      return `M${p(innerRadius, angle)} L${p(distanceToCanvasEdge(angle - width), angle - width)} L${p(distanceToCanvasEdge(angle + width), angle + width)} Z`;
-    });
-  }, [count, originX, originY, inner, seed]);
-
-  const shouldPulse = animate && !reduced;
-
-  return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      ref={motion.ref}
-      viewBox="0 0 1000 1000"
-      preserveAspectRatio="none"
-      data-reduced-motion={reduced ? "true" : undefined}
-      className={cn("mw-ui-speed-lines", motion.visibilityClass, className)}
-    >
-      <g
-        fill="currentColor"
-        className={animate ? "mw-ui-speed-lines-pulse" : undefined}
-        data-pulse-active={shouldPulse && motion.isVisible ? "true" : "false"}
-      >
-        {paths.map((d, i) => (
-          <path key={i} d={d} />
-        ))}
-      </g>
-    </svg>
-  );
-}
-
-/** Hand-drawn scribble underline, drawn in on mount. */
-export function InkUnderline({
-  className,
-  color = "var(--mw-magenta)",
-}: {
-  className?: string;
-  color?: string;
-}) {
-  const motion = useAnimationVisibility<SVGSVGElement>();
-  const reduced = useReducedMotion();
-  return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      ref={motion.ref}
-      viewBox="0 0 200 16"
-      preserveAspectRatio="none"
-      data-reduced-motion={reduced ? "true" : undefined}
-      className={cn("mw-ui-ink-underline", motion.visibilityClass, className)}
-    >
-      <path
-        className="mw-ui-ink-underline-path"
-        pathLength={1}
-        d="M2 10 C 40 4, 80 14, 120 7 S 180 5, 198 9 M10 13 C 60 9, 120 15, 190 11"
-        fill="none"
-        stroke={color}
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-/** Tiny ink doodles used as accents (never as information). */
-export function Doodle({
-  kind,
-  className,
-  style,
-}: {
-  kind: "star" | "bolt" | "crown" | "arrow" | "sparkle" | "smiley";
-  className?: string;
-  style?: CSSProperties;
-}) {
-  const motion = useAnimationVisibility<SVGSVGElement>();
-  const reduced = useReducedMotion();
-  const common = {
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 2.2,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-  };
-  const shapes: Record<typeof kind, ReactNode> = {
-    star: (
-      <path
-        {...common}
-        d="M12 2.5l2.6 6.1 6.6.5-5 4.3 1.6 6.5L12 16.4l-5.8 3.5 1.6-6.5-5-4.3 6.6-.5z"
-      />
-    ),
-    bolt: (
-      <path
-        {...common}
-        fill="var(--mw-yellow)"
-        d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z"
-      />
-    ),
-    crown: (
-      <g {...common}>
-        <path d="M4 17.5 3.5 8.5l5.2 4.5L13.5 5l5.1 7.6 5.4-4.2-1 9.1Z" />
-        <path d="M5 20.5c5.5-.8 12.5-.6 18 0" />
-        <circle cx="3.5" cy="6.5" r="1.1" fill="currentColor" stroke="none" />
-        <circle cx="13.5" cy="3.3" r="1.2" fill="currentColor" stroke="none" />
-        <circle cx="24" cy="6.3" r="1.1" fill="currentColor" stroke="none" />
-      </g>
-    ),
-    arrow: <path {...common} d="M3 18c4-1 8-5 10-11m0 0-4 2m4-2 1.5 4.5" />,
-    sparkle: (
-      <path
-        {...common}
-        d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"
-      />
-    ),
-    smiley: (
-      <g>
-        <circle
-          cx="12"
-          cy="12"
-          r="9.2"
-          fill="var(--mw-yellow)"
-          stroke="currentColor"
-          strokeWidth="2"
-        />
-        <circle cx="9" cy="10" r="1.2" fill="var(--mw-ink-black)" />
-        <circle cx="15" cy="10" r="1.2" fill="var(--mw-ink-black)" />
-        <path
-          d="M8.5 14.2c1.2 2 5.8 2 7 0"
-          fill="none"
-          stroke="var(--mw-ink-black)"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </g>
-    ),
-  };
-  return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      ref={motion.ref}
-      viewBox={kind === "crown" ? "0 0 28 24" : "0 0 24 24"}
-      data-reduced-motion={reduced ? "true" : undefined}
-      className={cn("mw-ui-doodle", motion.visibilityClass, className)}
-      style={style}
-    >
-      {shapes[kind]}
-    </svg>
-  );
-}
+import type { HTMLAttributes, ReactNode } from "react";
+import { PixelFxCanvas, useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
 export type DecorativeMotifKind =
   | "underline"
@@ -306,669 +11,588 @@ export type DecorativeMotifKind =
   | "moon-phases"
   | "eye-target";
 
-const motifSpecs: Record<
-  DecorativeMotifKind,
-  { viewBox: string; content: ReactNode }
-> = {
-  underline: {
-    viewBox: "0 0 200 16",
-    content: (
-      <path
-        d="M2 10C40 4 80 14 120 7s60-2 78 2M10 13c50-4 110 2 180-2"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-    ),
-  },
-  "cross-out": {
-    viewBox: "0 0 120 24",
-    content: (
-      <path
-        d="M4 15c34-6 78-7 112-3M8 9c38 4 72 6 106 3"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.8"
-        strokeLinecap="round"
-      />
-    ),
-  },
-  orbit: {
-    viewBox: "0 0 120 120",
-    content: (
-      <>
-        <circle
-          cx="60"
-          cy="60"
-          r="48"
-          fill="none"
-          stroke="currentColor"
-          strokeOpacity="0.35"
-          strokeWidth="1.6"
-          strokeDasharray="6 4"
-        />
-        <ellipse
-          cx="60"
-          cy="60"
-          rx="52"
-          ry="20"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          transform="rotate(-24 60 60)"
-        />
-        <circle
-          cx="101"
-          cy="40"
-          r="4.5"
-          fill="var(--mw-signal-blue)"
-          stroke="var(--mw-ink-black)"
-          strokeWidth="1.5"
-        />
-      </>
-    ),
-  },
-  "globe-grid": {
-    viewBox: "0 0 96 96",
-    content: (
-      <>
-        <circle
-          cx="48"
-          cy="48"
-          r="40"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        />
-        <ellipse
-          cx="48"
-          cy="48"
-          rx="19"
-          ry="40"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-        />
-        <path
-          d="M10 34h76M10 62h76M48 8v80"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-        />
-      </>
-    ),
-  },
-  "moon-phases": {
-    viewBox: "0 0 160 32",
-    content: (
-      <>
-        <circle cx="20" cy="16" r="10" fill="currentColor" />
-        <path
-          d="M52 6a10 10 0 1 0 0 20 7.5 10 0 0 1 0-20Z"
-          fill="currentColor"
-        />
-        <path d="M84 6a10 10 0 1 0 0 20V6Z" fill="currentColor" />
-        <circle
-          cx="84"
-          cy="16"
-          r="10"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-        />
-        <circle
-          cx="116"
-          cy="16"
-          r="10"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-        />
-        <path
-          d="M116 6a10 10 0 0 1 0 20 6 10 0 0 0 0-20Z"
-          fill="currentColor"
-        />
-        <circle
-          cx="146"
-          cy="16"
-          r="10"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-        />
-      </>
-    ),
-  },
-  "eye-target": {
-    viewBox: "0 0 64 40",
-    content: (
-      <>
-        <path
-          d="M4 20c8-11 18-15 28-15s20 4 28 15c-8 11-18 15-28 15S12 31 4 20Z"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.4"
-          strokeLinejoin="round"
-        />
-        <circle
-          cx="32"
-          cy="20"
-          r="8"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        />
-        <circle cx="32" cy="20" r="3" fill="currentColor" />
-        <path
-          d="M32 3v5M32 32v5M1 20h6M57 20h6"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
-      </>
-    ),
-  },
-};
+export type DoodleKind = "star" | "bolt" | "smiley" | "arrow" | "crown";
 
-/** Non-interactive canonical decorative motif; never steals focus or pointer events. */
+export function Doodle({
+  kind,
+  className = "",
+}: {
+  kind: DoodleKind;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      width="24"
+      height="24"
+      aria-hidden="true"
+      className={`mw-ui-doodle ${className}`.trim()}
+      style={{ pointerEvents: "none", display: "inline-block", flexShrink: 0 }}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {kind === "star" ? (
+        <polygon points="16,3 20,12 29,13 22,19 24,29 16,24 8,29 10,19 3,13 12,12" />
+      ) : kind === "bolt" ? (
+        <polygon points="18,2 7,17 15,17 13,30 25,14 17,14" />
+      ) : kind === "smiley" ? (
+        <>
+          <circle cx="16" cy="16" r="12" />
+          <circle cx="12" cy="13" r="1.4" fill="currentColor" />
+          <circle cx="20" cy="13" r="1.4" fill="currentColor" />
+          <path d="M11 19c1.5 2.5 8.5 2.5 10 0" />
+        </>
+      ) : kind === "arrow" ? (
+        <>
+          <path d="M5 16h21" />
+          <path d="M19 9l7 7-7 7" />
+        </>
+      ) : (
+        <path d="M4 23l3-13 6 6 3-9 3 9 6-6 3 13H4z" />
+      )}
+    </svg>
+  );
+}
+
 export function DecorativeMotif({
   kind,
-  className,
-  style,
+  className = "",
 }: {
   kind: DecorativeMotifKind;
   className?: string;
-  style?: CSSProperties;
 }) {
-  const spec = motifSpecs[kind];
   return (
     <svg
+      viewBox="0 0 80 32"
+      width="72"
+      height="28"
       aria-hidden="true"
-      focusable="false"
-      viewBox={spec.viewBox}
-      className={cn("mw-ui-decorative-motif", className)}
-      style={style}
+      className={`mw-ui-motif ${className}`.trim()}
+      style={{ pointerEvents: "none", display: "inline-block", flexShrink: 0 }}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      {spec.content}
+      {kind === "underline" ? (
+        <path d="M4 22c20-8 48-6 72-2M12 27c18-4 40-3 56-1" />
+      ) : kind === "cross-out" ? (
+        <>
+          <path d="M8 24L72 8" />
+          <path d="M12 10L68 24" />
+        </>
+      ) : kind === "orbit" ? (
+        <>
+          <ellipse cx="40" cy="16" rx="32" ry="10" transform="rotate(-10 40 16)" />
+          <circle cx="40" cy="16" r="4" fill="currentColor" />
+        </>
+      ) : kind === "globe-grid" ? (
+        <>
+          <circle cx="40" cy="16" r="13" />
+          <ellipse cx="40" cy="16" rx="6" ry="13" />
+          <line x1="27" y1="16" x2="53" y2="16" />
+        </>
+      ) : kind === "moon-phases" ? (
+        <>
+          <circle cx="16" cy="16" r="6" />
+          <circle cx="40" cy="16" r="6" fill="currentColor" />
+          <path d="M62 10a6 6 0 1 0 0 12 4.5 4.5 0 1 1 0-12z" fill="currentColor" />
+        </>
+      ) : (
+        <>
+          <path d="M16 16c8-9 40-9 48 0-8 9-40 9-48 0z" />
+          <circle cx="40" cy="16" r="5" />
+          <circle cx="40" cy="16" r="2" fill="currentColor" />
+        </>
+      )}
     </svg>
   );
 }
 
-const inkFrameScale: Record<
-  "ink" | "grunge" | "brutal",
-  { scale: number; stroke: number }
-> = {
-  ink: { scale: 3.2, stroke: 3 },
-  grunge: { scale: 5.5, stroke: 3.5 },
-  brutal: { scale: 8.2, stroke: 4 },
-};
-
-/**
- * Wraps content in a rough, hand-inked border using an SVG displacement filter, so panel
- * edges wobble like brush ink instead of being perfectly straight.
- * @deprecated Overlaps `MangaFrame` in `comic-panel.tsx`. Kept (markup differs: SVG displacement filter)
- * so existing imports keep working; prefer `MangaFrame` for new code.
- */
-export function InkFrame({
-  children,
-  className,
-  roughness = "ink",
-}: {
-  children: ReactNode;
-  className?: string;
-  roughness?: "ink" | "grunge" | "brutal";
-}) {
-  const id = useId().replaceAll(":", "");
-  const config = inkFrameScale[roughness];
-  return (
-    <div
-      className={cn("mw-ui-ink-frame", className)}
-      data-roughness={roughness}
-    >
-      <svg
-        aria-hidden="true"
-        focusable="false"
-        className="mw-ui-ink-frame-outline"
-      >
-        <filter id={`rough-${id}`}>
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency={roughness === "brutal" ? "0.055" : "0.035"}
-            numOctaves={roughness === "ink" ? 2 : 3}
-            seed="3"
-          />
-          <feDisplacementMap in="SourceGraphic" scale={config.scale} />
-        </filter>
-        <rect
-          width="100%"
-          height="100%"
-          fill="none"
-          stroke="var(--mw-ink)"
-          strokeWidth={config.stroke}
-          filter={`url(#rough-${id})`}
-        />
-        {roughness !== "ink" ? (
-          <rect
-            x="2"
-            y="2"
-            width="calc(100% - 4px)"
-            height="calc(100% - 4px)"
-            fill="none"
-            stroke="var(--mw-magenta)"
-            strokeOpacity="0.45"
-            strokeWidth="1.5"
-            strokeDasharray="18 7 6 9"
-            filter={`url(#rough-${id})`}
-          />
-        ) : null}
-      </svg>
-      {children}
-    </div>
-  );
-}
-
-/** Sharp anime manga impact burst, spark, or diagonal katana slash SVG accent. */
 export function AnimeImpactBurst({
   variant = "impact",
-  animate = true,
-  className,
-  style,
+  liveFx = false,
+  fx = "auto",
+  className = "",
 }: {
-  variant?: "impact" | "spark" | "slash";
-  animate?: boolean;
+  variant?: "impact" | "slash";
+  liveFx?: boolean;
+  fx?: PixelFxProp;
   className?: string;
-  style?: CSSProperties;
 }) {
-  const motion = useAnimationVisibility<SVGSVGElement>();
-  const reduced = useReducedMotion();
-  const shapes: Record<typeof variant, ReactNode> = {
-    impact: (
-      <polygon
-        fill="var(--mw-yellow)"
-        stroke="var(--mw-ink)"
-        strokeWidth="3"
-        strokeLinejoin="miter"
-        points="50,2 60,30 89,11 72,38 98,49 71,61 88,88 59,70 49,98 39,70 11,88 29,60 2,50 29,39 12,12 40,30"
-      />
-    ),
-    spark: (
-      <path
-        fill="var(--mw-magenta)"
-        stroke="var(--mw-ink)"
-        strokeWidth="2.8"
-        strokeLinejoin="round"
-        d="M50 4 L58 38 L94 26 L64 50 L94 74 L58 62 L50 96 L42 62 L6 74 L36 50 L6 26 L42 38 Z"
-      />
-    ),
-    slash: (
-      <g>
-        <polygon fill="var(--mw-ink)" points="4,86 92,4 97,11 10,93" />
-        <polygon fill="var(--mw-magenta)" points="10,91 96,9 98,14 14,96" />
-        <polygon fill="var(--mw-yellow)" points="20,94 94,20 96,24 23,97" />
-      </g>
-    ),
-  };
-
+  const pfx = useComponentPixelFx({
+    kind: "effects",
+    variant,
+    fx,
+  });
   return (
-    <svg
+    <span
       aria-hidden="true"
-      focusable="false"
-      ref={motion.ref}
-      viewBox="0 0 100 100"
-      className={cn(
-        "mw-ui-anime-burst",
-        animate && !reduced ? "mw-ui-anime-burst-active" : undefined,
-        motion.visibilityClass,
-        className,
-      )}
-      data-reduced-motion={reduced ? "true" : undefined}
+      className={cn("mw-ui-impact-burst", className)}
       data-variant={variant}
-      style={style}
+      data-live-fx={liveFx ? "true" : "false"}
+      {...pfx.dataAttributes}
+      style={{
+        position: "relative",
+        display: "inline-grid",
+        placeItems: "center",
+        width: liveFx ? "4.5rem" : "2.75rem",
+        height: liveFx ? "4.5rem" : "2.75rem",
+        color: variant === "slash" ? "var(--mw-cyan)" : "var(--mw-magenta)",
+      }}
     >
-      {shapes[variant]}
-    </svg>
-  );
-}
-
-/** Rough distressed grunge artwork surface with fractal grain and optional dry-brush scratches. */
-export function GrungeCanvas({
-  children,
-  intensity = "rough",
-  surface = "paper",
-  scratches = true,
-  className,
-}: {
-  children: ReactNode;
-  intensity?: "subtle" | "rough" | "heavy";
-  surface?: "paper" | "ink";
-  scratches?: boolean;
-  className?: string;
-}) {
-  const id = useId().replaceAll(":", "");
-  const motion = useAnimationVisibility<HTMLDivElement>();
-  const baseFreq =
-    intensity === "heavy" ? "0.85" : intensity === "rough" ? "0.62" : "0.4";
-  const grainOpacity =
-    intensity === "heavy" ? 0.24 : intensity === "rough" ? 0.16 : 0.09;
-
-  return (
-    <div
-      ref={motion.ref}
-      className={cn("mw-ui-grunge-canvas", motion.visibilityClass, className)}
-      data-intensity={intensity}
-      data-scratches={scratches ? "true" : "false"}
-      data-surface={surface}
-    >
-      <svg
-        aria-hidden="true"
-        focusable="false"
-        className="mw-ui-grunge-canvas-grain"
-      >
-        <filter id={`grit-${id}`}>
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency={baseFreq}
-            numOctaves="3"
-            seed="11"
-          />
-          <feColorMatrix type="saturate" values="0" />
-        </filter>
-        <rect
-          width="100%"
-          height="100%"
-          filter={`url(#grit-${id})`}
-          opacity={grainOpacity}
+      {liveFx ? (
+        <PixelFxCanvas
+          effectId={
+            variant === "slash" ? "melee/double-slash" : "explosions/cartoon-pow"
+          }
+          paletteId={variant === "slash" ? "cyber-cyan" : "neon-magenta"}
+          layer="all"
+          loop
+          active
+          speed={1.2}
+          seed={variant === "slash" ? 14 : 5}
+          lightK={1.25}
+          className="mw-ui-impact-burst-canvas"
         />
-      </svg>
-      {scratches ? (
-        <span aria-hidden="true" className="mw-ui-grunge-canvas-scratches" />
-      ) : null}
-      <div className="mw-ui-grunge-canvas-body">{children}</div>
-    </div>
-  );
-}
-
-/** Deterministic anime speed-streak lines for dynamic panels and focal cards. */
-export function AnimeActionLines({
-  direction = "diagonal",
-  density = "light",
-  seed = 19,
-  animate = true,
-  className,
-}: {
-  direction?: "diagonal" | "horizontal" | "radial";
-  density?: "light" | "dense";
-  seed?: number;
-  animate?: boolean;
-  className?: string;
-}) {
-  const motion = useAnimationVisibility<SVGSVGElement>();
-  const reduced = useReducedMotion();
-  const count = density === "dense" ? 42 : 20;
-
-  const streaks = useMemo(() => {
-    const rand = mulberry32(seed);
-    return Array.from({ length: count }, (_, idx) => {
-      if (direction === "radial") {
-        const angle = (idx / count) * Math.PI * 2 + rand() * 0.05;
-        const inner = 260 + rand() * 140;
-        const outer = 680;
-        const w = 0.005 + rand() * 0.01;
-        const pt = (r: number, a: number) =>
-          `${(500 + Math.cos(a) * r).toFixed(1)},${(500 + Math.sin(a) * r).toFixed(1)}`;
-        return `M${pt(inner, angle)} L${pt(outer, angle - w)} L${pt(outer, angle + w)} Z`;
-      }
-      if (direction === "horizontal") {
-        const y = (idx / count) * 960 + rand() * 30;
-        const start = rand() * 340;
-        const len = 380 + rand() * 520;
-        const h = 1.8 + rand() * 5;
-        return `M${start.toFixed(1)},${y.toFixed(1)} L${(start + len).toFixed(1)},${(y - h * 0.4).toFixed(1)} L${(start + len).toFixed(1)},${(y + h).toFixed(1)} Z`;
-      }
-      const offset = -200 + (idx / count) * 1400 + rand() * 28;
-      const w = 2 + rand() * 5.5;
-      return `M${offset.toFixed(1)},1000 L${(offset + 620).toFixed(1)},0 L${(offset + 620 + w).toFixed(1)},0 L${(offset + w * 0.4).toFixed(1)},1000 Z`;
-    });
-  }, [count, direction, seed]);
-
-  return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      ref={motion.ref}
-      viewBox="0 0 1000 1000"
-      preserveAspectRatio="none"
-      className={cn(
-        "mw-ui-anime-action-lines",
-        animate && !reduced ? "mw-ui-anime-action-lines-sweep" : undefined,
-        motion.visibilityClass,
-        className,
+      ) : (
+        <svg viewBox="0 0 48 48" width="40" height="40" fill="currentColor">
+          {variant === "slash" ? (
+            <path d="M6 40L40 6l4 4L10 44zM14 20l14-14 2 2-14 14z" />
+          ) : (
+            <polygon points="24,2 28,16 42,8 32,20 46,24 32,28 42,40 28,32 24,46 20,32 6,40 16,28 2,24 16,20 6,8 20,16" />
+          )}
+        </svg>
       )}
-      data-density={density}
-      data-direction={direction}
-      data-reduced-motion={reduced ? "true" : undefined}
-    >
-      <g fill="currentColor">
-        {streaks.map((d, idx) => (
-          <path key={idx} d={d} />
-        ))}
-      </g>
-    </svg>
+    </span>
   );
 }
 
-/** Distressed grunge ink stamp with jagged contour and snappy anime stamp-in entrance. */
 export function GrungeStamp({
-  children,
   tone = "magenta",
   tilt = "left",
-  className,
+  children,
+  className = "",
 }: {
-  children: ReactNode;
   tone?: "magenta" | "yellow" | "cyan" | "ink";
-  tilt?: "left" | "right" | "flat";
+  tilt?: "left" | "right" | "none";
+  children: ReactNode;
   className?: string;
 }) {
-  const motion = useAnimationVisibility<HTMLSpanElement>();
-  const reduced = useReducedMotion();
+  const toneColors = {
+    magenta: { bg: "var(--mw-magenta)", fg: "var(--mw-on-magenta)" },
+    yellow: { bg: "var(--mw-yellow)", fg: "var(--mw-on-accent)" },
+    cyan: { bg: "var(--mw-cyan)", fg: "var(--mw-on-accent)" },
+    ink: { bg: "var(--mw-night)", fg: "var(--mw-moon)" },
+  }[tone];
+  const rotate = tilt === "left" ? "-2deg" : tilt === "right" ? "2deg" : "0deg";
+
   return (
     <span
-      ref={motion.ref}
-      className={cn(
-        "mw-ui-grunge-stamp",
-        reduced ? "mw-ui-motion-paused" : motion.visibilityClass,
-        className,
-      )}
-      data-reduced-motion={reduced ? "true" : undefined}
-      data-tilt={tilt}
-      data-tone={tone}
+      className={`mw-ui-grunge-stamp ${className}`.trim()}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        padding: "0.2rem 0.55rem",
+        background: toneColors.bg,
+        color: toneColors.fg,
+        border: "1.5px solid var(--mw-border-strong)",
+        fontFamily: "var(--mw-font-display)",
+        fontSize: "0.75rem",
+        letterSpacing: "0.08em",
+        textTransform: "uppercase",
+        transform: `rotate(${rotate})`,
+        boxShadow: "2px 2px 0 0 var(--mw-border-strong)",
+      }}
     >
       {children}
     </span>
   );
 }
 
-/** Scratched dry-brush chalk horizontal divider with optional ripped-tape zine label. */
+export function ZineSticker({
+  tone = "yellow",
+  tilt = "left",
+  children,
+  className = "",
+}: {
+  tone?: "yellow" | "magenta" | "cyan" | "paper";
+  tilt?: "left" | "right" | "none";
+  children: ReactNode;
+  className?: string;
+}) {
+  const colors = {
+    yellow: { bg: "var(--mw-yellow)", fg: "var(--mw-on-accent)" },
+    magenta: { bg: "var(--mw-magenta)", fg: "var(--mw-on-magenta)" },
+    cyan: { bg: "var(--mw-cyan)", fg: "var(--mw-on-accent)" },
+    paper: { bg: "var(--mw-paper)", fg: "var(--mw-foreground)" },
+  }[tone];
+  const rotate = tilt === "left" ? "-2.5deg" : tilt === "right" ? "2.5deg" : "0deg";
+
+  return (
+    <span
+      className={`mw-ui-zine-sticker ${className}`.trim()}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        padding: "0.3rem 0.7rem",
+        background: colors.bg,
+        color: colors.fg,
+        border: "2px solid var(--mw-border-strong)",
+        fontFamily: "var(--mw-font-display)",
+        fontSize: "0.82rem",
+        letterSpacing: "0.06em",
+        transform: `rotate(${rotate})`,
+        boxShadow: "3px 3px 0 0 var(--mw-border-strong)",
+      }}
+    >
+      {children}
+    </span>
+  );
+}
+
 export function GrungeDivider({
   label,
-  tone = "ink",
-  className,
+  tone = "magenta",
+  className = "",
 }: {
   label?: string;
-  tone?: "ink" | "magenta" | "yellow" | "cyan";
+  tone?: "magenta" | "cyan" | "yellow" | "ink";
   className?: string;
 }) {
+  const accent =
+    tone === "cyan"
+      ? "var(--mw-cyan)"
+      : tone === "yellow"
+        ? "var(--mw-yellow)"
+        : tone === "ink"
+          ? "var(--mw-border-strong)"
+          : "var(--mw-magenta)";
   return (
     <div
-      className={cn("mw-ui-grunge-divider", className)}
-      data-tone={tone}
       role="separator"
-      aria-label={label}
+      className={`mw-ui-grunge-divider ${className}`.trim()}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "0.75rem",
+        margin: "0.35rem 0",
+      }}
     >
-      <svg
-        aria-hidden="true"
-        focusable="false"
-        viewBox="0 0 600 18"
-        preserveAspectRatio="none"
-        className="mw-ui-grunge-divider-line"
-      >
-        <path
-          d="M0 9 L48 6 L104 11 L168 5 L234 10 L306 6 L378 12 L452 5 L524 10 L600 7"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3.2"
-          strokeLinecap="square"
-          strokeDasharray="28 5 11 4 46 6"
-        />
-        <path
-          d="M12 13 L126 11 M196 14 L334 12 M392 14 L568 12"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.4"
-          strokeOpacity="0.65"
-          strokeDasharray="16 8 6 7"
-        />
-      </svg>
+      <span style={{ flex: 1, height: "2px", background: accent }} />
       {label ? (
-        <span className="mw-ui-grunge-divider-label">{label}</span>
+        <span
+          style={{
+            fontFamily: "var(--mw-font-display)",
+            fontSize: "0.75rem",
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+            padding: "0.15rem 0.55rem",
+            border: `1.5px solid ${accent}`,
+          }}
+        >
+          {label}
+        </span>
       ) : null}
+      <span style={{ flex: 1, height: "2px", background: accent }} />
     </div>
   );
 }
 
-/** Tilted torn-paper manifesto sticker with top masking tape and stepped anime hover jitter. */
-export function ZineSticker({
+export function GrungeCanvas({
+  intensity = "medium",
+  surface = "paper",
+  scratches = false,
   children,
-  tone = "paper",
-  tilt = "left",
-  tape = true,
-  className,
+  className = "",
 }: {
-  children: ReactNode;
-  tone?: "paper" | "yellow" | "magenta" | "cyan" | "ink";
-  tilt?: "left" | "right" | "flat";
-  tape?: boolean;
+  intensity?: "light" | "medium" | "heavy";
+  surface?: "paper" | "ink" | "default";
+  scratches?: boolean;
+  children?: ReactNode;
   className?: string;
 }) {
+  const bg =
+    surface === "ink"
+      ? "var(--mw-night)"
+      : surface === "paper"
+        ? "var(--mw-paper)"
+        : "var(--mw-surface)";
+  const fg = surface === "ink" ? "var(--mw-moon)" : "var(--mw-foreground)";
+
   return (
     <div
-      className={cn("mw-ui-zine-sticker", className)}
-      data-tape={tape ? "true" : "false"}
-      data-tilt={tilt}
-      data-tone={tone}
+      className={`mw-ui-grunge-canvas ${className}`.trim()}
+      data-intensity={intensity}
+      data-scratches={scratches ? "true" : "false"}
+      style={{
+        padding: "1rem",
+        border: "2px solid var(--mw-border-strong)",
+        background: bg,
+        color: fg,
+        boxShadow: "var(--mw-shadow-ink)",
+        backgroundImage: scratches
+          ? "repeating-linear-gradient(-25deg, var(--mw-halftone-dot) 0 2px, transparent 2px 10px)"
+          : undefined,
+      }}
     >
       {children}
     </div>
   );
 }
 
-/**
- * High-contrast manga/zine panel with distressed chalk frame, halftone grit, and anime action lines.
- * @deprecated Overlaps `ComicPanel`/`MangaFrame` in `comic-panel.tsx`. Kept (class names `mw-ui-manga-panel*`
- * and action-line props differ) so existing imports keep working; prefer `MangaFrame` for new code.
- */
 export function MangaPanel({
-  children,
   surface = "ink",
   accent = "magenta",
-  actionLines = true,
-  speedDirection = "diagonal",
+  actionLines = false,
   badge,
-  className,
+  fx = "auto",
+  children,
+  className = "",
 }: {
-  children: ReactNode;
-  surface?: "ink" | "paper";
-  accent?: "magenta" | "yellow" | "cyan";
+  surface?: "ink" | "paper" | "default";
+  accent?: "magenta" | "cyan" | "yellow";
   actionLines?: boolean;
-  speedDirection?: "diagonal" | "horizontal" | "radial";
   badge?: ReactNode;
+  fx?: PixelFxProp;
+  children?: ReactNode;
   className?: string;
 }) {
-  const motion = useAnimationVisibility<HTMLDivElement>();
-  const reduced = useReducedMotion();
+  const pfx = useComponentPixelFx({
+    kind: "effects",
+    variant: accent,
+    fx,
+    placement: "background",
+  });
+  const bg =
+    surface === "ink"
+      ? "var(--mw-night)"
+      : surface === "paper"
+        ? "var(--mw-paper)"
+        : "var(--mw-surface)";
+  const fg = surface === "ink" ? "var(--mw-moon)" : "var(--mw-foreground)";
+  const accentColor =
+    accent === "cyan"
+      ? "var(--mw-cyan)"
+      : accent === "yellow"
+        ? "var(--mw-yellow)"
+        : "var(--mw-magenta)";
+
+  return (
+    <section
+      className={cn("mw-ui-manga-panel", className)}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        padding: "1.1rem",
+        border: `2.5px solid ${accentColor}`,
+        background: bg,
+        color: fg,
+        boxShadow: `5px 5px 0 0 ${accentColor}`,
+        display: "grid",
+        gap: "0.75rem",
+      }}
+    >
+      {pfx.layer}
+      {actionLines ? <SpeedLines count={14} /> : null}
+      {badge ? <div style={{ position: "relative", zIndex: 2 }}>{badge}</div> : null}
+      <div style={{ position: "relative", zIndex: 2 }}>{children}</div>
+    </section>
+  );
+}
+
+export function LiveIndicator({
+  active = true,
+  label = "LIVE",
+  variant = "default",
+  className = "",
+}: {
+  active?: boolean;
+  label?: string;
+  variant?: "default" | "on-air";
+  className?: string;
+}) {
+  const dotColor = active
+    ? variant === "on-air"
+      ? "var(--mw-magenta)"
+      : "var(--mw-success)"
+    : "var(--mw-muted-foreground)";
+  return (
+    <span
+      className={`mw-ui-live-indicator ${className}`.trim()}
+      data-active={active ? "true" : "false"}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "0.4rem",
+        padding: "0.2rem 0.55rem",
+        border: "1.5px solid var(--mw-border-strong)",
+        background: "var(--mw-surface)",
+        color: "var(--mw-foreground)",
+        fontSize: "0.74rem",
+        fontWeight: 700,
+        letterSpacing: "0.08em",
+        textTransform: "uppercase",
+      }}
+    >
+      <span
+        aria-hidden="true"
+        style={{
+          width: "0.5rem",
+          height: "0.5rem",
+          borderRadius: "999px",
+          background: dotColor,
+        }}
+      />
+      <span>{label}</span>
+    </span>
+  );
+}
+
+export function SpeedLines({
+  count = 16,
+  className = "",
+}: {
+  count?: number;
+  className?: string;
+}) {
+  const safeCount = Math.max(4, Math.min(48, count));
+  const lines = Array.from({ length: safeCount }, (_, i) => (i * 360) / safeCount);
+  return (
+    <svg
+      viewBox="0 0 200 200"
+      aria-hidden="true"
+      className={`mw-ui-speed-lines ${className}`.trim()}
+      style={{
+        position: "absolute",
+        inset: 0,
+        width: "100%",
+        height: "100%",
+        pointerEvents: "none",
+        opacity: 0.22,
+      }}
+      preserveAspectRatio="none"
+    >
+      {lines.map((angle) => {
+        const rad = (angle * Math.PI) / 180;
+        const x1 = 100 + Math.cos(rad) * 35;
+        const y1 = 100 + Math.sin(rad) * 35;
+        const x2 = 100 + Math.cos(rad) * 145;
+        const y2 = 100 + Math.sin(rad) * 145;
+        return (
+          <line
+            key={angle}
+            x1={x1.toFixed(1)}
+            y1={y1.toFixed(1)}
+            x2={x2.toFixed(1)}
+            y2={y2.toFixed(1)}
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+export function InkUnderline({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 120 12"
+      width="120"
+      height="12"
+      aria-hidden="true"
+      className={`mw-ui-ink-underline ${className}`.trim()}
+      style={{ display: "block", color: "var(--mw-magenta)" }}
+      fill="none"
+    >
+      <path
+        d="M2 8c28-5 74-5 116-1"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function SignalOrbit({
+  className = "",
+  children,
+  ...rest
+}: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      ref={motion.ref}
-      className={cn(
-        "mw-ui-manga-panel",
-        reduced ? "mw-ui-motion-paused" : motion.visibilityClass,
-        className,
-      )}
-      data-accent={accent}
-      data-reduced-motion={reduced ? "true" : undefined}
-      data-surface={surface}
+      className={`mw-ui-signal-orbit ${className}`.trim()}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "0.5rem",
+        padding: "0.45rem 0.7rem",
+        border: "1.5px dashed var(--mw-border-strong)",
+        ...rest.style,
+      }}
+      {...rest}
     >
-      {actionLines ? (
-        <AnimeActionLines
-          direction={speedDirection}
-          density="light"
-          animate={!reduced}
-          className="mw-ui-manga-panel-lines"
-        />
-      ) : null}
-      {badge ? <div className="mw-ui-manga-panel-badge">{badge}</div> : null}
-      <div className="mw-ui-manga-panel-body">{children}</div>
+      {children}
     </div>
   );
 }
 
-/**
- * Comic speech bubble for playful hints like record counts.
- * @deprecated Thin viewport-aware wrapper over the canonical `SpeechBubble` from `speech-bubble.tsx`;
- * prefer that component (exported as `SpeechBubble`) for new code.
- */
-export function SpeechBubble({
-  children,
-  className,
+export { SpeechBubble, type SpeechBubbleProps } from "./speech-bubble.js";
+
+export function LoadingProgress({
+  label = "Loading",
+  className = "",
 }: {
-  children: ReactNode;
+  label?: string;
   className?: string;
 }) {
-  const motion = useAnimationVisibility<HTMLDivElement>();
-  const reduced = useReducedMotion();
   return (
-    <CanonicalSpeechBubble
-      ref={motion.ref}
-      className={cn(
-        reduced ? "mw-ui-motion-paused" : motion.visibilityClass,
-        className,
-      )}
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-busy="true"
+      className={`mw-ui-loading-progress ${className}`.trim()}
+      style={{
+        height: "0.5rem",
+        width: "100%",
+        border: "1px solid var(--mw-border-strong)",
+        background: "var(--mw-surface-muted)",
+        overflow: "hidden",
+      }}
     >
-      {children}
-    </CanonicalSpeechBubble>
+      <div
+        style={{
+          width: "45%",
+          height: "100%",
+          background: "var(--mw-magenta)",
+        }}
+      />
+    </div>
   );
 }
 
-/** Real-state live status indicator; pulses only while active, visible, and motion-enabled. */
-export function LiveIndicator({
-  label = "LIVE",
-  active = false,
-  variant = "live",
-  className,
-}: {
-  label?: string;
-  active?: boolean;
-  variant?: "live" | "on-air";
-  className?: string;
-}) {
-  const motion = useAnimationVisibility<HTMLSpanElement>();
-  const reduced = useReducedMotion();
+export function LoadingSpinner({ className = "" }: { className?: string }) {
   return (
     <span
-      ref={motion.ref}
-      className={cn(
-        "mw-ui-live-indicator",
-        reduced ? "mw-ui-motion-paused" : motion.visibilityClass,
-        className,
-      )}
-      data-active={active ? "true" : "false"}
-      data-reduced-motion={reduced ? "true" : undefined}
-      data-variant={variant}
-    >
-      <span aria-hidden="true" className="mw-ui-live-indicator-dot" />
-      <span>{label}</span>
-    </span>
+      aria-hidden="true"
+      className={`mw-ui-loading-spinner ${className}`.trim()}
+      style={{
+        display: "inline-block",
+        width: "0.9rem",
+        height: "0.9rem",
+        borderRadius: "999px",
+        border: "2px solid currentColor",
+        borderTopColor: "transparent",
+        animation: "mw-spin 0.8s linear infinite",
+      }}
+    />
   );
 }

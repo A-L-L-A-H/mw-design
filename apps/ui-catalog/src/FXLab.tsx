@@ -18,6 +18,8 @@ import moonCityNightAmbience from "@moonwitness/assets/sounds/ambience-moon-city
 import undergroundHumAmbience from "@moonwitness/assets/sounds/ambience-underground-hum.wav";
 import archiveQuietAmbience from "@moonwitness/assets/sounds/ambience-archive-quiet.wav";
 import streetRainAmbience from "@moonwitness/assets/sounds/ambience-street-rain.wav";
+import { usePixelFx } from "@moonwitness/ui/pixelfx";
+import { PixelFxStudio } from "./PixelFxStudio.js";
 
 export function FXLab() {
   const harness = getActiveSceneHarness() ?? {};
@@ -35,22 +37,8 @@ export function FXLab() {
   const [transitionState, setTransitionState] = useState<
     "idle" | "entering" | "entered" | "cancelled"
   >("entered");
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-  useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updatePreference = () => setPrefersReducedMotion(preference.matches);
-    preference.addEventListener("change", updatePreference);
-    return () => preference.removeEventListener("change", updatePreference);
-  }, []);
-  const reducedMotion =
-    Boolean(harness.reducedMotion) ||
-    prefersReducedMotion ||
-    (typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const { reducedMotion: prefersReducedMotion } = usePixelFx();
+  const reducedMotion = Boolean(harness.reducedMotion) || prefersReducedMotion;
   const soundscapeRef = useMemo(
     () =>
       createSceneSoundscapeController({
@@ -119,6 +107,7 @@ export function FXLab() {
 
   return (
     <div className="fx-lab" data-testid="fx-lab">
+      <PixelFxStudio />
       <div className="fx-lab-toolbar">
         {presetOptions.map((p) => (
           <Button
@@ -206,9 +195,9 @@ export function FXLab() {
             />
           </div>
           <p className="fx-lab-caption">
-            Intended for restrained atmospheric depth. Avoid fast flashes or
-            masking text and controls. Bounded to 36 particles; offscreen
-            paused; reduced-motion uses static particles.
+            Powered by the centralized @moonwitness/ui/pixelfx engine (rain,
+            fireflies, shooting-stars, spark-arc). Offscreen auto-paused;
+            reduced-motion renders a crisp static frame.
           </p>
         </div>
 
@@ -251,8 +240,9 @@ export function FXLab() {
             </Button>
           </div>
           <p className="fx-lab-caption">
-            Use for short scene changes. Avoid stacking transitions or delaying
-            navigation.
+            Powered by centralized @moonwitness/ui/pixelfx transitions
+            (glitch-wipe, slash-wipe, burn-away, diamond-wipe). Avoid stacking
+            transitions or delaying navigation.
           </p>
         </div>
 

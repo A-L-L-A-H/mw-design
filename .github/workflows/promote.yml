@@ -1,0 +1,168 @@
+name: Promote dev to main
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact dev SHA this promotion is allowed to act on
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: promotion-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+      checks: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '26'
+
+      - name: Install pinned gitleaks CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          version='8.30.1'
+          archive="$RUNNER_TEMP/gitleaks_${version}_linux_x64.tar.gz"
+          curl --fail --silent --show-error --location \n            "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_linux_x64.tar.gz" \n            --output "$archive"
+          expected='551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
+          actual="$(sha256sum "$archive" | cut -d' ' -f1)"
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::gitleaks checksum mismatch: expected $expected, got $actual"
+            exit 1
+          fi
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+          install -m 0755 "$RUNNER_TEMP/gitleaks" /usr/local/bin/gitleaks
+      - name: Scan full history for secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          gitleaks git \n            --config .gitleaks.toml \n            --log-opts="--all" \n            --redact \n            --no-banner \n            --exit-code 1
+      - name: Skip stale promotion events
+        id: stale
+        run: |
+          set -euo pipefail
+          current_sha="$(git ls-remote origin refs/heads/dev | cut -f1)"
+          if [[ "$current_sha" != "${{ github.sha }}" ]]; then
+            echo 'stale=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main refs/heads/dev:refs/remotes/origin/dev
+          base_sha="$(git rev-parse refs/remotes/origin/main)"
+          head_sha="$(git rev-parse refs/remotes/origin/dev)"
+          if [[ "$head_sha" != "${{ github.sha }}" ]]; then
+            echo 'stale=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          ahead="$(git rev-list --count "${base_sha}..${head_sha}")"
+          behind="$(git rev-list --count "${head_sha}..${base_sha}")"
+          if [[ "$ahead" == "0" ]]; then
+            echo 'stale=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "stale=false" >> "$GITHUB_OUTPUT"
+          echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
+          echo "behind=$behind" >> "$GITHUB_OUTPUT"
+
+      - name: Auto-sync main into dev when promotion branch is behind
+        if: steps.stale.outputs.stale != 'true' && steps.stale.outputs.behind != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run sync-main-to-dev.yml --repo "$GH_REPO" --ref main
+          echo "Dispatched sync-main-to-dev.yml because dev is behind main by ${{ steps.stale.outputs.behind }} commit(s)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create or update the promotion pull request
+        id: pr
+        if: steps.stale.outputs.stale != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          number="$(gh pr list --base main --head dev --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$number" ]; then
+            url="$(gh pr create --base main --head dev --title "release: promote dev to main" --body "Automated promotion pull request from dev to main.")"
+            number="${url##*/}"
+          else
+            gh pr edit "$number" --repo "$GH_REPO" --title "release: promote dev to main" --body "Automated promotion pull request from dev to main."
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for required CI checks to pass on the PR
+        id: ci_gate
+        if: steps.stale.outputs.stale != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # Poll the exact SHA's status checks until they complete
+          if node .github/scripts/release-await-ci.mjs --sha "$EXPECTED_SHA" --repo "$GH_REPO" \
+              --checks '["verify", "commitlint", "security"]' \
+              --timeout-seconds 2400 --interval-seconds 30; then
+            echo "pass=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pass=false" >> "$GITHUB_OUTPUT"
+            echo "Required checks (verify, commitlint, security) did not pass on SHA $EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Enable auto-merge when all checks pass
+        if: steps.stale.outputs.stale != 'true' && steps.ci_gate.outputs.pass == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # Remove any blocking labels
+          labels="$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json labels --jq '[.labels[].name]')"
+          if jq -e 'index("approval-required") != null' <<< "$labels" >/dev/null; then
+            gh pr edit "$PR_NUMBER" --repo "$GH_REPO" --remove-label approval-required
+          fi
+          # Enable auto-merge (uses repo's allowed merge method; squash is standard)
+          if ! gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --auto --squash --match-head-commit "$EXPECTED_SHA"; then
+            # Fallback: direct merge if auto-merge fails
+            gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --squash --match-head-commit "$EXPECTED_SHA"
+          fi
+          echo "Auto-merge enabled/completed for PR #$PR_NUMBER at SHA $EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Block promotion if checks fail
+        if: steps.stale.outputs.stale != 'true' && steps.ci_gate.outputs.pass != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          set -euo pipefail
+          gh label create approval-required --repo "$GH_REPO" --color B60205 --description "Requires CI to pass before merging to main" --force
+          gh pr edit "$PR_NUMBER" --repo "$GH_REPO" --add-label approval-required
+          gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --disable-auto || true
+          echo "Promotion blocked: CI checks failed" >> "$GITHUB_STEP_SUMMARY"

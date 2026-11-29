@@ -1,30 +1,35 @@
-"use client";
+import type { HTMLAttributes } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-import type { ComponentProps } from "react";
-import { cn } from "../lib/cn.js";
-import { useAnimationVisibility } from "../lib/use-animation-visibility.js";
-
-export type SkeletonProps = ComponentProps<"div"> & {
+export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
   label?: string;
-};
+  fx?: PixelFxProp;
+}
 
 export function Skeleton({
-  className,
   label,
-  ref: externalRef,
+  fx = "auto",
+  className,
   ...props
 }: SkeletonProps) {
-  const motion = useAnimationVisibility<HTMLDivElement>(externalRef);
+  const pfx = useComponentPixelFx({
+    kind: "skeleton",
+    fx,
+    placement: "background",
+  });
   return (
     <div
-      ref={motion.ref}
+      role="status"
       aria-busy="true"
-      aria-label={label}
-      aria-hidden={label ? undefined : true}
-      className={cn("mw-ui-skeleton", motion.visibilityClass, className)}
-      data-slot="skeleton"
-      role={label ? "status" : undefined}
+      aria-label={label ?? "Loading"}
+      className={cn("mw-ui-skeleton", className)}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
       {...props}
-    />
+    >
+      {pfx.layer}
+    </div>
   );
 }

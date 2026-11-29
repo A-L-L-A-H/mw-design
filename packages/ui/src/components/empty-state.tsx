@@ -1,69 +1,61 @@
-import type { ComponentProps, ReactNode } from "react";
-import {
-  STATE_ILLUSTRATIONS,
-  getStateIllustration,
-  type StateIllustrationSlug,
-} from "../lib/asset-registry.js";
-import { cn } from "../lib/cn.js";
+import { useState, type ReactNode } from "react";
+import { PixelFxComponentLayer } from "../pixelfx.js";
+import { resolveComponentPixelFx } from "../pixelfx-registry.js";
 
-export type EmptyStateProps = Omit<
-  ComponentProps<"section">,
-  "children" | "title"
-> & {
-  title: ReactNode;
-  description?: ReactNode;
+export type EmptyStateProps = {
+  title: string;
+  description?: string;
   icon?: ReactNode;
-  illustration?: StateIllustrationSlug | ReactNode;
-  basePath?: string;
   action?: ReactNode;
-  headingLevel?: 2 | 3 | 4;
+  fx?: boolean | "auto";
+  className?: string;
 };
-
-function isStateIllustrationSlug(
-  value: unknown,
-): value is StateIllustrationSlug {
-  return (
-    typeof value === "string" &&
-    (STATE_ILLUSTRATIONS as readonly string[]).includes(value)
-  );
-}
 
 export function EmptyState({
   title,
   description,
   icon,
-  illustration,
-  basePath = "",
   action,
-  headingLevel = 2,
-  className,
-  ...props
+  fx = "auto",
+  className = "",
 }: EmptyStateProps) {
-  const Heading = `h${headingLevel}` as const;
-  const resolvedIllustration = isStateIllustrationSlug(illustration)
-    ? getStateIllustration(illustration, { basePath })
-    : null;
+  const [hovered, setHovered] = useState(false);
+  const fxEnabled = fx !== false;
+  const resolvedFx = resolveComponentPixelFx("empty-state");
 
   return (
-    <section className={cn("mw-ui-empty-state", className)} {...props}>
-      {resolvedIllustration ? (
-        <div className="mw-ui-empty-state-illustration" aria-hidden="true">
-          <img src={resolvedIllustration.src} alt="" decoding="async" />
-        </div>
-      ) : illustration ? (
-        <div className="mw-ui-empty-state-illustration" aria-hidden="true">
-          {illustration}
-        </div>
-      ) : icon ? (
-        <div className="mw-ui-empty-state-icon" aria-hidden="true">
-          {icon}
-        </div>
+    <div
+      className={`mw-ui-empty-state ${className}`.trim()}
+      data-pixelfx={fxEnabled ? resolvedFx.effectId : "none"}
+      data-pixelfx-ready="true"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      {fxEnabled ? (
+        <PixelFxComponentLayer
+          effectId={resolvedFx.effectId}
+          paletteId={resolvedFx.paletteId}
+          layer={resolvedFx.layer}
+          loop
+          active={hovered}
+          speed={resolvedFx.speed}
+          seed={resolvedFx.seed}
+          lightK={resolvedFx.lightK}
+          placement="background"
+        />
       ) : null}
-      <Heading className="mw-ui-empty-state-title">{title}</Heading>
-      {description ? (
-        <p className="mw-ui-empty-state-description">{description}</p>
-      ) : null}
-      {action ? <div className="mw-ui-empty-state-action">{action}</div> : null}
-    </section>
+      <div className="mw-ui-empty-state-inner">
+        {icon ? (
+          <div aria-hidden="true" className="mw-ui-empty-state-icon">
+            {icon}
+          </div>
+        ) : null}
+        <h4 className="mw-ui-empty-state-title">{title}</h4>
+        {description ? (
+          <p className="mw-ui-empty-state-description">{description}</p>
+        ) : null}
+        {action ? <div className="mw-ui-empty-state-action">{action}</div> : null}
+      </div>
+    </div>
   );
 }

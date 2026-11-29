@@ -1,7 +1,9 @@
-"use client";
-
-import { useId, useState } from "react";
-import { cn } from "../lib/cn.js";
+import { useId } from "react";
+import { Label } from "./label.js";
+import { Input } from "./input.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
 export type DatePickerValue = {
   date: string;
@@ -9,121 +11,69 @@ export type DatePickerValue = {
 };
 
 export type DatePickerProps = {
-  id?: string;
-  name?: string;
   label: string;
-  value?: DatePickerValue | null;
-  onValueChange?: (value: DatePickerValue | null) => void;
+  value: DatePickerValue | null;
+  onValueChange: (next: DatePickerValue | null) => void;
   includeTime?: boolean;
-  min?: string;
-  max?: string;
-  required?: boolean;
-  disabled?: boolean;
-  invalid?: boolean;
-  error?: string;
   description?: string;
+  fx?: PixelFxProp;
   className?: string;
 };
 
-function associate(value: boolean | undefined) {
-  return value ? true : undefined;
-}
-
 export function DatePicker({
-  id: providedId,
-  name,
   label,
   value,
   onValueChange,
   includeTime = false,
-  min,
-  max,
-  required = false,
-  disabled = false,
-  invalid = false,
-  error,
   description,
-  className,
+  fx = "auto",
+  className = "",
 }: DatePickerProps) {
-  const generatedId = useId();
-  const id = providedId ?? generatedId;
-  const descriptionId = description ? `${id}-description` : undefined;
-  const errorId = error ? `${id}-error` : undefined;
-  const describedBy =
-    [descriptionId, errorId].filter(Boolean).join(" ") || undefined;
-  const invalidState = invalid || Boolean(error);
-  const [uncontrolledValue, setUncontrolledValue] =
-    useState<DatePickerValue | null>(null);
-  const isControlled = value !== undefined;
-  const currentValue = isControlled ? value : uncontrolledValue;
-
-  const updateValue = (nextValue: DatePickerValue | null) => {
-    if (!isControlled) setUncontrolledValue(nextValue);
-    onValueChange?.(nextValue);
-  };
+  const id = useId();
+  const dateVal = value?.date ?? "";
+  const timeVal = value?.time ?? "";
+  const pfx = useComponentPixelFx({ kind: "date-picker", fx });
 
   return (
-    <div className={cn("mw-ui-field", className)} data-slot="date-picker">
-      <label className="mw-ui-field-label" htmlFor={id}>
-        {label}
-        {required ? <span aria-hidden="true"> *</span> : null}
-      </label>
-      <div className="mw-ui-date-picker">
-        <input
-          aria-describedby={describedBy}
-          aria-invalid={associate(invalidState)}
-          aria-required={associate(required)}
-          className="mw-ui-input"
-          data-slot="date-picker-date"
-          disabled={disabled}
-          id={id}
-          max={max}
-          min={min}
-          name={name ? `${name}-date` : undefined}
-          onChange={(event) =>
-            updateValue(
-              event.target.value
-                ? { ...currentValue, date: event.target.value }
-                : null,
-            )
-          }
-          required={required}
+    <div
+      className={cn("mw-ui-date-picker", className)}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
+      style={{ position: "relative", display: "grid", gap: "0.4rem" }}
+    >
+      {pfx.layer}
+      <Label htmlFor={`${id}-date`}>{label}</Label>
+      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+        <Input
+          id={`${id}-date`}
           type="date"
-          value={currentValue?.date ?? ""}
+          value={dateVal}
+          onChange={(event) => {
+            const nextDate = event.currentTarget.value;
+            if (!nextDate && !timeVal) {
+              onValueChange(null);
+            } else {
+              onValueChange({ date: nextDate, time: includeTime ? timeVal : undefined });
+            }
+          }}
         />
         {includeTime ? (
-          <input
-            aria-label={`${label} time`}
-            aria-describedby={describedBy}
-            aria-invalid={associate(invalidState)}
-            className="mw-ui-input"
-            data-slot="date-picker-time"
-            disabled={disabled}
-            max={max?.slice(11)}
-            min={min?.slice(11)}
-            name={name ? `${name}-time` : undefined}
-            onChange={(event) =>
-              updateValue(
-                currentValue?.date
-                  ? { ...currentValue, time: event.target.value || undefined }
-                  : null,
-              )
-            }
-            required={required}
+          <Input
+            id={`${id}-time`}
             type="time"
-            value={currentValue?.time ?? ""}
+            aria-label={`${label} time`}
+            value={timeVal}
+            onChange={(event) => {
+              const nextTime = event.currentTarget.value;
+              onValueChange({ date: dateVal, time: nextTime });
+            }}
           />
         ) : null}
       </div>
       {description ? (
-        <div className="mw-ui-field-description" id={descriptionId}>
+        <small style={{ color: "var(--mw-muted-foreground)", fontSize: "0.78rem" }}>
           {description}
-        </div>
-      ) : null}
-      {error ? (
-        <div className="mw-ui-field-error" id={errorId} role="alert">
-          {error}
-        </div>
+        </small>
       ) : null}
     </div>
   );

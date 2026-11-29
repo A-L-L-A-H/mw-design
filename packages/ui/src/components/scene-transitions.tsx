@@ -1,102 +1,98 @@
-"use client";
-
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { PixelFxCanvas } from "../pixelfx.js";
 import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
-import { cn } from "../lib/cn.js";
-import { useReducedMotion } from "../lib/use-reduced-motion.js";
+  resolveSceneTransitionFx,
+  type ComicTransitionVariantKey,
+  type EmpirePaletteId,
+} from "../pixelfx-registry.js";
 
-export type ComicTransitionVariant =
-  "ink-wipe" | "panel-reveal" | "cut-impact" | "soft";
-export type ComicTransitionState =
-  "idle" | "entering" | "entered" | "cancelled";
+export type ComicTransitionVariant = ComicTransitionVariantKey;
 
-export interface SceneTransitionProps {
-  readonly variant?: ComicTransitionVariant;
-  readonly active?: boolean;
-  readonly durationMs?: number;
-  readonly reducedMotion?: boolean;
-  readonly onComplete?: () => void;
-  readonly children: ReactNode;
-  readonly className?: string;
-  readonly style?: CSSProperties;
-}
+export type ComicSceneTransitionProps = {
+  variant: ComicTransitionVariant;
+  active: boolean;
+  durationMs?: number;
+  paletteId?: EmpirePaletteId;
+  reducedMotion?: boolean;
+  onComplete?: () => void;
+  style?: CSSProperties;
+  className?: string;
+  children?: ReactNode;
+};
 
 export function ComicSceneTransition({
-  variant = "panel-reveal",
-  active = true,
-  durationMs = 280,
-  reducedMotion,
+  variant,
+  active,
+  durationMs = 360,
+  paletteId,
+  reducedMotion = false,
   onComplete,
-  children,
-  className,
   style,
-}: SceneTransitionProps) {
-  const effectiveReducedMotion = useReducedMotion(reducedMotion);
-  const [state, setState] = useState<ComicTransitionState>(
-    effectiveReducedMotion || !active ? "entered" : "entering",
-  );
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const onCompleteRef = useRef(onComplete);
+  className = "",
+  children,
+}: ComicSceneTransitionProps) {
+  const triggerCountRef = useRef(0);
+  if (active) {
+    triggerCountRef.current += 1;
+  }
+
+  const resolved = resolveSceneTransitionFx(variant);
 
   useEffect(() => {
-    onCompleteRef.current = onComplete;
-  }, [onComplete]);
-
-  const cancel = useCallback(() => {
-    if (timerRef.current !== null) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    setState("entered");
-  }, []);
-
-  useEffect(() => {
-    if (effectiveReducedMotion || !active || durationMs <= 0) {
-      setState("entered");
-      onCompleteRef.current?.();
+    if (!active) return;
+    if (reducedMotion) {
+      onComplete?.();
       return;
     }
-    setState("entering");
-    timerRef.current = setTimeout(
-      () => {
-        timerRef.current = null;
-        setState("entered");
-        onCompleteRef.current?.();
-      },
-      Math.min(durationMs, 1500),
-    );
-    return () => {
-      if (timerRef.current !== null) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
-    };
-  }, [active, durationMs, effectiveReducedMotion]);
+    const timer = window.setTimeout(() => {
+      onComplete?.();
+    }, durationMs);
+    return () => window.clearTimeout(timer);
+  }, [active, durationMs, reducedMotion, onComplete]);
 
   return (
     <div
-      className={cn("mw-ui-comic-transition", className)}
-      data-transition-variant={variant}
-      data-transition-state={state}
-      data-reduced-motion={effectiveReducedMotion ? "true" : "false"}
-      onPointerDown={state === "entering" ? cancel : undefined}
-      onKeyDown={state === "entering" ? cancel : undefined}
-      style={{
-        opacity: 1,
-        visibility: "visible",
-        transition: effectiveReducedMotion
-          ? "none"
-          : `transform ${Math.min(durationMs, 1500)}ms ease-out`,
-        ...style,
-      }}
+      className={`mw-ui-scene-transition ${className}`.trim()}
+      data-variant={variant}
+      data-active={active ? "true" : "false"}
+      data-reduced-motion={reducedMotion ? "true" : "false"}
+      data-pixelfx={resolved.effectId}
+      style={style}
     >
-      {children}
+      <div
+        className="mw-ui-scene-transition-content"
+        style={{
+          transition: reducedMotion
+            ? "none"
+            : `transform ${durationMs}ms var(--mw-motion-ease), opacity ${durationMs}ms var(--mw-motion-ease)`,
+          transform:
+            active && !reducedMotion
+              ? variant === "cut-impact"
+                ? "scale(1.06)"
+                : "translateX(8px)"
+              : "none",
+          opacity: active && !reducedMotion && variant === "soft" ? 0.55 : 1,
+        }}
+      >
+        {children}
+      </div>
+      {active && !reducedMotion ? (
+        <div className="mw-ui-scene-transition-fx" aria-hidden="true">
+          <PixelFxCanvas
+            effectId={resolved.effectId}
+            paletteId={paletteId ?? resolved.paletteId}
+            layer="all"
+            loop={false}
+            active={active}
+            reducedMotion={reducedMotion}
+            speed={resolved.speed}
+            seed={triggerCountRef.current + 1}
+            triggerKey={triggerCountRef.current}
+            lightK={resolved.lightK}
+            className="mw-ui-scene-transition-fx-canvas"
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

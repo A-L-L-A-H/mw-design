@@ -1,4 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { copyToClipboard } from "@moonwitness/ui/utils";
+import {
+  resolveButtonPixelFxLifecycle,
+  resolveComponentPixelFx,
+  type ButtonFxMode,
+  type ComponentFxKind,
+} from "@moonwitness/ui/pixelfx-registry";
 import {
   Button,
   type ButtonSize,
@@ -75,6 +82,10 @@ import {
   type OnomatopoeiaTone,
 } from "@moonwitness/ui/cartoon";
 import { AddIcon, KatanaIcon } from "@moonwitness/ui/icons";
+import type {
+  PixelFxEffectId,
+  PixelFxInteractionPreset,
+} from "@moonwitness/ui/pixelfx-registry";
 import {
   auditElementAccessibility,
   type A11yAuditReport,
@@ -148,6 +159,32 @@ const PLAYGROUND_COMPONENTS: ReadonlyArray<{
   { id: "dna-icon", label: "DnaIcon" },
 ];
 
+const PLAYGROUND_FX_KIND_MAP: Record<PlaygroundComponentId, ComponentFxKind> = {
+  button: "button",
+  badge: "badge",
+  alert: "alert",
+  progress: "progress",
+  field: "field",
+  card: "card",
+  switch: "switch",
+  checkbox: "checkbox",
+  spinner: "spinner",
+  panel: "panel",
+  ribbon: "section-ribbon",
+  dialog: "dialog",
+  tabs: "tabs",
+  select: "select",
+  "stat-gauge": "stat-gauge",
+  "kinetic-text": "section-ribbon",
+  "motion-timeline": "progress",
+  onomatopoeia: "onomatopoeia",
+  "character-rig": "cartoon-rig",
+  "anime-cut-in": "anime-cut-in",
+  "boss-health-bar": "boss-health-bar",
+  "loot-card": "loot-reveal-card",
+  "dna-icon": "brand-mark",
+};
+
 const BUTTON_VARIANTS: readonly ButtonVariant[] = [
   "default",
   "magenta",
@@ -168,7 +205,38 @@ const BUTTON_SIZES: readonly ButtonSize[] = [
   "icon-lg",
 ];
 
-const BUTTON_TREATMENTS: readonly ButtonTreatment[] = ["solid", "brush"];
+const BUTTON_TREATMENTS: readonly ButtonTreatment[] = [
+  "pixelfx",
+  "solid",
+  "brush",
+];
+
+const BUTTON_FX_MODES: readonly ButtonFxMode[] = [
+  "living",
+  "reactive",
+  "burst",
+];
+
+const BUTTON_FX_OPTIONS: readonly ("auto" | "none" | PixelFxInteractionPreset)[] = [
+  "auto",
+  "click-spark",
+  "cta-pow",
+  "success-bloom",
+  "destructive-glitch",
+  "holy-blessing",
+  "level-up",
+  "none",
+];
+
+const CARD_FX_AURA_OPTIONS: readonly ("auto" | "none" | PixelFxEffectId)[] = [
+  "auto",
+  "holy/halo",
+  "holy/blessing",
+  "weather/shooting-stars",
+  "lightning/spark-arc",
+  "nature/healing-bloom",
+  "none",
+];
 
 const BADGE_VARIANTS: readonly BadgeVariant[] = [
   "default",
@@ -351,34 +419,6 @@ function OptionSelector<T extends string>({
   );
 }
 
-async function copySnippet(text: string): Promise<boolean> {
-  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // Fallback below if Clipboard API is restricted.
-    }
-  }
-  if (typeof document === "undefined") return false;
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.setAttribute("readonly", "");
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  document.body.appendChild(textarea);
-  textarea.select();
-  let ok = false;
-  try {
-    ok = document.execCommand("copy");
-  } catch {
-    ok = false;
-  } finally {
-    document.body.removeChild(textarea);
-  }
-  return ok;
-}
-
 function readInitialPlaygroundParams(): {
   component: PlaygroundComponentId;
   borderStyle: BorderStyleScale;
@@ -436,11 +476,16 @@ export function ComponentPlayground() {
   const [buttonVariant, setButtonVariant] = useState<ButtonVariant>("default");
   const [buttonSize, setButtonSize] = useState<ButtonSize>("default");
   const [buttonTreatment, setButtonTreatment] =
-    useState<ButtonTreatment>("solid");
+    useState<ButtonTreatment>("pixelfx");
+  const [buttonFxMode, setButtonFxMode] = useState<ButtonFxMode>("living");
+  const [buttonJagged, setButtonJagged] = useState(true);
   const [buttonDisabled, setButtonDisabled] = useState(false);
   const [buttonLoading, setButtonLoading] = useState(false);
   const [buttonLabel, setButtonLabel] = useState("Launch action");
   const [buttonClicks, setButtonClicks] = useState(0);
+  const [buttonFx, setButtonFx] = useState<
+    "auto" | "none" | PixelFxInteractionPreset
+  >("auto");
 
   // Badge state
   const [badgeVariant, setBadgeVariant] = useState<BadgeVariant>("primary");
@@ -504,6 +549,10 @@ export function ComponentPlayground() {
     "Composable Card surface supporting elevation, padding density, and footer actions.",
   );
   const [cardShowFooter, setCardShowFooter] = useState(true);
+  const [cardJagged, setCardJagged] = useState(true);
+  const [cardFxAura, setCardFxAura] = useState<
+    "auto" | "none" | PixelFxEffectId
+  >("auto");
 
   // Switch state
   const [switchSize, setSwitchSize] = useState<SwitchSize>("default");
@@ -703,11 +752,14 @@ export function ComponentPlayground() {
     if (selected === "button") {
       setButtonVariant("default");
       setButtonSize("default");
-      setButtonTreatment("solid");
+      setButtonTreatment("pixelfx");
+      setButtonFxMode("living");
+      setButtonJagged(true);
       setButtonDisabled(false);
       setButtonLoading(false);
       setButtonLabel("Launch action");
       setButtonClicks(0);
+      setButtonFx("auto");
     } else if (selected === "badge") {
       setBadgeVariant("primary");
       setBadgeSize("md");
@@ -751,6 +803,8 @@ export function ComponentPlayground() {
         "Composable Card surface supporting elevation, padding density, and footer actions.",
       );
       setCardShowFooter(true);
+      setCardJagged(true);
+      setCardFxAura("auto");
     } else if (selected === "switch") {
       setSwitchSize("default");
       setSwitchChecked(true);
@@ -825,10 +879,28 @@ export function ComponentPlayground() {
 
   const generatedJsx = (() => {
     if (selected === "button") {
+      const isQuiet = buttonVariant === "ghost" || buttonVariant === "link";
+      const defaultTreatment = isQuiet ? "solid" : "pixelfx";
+      const defaultFxMode =
+        buttonTreatment === "pixelfx" ? "living" : "reactive";
+      const defaultJagged = buttonTreatment === "pixelfx";
       const props = [
         buttonVariant !== "default" ? `variant="${buttonVariant}"` : null,
         buttonSize !== "default" ? `size="${buttonSize}"` : null,
-        buttonTreatment !== "solid" ? `treatment="${buttonTreatment}"` : null,
+        buttonTreatment !== defaultTreatment
+          ? `treatment="${buttonTreatment}"`
+          : null,
+        buttonFxMode !== defaultFxMode ? `fxMode="${buttonFxMode}"` : null,
+        buttonJagged !== defaultJagged
+          ? buttonJagged
+            ? "jagged"
+            : "jagged={false}"
+          : null,
+        buttonFx === "none"
+          ? "fx={false}"
+          : buttonFx !== "auto"
+            ? `fx="${buttonFx}"`
+            : null,
         buttonLoading ? "loading" : null,
         buttonDisabled ? "disabled" : null,
         isIconButtonSize ? `aria-label="${buttonLabel || "Action"}"` : null,
@@ -898,6 +970,12 @@ export function ComponentPlayground() {
       const props = [
         cardVariant !== "default" ? `variant="${cardVariant}"` : null,
         cardPadding !== "md" ? `padding="${cardPadding}"` : null,
+        !cardJagged ? "jagged={false}" : null,
+        cardFxAura === "none"
+          ? "fxAura={false}"
+          : cardFxAura !== "auto"
+            ? `fxAura="${cardFxAura}"`
+            : null,
       ].filter(Boolean);
       const propString = props.length > 0 ? ` ${props.join(" ")}` : "";
       const footerBlock = cardShowFooter
@@ -1002,7 +1080,7 @@ export function ComponentPlayground() {
   })();
 
   async function handleCopyJsx() {
-    const ok = await copySnippet(generatedSnippet);
+    const ok = await copyToClipboard(generatedSnippet);
     if (!ok) return;
     setCopiedJsx(true);
     if (copyTimerRef.current !== null) {
@@ -1034,7 +1112,7 @@ export function ComponentPlayground() {
     } catch {
       // Ignore history restriction in embedded contexts.
     }
-    const ok = await copySnippet(url.toString());
+    const ok = await copyToClipboard(url.toString());
     if (!ok) return;
     setCopiedShareLink(true);
     if (shareTimerRef.current !== null) {
@@ -1045,6 +1123,30 @@ export function ComponentPlayground() {
       shareTimerRef.current = null;
     }, 2000);
   }
+
+  const activeButtonLifecycle =
+    selected === "button"
+      ? resolveButtonPixelFxLifecycle(
+          buttonVariant,
+          buttonFx === "none" ? false : buttonFx,
+          buttonFxMode,
+        )
+      : null;
+
+  const activeFxSpec = resolveComponentPixelFx(
+    PLAYGROUND_FX_KIND_MAP[selected],
+    selected === "button"
+      ? buttonVariant
+      : selected === "alert"
+        ? alertVariant
+        : selected === "badge"
+          ? badgeVariant
+          : selected === "card"
+            ? cardVariant
+            : selected === "progress"
+              ? progressVariant
+              : undefined,
+  );
 
   return (
     <div className="catalog-playground" data-testid="component-playground">
@@ -1076,6 +1178,29 @@ export function ComponentPlayground() {
             <span className="catalog-playground-stage-label">
               LIVE PREVIEW ·{" "}
               {PLAYGROUND_COMPONENTS.find((c) => c.id === selected)?.label}
+            </span>
+            <span
+              className="catalog-playground-fx-inspector"
+              data-testid="playground-fx-inspector"
+              title={`Active PixelFX mapping for ${selected}`}
+            >
+              {selected === "button" ? (
+                activeButtonLifecycle ? (
+                  <>
+                    PixelFX ({buttonFxMode}):{" "}
+                    <strong>{activeButtonLifecycle.ambient.effectId}</strong> →{" "}
+                    <strong>{activeButtonLifecycle.hover.effectId}</strong> →{" "}
+                    <strong>{activeButtonLifecycle.burst.effectId}</strong>
+                  </>
+                ) : (
+                  <>PixelFX: disabled</>
+                )
+              ) : (
+                <>
+                  PixelFX: <strong>{activeFxSpec.effectId}</strong> ·{" "}
+                  {activeFxSpec.paletteId} ({activeFxSpec.mode})
+                </>
+              )}
             </span>
             <div className="catalog-playground-stage-actions">
               <button
@@ -1117,6 +1242,9 @@ export function ComponentPlayground() {
                   variant={buttonVariant}
                   size={buttonSize}
                   treatment={buttonTreatment}
+                  fx={buttonFx === "none" ? false : buttonFx}
+                  fxMode={buttonFxMode}
+                  jagged={buttonJagged}
                   loading={buttonLoading}
                   disabled={buttonDisabled}
                   aria-label={
@@ -1237,7 +1365,12 @@ export function ComponentPlayground() {
 
             {selected === "card" ? (
               <div className="catalog-playground-wide-box">
-                <Card variant={cardVariant} padding={cardPadding}>
+                <Card
+                  variant={cardVariant}
+                  padding={cardPadding}
+                  jagged={cardJagged}
+                  fxAura={cardFxAura === "none" ? false : cardFxAura}
+                >
                   <CardHeader>
                     <CardTitle>{cardTitle || "Editorial brief"}</CardTitle>
                     {cardDescription ? (
@@ -1678,7 +1811,27 @@ export function ComponentPlayground() {
                 label="Treatment"
                 options={BUTTON_TREATMENTS}
                 value={buttonTreatment}
-                onChange={setButtonTreatment}
+                onChange={(next) => {
+                  setButtonTreatment(next);
+                  if (next === "pixelfx") {
+                    setButtonFxMode("living");
+                    setButtonJagged(true);
+                  } else {
+                    setButtonJagged(false);
+                  }
+                }}
+              />
+              <OptionSelector
+                label="PixelFX mode"
+                options={BUTTON_FX_MODES}
+                value={buttonFxMode}
+                onChange={setButtonFxMode}
+              />
+              <OptionSelector
+                label="PixelFX click burst"
+                options={BUTTON_FX_OPTIONS}
+                value={buttonFx}
+                onChange={setButtonFx}
               />
               <label className="catalog-playground-input-field">
                 <span>Label</span>
@@ -1687,6 +1840,14 @@ export function ComponentPlayground() {
                   value={buttonLabel}
                   onChange={(event) => setButtonLabel(event.target.value)}
                 />
+              </label>
+              <label className="catalog-playground-toggle">
+                <input
+                  type="checkbox"
+                  checked={buttonJagged}
+                  onChange={(event) => setButtonJagged(event.target.checked)}
+                />
+                <span>Jagged neo-manga frame</span>
               </label>
               <label className="catalog-playground-toggle">
                 <input
@@ -2014,6 +2175,20 @@ export function ComponentPlayground() {
                 />
                 <span>Show footer action</span>
               </label>
+              <label className="catalog-playground-toggle">
+                <input
+                  type="checkbox"
+                  checked={cardJagged}
+                  onChange={(event) => setCardJagged(event.target.checked)}
+                />
+                <span>Jagged zine border</span>
+              </label>
+              <OptionSelector
+                label="PixelFX Aura"
+                options={CARD_FX_AURA_OPTIONS}
+                value={cardFxAura}
+                onChange={setCardFxAura}
+              />
             </>
           ) : null}
 

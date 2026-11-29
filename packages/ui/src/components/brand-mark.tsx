@@ -1,62 +1,67 @@
-import { forwardRef, type ComponentPropsWithoutRef } from "react";
-import {
-  getBrandMarkAsset,
-  type BrandMarkTone,
-  type BrandMarkVariant,
-} from "../lib/asset-registry.js";
-import { cn } from "../lib/cn.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-export type BrandMarkProps = Omit<ComponentPropsWithoutRef<"img">, "src"> & {
+export type BrandMarkVariant = "symbol" | "lockup" | "wordmark";
+export type BrandMarkTone = "dark" | "light";
+
+export type BrandMarkProps = {
   variant?: BrandMarkVariant;
   tone?: BrandMarkTone;
   basePath?: string;
-  decorative?: boolean;
+  fx?: PixelFxProp;
+  className?: string;
 };
 
-const DEFAULT_DIMENSIONS: Record<
-  BrandMarkVariant,
-  { width: number; height: number }
-> = {
-  symbol: { width: 64, height: 64 },
-  wordmark: { width: 420, height: 80 },
-  lockup: { width: 520, height: 80 },
-};
-
-/** Canonical MoonWitness crown symbol, wordmark, or lockup resolved through asset-registry. */
-export const BrandMark = forwardRef<HTMLImageElement, BrandMarkProps>(
-  function BrandMark(
-    {
-      variant = "lockup",
-      tone = "dark",
-      basePath = "",
-      decorative = false,
-      alt,
-      width,
-      height,
-      className,
-      decoding = "async",
-      ...props
+export function BrandMark({
+  variant = "lockup",
+  tone = "dark",
+  basePath = "/",
+  fx = "auto",
+  className = "",
+}: BrandMarkProps) {
+  const pfx = useComponentPixelFx({
+    kind: "brand-mark",
+    fx,
+    placement: "compact",
+  });
+  const safeBase = basePath.endsWith("/") ? basePath : `${basePath}/`;
+  const fileMap: Record<BrandMarkVariant, Record<BrandMarkTone, string>> = {
+    symbol: {
+      dark: "brand/brand-symbol-dark.svg",
+      light: "brand/brand-symbol-light.svg",
     },
-    ref,
-  ) {
-    const asset = getBrandMarkAsset(variant, tone, { basePath });
-    const dims = DEFAULT_DIMENSIONS[variant];
+    lockup: {
+      dark: "brand/brand-lockup-dark.svg",
+      light: "brand/brand-lockup-light.svg",
+    },
+    wordmark: {
+      dark: "brand/brand-wordmark-dark.svg",
+      light: "brand/brand-wordmark-light.svg",
+    },
+  };
 
-    return (
+  return (
+    <span
+      className={cn("mw-ui-brand-mark", className)}
+      data-variant={variant}
+      data-tone={tone}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
+      style={{ position: "relative", display: "inline-flex", alignItems: "center" }}
+    >
+      {pfx.layer}
       <img
-        ref={ref}
-        src={asset.src}
-        alt={decorative ? "" : (alt ?? asset.alt)}
-        aria-hidden={decorative || undefined}
-        width={width ?? dims.width}
-        height={height ?? dims.height}
-        decoding={decoding}
-        data-slot="brand-mark"
-        data-variant={variant}
-        data-tone={tone}
-        className={cn("mw-ui-brand-mark", className)}
-        {...props}
+        src={`${safeBase}${fileMap[variant][tone]}`}
+        alt="MoonWitness"
+        style={{
+          height: variant === "symbol" ? "2rem" : "2.15rem",
+          width: "auto",
+          display: "block",
+          position: "relative",
+          zIndex: 2,
+        }}
       />
-    );
-  },
-);
+    </span>
+  );
+}

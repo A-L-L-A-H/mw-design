@@ -1,83 +1,118 @@
+import { useState, type HTMLAttributes } from "react";
+import { PixelFxComponentLayer } from "../pixelfx.js";
 import {
-  forwardRef,
-  type ComponentPropsWithoutRef,
-  type ReactNode,
-} from "react";
-import { cn } from "../lib/cn.js";
+  resolveComponentPixelFx,
+  type EmpirePaletteId,
+  type PixelFxEffectId,
+} from "../pixelfx-registry.js";
 
 export type ProgressVariant =
-  "default" | "magenta" | "cyan" | "success" | "warning" | "destructive";
+  | "default"
+  | "magenta"
+  | "cyan"
+  | "success"
+  | "warning"
+  | "destructive";
+
 export type ProgressSize = "sm" | "md" | "lg";
 
-export type ProgressProps = ComponentPropsWithoutRef<"div"> & {
+export interface ProgressProps extends HTMLAttributes<HTMLDivElement> {
   value?: number;
   max?: number;
-  label?: ReactNode;
+  label?: string;
   showValue?: boolean;
+  indeterminate?: boolean;
   variant?: ProgressVariant;
   size?: ProgressSize;
-  indeterminate?: boolean;
-};
+  fx?: PixelFxEffectId | "auto" | false;
+  fxPalette?: EmpirePaletteId;
+  fxTrigger?: "hover" | "always";
+}
 
-export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
-  function Progress(
-    {
-      className,
-      value = 0,
-      max = 100,
-      label,
-      showValue = false,
-      variant = "default",
-      size = "md",
-      indeterminate = false,
-      ...props
-    },
-    ref,
-  ) {
-    const safeMax = max > 0 ? max : 100;
-    const clampedValue = Math.min(safeMax, Math.max(0, value));
-    const percent = Math.round((clampedValue / safeMax) * 100);
+export function Progress({
+  value = 0,
+  max = 100,
+  label,
+  showValue = false,
+  indeterminate = false,
+  variant = "default",
+  size = "md",
+  fx = "auto",
+  fxPalette,
+  fxTrigger,
+  className,
+  onMouseEnter,
+  onMouseLeave,
+  ...props
+}: ProgressProps) {
+  const [hovered, setHovered] = useState(false);
+  const clamped = Math.max(0, Math.min(max, value));
+  const pct = max > 0 ? Math.round((clamped / max) * 100) : 0;
+  const autoFx = resolveComponentPixelFx("progress", variant);
+  const resolvedEffectId =
+    fx === false ? null : fx === "auto" ? autoFx.effectId : fx;
+  const effectiveTrigger = fxTrigger ?? "always";
+  const fxActive = Boolean(
+    resolvedEffectId && (effectiveTrigger === "always" || hovered),
+  );
 
-    return (
+  return (
+    <div
+      className={className ? `mw-ui-progress ${className}` : "mw-ui-progress"}
+      data-variant={variant}
+      data-size={size}
+      data-pixelfx={resolvedEffectId ?? undefined}
+      data-pixelfx-ready={resolvedEffectId ? "true" : undefined}
+      onMouseEnter={(event) => {
+        if (resolvedEffectId && effectiveTrigger === "hover") setHovered(true);
+        onMouseEnter?.(event);
+      }}
+      onMouseLeave={(event) => {
+        if (resolvedEffectId && effectiveTrigger === "hover") setHovered(false);
+        onMouseLeave?.(event);
+      }}
+      {...props}
+    >
+      {label || showValue ? (
+        <div className="mw-ui-progress-head">
+          <span>{label}</span>
+          {showValue && !indeterminate ? <span>{pct}%</span> : null}
+        </div>
+      ) : null}
       <div
-        ref={ref}
-        data-slot="progress"
-        data-variant={variant}
-        data-size={size}
-        data-indeterminate={indeterminate ? "true" : undefined}
-        className={cn("mw-ui-progress", className)}
-        {...props}
+        className="mw-ui-progress-track"
+        role="progressbar"
+        aria-label={label ?? "Progress"}
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-valuenow={indeterminate ? undefined : clamped}
       >
-        {label || showValue ? (
-          <div className="mw-ui-progress-header">
-            {label ? (
-              <span className="mw-ui-progress-label">{label}</span>
-            ) : (
-              <span />
-            )}
-            {showValue && !indeterminate ? (
-              <span className="mw-ui-progress-value">{percent}%</span>
-            ) : null}
-          </div>
-        ) : null}
         <div
-          className="mw-ui-progress-track"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={safeMax}
-          aria-valuenow={indeterminate ? undefined : clampedValue}
-          aria-label={
-            typeof label === "string"
-              ? label
-              : (props["aria-label"] ?? "Progress")
+          className="mw-ui-progress-fill"
+          data-indeterminate={indeterminate ? "true" : "false"}
+          style={
+            indeterminate
+              ? { position: "relative", overflow: "hidden" }
+              : { width: `${pct}%`, position: "relative", overflow: "hidden" }
           }
         >
-          <div
-            className="mw-ui-progress-indicator"
-            style={indeterminate ? undefined : { width: `${percent}%` }}
-          />
+          {resolvedEffectId ? (
+            <PixelFxComponentLayer
+              effectId={resolvedEffectId}
+              paletteId={fxPalette ?? autoFx.paletteId}
+              layer={autoFx.layer}
+              loop
+              active={fxActive}
+              speed={autoFx.speed}
+              seed={autoFx.seed}
+              lightK={autoFx.lightK}
+              placement="inline"
+              width={96}
+              height={24}
+            />
+          ) : null}
         </div>
       </div>
-    );
-  },
-);
+    </div>
+  );
+}

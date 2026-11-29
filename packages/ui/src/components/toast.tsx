@@ -1,41 +1,14 @@
-"use client";
-
-import { Toaster as SonnerToaster, toast } from "sonner";
-import { createPortal } from "react-dom";
-import { useEffect, useState, type ComponentProps } from "react";
+import { Toaster, toast } from "sonner";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
 
 export { toast };
 
-export type ToastHostProps = ComponentProps<typeof SonnerToaster>;
-
-/** Mount once near the application root so package toast calls are visible. */
-export function ToastHost({
-  position = "bottom-right",
-  closeButton = true,
-  richColors = true,
-  className,
-  ...props
-}: ToastHostProps) {
-  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (typeof document !== "undefined") {
-      setPortalTarget(document.body);
-    }
-  }, []);
-
-  if (!portalTarget) return null;
-  const hostClassName = ["mw-ui-toast-host", className]
-    .filter(Boolean)
-    .join(" ");
-  return createPortal(
-    <SonnerToaster
-      position={position}
-      closeButton={closeButton}
-      richColors={richColors}
-      {...props}
-      className={hostClassName}
-    />,
-    portalTarget,
+export function ToastHost({ fx = "auto" }: { fx?: PixelFxProp } = {}) {
+  const pfx = useComponentPixelFx({ kind: "toast", fx });
+  return (
+    <div {...pfx.dataAttributes} style={{ display: "contents" }}>
+      <Toaster position="bottom-right" richColors closeButton />
+    </div>
   );
 }

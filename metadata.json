@@ -1,0 +1,6 @@
+{
+  "name": "A-L-L-A-H.COM — Empire of Light",
+  "description": "Single-door ecosystem platform uniting the Empire of Light Portal, 9 Signature World Studios, Community App, Admin Operations Console, AI Co-Pilot, PWA, and MoonWitness UI SDK.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

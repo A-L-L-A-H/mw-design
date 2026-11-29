@@ -1,96 +1,164 @@
-import { forwardRef, type ComponentPropsWithoutRef } from "react";
-import { cn } from "../lib/cn.js";
+import { useState, type HTMLAttributes } from "react";
+import { JaggedBorderSvg, PixelFxComponentLayer } from "../pixelfx.js";
+import {
+  resolveComponentFxProp,
+  type EmpirePaletteId,
+  type PixelFxEffectId,
+  type PixelFxProp,
+} from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
 export type CardVariant = "default" | "elevated" | "muted" | "interactive";
 export type CardPadding = "none" | "sm" | "md" | "lg";
 
-export type CardProps = ComponentPropsWithoutRef<"div"> & {
+export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   variant?: CardVariant;
   padding?: CardPadding;
+  jagged?: boolean;
+  jaggedColor?: string;
+  fx?: PixelFxProp;
+  fxAura?: PixelFxEffectId | "auto" | false;
+  fxPalette?: EmpirePaletteId;
+  fxTrigger?: "always" | "hover";
+}
+
+const CARD_VARIANT_BORDER_COLOR: Record<CardVariant, string> = {
+  default: "var(--mw-cyan)",
+  elevated: "var(--mw-yellow)",
+  muted: "var(--mw-border-strong)",
+  interactive: "var(--mw-magenta)",
 };
 
-export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
-  { className, variant = "default", padding = "md", ...props },
-  ref,
-) {
+export function Card({
+  variant = "default",
+  padding = "md",
+  jagged = true,
+  jaggedColor,
+  fx,
+  fxAura = "auto",
+  fxPalette,
+  fxTrigger,
+  className,
+  children,
+  onMouseEnter,
+  onMouseLeave,
+  onFocus,
+  onBlur,
+  ...props
+}: CardProps) {
+  const [engaged, setEngaged] = useState(false);
+  const resolved = resolveComponentFxProp("card", variant, fx ?? fxAura);
+  const resolvedEffectId = resolved?.effectId ?? null;
+  const resolvedPalette = fxPalette ?? resolved?.paletteId ?? "empire-yellow";
+  const effectiveTrigger =
+    fxTrigger ??
+    (variant === "elevated" || variant === "interactive" ? "always" : "hover");
+  const resolvedBorderColor = jaggedColor ?? CARD_VARIANT_BORDER_COLOR[variant];
+  const fxActive = Boolean(
+    resolvedEffectId && (effectiveTrigger === "always" || engaged),
+  );
+
   return (
     <div
-      ref={ref}
-      data-slot="card"
+      className={cn("mw-ui-card", className)}
       data-variant={variant}
       data-padding={padding}
-      className={cn("mw-ui-card", className)}
+      data-jagged={jagged ? "true" : undefined}
+      data-fx-aura={resolvedEffectId ?? undefined}
+      data-pixelfx={resolvedEffectId ?? undefined}
+      data-pixelfx-ready={resolvedEffectId ? "true" : undefined}
+      onMouseEnter={(event) => {
+        if (resolvedEffectId && effectiveTrigger === "hover") setEngaged(true);
+        onMouseEnter?.(event);
+      }}
+      onMouseLeave={(event) => {
+        if (resolvedEffectId && effectiveTrigger === "hover") setEngaged(false);
+        onMouseLeave?.(event);
+      }}
+      onFocus={(event) => {
+        if (resolvedEffectId && effectiveTrigger === "hover") setEngaged(true);
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        if (resolvedEffectId && effectiveTrigger === "hover") setEngaged(false);
+        onBlur?.(event);
+      }}
       {...props}
-    />
+    >
+      {jagged ? <JaggedBorderSvg color={resolvedBorderColor} /> : null}
+      {resolved && resolvedEffectId ? (
+        <PixelFxComponentLayer
+          effectId={resolvedEffectId}
+          paletteId={resolvedPalette}
+          layer={resolved.layer}
+          loop
+          active={fxActive}
+          speed={resolved.speed}
+          seed={resolved.seed}
+          lightK={resolved.lightK}
+          placement="background"
+        />
+      ) : null}
+      {children}
+    </div>
   );
-});
+}
 
-export const CardHeader = forwardRef<
-  HTMLDivElement,
-  ComponentPropsWithoutRef<"div">
->(function CardHeader({ className, ...props }, ref) {
+export function CardHeader({
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      ref={ref}
-      data-slot="card-header"
-      className={cn("mw-ui-card-header", className)}
+      className={className ? `mw-ui-card-header ${className}` : "mw-ui-card-header"}
       {...props}
     />
   );
-});
+}
 
-export const CardTitle = forwardRef<
-  HTMLHeadingElement,
-  ComponentPropsWithoutRef<"h3">
->(function CardTitle({ className, ...props }, ref) {
+export function CardTitle({
+  className,
+  ...props
+}: HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h3
-      ref={ref}
-      data-slot="card-title"
-      className={cn("mw-ui-card-title", className)}
+    <h4
+      className={className ? `mw-ui-card-title ${className}` : "mw-ui-card-title"}
       {...props}
     />
   );
-});
+}
 
-export const CardDescription = forwardRef<
-  HTMLParagraphElement,
-  ComponentPropsWithoutRef<"p">
->(function CardDescription({ className, ...props }, ref) {
+export function CardDescription({
+  className,
+  ...props
+}: HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      ref={ref}
-      data-slot="card-description"
-      className={cn("mw-ui-card-description", className)}
+      className={
+        className
+          ? `mw-ui-card-description ${className}`
+          : "mw-ui-card-description"
+      }
       {...props}
     />
   );
-});
+}
 
-export const CardContent = forwardRef<
-  HTMLDivElement,
-  ComponentPropsWithoutRef<"div">
->(function CardContent({ className, ...props }, ref) {
+export function CardContent({
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
+  return <div className={className} {...props} />;
+}
+
+export function CardFooter({
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      ref={ref}
-      data-slot="card-content"
-      className={cn("mw-ui-card-content", className)}
+      className={className ? `mw-ui-card-footer ${className}` : "mw-ui-card-footer"}
       {...props}
     />
   );
-});
-
-export const CardFooter = forwardRef<
-  HTMLDivElement,
-  ComponentPropsWithoutRef<"div">
->(function CardFooter({ className, ...props }, ref) {
-  return (
-    <div
-      ref={ref}
-      data-slot="card-footer"
-      className={cn("mw-ui-card-footer", className)}
-      {...props}
-    />
-  );
-});
+}

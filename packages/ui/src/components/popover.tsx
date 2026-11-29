@@ -1,112 +1,71 @@
-"use client";
+import { Popover as RadixPopover } from "radix-ui";
+import type { ComponentProps, HTMLAttributes } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-import * as React from "react";
-import { cn } from "../lib/cn.js";
-import { Popover as PopoverPrimitive } from "radix-ui";
+export const Popover = RadixPopover.Root;
+export const PopoverTrigger = RadixPopover.Trigger;
 
-function Popover({
+export function PopoverContent({
+  className,
+  sideOffset = 6,
+  fx = "auto",
+  children,
   ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Root>) {
-  return <PopoverPrimitive.Root data-slot="popover" {...props} />;
-}
-
-const PopoverTrigger = React.forwardRef<
-  React.ElementRef<typeof PopoverPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Trigger>
->(function PopoverTrigger(props, ref) {
+}: ComponentProps<typeof RadixPopover.Content> & { fx?: PixelFxProp }) {
+  const pfx = useComponentPixelFx({
+    kind: "popover",
+    fx,
+    placement: "background",
+  });
   return (
-    <PopoverPrimitive.Trigger
-      ref={ref}
-      data-slot="popover-trigger"
-      {...props}
-    />
-  );
-});
-PopoverTrigger.displayName = "PopoverTrigger";
-
-const PopoverContent = React.forwardRef<
-  React.ElementRef<typeof PopoverPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
->(function PopoverContent(
-  { className, align = "center", sideOffset = 4, ...props },
-  ref,
-) {
-  return (
-    <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Content
-        ref={ref}
-        data-slot="popover-content"
-        align={align}
+    <RadixPopover.Portal>
+      <RadixPopover.Content
         sideOffset={sideOffset}
         className={cn("mw-ui-popover-content", className)}
+        {...pfx.dataAttributes}
+        {...pfx.handlers}
         {...props}
-      />
-    </PopoverPrimitive.Portal>
+      >
+        {pfx.layer}
+        {children}
+      </RadixPopover.Content>
+    </RadixPopover.Portal>
   );
-});
-PopoverContent.displayName = "PopoverContent";
+}
 
-const PopoverAnchor = React.forwardRef<
-  React.ElementRef<typeof PopoverPrimitive.Anchor>,
-  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Anchor>
->(function PopoverAnchor(props, ref) {
+export function PopoverHeader({
+  style,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
   return (
-    <PopoverPrimitive.Anchor ref={ref} data-slot="popover-anchor" {...props} />
+    <div style={{ display: "grid", gap: "0.25rem", padding: "0.35rem", ...style }} {...props} />
   );
-});
-PopoverAnchor.displayName = "PopoverAnchor";
+}
 
-const PopoverHeader = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentPropsWithoutRef<"div">
->(function PopoverHeader({ className, ...props }, ref) {
+export function PopoverTitle({
+  style,
+  ...props
+}: HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <div
-      ref={ref}
-      data-slot="popover-header"
-      className={cn("mw-ui-popover-header", className)}
-      {...props}
-    />
+    <h4 style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, ...style }} {...props} />
   );
-});
-PopoverHeader.displayName = "PopoverHeader";
+}
 
-const PopoverTitle = React.forwardRef<
-  HTMLHeadingElement,
-  React.ComponentPropsWithoutRef<"h2">
->(function PopoverTitle({ className, ...props }, ref) {
-  return (
-    <h2
-      ref={ref}
-      data-slot="popover-title"
-      className={cn("mw-ui-popover-title", className)}
-      {...props}
-    />
-  );
-});
-PopoverTitle.displayName = "PopoverTitle";
-
-const PopoverDescription = React.forwardRef<
-  HTMLParagraphElement,
-  React.ComponentPropsWithoutRef<"p">
->(function PopoverDescription({ className, ...props }, ref) {
+export function PopoverDescription({
+  style,
+  ...props
+}: HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      ref={ref}
-      data-slot="popover-description"
-      className={cn("mw-ui-popover-description", className)}
+      style={{
+        margin: 0,
+        fontSize: "0.8rem",
+        color: "var(--mw-muted-foreground)",
+        ...style,
+      }}
       {...props}
     />
   );
-});
-PopoverDescription.displayName = "PopoverDescription";
-
-export {
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-  PopoverAnchor,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverDescription,
-};
+}

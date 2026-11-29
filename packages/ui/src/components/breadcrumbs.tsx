@@ -1,112 +1,103 @@
-"use client";
-
-import {
-  forwardRef,
-  type ComponentProps,
-  type MouseEvent,
-  type ReactNode,
-} from "react";
-import { ChevronRightIcon } from "../icons/chevron-right.js";
-import { cn } from "../lib/cn.js";
-import { sanitizeUrl } from "../lib/sanitize-url.js";
+import type { HTMLAttributes } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
 export type BreadcrumbItem = {
-  readonly label: ReactNode;
-  readonly href?: string;
-  readonly current?: boolean;
+  label: string;
+  href?: string;
+  current?: boolean;
 };
 
-export type BreadcrumbsProps = Omit<ComponentProps<"nav">, "children"> & {
-  items: readonly BreadcrumbItem[];
-  renderLink?: (
-    item: BreadcrumbItem,
-    index: number,
-    className: string,
-  ) => ReactNode;
-  onNavigate?: (
-    item: BreadcrumbItem,
-    event: MouseEvent<HTMLAnchorElement>,
-  ) => void;
-};
-
-/** Router-agnostic breadcrumb navigation landmark with customizable link rendering. */
-export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
-  function Breadcrumbs(
-    {
-      items,
-      renderLink,
-      onNavigate,
-      className,
-      "aria-label": ariaLabel = "Breadcrumb",
-      ...props
-    },
-    ref,
+export function sanitizeUrl(url?: string): string | undefined {
+  if (!url) return undefined;
+  const trimmed = url.trim();
+  if (
+    trimmed.startsWith("#") ||
+    trimmed.startsWith("/") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("http://")
   ) {
-    return (
-      <nav
-        ref={ref}
-        aria-label={ariaLabel}
-        data-slot="breadcrumbs"
-        className={cn("mw-ui-breadcrumbs", className)}
-        {...props}
-      >
-        <ol className="mw-ui-breadcrumbs-list">
-          {items.map((item, index) => {
-            const safeHref = sanitizeUrl(item.href);
-            const isCurrent = Boolean(
-              item.current ?? (!safeHref && index === items.length - 1),
-            );
-            const key =
-              typeof item.label === "string" && safeHref
-                ? `${safeHref}:${item.label}:${index}`
-                : index;
-            return (
-              <li key={key} className="mw-ui-breadcrumbs-item">
-                {index > 0 ? (
-                  <span
-                    className="mw-ui-breadcrumbs-separator"
-                    aria-hidden="true"
-                  >
-                    <ChevronRightIcon size={14} aria-hidden="true" />
-                  </span>
-                ) : null}
-                {isCurrent ? (
-                  <span
-                    className="mw-ui-breadcrumbs-current"
-                    aria-current="page"
-                  >
-                    {item.label}
-                  </span>
-                ) : safeHref ? (
-                  renderLink ? (
-                    renderLink(
-                      { ...item, href: safeHref },
-                      index,
-                      "mw-ui-breadcrumbs-link",
-                    )
-                  ) : (
-                    <a
-                      href={safeHref}
-                      className="mw-ui-breadcrumbs-link"
-                      onClick={
-                        onNavigate
-                          ? (event) => onNavigate(item, event)
-                          : undefined
-                      }
-                    >
-                      {item.label}
-                    </a>
-                  )
-                ) : (
-                  <span className="mw-ui-breadcrumbs-text">{item.label}</span>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-    );
-  },
-);
+    return trimmed;
+  }
+  return undefined;
+}
 
-Breadcrumbs.displayName = "Breadcrumbs";
+export type BreadcrumbsProps = HTMLAttributes<HTMLElement> & {
+  items: readonly BreadcrumbItem[];
+  fx?: PixelFxProp;
+};
+
+export function Breadcrumbs({
+  items,
+  fx = "auto",
+  className = "",
+  ...rest
+}: BreadcrumbsProps) {
+  const pfx = useComponentPixelFx({ kind: "breadcrumbs", fx });
+  return (
+    <nav
+      aria-label={rest["aria-label"] ?? "Breadcrumb"}
+      className={cn("mw-ui-breadcrumbs", className)}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
+      {...rest}
+    >
+      {pfx.layer}
+      <ol
+        style={{
+          listStyle: "none",
+          margin: 0,
+          padding: 0,
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: "0.35rem",
+          fontSize: "0.82rem",
+        }}
+      >
+        {items.map((item, idx) => {
+          const safeHref = sanitizeUrl(item.href);
+          const isCurrent = item.current || idx === items.length - 1;
+          return (
+            <li
+              key={`${item.label}-${idx}`}
+              style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
+            >
+              {idx > 0 ? (
+                <span
+                  aria-hidden="true"
+                  style={{ color: "var(--mw-muted-foreground)" }}
+                >
+                  /
+                </span>
+              ) : null}
+              {safeHref && !isCurrent ? (
+                <a
+                  href={safeHref}
+                  style={{
+                    color: "var(--mw-muted-foreground)",
+                    textDecoration: "underline",
+                    textUnderlineOffset: "0.18em",
+                  }}
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <span
+                  aria-current={isCurrent ? "page" : undefined}
+                  style={{
+                    fontWeight: isCurrent ? 700 : 500,
+                    color: "var(--mw-foreground)",
+                  }}
+                >
+                  {item.label}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}

@@ -1,16 +1,21 @@
-import * as React from "react";
-import { cn } from "../lib/cn.js";
+import { forwardRef, type TextareaHTMLAttributes } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-export type TextareaProps = React.ComponentProps<"textarea">;
+export interface TextareaProps
+  extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  fx?: PixelFxProp;
+}
 
-/** Ink-bordered textarea; styled consistently with Input via .mw-ui-textarea. */
-export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  function Textarea({ className, ...props }, ref) {
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
+  function Textarea({ className, fx = "auto", ...props }, ref) {
+    const pfx = useComponentPixelFx({ kind: "textarea", fx });
     return (
       <textarea
         ref={ref}
-        data-slot="textarea"
         className={cn("mw-ui-textarea", className)}
+        {...pfx.dataAttributes}
         {...props}
       />
     );

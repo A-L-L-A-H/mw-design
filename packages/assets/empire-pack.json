@@ -1,0 +1,35 @@
+{
+  "pack": "empire-of-light",
+  "version": "1.0.0",
+  "stickers": [
+    { "id": "allah-com", "label": "A-L-L-A-H.COM", "path": "illustrations/empire-pack/sticker-allah-com.png", "importPath": "@moonwitness/assets/illustrations/empire-pack/sticker-allah-com.png", "format": "png" },
+    { "id": "empire-of-light", "label": "EMPIRE OF LIGHT", "path": "illustrations/empire-pack/sticker-empire-of-light.png", "importPath": "@moonwitness/assets/illustrations/empire-pack/sticker-empire-of-light.png", "format": "png" },
+    { "id": "moon-witness", "label": "MOON WITNESS", "path": "illustrations/empire-pack/sticker-moon-witness.png", "importPath": "@moonwitness/assets/illustrations/empire-pack/sticker-moon-witness.png", "format": "png" },
+    { "id": "rocksoul-dx", "label": "ROCKSOUL DX", "path": "illustrations/empire-pack/sticker-rocksoul-dx.png", "importPath": "@moonwitness/assets/illustrations/empire-pack/sticker-rocksoul-dx.png", "format": "png" },
+    { "id": "the-nine-worlds", "label": "THE NINE WORLDS", "path": "illustrations/empire-pack/sticker-the-nine-worlds.png", "importPath": "@moonwitness/assets/illustrations/empire-pack/sticker-the-nine-worlds.png", "format": "png" },
+    { "id": "explore", "label": "EXPLORE", "path": "illustrations/empire-pack/sticker-explore.png", "importPath": "@moonwitness/assets/illustrations/empire-pack/sticker-explore.png", "format": "png" },
+    { "id": "create", "label": "CREATE", "path": "illustrations/empire-pack/sticker-create.png", "importPath": "@moonwitness/assets/illustrations/empire-pack/sticker-create.png", "format": "png" },
+    { "id": "learn", "label": "LEARN", "path": "illustrations/empire-pack/sticker-learn.png", "importPath": "@moonwitness/assets/illustrations/empire-pack/sticker-learn.png", "format": "png" },
+    { "id": "share", "label": "SHARE", "path": "illustrations/empire-pack/sticker-share.png", "importPath": "@moonwitness/assets/illustrations/empire-pack/sticker-share.png", "format": "png" },
+    { "id": "connect", "label": "CONNECT", "path": "illustrations/empire-pack/sticker-connect.png", "importPath": "@moonwitness/assets/illustrations/empire-pack/sticker-connect.png", "format": "png" },
+    { "id": "dream", "label": "DREAM", "path": "illustrations/empire-pack/sticker-dream.png", "importPath": "@moonwitness/assets/illustrations/empire-pack/sticker-dream.png", "format": "png" },
+    { "id": "play", "label": "PLAY", "path": "illustrations/empire-pack/sticker-play.png", "importPath": "@moonwitness/assets/illustrations/empire-pack/sticker-play.png", "format": "png" },
+    { "id": "build", "label": "BUILD", "path": "illustrations/empire-pack/sticker-build.png", "importPath": "@moonwitness/assets/illustrations/empire-pack/sticker-build.png", "format": "png" },
+    { "id": "discover", "label": "DISCOVER", "path": "illustrations/empire-pack/sticker-discover.png", "importPath": "@moonwitness/assets/illustrations/empire-pack/sticker-discover.png", "format": "png" },
+    { "id": "journey", "label": "JOURNEY", "path": "illustrations/empire-pack/sticker-journey.png", "importPath": "@moonwitness/assets/illustrations/empire-pack/sticker-journey.png", "format": "png" },
+    { "id": "together", "label": "TOGETHER", "path": "illustrations/empire-pack/sticker-together.png", "importPath": "@moonwitness/assets/illustrations/empire-pack/sticker-together.png", "format": "png" }
+  ],
+  "illustrations": [
+    { "id": "hero-citadel", "label": "Empire Citadel Hero", "path": "illustrations/empire/hero-citadel.webp", "importPath": "@moonwitness/assets/illustrations/empire/hero-citadel.webp", "format": "webp" },
+    { "id": "footer-sanctuary", "label": "Sanctuary Footer", "path": "illustrations/empire/footer-sanctuary.webp", "importPath": "@moonwitness/assets/illustrations/empire/footer-sanctuary.webp", "format": "webp" },
+    { "id": "manga-eye", "label": "Manga Witness Eye", "path": "illustrations/empire/manga-eye.webp", "importPath": "@moonwitness/assets/illustrations/empire/manga-eye.webp", "format": "webp" },
+    { "id": "world-arsy-tower", "label": "02 ARSY Radio Tower", "path": "illustrations/empire/world-arsy-tower.webp", "importPath": "@moonwitness/assets/illustrations/empire/world-arsy-tower.webp", "format": "webp" },
+    { "id": "world-human-pen", "label": "03 HUMAN-PEN Nib", "path": "illustrations/empire/world-human-pen.webp", "importPath": "@moonwitness/assets/illustrations/empire/world-human-pen.webp", "format": "webp" },
+    { "id": "world-sidra-tree", "label": "04 SIDRA Tree of Knowledge", "path": "illustrations/empire/world-sidra-tree.webp", "importPath": "@moonwitness/assets/illustrations/empire/world-sidra-tree.webp", "format": "webp" },
+    { "id": "world-rocksoul-gamepad", "label": "05 ROCKSOUL DX Gamepad", "path": "illustrations/empire/world-rocksoul-gamepad.webp", "importPath": "@moonwitness/assets/illustrations/empire/world-rocksoul-gamepad.webp", "format": "webp" },
+    { "id": "world-crayon-kid", "label": "06 CRAYON Mascot", "path": "illustrations/empire/world-crayon-kid.webp", "importPath": "@moonwitness/assets/illustrations/empire/world-crayon-kid.webp", "format": "webp" },
+    { "id": "world-sin-can-book", "label": "07 SIN CAN Canon Book", "path": "illustrations/empire/world-sin-can-book.webp", "importPath": "@moonwitness/assets/illustrations/empire/world-sin-can-book.webp", "format": "webp" },
+    { "id": "world-mythos-hood", "label": "08 MYTHOS Hooded Oracle", "path": "illustrations/empire/world-mythos-hood.webp", "importPath": "@moonwitness/assets/illustrations/empire/world-mythos-hood.webp", "format": "webp" },
+    { "id": "world-angel-silhouette", "label": "09 ANGEL WITH SHOTGUN", "path": "illustrations/empire/world-angel-silhouette.webp", "importPath": "@moonwitness/assets/illustrations/empire/world-angel-silhouette.webp", "format": "webp" }
+  ]
+}

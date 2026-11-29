@@ -1,412 +1,289 @@
-"use client";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-import { useId, type ComponentProps, type ReactNode } from "react";
-
-export type ChartDatum = {
+export type BarChartDatum = {
   label: string;
   value: number;
-  description?: string;
 };
 
-export type ChartSeries = {
-  label: string;
-  color?: string;
-  values: readonly number[];
-};
-
-export type ChartProps = Omit<ComponentProps<"figure">, "children"> & {
+export type BarChartProps = {
   title: string;
-  data: readonly ChartDatum[];
+  data: readonly BarChartDatum[];
   locale?: string;
   valueLabel?: string;
   loading?: boolean;
-  error?: ReactNode;
-  emptyMessage?: ReactNode;
-  renderValue?: (value: number) => string;
+  error?: string;
+  emptyMessage?: string;
+  fx?: PixelFxProp;
+  className?: string;
 };
 
-export type LineChartProps = Omit<ComponentProps<"figure">, "children"> & {
-  title: string;
-  labels: readonly string[];
-  series: readonly ChartSeries[];
-  locale?: string;
-  valueLabel?: string;
-  loading?: boolean;
-  error?: ReactNode;
-  emptyMessage?: ReactNode;
-  renderValue?: (value: number) => string;
-};
-
-const chartColors = [
-  "var(--mw-chart-1)",
-  "var(--mw-chart-2)",
-  "var(--mw-chart-3)",
-  "var(--mw-chart-4)",
-  "var(--mw-chart-5)",
-] as const;
-
-function formatter(
-  locale: string | undefined,
-  renderValue: ((value: number) => string) | undefined,
-) {
-  if (renderValue) return renderValue;
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-  return (value: number) => number.format(value);
-}
-
-function ChartFrame({
+export function BarChart({
   title,
-  loading,
+  data,
+  locale = "en-US",
+  valueLabel = "Value",
+  loading = false,
   error,
-  empty,
-  children,
-  className,
-  ...props
-}: Omit<ComponentProps<"figure">, "children"> & {
-  title: string;
-  loading?: boolean;
-  error?: ReactNode;
-  empty?: ReactNode;
-  children: ReactNode;
-}) {
-  const classes = ["mw-ui-chart", className].filter(Boolean).join(" ");
+  emptyMessage = "No data available.",
+  fx = "auto",
+  className = "",
+}: BarChartProps) {
+  const formatter = new Intl.NumberFormat(locale);
+  const maxVal = Math.max(1, ...data.map((d) => d.value));
+  const pfx = useComponentPixelFx({ kind: "chart", fx, placement: "background" });
+
   return (
-    <figure className={classes} {...props}>
-      <figcaption className="mw-ui-chart-title">{title}</figcaption>
+    <figure
+      className={cn("mw-ui-chart mw-ui-bar-chart", className)}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        margin: 0,
+        padding: "0.95rem",
+        border: "1.5px solid var(--mw-border)",
+        background: "var(--mw-surface)",
+        display: "grid",
+        gap: "0.65rem",
+      }}
+    >
+      {pfx.layer}
+      <figcaption style={{ fontWeight: 700, fontSize: "0.9rem" }}>
+        {title}
+      </figcaption>
       {loading ? (
-        <div className="mw-ui-chart-state" role="status" aria-live="polite">
-          Loading chart data
+        <div role="status" aria-busy="true" style={{ fontSize: "0.82rem", color: "var(--mw-muted-foreground)" }}>
+          Loading chart…
         </div>
       ) : error ? (
-        <div className="mw-ui-chart-state mw-ui-chart-error" role="alert">
+        <div role="alert" style={{ fontSize: "0.82rem", color: "var(--mw-destructive)" }}>
           {error}
         </div>
-      ) : empty ? (
-        <div className="mw-ui-chart-state">{empty}</div>
+      ) : data.length === 0 ? (
+        <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--mw-muted-foreground)" }}>
+          {emptyMessage}
+        </p>
       ) : (
-        children
+        <>
+          <div style={{ display: "grid", gap: "0.45rem" }} aria-hidden="true">
+            {data.map((item) => {
+              const pct = Math.max(2, Math.round((item.value / maxVal) * 100));
+              return (
+                <div
+                  key={item.label}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "6.5rem 1fr auto",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                    fontSize: "0.78rem",
+                  }}
+                >
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {item.label}
+                  </span>
+                  <div
+                    style={{
+                      height: "0.85rem",
+                      background: "var(--mw-surface-muted)",
+                      border: "1px solid var(--mw-border)",
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: `${item.value === 0 ? 0 : pct}%`,
+                        height: "100%",
+                        background: "var(--mw-primary)",
+                      }}
+                    />
+                  </div>
+                  <span style={{ fontFamily: "var(--mw-font-mono)" }}>
+                    {formatter.format(item.value)}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <table className="sr-only" aria-label={`${title} data table`}>
+            <thead>
+              <tr>
+                <th scope="col">Category</th>
+                <th scope="col">{valueLabel}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.map((item) => (
+                <tr key={item.label}>
+                  <td>{item.label}</td>
+                  <td>{formatter.format(item.value)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
       )}
     </figure>
   );
 }
 
-export function BarChart({
-  title,
-  data,
-  locale,
-  valueLabel = "Value",
-  loading,
-  error,
-  emptyMessage = "No chart data available.",
-  renderValue,
-  className,
-  ...props
-}: ChartProps) {
-  const id = useId().replaceAll(":", "");
-  const format = formatter(locale, renderValue);
-  const maxValue = Math.max(
-    0,
-    ...data.map(({ value }) => (Number.isFinite(value) ? value : 0)),
-  );
-  const validData = data.filter(
-    ({ value }) => Number.isFinite(value) && value >= 0,
-  );
-  const empty = validData.length === 0 ? emptyMessage : undefined;
-  return (
-    <ChartFrame
-      title={title}
-      loading={loading}
-      error={error}
-      empty={empty}
-      className={className}
-      {...props}
-    >
-      <div
-        className="mw-ui-chart-scroll"
-        role="region"
-        aria-label={`${title} chart data`}
-        tabIndex={0}
-      >
-        <svg
-          className="mw-ui-bar-chart"
-          viewBox={`0 0 560 ${Math.max(72, validData.length * 34 + 16)}`}
-          role="img"
-          aria-label={title}
-          preserveAspectRatio="xMinYMin meet"
-        >
-          <defs>
-            <filter id={`mw-bar-rough-${id}`}>
-              <feTurbulence
-                type="fractalNoise"
-                baseFrequency="0.045"
-                numOctaves="2"
-                seed="7"
-              />
-              <feDisplacementMap in="SourceGraphic" scale="1.6" />
-            </filter>
-            <pattern
-              id={`mw-bar-hatch-${id}`}
-              width="6"
-              height="6"
-              patternUnits="userSpaceOnUse"
-              patternTransform="rotate(-32)"
-            >
-              <line
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="6"
-                stroke="var(--mw-ink)"
-                strokeOpacity="0.22"
-                strokeWidth="1.5"
-              />
-            </pattern>
-          </defs>
-          {validData.map((datum, index) => {
-            const chartWidth = 560;
-            const labelWidth = 124;
-            const valueWidth = 56;
-            const availableWidth = chartWidth - labelWidth - valueWidth - 48;
-            const rowY = index * 34 + 10;
-            const barWidth =
-              maxValue === 0 ? 0 : (datum.value / maxValue) * availableWidth;
-            return (
-              <g key={`${datum.label}-${index}`}>
-                <title>{`${datum.label}: ${format(datum.value)}`}</title>
-                <text
-                  className="mw-ui-chart-value"
-                  x={chartWidth - 8}
-                  y={rowY + 13}
-                  textAnchor="end"
-                >
-                  {format(datum.value)}
-                </text>
-                <rect
-                  className="mw-ui-chart-track"
-                  x={labelWidth + 8}
-                  y={rowY}
-                  width={availableWidth}
-                  height="20"
-                  rx="1"
-                />
-                <rect
-                  className="mw-ui-chart-bar"
-                  x={labelWidth + 8}
-                  y={rowY}
-                  width={Math.max(0, barWidth)}
-                  height="20"
-                  fill={chartColors[index % chartColors.length]}
-                  stroke="var(--mw-ink)"
-                  strokeWidth={barWidth > 0 ? 1.5 : 0}
-                  filter={barWidth > 0 ? `url(#mw-bar-rough-${id})` : undefined}
-                  rx="1"
-                />
-                {barWidth > 0 ? (
-                  <rect
-                    aria-hidden="true"
-                    className="mw-ui-chart-bar-hatch"
-                    x={labelWidth + 8}
-                    y={rowY}
-                    width={barWidth}
-                    height="20"
-                    fill={`url(#mw-bar-hatch-${id})`}
-                  />
-                ) : null}
-                <text
-                  className="mw-ui-chart-label"
-                  x="0"
-                  y={rowY + 14}
-                  textAnchor="start"
-                >
-                  {datum.label.length > 18
-                    ? `${datum.label.slice(0, 16)}…`
-                    : datum.label}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-      <table className="mw-ui-visually-hidden">
-        <caption>{title}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Category</th>
-            <th scope="col">{valueLabel}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {validData.map((datum) => (
-            <tr key={datum.label}>
-              <th scope="row">{datum.label}</th>
-              <td>
-                {format(datum.value)}
-                {datum.description ? ` — ${datum.description}` : ""}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </ChartFrame>
-  );
-}
+export type LineChartSeries = {
+  label: string;
+  values: readonly number[];
+};
+
+export type LineChartProps = {
+  title: string;
+  labels: readonly string[];
+  series: readonly LineChartSeries[];
+  locale?: string;
+  loading?: boolean;
+  error?: string;
+  emptyMessage?: string;
+  fx?: PixelFxProp;
+  className?: string;
+};
+
+const SERIES_COLORS = [
+  "var(--mw-primary)",
+  "var(--mw-cyan)",
+  "var(--mw-yellow)",
+  "var(--mw-violet)",
+];
 
 export function LineChart({
   title,
   labels,
   series,
-  locale,
-  valueLabel = "Value",
-  loading,
+  locale = "en-US",
+  loading = false,
   error,
-  emptyMessage = "No chart data available.",
-  renderValue,
-  className,
-  ...props
+  emptyMessage = "No series points available.",
+  fx = "auto",
+  className = "",
 }: LineChartProps) {
-  const id = useId().replaceAll(":", "");
-  const format = formatter(locale, renderValue);
-  const allValues = series
-    .flatMap(({ values }) => values)
-    .filter(Number.isFinite);
-  const maxValue = Math.max(0, ...allValues);
-  const minValue = Math.min(0, ...allValues);
-  const hasPoint = series.some((item) => item.values.some(Number.isFinite));
-  const empty = labels.length === 0 || !hasPoint ? emptyMessage : undefined;
-  const width = Math.max(320, labels.length * 72);
-  const x = (index: number) =>
-    32 +
-    (labels.length <= 1 ? 0 : (index * (width - 64)) / (labels.length - 1));
-  const y = (value: number) =>
-    168 - ((value - minValue) / Math.max(1, maxValue - minValue)) * 128;
+  const formatter = new Intl.NumberFormat(locale);
+  const allValues = series.flatMap((s) => s.values);
+  const maxVal = Math.max(1, ...allValues);
+  const pfx = useComponentPixelFx({ kind: "chart", fx, placement: "background" });
+
   return (
-    <ChartFrame
-      title={title}
-      loading={loading}
-      error={error}
-      empty={empty}
-      className={className}
-      {...props}
+    <figure
+      className={cn("mw-ui-chart mw-ui-line-chart", className)}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        margin: 0,
+        padding: "0.95rem",
+        border: "1.5px solid var(--mw-border)",
+        background: "var(--mw-surface)",
+        display: "grid",
+        gap: "0.65rem",
+      }}
     >
-      <div
-        className="mw-ui-chart-scroll"
-        role="region"
-        aria-label={`${title} chart data`}
-        tabIndex={0}
-      >
-        <svg
-          className="mw-ui-line-chart"
-          viewBox={`0 0 ${width} 220`}
-          role="img"
-          aria-label={title}
-          preserveAspectRatio="xMinYMin meet"
-        >
-          <defs>
-            <filter id={`mw-line-rough-${id}`}>
-              <feTurbulence
-                type="fractalNoise"
-                baseFrequency="0.04"
-                numOctaves="2"
-                seed="13"
-              />
-              <feDisplacementMap in="SourceGraphic" scale="1.5" />
-            </filter>
-          </defs>
-          {series.map((item, seriesIndex) => {
-            const points = item.values
-              .map((value, index) =>
-                Number.isFinite(value) ? `${x(index)},${y(value)}` : null,
-              )
-              .filter((point): point is string => point !== null);
-            return (
-              <g key={item.label}>
-                <polyline
-                  className="mw-ui-chart-line"
-                  pathLength={1}
-                  points={points.join(" ")}
-                  fill="none"
-                  stroke={
-                    item.color ?? chartColors[seriesIndex % chartColors.length]
-                  }
-                  strokeWidth="3.2"
-                  strokeLinejoin="miter"
-                  strokeLinecap="square"
-                  filter={`url(#mw-line-rough-${id})`}
-                />
-                {item.values.map((value, index) =>
-                  Number.isFinite(value) ? (
-                    <g key={`${item.label}-${labels[index] ?? index}`}>
-                      <title>{`${item.label}, ${labels[index] ?? ""}: ${format(value)}`}</title>
-                      <polygon
-                        className="mw-ui-chart-point"
-                        points={`${x(index)},${y(value) - 5} ${x(index) + 5},${y(value)} ${x(index)},${y(value) + 5} ${x(index) - 5},${y(value)}`}
-                        fill={
-                          item.color ??
-                          chartColors[seriesIndex % chartColors.length]
-                        }
-                        stroke="var(--mw-ink)"
-                        strokeWidth="1.5"
-                      />
-                    </g>
-                  ) : null,
-                )}
-              </g>
-            );
-          })}
-          {labels.map((label, index) => (
-            <text
-              className="mw-ui-chart-label"
-              key={`${label}-${index}`}
-              x={x(index)}
-              y="194"
-              textAnchor="middle"
-            >
-              {label}
-            </text>
-          ))}
-        </svg>
-      </div>
-      <ul className="mw-ui-chart-legend" aria-label="Chart series">
-        {series.map((item, index) => (
-          <li key={item.label}>
-            <span
-              aria-hidden="true"
-              style={{
-                backgroundColor:
-                  item.color ?? chartColors[index % chartColors.length],
-              }}
+      {pfx.layer}
+      <figcaption style={{ fontWeight: 700, fontSize: "0.9rem" }}>
+        {title}
+      </figcaption>
+      {loading ? (
+        <div role="status" aria-busy="true" style={{ fontSize: "0.82rem", color: "var(--mw-muted-foreground)" }}>
+          Loading line chart…
+        </div>
+      ) : error ? (
+        <div role="alert" style={{ fontSize: "0.82rem", color: "var(--mw-destructive)" }}>
+          {error}
+        </div>
+      ) : labels.length === 0 || series.length === 0 ? (
+        <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--mw-muted-foreground)" }}>
+          {emptyMessage}
+        </p>
+      ) : (
+        <>
+          <svg
+            viewBox="0 0 260 110"
+            role="img"
+            aria-label={title}
+            style={{ width: "100%", height: "7rem", overflow: "visible" }}
+          >
+            <line
+              x1="12"
+              y1="96"
+              x2="248"
+              y2="96"
+              stroke="var(--mw-border)"
+              strokeWidth="1"
             />
-            {item.label}
-          </li>
-        ))}
-      </ul>
-      <table className="mw-ui-visually-hidden">
-        <caption>{title}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{valueLabel}</th>
-            {labels.map((label, index) => (
-              <th scope="col" key={`${label}-${index}`}>
-                {label}
-              </th>
+            {series.map((s, sIndex) => {
+              const step =
+                labels.length > 1 ? 236 / (labels.length - 1) : 0;
+              const points = s.values
+                .map((v, i) => {
+                  const x = 12 + i * step;
+                  const y = 96 - (v / maxVal) * 80;
+                  return `${x.toFixed(1)},${y.toFixed(1)}`;
+                })
+                .join(" ");
+              const color = SERIES_COLORS[sIndex % SERIES_COLORS.length];
+              return (
+                <polyline
+                  key={s.label}
+                  fill="none"
+                  stroke={color}
+                  strokeWidth="2.5"
+                  points={points}
+                />
+              );
+            })}
+          </svg>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", fontSize: "0.75rem" }}>
+            {series.map((s, i) => (
+              <span
+                key={s.label}
+                style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: "0.65rem",
+                    height: "0.65rem",
+                    background: SERIES_COLORS[i % SERIES_COLORS.length],
+                    display: "inline-block",
+                  }}
+                />
+                {s.label}
+              </span>
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {series.map((item) => (
-            <tr key={item.label}>
-              <th scope="row">{item.label}</th>
-              {labels.map((label, index) => (
-                <td key={`${label}-${index}`}>
-                  {Number.isFinite(item.values[index])
-                    ? format(item.values[index])
-                    : "—"}
-                </td>
+          </div>
+          <table className="sr-only" aria-label={`${title} data table`}>
+            <thead>
+              <tr>
+                <th scope="col">Point</th>
+                {series.map((s) => (
+                  <th key={s.label} scope="col">
+                    {s.label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {labels.map((label, idx) => (
+                <tr key={label}>
+                  <td>{label}</td>
+                  {series.map((s) => (
+                    <td key={s.label}>
+                      {formatter.format(s.values[idx] ?? 0)}
+                    </td>
+                  ))}
+                </tr>
               ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </ChartFrame>
+            </tbody>
+          </table>
+        </>
+      )}
+    </figure>
   );
 }
