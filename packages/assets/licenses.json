@@ -15,6 +15,60 @@
       "source": "Original vector artwork authored for this project",
       "license": "ISC",
       "notes": "Canonical crown paths and a brush wordmark outlined from the licensed Road Rage font; generated color variants are derived from this source."
+    },
+    {
+      "path": "brand/allah-app-icon-192.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
+    },
+    {
+      "path": "brand/allah-app-icon-512.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
+    },
+    {
+      "path": "brand/allah-logo-mark.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
+    },
+    {
+      "path": "brand/allah-logo-primary.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
+    },
+    {
+      "path": "illustrations/allah-brand/allah-asset-arrow-magenta.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
+    },
+    {
+      "path": "illustrations/allah-brand/allah-asset-crown-yellow.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
+    },
+    {
+      "path": "illustrations/allah-brand/allah-asset-divider-brush.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
+    },
+    {
+      "path": "illustrations/allah-brand/allah-asset-orbit-cyan.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
+    },
+    {
+      "path": "illustrations/allah-brand/allah-asset-sticker-set.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
     }
   ],
   "fonts": [
