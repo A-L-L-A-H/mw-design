@@ -4,13 +4,16 @@ import { resolveComponentPixelFx } from "../pixelfx-registry.js";
 
 export interface MetricTileProps extends HTMLAttributes<HTMLDivElement> {
   label: string;
-  value: string | number;
+  value?: string | number;
   detail?: string;
-  accent?: "magenta" | "cyan" | "yellow" | "violet" | "default";
+  accent?: "magenta" | "cyan" | "yellow" | "violet" | "green" | "default";
   surface?: "paper" | "ink";
   frame?: "line" | "torn";
   icon?: ReactNode;
   fx?: boolean | "auto";
+  error?: string;
+  size?: "default" | "compact" | "hero";
+  interactive?: boolean;
 }
 
 export function MetricTile({
@@ -22,6 +25,7 @@ export function MetricTile({
   frame = "line",
   icon,
   fx = "auto",
+  size = "default",
   className,
   style,
   onMouseEnter,
@@ -49,6 +53,7 @@ export function MetricTile({
       }
       data-surface={surface}
       data-frame={frame}
+      data-size={size}
       data-pixelfx={fxEnabled ? resolvedFx.effectId : "none"}
       data-pixelfx-ready="true"
       onMouseEnter={(e) => {

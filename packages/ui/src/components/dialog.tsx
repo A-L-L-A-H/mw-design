@@ -21,6 +21,7 @@ export interface DialogContentProps
   fx?: PixelFxEffectId | "auto" | false;
   fxPalette?: EmpirePaletteId;
   side?: "left" | "right" | "top" | "bottom";
+  showCloseButton?: boolean;
 }
 
 export function DialogContent({
@@ -90,8 +91,9 @@ export function DialogHeader({
 
 export function DialogFooter({
   style,
+  showCloseButton: _showCloseButton,
   ...props
-}: HTMLAttributes<HTMLDivElement>) {
+}: HTMLAttributes<HTMLDivElement> & { showCloseButton?: boolean }) {
   return (
     <div
       style={{

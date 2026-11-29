@@ -11,10 +11,15 @@ export type DatePickerValue = {
 };
 
 export type DatePickerProps = {
+  id?: string;
+  name?: string;
   label: string;
   value: DatePickerValue | null;
   onValueChange: (next: DatePickerValue | null) => void;
   includeTime?: boolean;
+  disabled?: boolean;
+  required?: boolean;
+  invalid?: boolean;
   description?: string;
   fx?: PixelFxProp;
   className?: string;

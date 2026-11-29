@@ -20,10 +20,13 @@ export type LogConsoleProps = {
   title?: string;
   description?: string;
   entries: readonly LogConsoleEntry[];
-  copyStatus?: "idle" | "copied";
+  copyStatus?: "idle" | "copied" | "error";
+  emptyMessage?: string;
+  loading?: boolean;
   onRefresh?: () => void;
   onClear?: () => void;
-  onCopyForAi?: () => void;
+  onCopyForAi?: (visible: readonly LogConsoleEntry[]) => void;
+  onToggleTerminal?: (visible: boolean) => void;
   fx?: PixelFxProp;
   className?: string;
 };
@@ -43,9 +46,12 @@ export function LogConsole({
   description,
   entries,
   copyStatus = "idle",
+  emptyMessage = "No diagnostic log entries match the active filter.",
+  loading = false,
   onRefresh,
   onClear,
   onCopyForAi,
+  onToggleTerminal,
   fx = "auto",
   className = "",
 }: LogConsoleProps) {
@@ -134,7 +140,7 @@ export function LogConsole({
             </Button>
           ) : null}
           {onCopyForAi ? (
-            <Button size="xs" variant="magenta" onClick={onCopyForAi}>
+            <Button size="xs" variant="magenta" onClick={() => onCopyForAi(visibleEntries)}>
               {copyStatus === "copied" ? "Copied log" : "Copy for AI"}
             </Button>
           ) : null}

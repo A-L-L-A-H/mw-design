@@ -12,6 +12,7 @@ export type BarChartProps = {
   data: readonly BarChartDatum[];
   locale?: string;
   valueLabel?: string;
+  renderValue?: (value: number) => string;
   loading?: boolean;
   error?: string;
   emptyMessage?: string;
@@ -139,6 +140,8 @@ export type LineChartProps = {
   labels: readonly string[];
   series: readonly LineChartSeries[];
   locale?: string;
+  valueLabel?: string;
+  renderValue?: (value: number) => string;
   loading?: boolean;
   error?: string;
   emptyMessage?: string;

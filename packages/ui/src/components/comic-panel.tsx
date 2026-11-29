@@ -7,7 +7,9 @@ export type ComicPanelProps = {
   kicker?: string;
   title?: string;
   surface?: "paper" | "ink" | "default";
+  frame?: string;
   accent?: "magenta" | "cyan" | "yellow";
+  halftone?: boolean;
   actions?: ReactNode;
   children?: ReactNode;
   fx?: boolean | "auto";

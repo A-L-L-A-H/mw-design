@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Button } from "./button.js";
 import { Badge } from "./badge.js";
 import { useComponentPixelFx } from "../pixelfx.js";
@@ -12,8 +13,13 @@ export type ErrorStateProps = {
   basePath?: string;
   onRetry?: () => void;
   retryLabel?: string;
+  primaryAction?: ReactNode;
   fx?: PixelFxProp;
   className?: string;
+  role?: string;
+  "aria-label"?: string;
+  stateSlug?: string;
+  retrying?: boolean;
 };
 
 export function ErrorState({
@@ -24,8 +30,13 @@ export function ErrorState({
   basePath = "/",
   onRetry,
   retryLabel = "Try again",
+  primaryAction,
   fx = "auto",
   className = "",
+  role = "alert",
+  "aria-label": ariaLabel,
+  stateSlug,
+  retrying = false,
 }: ErrorStateProps) {
   const Heading = `h${headingLevel}` as const;
   const safeBase = basePath.endsWith("/") ? basePath : `${basePath}/`;
@@ -38,7 +49,9 @@ export function ErrorState({
 
   return (
     <section
-      role="alert"
+      role={role}
+      aria-label={ariaLabel}
+      data-state-slug={stateSlug}
       className={cn("mw-ui-error-state", className)}
       {...pfx.dataAttributes}
       {...pfx.handlers}
@@ -99,11 +112,14 @@ export function ErrorState({
               {description}
             </p>
           ) : null}
-          {onRetry ? (
-            <div style={{ marginTop: "0.25rem" }}>
-              <Button size="sm" variant="default" onClick={onRetry}>
-                {retryLabel}
-              </Button>
+          {(onRetry || primaryAction) ? (
+            <div style={{ marginTop: "0.25rem", display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+              {onRetry ? (
+                <Button size="sm" variant="default" onClick={onRetry} disabled={retrying}>
+                  {retryLabel}
+                </Button>
+              ) : null}
+              {primaryAction}
             </div>
           ) : null}
         </div>

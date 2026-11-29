@@ -10,13 +10,15 @@ export type UpdateBannerStatus =
   | "checking"
   | "available"
   | "downloading"
-  | "ready";
+  | "ready"
+  | "error";
 
 export type UpdateBannerProps = {
   currentVersion: string;
   availableVersion?: string;
   status: UpdateBannerStatus;
   releaseUrl?: string;
+  errorMessage?: string;
   onCheck?: () => void;
   onInstall?: () => void;
   onDismiss?: () => void;

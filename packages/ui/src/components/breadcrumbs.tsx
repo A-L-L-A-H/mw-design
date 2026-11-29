@@ -1,4 +1,5 @@
 import type { HTMLAttributes } from "react";
+import React from "react";
 import { useComponentPixelFx } from "../pixelfx.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";
 import { cn } from "../utils.js";
@@ -7,6 +8,7 @@ export type BreadcrumbItem = {
   label: string;
   href?: string;
   current?: boolean;
+  renderLink?: (href: string, label: string) => React.ReactNode;
 };
 
 export function sanitizeUrl(url?: string): string | undefined {
@@ -25,6 +27,7 @@ export function sanitizeUrl(url?: string): string | undefined {
 
 export type BreadcrumbsProps = HTMLAttributes<HTMLElement> & {
   items: readonly BreadcrumbItem[];
+  renderLink?: (item: BreadcrumbItem, index: number, className: string) => React.ReactNode;
   fx?: PixelFxProp;
 };
 
@@ -73,16 +76,20 @@ export function Breadcrumbs({
                 </span>
               ) : null}
               {safeHref && !isCurrent ? (
-                <a
-                  href={safeHref}
-                  style={{
-                    color: "var(--mw-muted-foreground)",
-                    textDecoration: "underline",
-                    textUnderlineOffset: "0.18em",
-                  }}
-                >
-                  {item.label}
-                </a>
+                item.renderLink ? (
+                  item.renderLink(safeHref, item.label)
+                ) : (
+                  <a
+                    href={safeHref}
+                    style={{
+                      color: "var(--mw-muted-foreground)",
+                      textDecoration: "underline",
+                      textUnderlineOffset: "0.18em",
+                    }}
+                  >
+                    {item.label}
+                  </a>
+                )
               ) : (
                 <span
                   aria-current={isCurrent ? "page" : undefined}

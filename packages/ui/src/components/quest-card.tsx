@@ -15,14 +15,19 @@ export type RewardBadgeEntry = {
 
 export type RewardPanelProps = {
   title: string;
-  entries: RewardBadgeEntry[];
+  description?: string;
+  completedCount?: number;
+  totalCount?: number;
+  headingLevel?: number;
+  entries?: RewardBadgeEntry[];
+  badges?: Array<{ badgeId: string; title: string; rank: string; unlocked: boolean }>;
   fx?: boolean | "auto";
   className?: string;
 };
 
 export function RewardPanel({
   title,
-  entries,
+  entries = [],
   fx = "auto",
   className = "",
 }: RewardPanelProps) {

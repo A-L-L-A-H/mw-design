@@ -6,13 +6,19 @@ import type { PixelFxProp } from "../pixelfx-registry.js";
 import { cn } from "../utils.js";
 
 export type NumberInputProps = {
+  id?: string;
+  name?: string;
   label: string;
   value: number | null;
   onValueChange: (next: number | null) => void;
   min?: number;
   max?: number;
-  step?: number;
+  step?: number | "any";
   integer?: boolean;
+  currency?: string;
+  disabled?: boolean;
+  required?: boolean;
+  invalid?: boolean;
   description?: string;
   fx?: PixelFxProp;
   className?: string;

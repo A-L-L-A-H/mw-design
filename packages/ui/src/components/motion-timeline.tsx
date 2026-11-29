@@ -32,6 +32,8 @@ import {
   type NormalizedMotionKeyframe,
 } from "../motion/timeline-math.js";
 import { useMotion } from "../motion/index.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
 
 export type MotionTimelineSpeed = 0.5 | 1 | 1.5;
 
@@ -72,6 +74,7 @@ export type MotionTimelineProps = Omit<
     scope: MotionEasingApplyScope,
     segmentIndex: number,
   ) => void;
+  fx?: PixelFxProp;
 };
 
 export const MotionTimeline = forwardRef<HTMLDivElement, MotionTimelineProps>(
@@ -99,6 +102,7 @@ export const MotionTimeline = forwardRef<HTMLDivElement, MotionTimelineProps>(
       onSegmentEasingChange,
       onApplyEasingPreset,
       className,
+      fx = "auto",
       ...props
     },
     ref,
@@ -249,6 +253,12 @@ export const MotionTimeline = forwardRef<HTMLDivElement, MotionTimelineProps>(
       [normalizedKeyframes, currentProgress, defaultEasing],
     );
 
+    const pfx = useComponentPixelFx({
+      kind: "motion-timeline",
+      fx,
+      placement: "background",
+    });
+
     const elapsedMs = Math.round(currentProgress * safeDuration);
     const clampedSegIndex = Math.min(
       Math.max(0, evaluation.segmentIndex),
@@ -337,8 +347,11 @@ export const MotionTimeline = forwardRef<HTMLDivElement, MotionTimelineProps>(
         data-playing={isPlaying ? "true" : "false"}
         data-reduced-motion={reducedMotion ? "true" : "false"}
         className={cn("mw-ui-motion-timeline", className)}
+        {...pfx.dataAttributes}
+        {...pfx.handlers}
         {...props}
       >
+        {pfx.layer}
         <div className="mw-ui-motion-timeline-header">
           <div className="mw-ui-motion-timeline-heading">
             <h4 className="mw-ui-motion-timeline-title">{title}</h4>

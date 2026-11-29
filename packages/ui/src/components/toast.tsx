@@ -4,7 +4,7 @@ import type { PixelFxProp } from "../pixelfx-registry.js";
 
 export { toast };
 
-export function ToastHost({ fx = "auto" }: { fx?: PixelFxProp } = {}) {
+export function ToastHost({ fx = "auto", theme: _theme }: { fx?: PixelFxProp; theme?: string } = {}) {
   const pfx = useComponentPixelFx({ kind: "toast", fx });
   return (
     <div {...pfx.dataAttributes} style={{ display: "contents" }}>

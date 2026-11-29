@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   Dialog,
   DialogContent,
@@ -12,16 +13,19 @@ import type { PixelFxProp } from "../pixelfx-registry.js";
 
 export type ConfirmDialogProps = {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
-  title: string;
-  description?: string;
-  warningBanner?: string;
-  consequence?: string;
+  onOpenChange?: (open: boolean) => void;
+  title: ReactNode;
+  description?: ReactNode;
+  warningBanner?: ReactNode;
+  consequence?: ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
   destructive?: boolean;
+  busy?: boolean;
+  error?: ReactNode;
   fx?: PixelFxProp;
   onConfirm: () => void;
+  onCancel?: () => void;
 };
 
 export function ConfirmDialog({
@@ -34,8 +38,11 @@ export function ConfirmDialog({
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
   destructive = false,
+  busy = false,
+  error,
   fx = "auto",
   onConfirm,
+  onCancel,
 }: ConfirmDialogProps) {
   const pfx = useComponentPixelFx({
     kind: "confirm-dialog",
@@ -83,7 +90,7 @@ export function ConfirmDialog({
           <Button
             size="sm"
             variant="outline"
-            onClick={() => onOpenChange(false)}
+            onClick={() => onOpenChange?.(false)}
           >
             {cancelLabel}
           </Button>

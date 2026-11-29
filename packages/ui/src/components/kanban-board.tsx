@@ -24,6 +24,7 @@ export type KanbanColumn = {
 export type KanbanBoardProps = HTMLAttributes<HTMLDivElement> & {
   columns: readonly KanbanColumn[];
   onCardAction?: (cardId: string, columnId: string) => void;
+  onCardMove?: (cardId: string, fromColumnId: string, toColumnId: string) => void;
   fx?: PixelFxProp;
 };
 

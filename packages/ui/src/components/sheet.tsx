@@ -11,9 +11,10 @@ export const SheetClose = RadixDialog.Close;
 export function SheetContent({
   className,
   children,
+  side: _side,
   fx = "auto",
   ...props
-}: ComponentProps<typeof RadixDialog.Content> & { fx?: PixelFxProp }) {
+}: ComponentProps<typeof RadixDialog.Content> & { fx?: PixelFxProp; side?: "left" | "right" | "top" | "bottom" }) {
   const pfx = useComponentPixelFx({
     kind: "sheet",
     fx,

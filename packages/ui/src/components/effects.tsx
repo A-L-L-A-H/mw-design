@@ -15,7 +15,7 @@ export type DecorativeMotifKind =
   | "moon-phases"
   | "eye-target";
 
-export type DoodleKind = "star" | "bolt" | "smiley" | "arrow" | "crown";
+export type DoodleKind = "star" | "bolt" | "smiley" | "arrow" | "crown" | "sparkle";
 
 export function AccentMarker({
   children,
@@ -49,6 +49,9 @@ export function AnimeActionLines({
   direction?: "diagonal" | "horizontal" | "radial";
   density?: "light" | "dense";
   seed?: number;
+  count?: number;
+  origin?: number[];
+  inner?: number;
 }) {
   const count = density === "dense" ? 42 : 20;
   const random = seededRandom(seed);
@@ -139,6 +142,11 @@ export function Doodle({
         <>
           <path d="M5 16h21" />
           <path d="M19 9l7 7-7 7" />
+        </>
+      ) : kind === "sparkle" ? (
+        <>
+          <path d="M16 2L18 8H24L19 12L21 18L16 14L11 18L13 12L8 8H14Z" />
+          <path d="M16 24L18 30H24L19 26L21 32L16 28L11 32L13 26L8 30H14Z" />
         </>
       ) : (
         <path d="M4 23l3-13 6 6 3-9 3 9 6-6 3 13H4z" />
@@ -553,6 +561,8 @@ export function SpeedLines({
 }: {
   count?: number;
   className?: string;
+  origin?: number[];
+  inner?: number;
 }) {
   const safeCount = Math.max(4, Math.min(48, count));
   const lines = Array.from({ length: safeCount }, (_, i) => (i * 360) / safeCount);

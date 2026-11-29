@@ -3,12 +3,12 @@ import { Badge } from "./badge.js";
 import { useComponentPixelFx } from "../pixelfx.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";
 
-export type DesktopExperienceMode = "workspace" | "focus" | "compact";
+export type DesktopExperienceMode = "workspace" | "developer" | "focus" | "compact";
 
 export type ModePickerProps = {
-  currentMode: DesktopExperienceMode;
+  currentMode?: DesktopExperienceMode;
   onSelect: (mode: DesktopExperienceMode) => void;
-  onDismiss: () => void;
+  onDismiss?: () => void;
   fx?: PixelFxProp;
 };
 
@@ -62,7 +62,7 @@ export function ModePicker({
         padding: "1rem",
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onDismiss();
+        if (event.target === event.currentTarget) onDismiss?.();
       }}
     >
       <div

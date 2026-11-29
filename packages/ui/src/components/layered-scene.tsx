@@ -37,6 +37,7 @@ export type LayeredSceneProps = {
   staticFallback?: string;
   accessibilityFallback?: string;
   forceStatic?: boolean;
+  autoPlay?: boolean;
   enableKeyboardCamera?: boolean;
   enablePointerParallax?: boolean;
   fx?: PixelFxProp;

@@ -10,6 +10,7 @@ export type PageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title"> & {
   accentTitle?: ReactNode;
   accent?: "magenta" | "cyan" | "yellow" | "violet";
   description?: ReactNode;
+  breadcrumbs?: ReactNode;
   actions?: ReactNode;
   treatment?: PageHeaderTreatment;
   headingLevel?: 1 | 2 | 3 | 4;

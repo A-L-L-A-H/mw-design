@@ -15,6 +15,7 @@ export interface SceneSoundscapeController {
   enterScene(id: SceneAmbienceId): void;
   stop(): void;
   dispose(): void;
+  subscribe(listener: (snapshot: SceneSoundscapeSnapshot) => void): () => void;
 }
 
 export function createSceneSoundscapeController(
@@ -68,12 +69,17 @@ export function createSceneSoundscapeController(
       stop();
       audio = null;
     },
+    subscribe(_listener) {
+      return () => {};
+    },
   };
 }
 
 export interface SceneSoundscapeSnapshot {
-  currentId: SceneAmbienceId | null;
+  currentId?: SceneAmbienceId | null;
+  activeSceneId?: SceneAmbienceId | null;
   muted: boolean;
-  gestureActivated: boolean;
-  volume: number;
+  playing?: boolean;
+  gestureActivated?: boolean;
+  volume?: number;
 }

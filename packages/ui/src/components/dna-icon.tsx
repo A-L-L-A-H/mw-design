@@ -6,6 +6,8 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../lib/cn.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
 
 export type DnaIconTreatment = "wireframe" | "cel-ink" | "duotone" | "sticker";
 export type DnaIconTone =
@@ -27,6 +29,7 @@ export type DnaIconProps = ComponentPropsWithoutRef<"span"> & {
   motion?: DnaIconMotion;
   label?: string;
   children: ReactNode;
+  fx?: PixelFxProp;
 };
 
 export const DnaIcon = forwardRef<HTMLSpanElement, DnaIconProps>(
@@ -39,10 +42,16 @@ export const DnaIcon = forwardRef<HTMLSpanElement, DnaIconProps>(
       label,
       className,
       children,
+      fx = "auto",
       ...props
     },
     ref,
   ) {
+    const pfx = useComponentPixelFx({
+      kind: "dna-icon",
+      fx,
+      placement: "background",
+    });
     return (
       <span
         ref={ref}
@@ -55,8 +64,11 @@ export const DnaIcon = forwardRef<HTMLSpanElement, DnaIconProps>(
         data-size={size}
         data-motion={motion}
         className={cn("mw-ui-dna-icon", className)}
+        {...pfx.dataAttributes}
+        {...pfx.handlers}
         {...props}
       >
+        {pfx.layer}
         <span className="mw-ui-dna-icon-glyph">{children}</span>
       </span>
     );

@@ -11,6 +11,8 @@ export type BrandMarkProps = {
   basePath?: string;
   fx?: PixelFxProp;
   className?: string;
+  decorative?: boolean;
+  alt?: string;
 };
 
 export function BrandMark({

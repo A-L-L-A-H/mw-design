@@ -6,8 +6,8 @@ import {
   type PixelFxEffectId,
 } from "../pixelfx-registry.js";
 
-export interface PanelProps extends HTMLAttributes<HTMLElement> {
-  title?: string;
+export interface PanelProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
+  title?: ReactNode;
   description?: string;
   surface?: "default" | "paper" | "ink";
   frame?: "line" | "torn" | "scuffed" | "grunge";
@@ -19,6 +19,7 @@ export interface PanelProps extends HTMLAttributes<HTMLElement> {
   fxAura?: PixelFxEffectId | "auto" | false;
   fxPalette?: EmpirePaletteId;
   fxTrigger?: "always" | "hover";
+  contentClassName?: string;
 }
 
 const PANEL_SURFACE_BORDER_COLOR: Record<"default" | "paper" | "ink", string> = {

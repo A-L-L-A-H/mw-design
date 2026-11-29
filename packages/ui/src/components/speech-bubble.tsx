@@ -6,10 +6,12 @@ import { cn } from "../utils.js";
 export type SpeechBubbleProps = {
   speaker?: string;
   tail?: "left" | "right" | "bottom";
-  variant?: "default" | "shout" | "whisper";
+  variant?: "default" | "shout" | "speech" | "whisper" | "thought";
   children: ReactNode;
   fx?: boolean | "auto";
   className?: string;
+  role?: string;
+  "aria-live"?: "off" | "polite" | "assertive";
 };
 
 export function SpeechBubble({
@@ -64,6 +66,8 @@ export type StickerBadgeProps = {
   children: ReactNode;
   fx?: boolean | "auto";
   className?: string;
+  role?: string;
+  "aria-live"?: "off" | "polite" | "assertive";
 };
 
 export function StickerBadge({

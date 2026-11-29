@@ -6,11 +6,16 @@ import type { PixelFxProp } from "../pixelfx-registry.js";
 import { cn } from "../utils.js";
 
 export type TagInputProps = {
+  id?: string;
+  name?: string;
   label: string;
   value: string[];
   onValueChange: (next: string[]) => void;
   maxTags?: number;
   placeholder?: string;
+  disabled?: boolean;
+  required?: boolean;
+  invalid?: boolean;
   description?: string;
   fx?: PixelFxProp;
   className?: string;

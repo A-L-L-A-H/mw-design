@@ -6,6 +6,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Switch } from "./switch.js";
 import { useTheme } from "../themes/provider.js";
 import type { SkinDensity, ThemeMode } from "../themes/types.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../lib/cn.js";
 
 export interface AppearanceToggleItem {
   readonly id: string;
@@ -24,6 +27,7 @@ export interface AppearanceMenuProps {
   readonly buttonVariant?: ButtonVariant;
   readonly align?: "start" | "center" | "end";
   readonly ariaLabel?: string;
+  readonly fx?: PixelFxProp;
 }
 
 function useOptionalTheme() {
@@ -44,6 +48,7 @@ export function AppearanceMenu({
   buttonVariant = "outline",
   align = "end",
   ariaLabel = "Display & theme preferences",
+  fx = "auto",
 }: AppearanceMenuProps) {
   const theme = useOptionalTheme();
   const [localMode, setLocalMode] = useState<ThemeMode>("light");
@@ -79,6 +84,12 @@ export function AppearanceMenu({
     }
   };
 
+  const pfx = useComponentPixelFx({
+    kind: "appearance-menu",
+    fx,
+    placement: "background",
+  });
+
   const modes: readonly { id: ThemeMode; label: string }[] = [
     { id: "light", label: "Light" },
     { id: "dark", label: "Dark" },
@@ -91,7 +102,8 @@ export function AppearanceMenu({
   ];
 
   return (
-    <Popover>
+    <Popover {...pfx.dataAttributes} {...pfx.handlers}>
+      {pfx.layer}
       <PopoverTrigger asChild>
         <Button
           type="button"

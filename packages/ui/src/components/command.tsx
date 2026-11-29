@@ -18,10 +18,11 @@ const CommandContext = createContext<{
 export function Command({
   className,
   defaultValue: _defaultValue,
+  shouldFilter: _shouldFilter,
   fx = "auto",
   children,
   ...props
-}: HTMLAttributes<HTMLDivElement> & { defaultValue?: string; fx?: PixelFxProp }) {
+}: HTMLAttributes<HTMLDivElement> & { defaultValue?: string; shouldFilter?: boolean; fx?: PixelFxProp }) {
   const [query, setQuery] = useState("");
   const pfx = useComponentPixelFx({
     kind: "command",
@@ -46,8 +47,9 @@ export function Command({
 export function CommandInput({
   className,
   onChange,
+  onValueChange,
   ...props
-}: InputHTMLAttributes<HTMLInputElement>) {
+}: InputHTMLAttributes<HTMLInputElement> & { onValueChange?: (value: string) => void }) {
   const { query, setQuery } = useContext(CommandContext);
   return (
     <input
@@ -55,6 +57,7 @@ export function CommandInput({
       value={query}
       onChange={(e) => {
         setQuery(e.target.value);
+        onValueChange?.(e.target.value);
         onChange?.(e);
       }}
       className={cn("mw-ui-input mw-ui-command-input", className)}
@@ -102,10 +105,11 @@ export function CommandGroup({
 
 export function CommandItem({
   onSelect,
+  value: _value,
   className,
   children,
   ...props
-}: HTMLAttributes<HTMLButtonElement> & { onSelect?: () => void }) {
+}: HTMLAttributes<HTMLButtonElement> & { onSelect?: () => void; value?: string }) {
   const { query } = useContext(CommandContext);
   const text =
     typeof children === "string"
@@ -129,5 +133,17 @@ export function CommandItem({
   );
 }
 
-export const CommandDialog = Command;
-export type CommandDialogProps = HTMLAttributes<HTMLDivElement> & { defaultValue?: string; fx?: PixelFxProp };
+export type CommandDialogProps = HTMLAttributes<HTMLDivElement> & {
+  defaultValue?: string;
+  shouldFilter?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  fx?: PixelFxProp;
+};
+export function CommandDialog({
+  open: _open,
+  onOpenChange: _onOpenChange,
+  ...props
+}: CommandDialogProps) {
+  return <Command {...props} />;
+}

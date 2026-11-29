@@ -1,4 +1,5 @@
 import type { HTMLAttributes } from "react";
+import React from "react";
 import { Button } from "./button.js";
 import { Badge } from "./badge.js";
 import { useComponentPixelFx } from "../pixelfx.js";
@@ -12,6 +13,9 @@ export type SmartActionItem = {
   primary?: boolean;
   disabled?: boolean;
   onClick: () => void;
+  icon?: React.ReactNode;
+  variant?: "default" | "primary" | "outline" | "ghost" | "magenta" | "cyan" | "destructive";
+  ariaLabel?: string;
 };
 
 export type SmartButtonBoxProps = HTMLAttributes<HTMLDivElement> & {
@@ -63,6 +67,7 @@ export function SmartButtonBox({
             disabled={action.disabled}
             onClick={action.onClick}
           >
+            {action.icon}
             <span>{action.label}</span>
             {typeof action.count === "number" ? (
               <Badge size="sm" variant={action.primary ? "magenta" : "default"}>

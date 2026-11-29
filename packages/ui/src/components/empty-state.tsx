@@ -9,6 +9,9 @@ export type EmptyStateProps = {
   action?: ReactNode;
   fx?: boolean | "auto";
   className?: string;
+  role?: string;
+  illustration?: string;
+  headingLevel?: 1 | 2 | 3 | 4;
 };
 
 export function EmptyState({

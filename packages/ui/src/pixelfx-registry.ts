@@ -388,7 +388,12 @@ export type ComponentFxKind =
   | "textarea"
   | "toast"
   | "toolbar"
-  | "tooltip";
+  | "tooltip"
+  | "appearance-menu"
+  | "dna-icon"
+  | "motion-timeline"
+  | "status-pill"
+  | "xv-primitives";
 
 export type ComponentFxMode = "burst" | "hover" | "ambient";
 
@@ -500,6 +505,11 @@ export const COMPONENT_PIXELFX_MAP: Record<ComponentFxKind, ResolvedComponentFx>
   toast: makeFx("toast", "ui/confetti", "empire-yellow", "burst", 175, 1.5, 1.22, "all"),
   toolbar: makeFx("toolbar", "lightning/spark-arc", "cyber-cyan", "hover", 176, 1.2, 1.15, "front"),
   tooltip: makeFx("tooltip", "holy/halo", "empire-yellow", "burst", 177, 1.5, 1.18, "front"),
+  "appearance-menu": makeFx("appearance-menu", "weather/aurora", "cyber-cyan", "hover", 178, 1.05, 1.18, "front"),
+  "dna-icon": makeFx("dna-icon", "holy/halo", "neon-magenta", "hover", 179, 1.2, 1.18, "all"),
+  "motion-timeline": makeFx("motion-timeline", "scifi/hologram", "cyber-cyan", "hover", 180, 1.1, 1.15, "front"),
+  "status-pill": makeFx("status-pill", "lightning/spark-arc", "empire-yellow", "ambient", 181, 1.1, 1.15, "front"),
+  "xv-primitives": makeFx("xv-primitives", "explosions/cartoon-pow", "neon-magenta", "hover", 182, 1.35, 1.22, "all"),
 };
 
 export function resolveComponentPixelFx(

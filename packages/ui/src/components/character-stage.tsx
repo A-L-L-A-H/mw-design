@@ -10,6 +10,8 @@ export type CharacterDisplayProps = {
   basePath?: string;
   fx?: PixelFxProp;
   className?: string;
+  animated?: boolean;
+  clipId?: string;
 };
 
 const sizePx = { sm: 64, md: 96, lg: 140 };
