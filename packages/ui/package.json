@@ -6,7 +6,9 @@
   "description": "MoonWitness Design System UI primitives, themes, motion, cartoon, game HUD, and templates.",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "sideEffects": ["**/*.css"],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
