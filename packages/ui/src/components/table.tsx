@@ -140,3 +140,23 @@ export function TableCell({
     />
   );
 }
+
+export function TableCaption({
+  className = "",
+  ...rest
+}: HTMLAttributes<HTMLTableCaptionElement>) {
+  return (
+    <caption
+      className={`mw-ui-table-caption ${className}`.trim()}
+      style={{
+        padding: "0.5rem 0.85rem",
+        fontSize: "0.85rem",
+        fontWeight: 600,
+        color: "var(--mw-muted-foreground)",
+        textAlign: "left",
+        ...rest.style,
+      }}
+      {...rest}
+    />
+  );
+}

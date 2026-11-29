@@ -20,6 +20,7 @@ export interface DialogContentProps
   jagged?: boolean;
   fx?: PixelFxEffectId | "auto" | false;
   fxPalette?: EmpirePaletteId;
+  side?: "left" | "right" | "top" | "bottom";
 }
 
 export function DialogContent({

@@ -4,12 +4,102 @@ import { Progress } from "./progress.js";
 import { PixelFxComponentLayer } from "../pixelfx.js";
 import { resolveComponentPixelFx } from "../pixelfx-registry.js";
 
+export type QuestStatus = "active" | "completed" | "locked";
+
+export type RewardBadgeEntry = {
+  id: string;
+  label: string;
+  icon?: React.ReactNode;
+  rarity?: "common" | "rare" | "epic" | "legendary";
+};
+
+export type RewardPanelProps = {
+  title: string;
+  entries: RewardBadgeEntry[];
+  fx?: boolean | "auto";
+  className?: string;
+};
+
+export function RewardPanel({
+  title,
+  entries,
+  fx = "auto",
+  className = "",
+}: RewardPanelProps) {
+  const [hovered, setHovered] = useState(false);
+  const fxEnabled = fx !== false;
+  const resolvedFx = resolveComponentPixelFx("quest-card");
+
+  return (
+    <section
+      className={`mw-ui-reward-panel ${className}`.trim()}
+      data-pixelfx={fxEnabled ? resolvedFx.effectId : "none"}
+      data-pixelfx-ready="true"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        display: "grid",
+        gap: "0.65rem",
+        padding: "1rem",
+        border: "2px solid var(--mw-border-strong)",
+        background: "var(--mw-surface)",
+        boxShadow: "var(--mw-shadow-ink)",
+      }}
+    >
+      {fxEnabled ? (
+        <PixelFxComponentLayer
+          effectId={resolvedFx.effectId}
+          paletteId={resolvedFx.paletteId}
+          layer={resolvedFx.layer}
+          loop
+          active={hovered}
+          speed={resolvedFx.speed}
+          seed={resolvedFx.seed}
+          lightK={resolvedFx.lightK}
+          placement="background"
+        />
+      ) : null}
+      <div
+        style={{
+          position: "relative",
+          zIndex: 2,
+          display: "grid",
+          gap: "0.5rem",
+        }}
+      >
+        <strong style={{ fontSize: "0.95rem" }}>{title}</strong>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+          {entries.map((entry) => (
+            <Badge
+              key={entry.id}
+              variant={
+                entry.rarity === "legendary"
+                  ? "magenta"
+                  : entry.rarity === "epic"
+                  ? "magenta"
+                  : entry.rarity === "rare"
+                  ? "magenta"
+                  : "default"
+              }
+              size="sm"
+            >
+              {entry.icon ? <span>{entry.icon}</span> : entry.label}
+            </Badge>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export type QuestCardProps = {
   title: string;
   description?: string;
   completedSteps: number;
   totalSteps: number;
-  status?: "active" | "completed" | "locked";
+  status?: QuestStatus;
   badgeId?: string;
   rewardLabel?: string;
   basePath?: string;

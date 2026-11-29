@@ -11,6 +11,8 @@ import type { PixelFxProp } from "../pixelfx-registry.js";
 
 export type SfxCue = "success" | "alert" | "signal" | "click";
 
+export type SfxName = SfxCue;
+
 interface SoundContextValue {
   enabled: boolean;
   setEnabled: (next: boolean) => void;

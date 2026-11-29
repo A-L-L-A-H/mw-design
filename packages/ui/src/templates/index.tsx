@@ -239,7 +239,7 @@ export function AppCommandTemplate() {
                 Open Inspector
               </Button>
             </SheetTrigger>
-            <SheetContent side="right">
+            <SheetContent data-side="right">
               <SheetHeader>
                 <SheetTitle>Workspace Inspector</SheetTitle>
                 <SheetDescription>

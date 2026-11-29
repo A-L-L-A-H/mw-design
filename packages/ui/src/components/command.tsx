@@ -128,3 +128,6 @@ export function CommandItem({
     </button>
   );
 }
+
+export const CommandDialog = Command;
+export type CommandDialogProps = HTMLAttributes<HTMLDivElement> & { defaultValue?: string; fx?: PixelFxProp };

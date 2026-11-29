@@ -1,4 +1,8 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type {
+  ComponentPropsWithoutRef,
+  HTMLAttributes,
+  ReactNode,
+} from "react";
 import { PixelFxCanvas, useComponentPixelFx } from "../pixelfx.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";
 import { cn } from "../utils.js";
@@ -12,6 +16,92 @@ export type DecorativeMotifKind =
   | "eye-target";
 
 export type DoodleKind = "star" | "bolt" | "smiley" | "arrow" | "crown";
+
+export function AccentMarker({
+  children,
+  className,
+  ...rest
+}: HTMLAttributes<HTMLSpanElement>) {
+  return (
+    <span className={cn("mw-ui-accent-marker", className)} {...rest}>
+      {children}
+    </span>
+  );
+}
+
+function seededRandom(seed: number) {
+  let value = seed | 0;
+  return () => {
+    value = (value + 0x6d2b79f5) | 0;
+    let t = Math.imul(value ^ (value >>> 15), 1 | value);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function AnimeActionLines({
+  direction = "diagonal",
+  density = "light",
+  seed = 19,
+  className,
+  ...rest
+}: ComponentPropsWithoutRef<"svg"> & {
+  direction?: "diagonal" | "horizontal" | "radial";
+  density?: "light" | "dense";
+  seed?: number;
+}) {
+  const count = density === "dense" ? 42 : 20;
+  const random = seededRandom(seed);
+  const streaks = Array.from({ length: count }, (_, index) => {
+    if (direction === "radial") {
+      const angle = (index / count) * Math.PI * 2 + random() * 0.05;
+      const inner = 260 + random() * 140;
+      const width = 0.005 + random() * 0.01;
+      const point = (radius: number, offset: number) =>
+        `${(500 + Math.cos(offset) * radius).toFixed(1)},${(500 + Math.sin(offset) * radius).toFixed(1)}`;
+      return `M${point(inner, angle)} L${point(680, angle - width)} L${point(680, angle + width)} Z`;
+    }
+    if (direction === "horizontal") {
+      const y = (index / count) * 960 + random() * 30;
+      const start = random() * 340;
+      const length = 380 + random() * 520;
+      const height = 1.8 + random() * 5;
+      const startX = start.toFixed(1);
+      const startY = y.toFixed(1);
+      const endX = (start + length).toFixed(1);
+      const upperY = (y - height * 0.4).toFixed(1);
+      const lowerY = (y + height).toFixed(1);
+      return `M${startX},${startY} L${endX},${upperY} L${endX},${lowerY} Z`;
+    }
+    const offset = -200 + (index / count) * 1400 + random() * 28;
+    const width = 2 + random() * 5.5;
+      const startX = offset.toFixed(1);
+      const middleX = (offset + 620).toFixed(1);
+      const endX = (offset + 620 + width).toFixed(1);
+      const lowerX = (offset + width * 0.4).toFixed(1);
+      return `M${startX},1000 L${middleX},0 L${endX},0 L${lowerX},1000 Z`;
+  });
+
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 1000 1000"
+      preserveAspectRatio="none"
+      className={cn("mw-ui-anime-action-lines", className)}
+      data-density={density}
+      data-direction={direction}
+      {...rest}
+    >
+      <g fill="currentColor">
+        {streaks.map((path, index) => (
+          <path key={index} d={path} />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
 
 export function Doodle({
   kind,
@@ -164,7 +254,9 @@ export function AnimeImpactBurst({
           {variant === "slash" ? (
             <path d="M6 40L40 6l4 4L10 44zM14 20l14-14 2 2-14 14z" />
           ) : (
-            <polygon points="24,2 28,16 42,8 32,20 46,24 32,28 42,40 28,32 24,46 20,32 6,40 16,28 2,24 16,20 6,8 20,16" />
+            <polygon
+              points="24,2 28,16 42,8 32,20 46,24 32,28 42,40 28,32 24,46 20,32 6,40 16,28 2,24 16,20 6,8 20,16"
+            />
           )}
         </svg>
       )}

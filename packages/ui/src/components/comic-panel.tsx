@@ -141,3 +141,6 @@ export function ComicPanel({
     </section>
   );
 }
+
+export const MangaFrame = ComicPanel;
+export type MangaFrameProps = ComicPanelProps;

@@ -70,3 +70,10 @@ export function createSceneSoundscapeController(
     },
   };
 }
+
+export interface SceneSoundscapeSnapshot {
+  currentId: SceneAmbienceId | null;
+  muted: boolean;
+  gestureActivated: boolean;
+  volume: number;
+}
