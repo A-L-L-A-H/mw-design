@@ -27,6 +27,11 @@
       "import": "./dist/icons.js",
       "default": "./dist/icons.js"
     },
+    "./icons/*": {
+      "types": "./dist/icons/*.d.ts",
+      "import": "./dist/icons/*.js",
+      "default": "./dist/icons/*.js"
+    },
     "./token-exporter": {
       "types": "./dist/token-exporter.d.ts",
       "import": "./dist/token-exporter.js",

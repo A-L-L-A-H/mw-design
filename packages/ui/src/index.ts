@@ -1,5 +1,9 @@
 export * from "./characters.js";
-export * from "./dna.js";
+export {
+  DnaIcon,
+  type DnaIconTreatment,
+  type DnaIconTone,
+} from "./dna.js";
 export * from "./pixelfx-registry.js";
 export * from "./pixelfx.js";
 export * from "./provider.js";
