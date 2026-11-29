@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   createContext,
@@ -8,10 +8,10 @@ import {
   useMemo,
   useState,
   type ReactNode,
-} from 'react';
-import { Button } from './button.js';
-import { VolumeIcon } from '../icons/volume.js';
-import { VolumeOffIcon } from '../icons/volume-off.js';
+} from "react";
+import { Button } from "./button.js";
+import { VolumeIcon } from "../icons/volume.js";
+import { VolumeOffIcon } from "../icons/volume-off.js";
 import {
   getGlobalAudioEnabled,
   persistSoundPreference,
@@ -20,9 +20,9 @@ import {
   setGlobalAudioEnabled,
   subscribeAudioPreference,
   type SfxName,
-} from '../lib/audio-runtime.js';
+} from "../lib/audio-runtime.js";
 
-export type { SfxName } from '../lib/audio-runtime.js';
+export type { SfxName } from "../lib/audio-runtime.js";
 
 type SfxContextValue = {
   enabled: boolean;
@@ -44,14 +44,19 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       setEnabledState(false);
       setGlobalAudioEnabled(false);
     }
-    const unsubscribe = subscribeAudioPreference((next) => setEnabledState(next));
+    const unsubscribe = subscribeAudioPreference((next) =>
+      setEnabledState(next),
+    );
     const activate = () => setReady(true);
-    window.addEventListener('pointerdown', activate, { once: true, passive: true });
-    window.addEventListener('keydown', activate, { once: true });
+    window.addEventListener("pointerdown", activate, {
+      once: true,
+      passive: true,
+    });
+    window.addEventListener("keydown", activate, { once: true });
     return () => {
       unsubscribe();
-      window.removeEventListener('pointerdown', activate);
-      window.removeEventListener('keydown', activate);
+      window.removeEventListener("pointerdown", activate);
+      window.removeEventListener("keydown", activate);
     };
   }, []);
   const setEnabled = useCallback((value: boolean) => {
@@ -65,21 +70,21 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   }, []);
   const play = useCallback(
     (name: SfxName) => {
-      if (!enabled || !ready || typeof window === 'undefined') return;
+      if (!enabled || !ready || typeof window === "undefined") return;
       playCatalogSound(name, enabled, ready, (source) => new Audio(source));
     },
-    [enabled, ready]
+    [enabled, ready],
   );
   const value = useMemo(
     () => ({ enabled, ready, setEnabled, play }),
-    [enabled, ready, setEnabled, play]
+    [enabled, ready, setEnabled, play],
   );
   return <SfxContext.Provider value={value}>{children}</SfxContext.Provider>;
 }
 
 export function useSfx() {
   const value = useContext(SfxContext);
-  if (!value) throw new Error('useSfx must be used within SoundProvider.');
+  if (!value) throw new Error("useSfx must be used within SoundProvider.");
   return value;
 }
 
@@ -92,7 +97,7 @@ export function SoundToggle() {
       size="sm"
       className="mw-ui-sound-toggle"
       aria-pressed={enabled}
-      aria-label={enabled ? 'Mute interface sounds' : 'Enable interface sounds'}
+      aria-label={enabled ? "Mute interface sounds" : "Enable interface sounds"}
       onClick={() => setEnabled(!enabled)}
     >
       {enabled ? (
@@ -102,7 +107,10 @@ export function SoundToggle() {
         </>
       ) : (
         <>
-          <VolumeOffIcon className="mw-ui-sound-toggle-icon" aria-hidden="true" />
+          <VolumeOffIcon
+            className="mw-ui-sound-toggle-icon"
+            aria-hidden="true"
+          />
           <span className="mw-ui-sound-toggle-label">Sound off</span>
         </>
       )}

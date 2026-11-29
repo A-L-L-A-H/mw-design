@@ -32,4 +32,4 @@ export {
   type TokenCategory,
   type TokenParityReport,
   type W3cDesignTokenNode,
-} from '../../ui/dist/token-exporter.js';
+} from "../../ui/dist/token-exporter.js";

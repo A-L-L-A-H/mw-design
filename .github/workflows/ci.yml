@@ -35,7 +35,7 @@ jobs:
     name: Verify
     runs-on: ubuntu-latest
     env:
-      MW_UI_CATALOG_BASE_PATH: '/moonwitness-xiv/components/'
+      MW_UI_CATALOG_BASE_PATH: "/moonwitness-xiv/components/"
     steps:
       - uses: actions/checkout@v4
         with:

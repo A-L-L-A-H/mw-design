@@ -1,10 +1,10 @@
-import type { ForwardedRef, MutableRefObject, Ref } from 'react';
+import type { ForwardedRef, MutableRefObject, Ref } from "react";
 
 type AnyRef<T> = Ref<T> | ForwardedRef<T> | undefined;
 
 /** Assign a value to a callback, object, or forwarded ref. */
 export function setRef<T>(ref: AnyRef<T>, value: T | null): void {
-  if (typeof ref === 'function') ref(value);
+  if (typeof ref === "function") ref(value);
   else if (ref) (ref as MutableRefObject<T | null>).current = value;
 }
 

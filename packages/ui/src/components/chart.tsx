@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useId, type ComponentProps, type ReactNode } from 'react';
+import { useId, type ComponentProps, type ReactNode } from "react";
 
 export type ChartDatum = {
   label: string;
@@ -14,7 +14,7 @@ export type ChartSeries = {
   values: readonly number[];
 };
 
-export type ChartProps = Omit<ComponentProps<'figure'>, 'children'> & {
+export type ChartProps = Omit<ComponentProps<"figure">, "children"> & {
   title: string;
   data: readonly ChartDatum[];
   locale?: string;
@@ -25,7 +25,7 @@ export type ChartProps = Omit<ComponentProps<'figure'>, 'children'> & {
   renderValue?: (value: number) => string;
 };
 
-export type LineChartProps = Omit<ComponentProps<'figure'>, 'children'> & {
+export type LineChartProps = Omit<ComponentProps<"figure">, "children"> & {
   title: string;
   labels: readonly string[];
   series: readonly ChartSeries[];
@@ -38,16 +38,16 @@ export type LineChartProps = Omit<ComponentProps<'figure'>, 'children'> & {
 };
 
 const chartColors = [
-  'var(--mw-chart-1)',
-  'var(--mw-chart-2)',
-  'var(--mw-chart-3)',
-  'var(--mw-chart-4)',
-  'var(--mw-chart-5)',
+  "var(--mw-chart-1)",
+  "var(--mw-chart-2)",
+  "var(--mw-chart-3)",
+  "var(--mw-chart-4)",
+  "var(--mw-chart-5)",
 ] as const;
 
 function formatter(
   locale: string | undefined,
-  renderValue: ((value: number) => string) | undefined
+  renderValue: ((value: number) => string) | undefined,
 ) {
   if (renderValue) return renderValue;
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
@@ -62,14 +62,14 @@ function ChartFrame({
   children,
   className,
   ...props
-}: Omit<ComponentProps<'figure'>, 'children'> & {
+}: Omit<ComponentProps<"figure">, "children"> & {
   title: string;
   loading?: boolean;
   error?: ReactNode;
   empty?: ReactNode;
   children: ReactNode;
 }) {
-  const classes = ['mw-ui-chart', className].filter(Boolean).join(' ');
+  const classes = ["mw-ui-chart", className].filter(Boolean).join(" ");
   return (
     <figure className={classes} {...props}>
       <figcaption className="mw-ui-chart-title">{title}</figcaption>
@@ -94,18 +94,23 @@ export function BarChart({
   title,
   data,
   locale,
-  valueLabel = 'Value',
+  valueLabel = "Value",
   loading,
   error,
-  emptyMessage = 'No chart data available.',
+  emptyMessage = "No chart data available.",
   renderValue,
   className,
   ...props
 }: ChartProps) {
-  const id = useId().replaceAll(':', '');
+  const id = useId().replaceAll(":", "");
   const format = formatter(locale, renderValue);
-  const maxValue = Math.max(0, ...data.map(({ value }) => (Number.isFinite(value) ? value : 0)));
-  const validData = data.filter(({ value }) => Number.isFinite(value) && value >= 0);
+  const maxValue = Math.max(
+    0,
+    ...data.map(({ value }) => (Number.isFinite(value) ? value : 0)),
+  );
+  const validData = data.filter(
+    ({ value }) => Number.isFinite(value) && value >= 0,
+  );
   const empty = validData.length === 0 ? emptyMessage : undefined;
   return (
     <ChartFrame
@@ -131,7 +136,12 @@ export function BarChart({
         >
           <defs>
             <filter id={`mw-bar-rough-${id}`}>
-              <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" />
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.045"
+                numOctaves="2"
+                seed="7"
+              />
               <feDisplacementMap in="SourceGraphic" scale="1.6" />
             </filter>
             <pattern
@@ -158,7 +168,8 @@ export function BarChart({
             const valueWidth = 56;
             const availableWidth = chartWidth - labelWidth - valueWidth - 48;
             const rowY = index * 34 + 10;
-            const barWidth = maxValue === 0 ? 0 : (datum.value / maxValue) * availableWidth;
+            const barWidth =
+              maxValue === 0 ? 0 : (datum.value / maxValue) * availableWidth;
             return (
               <g key={`${datum.label}-${index}`}>
                 <title>{`${datum.label}: ${format(datum.value)}`}</title>
@@ -201,8 +212,15 @@ export function BarChart({
                     fill={`url(#mw-bar-hatch-${id})`}
                   />
                 ) : null}
-                <text className="mw-ui-chart-label" x="0" y={rowY + 14} textAnchor="start">
-                  {datum.label.length > 18 ? `${datum.label.slice(0, 16)}…` : datum.label}
+                <text
+                  className="mw-ui-chart-label"
+                  x="0"
+                  y={rowY + 14}
+                  textAnchor="start"
+                >
+                  {datum.label.length > 18
+                    ? `${datum.label.slice(0, 16)}…`
+                    : datum.label}
                 </text>
               </g>
             );
@@ -223,7 +241,7 @@ export function BarChart({
               <th scope="row">{datum.label}</th>
               <td>
                 {format(datum.value)}
-                {datum.description ? ` — ${datum.description}` : ''}
+                {datum.description ? ` — ${datum.description}` : ""}
               </td>
             </tr>
           ))}
@@ -238,25 +256,29 @@ export function LineChart({
   labels,
   series,
   locale,
-  valueLabel = 'Value',
+  valueLabel = "Value",
   loading,
   error,
-  emptyMessage = 'No chart data available.',
+  emptyMessage = "No chart data available.",
   renderValue,
   className,
   ...props
 }: LineChartProps) {
-  const id = useId().replaceAll(':', '');
+  const id = useId().replaceAll(":", "");
   const format = formatter(locale, renderValue);
-  const allValues = series.flatMap(({ values }) => values).filter(Number.isFinite);
+  const allValues = series
+    .flatMap(({ values }) => values)
+    .filter(Number.isFinite);
   const maxValue = Math.max(0, ...allValues);
   const minValue = Math.min(0, ...allValues);
   const hasPoint = series.some((item) => item.values.some(Number.isFinite));
   const empty = labels.length === 0 || !hasPoint ? emptyMessage : undefined;
   const width = Math.max(320, labels.length * 72);
   const x = (index: number) =>
-    32 + (labels.length <= 1 ? 0 : (index * (width - 64)) / (labels.length - 1));
-  const y = (value: number) => 168 - ((value - minValue) / Math.max(1, maxValue - minValue)) * 128;
+    32 +
+    (labels.length <= 1 ? 0 : (index * (width - 64)) / (labels.length - 1));
+  const y = (value: number) =>
+    168 - ((value - minValue) / Math.max(1, maxValue - minValue)) * 128;
   return (
     <ChartFrame
       title={title}
@@ -281,22 +303,31 @@ export function LineChart({
         >
           <defs>
             <filter id={`mw-line-rough-${id}`}>
-              <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="13" />
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.04"
+                numOctaves="2"
+                seed="13"
+              />
               <feDisplacementMap in="SourceGraphic" scale="1.5" />
             </filter>
           </defs>
           {series.map((item, seriesIndex) => {
             const points = item.values
-              .map((value, index) => (Number.isFinite(value) ? `${x(index)},${y(value)}` : null))
+              .map((value, index) =>
+                Number.isFinite(value) ? `${x(index)},${y(value)}` : null,
+              )
               .filter((point): point is string => point !== null);
             return (
               <g key={item.label}>
                 <polyline
                   className="mw-ui-chart-line"
                   pathLength={1}
-                  points={points.join(' ')}
+                  points={points.join(" ")}
                   fill="none"
-                  stroke={item.color ?? chartColors[seriesIndex % chartColors.length]}
+                  stroke={
+                    item.color ?? chartColors[seriesIndex % chartColors.length]
+                  }
                   strokeWidth="3.2"
                   strokeLinejoin="miter"
                   strokeLinecap="square"
@@ -305,16 +336,19 @@ export function LineChart({
                 {item.values.map((value, index) =>
                   Number.isFinite(value) ? (
                     <g key={`${item.label}-${labels[index] ?? index}`}>
-                      <title>{`${item.label}, ${labels[index] ?? ''}: ${format(value)}`}</title>
+                      <title>{`${item.label}, ${labels[index] ?? ""}: ${format(value)}`}</title>
                       <polygon
                         className="mw-ui-chart-point"
                         points={`${x(index)},${y(value) - 5} ${x(index) + 5},${y(value)} ${x(index)},${y(value) + 5} ${x(index) - 5},${y(value)}`}
-                        fill={item.color ?? chartColors[seriesIndex % chartColors.length]}
+                        fill={
+                          item.color ??
+                          chartColors[seriesIndex % chartColors.length]
+                        }
                         stroke="var(--mw-ink)"
                         strokeWidth="1.5"
                       />
                     </g>
-                  ) : null
+                  ) : null,
                 )}
               </g>
             );
@@ -337,7 +371,10 @@ export function LineChart({
           <li key={item.label}>
             <span
               aria-hidden="true"
-              style={{ backgroundColor: item.color ?? chartColors[index % chartColors.length] }}
+              style={{
+                backgroundColor:
+                  item.color ?? chartColors[index % chartColors.length],
+              }}
             />
             {item.label}
           </li>
@@ -361,7 +398,9 @@ export function LineChart({
               <th scope="row">{item.label}</th>
               {labels.map((label, index) => (
                 <td key={`${label}-${index}`}>
-                  {Number.isFinite(item.values[index]) ? format(item.values[index]) : '—'}
+                  {Number.isFinite(item.values[index])
+                    ? format(item.values[index])
+                    : "—"}
                 </td>
               ))}
             </tr>

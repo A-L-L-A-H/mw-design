@@ -23,30 +23,42 @@ interface SceneHarnessGlobalScope {
 function parseBooleanParam(rawValue: string | null): boolean | undefined {
   if (rawValue === null) return undefined;
   const normalized = rawValue.trim().toLowerCase();
-  if (normalized === '1' || normalized === 'true' || normalized === 'yes') return true;
-  if (normalized === '0' || normalized === 'false' || normalized === 'no') return false;
+  if (normalized === "1" || normalized === "true" || normalized === "yes")
+    return true;
+  if (normalized === "0" || normalized === "false" || normalized === "no")
+    return false;
   return undefined;
 }
 
 function parseFiniteNumberParam(rawValue: string | null): number | undefined {
-  if (rawValue === null || rawValue.trim() === '') return undefined;
+  if (rawValue === null || rawValue.trim() === "") return undefined;
   const parsed = Number(rawValue);
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-function sanitizeCamera(camera: SceneHarnessCamera | undefined): SceneHarnessCamera | undefined {
-  if (!camera || typeof camera !== 'object') return undefined;
+function sanitizeCamera(
+  camera: SceneHarnessCamera | undefined,
+): SceneHarnessCamera | undefined {
+  if (!camera || typeof camera !== "object") return undefined;
   const result: { x?: number; y?: number; zoom?: number } = {};
-  if (typeof camera.x === 'number' && Number.isFinite(camera.x)) result.x = camera.x;
-  if (typeof camera.y === 'number' && Number.isFinite(camera.y)) result.y = camera.y;
-  if (typeof camera.zoom === 'number' && Number.isFinite(camera.zoom) && camera.zoom > 0) {
+  if (typeof camera.x === "number" && Number.isFinite(camera.x))
+    result.x = camera.x;
+  if (typeof camera.y === "number" && Number.isFinite(camera.y))
+    result.y = camera.y;
+  if (
+    typeof camera.zoom === "number" &&
+    Number.isFinite(camera.zoom) &&
+    camera.zoom > 0
+  ) {
     result.zoom = camera.zoom;
   }
   return Object.keys(result).length > 0 ? result : undefined;
 }
 
-function sanitizeConfig(config: SceneHarnessConfig | null | undefined): SceneHarnessConfig | null {
-  if (!config || typeof config !== 'object') return null;
+function sanitizeConfig(
+  config: SceneHarnessConfig | null | undefined,
+): SceneHarnessConfig | null {
+  if (!config || typeof config !== "object") return null;
   const normalized: {
     fixedTimeMs?: number;
     fixedFrame?: number;
@@ -57,30 +69,30 @@ function sanitizeConfig(config: SceneHarnessConfig | null | undefined): SceneHar
   } = {};
 
   if (
-    typeof config.fixedTimeMs === 'number' &&
+    typeof config.fixedTimeMs === "number" &&
     Number.isFinite(config.fixedTimeMs) &&
     config.fixedTimeMs >= 0
   ) {
     normalized.fixedTimeMs = config.fixedTimeMs;
   }
   if (
-    typeof config.fixedFrame === 'number' &&
+    typeof config.fixedFrame === "number" &&
     Number.isFinite(config.fixedFrame) &&
     config.fixedFrame >= 0
   ) {
     normalized.fixedFrame = Math.trunc(config.fixedFrame);
   }
-  if (typeof config.reducedMotion === 'boolean') {
+  if (typeof config.reducedMotion === "boolean") {
     normalized.reducedMotion = config.reducedMotion;
   }
-  if (typeof config.paused === 'boolean') {
+  if (typeof config.paused === "boolean") {
     normalized.paused = config.paused;
   }
   const camera = sanitizeCamera(config.camera);
   if (camera) {
     normalized.camera = camera;
   }
-  if (typeof config.disableTransitions === 'boolean') {
+  if (typeof config.disableTransitions === "boolean") {
     normalized.disableTransitions = config.disableTransitions;
   }
 
@@ -91,17 +103,19 @@ function getHarnessScope(): SceneHarnessGlobalScope {
   return globalThis as unknown as SceneHarnessGlobalScope;
 }
 
-export function parseSceneHarnessFromSearch(search: string): SceneHarnessConfig | null {
-  if (typeof search !== 'string' || search.trim().length === 0) {
+export function parseSceneHarnessFromSearch(
+  search: string,
+): SceneHarnessConfig | null {
+  if (typeof search !== "string" || search.trim().length === 0) {
     return null;
   }
 
   let queryString = search.trim();
-  const questionIndex = queryString.indexOf('?');
+  const questionIndex = queryString.indexOf("?");
   if (questionIndex >= 0) {
     queryString = queryString.slice(questionIndex + 1);
   }
-  const hashIndex = queryString.indexOf('#');
+  const hashIndex = queryString.indexOf("#");
   if (hashIndex >= 0) {
     queryString = queryString.slice(0, hashIndex);
   }
@@ -110,14 +124,16 @@ export function parseSceneHarnessFromSearch(search: string): SceneHarnessConfig 
   }
 
   const params = new URLSearchParams(queryString);
-  const fixedTimeMs = parseFiniteNumberParam(params.get('sceneTime'));
-  const fixedFrameRaw = parseFiniteNumberParam(params.get('sceneFrame'));
-  const reducedMotion = parseBooleanParam(params.get('sceneReducedMotion'));
-  const paused = parseBooleanParam(params.get('scenePaused'));
-  const disableTransitions = parseBooleanParam(params.get('sceneDisableTransitions'));
-  const cameraX = parseFiniteNumberParam(params.get('sceneCameraX'));
-  const cameraY = parseFiniteNumberParam(params.get('sceneCameraY'));
-  const cameraZoom = parseFiniteNumberParam(params.get('sceneCameraZoom'));
+  const fixedTimeMs = parseFiniteNumberParam(params.get("sceneTime"));
+  const fixedFrameRaw = parseFiniteNumberParam(params.get("sceneFrame"));
+  const reducedMotion = parseBooleanParam(params.get("sceneReducedMotion"));
+  const paused = parseBooleanParam(params.get("scenePaused"));
+  const disableTransitions = parseBooleanParam(
+    params.get("sceneDisableTransitions"),
+  );
+  const cameraX = parseFiniteNumberParam(params.get("sceneCameraX"));
+  const cameraY = parseFiniteNumberParam(params.get("sceneCameraY"));
+  const cameraZoom = parseFiniteNumberParam(params.get("sceneCameraZoom"));
 
   const camera =
     cameraX !== undefined || cameraY !== undefined || cameraZoom !== undefined
@@ -126,7 +142,8 @@ export function parseSceneHarnessFromSearch(search: string): SceneHarnessConfig 
 
   return sanitizeConfig({
     fixedTimeMs,
-    fixedFrame: fixedFrameRaw !== undefined ? Math.trunc(fixedFrameRaw) : undefined,
+    fixedFrame:
+      fixedFrameRaw !== undefined ? Math.trunc(fixedFrameRaw) : undefined,
     reducedMotion,
     paused,
     camera,
@@ -149,14 +166,16 @@ export function resetSceneHarness(): void {
   delete scope.__MW_SCENE_HARNESS__;
 }
 
-export function getActiveSceneHarness(searchOverride?: string): SceneHarnessConfig | null {
+export function getActiveSceneHarness(
+  searchOverride?: string,
+): SceneHarnessConfig | null {
   const scope = getHarnessScope();
   const rawSearch =
     searchOverride !== undefined
       ? searchOverride
-      : typeof scope.location?.search === 'string'
+      : typeof scope.location?.search === "string"
         ? scope.location.search
-        : '';
+        : "";
 
   const fromSearch = parseSceneHarnessFromSearch(rawSearch);
   const fromGlobal = sanitizeConfig(scope.__MW_SCENE_HARNESS__);

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { cn } from '../lib/cn.js';
-import { Dialog as SheetPrimitive } from 'radix-ui';
+import * as React from "react";
+import { cn } from "../lib/cn.js";
+import { Dialog as SheetPrimitive } from "radix-ui";
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
@@ -12,9 +12,11 @@ const SheetTrigger = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof SheetPrimitive.Trigger>
 >(function SheetTrigger(props, ref) {
-  return <SheetPrimitive.Trigger ref={ref} data-slot="sheet-trigger" {...props} />;
+  return (
+    <SheetPrimitive.Trigger ref={ref} data-slot="sheet-trigger" {...props} />
+  );
 });
-SheetTrigger.displayName = 'SheetTrigger';
+SheetTrigger.displayName = "SheetTrigger";
 
 const SheetClose = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Close>,
@@ -22,9 +24,11 @@ const SheetClose = React.forwardRef<
 >(function SheetClose(props, ref) {
   return <SheetPrimitive.Close ref={ref} data-slot="sheet-close" {...props} />;
 });
-SheetClose.displayName = 'SheetClose';
+SheetClose.displayName = "SheetClose";
 
-function SheetPortal({ ...props }: React.ComponentProps<typeof SheetPrimitive.Portal>) {
+function SheetPortal({
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.Portal>) {
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
 }
 
@@ -36,22 +40,22 @@ const SheetOverlay = React.forwardRef<
     <SheetPrimitive.Overlay
       ref={ref}
       data-slot="sheet-overlay"
-      className={cn('mw-ui-sheet-overlay', className)}
+      className={cn("mw-ui-sheet-overlay", className)}
       {...props}
     />
   );
 });
-SheetOverlay.displayName = 'SheetOverlay';
+SheetOverlay.displayName = "SheetOverlay";
 
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content> & {
-    side?: 'top' | 'right' | 'bottom' | 'left';
+    side?: "top" | "right" | "bottom" | "left";
     showCloseButton?: boolean;
   }
 >(function SheetContent(
-  { className, children, side = 'right', showCloseButton = true, ...props },
-  ref
+  { className, children, side = "right", showCloseButton = true, ...props },
+  ref,
 ) {
   return (
     <SheetPortal>
@@ -60,7 +64,7 @@ const SheetContent = React.forwardRef<
         ref={ref}
         data-slot="sheet-content"
         data-side={side}
-        className={cn('mw-ui-sheet-content', className)}
+        className={cn("mw-ui-sheet-content", className)}
         {...props}
       >
         <div className="mw-ui-sheet-body">{children}</div>
@@ -78,35 +82,37 @@ const SheetContent = React.forwardRef<
     </SheetPortal>
   );
 });
-SheetContent.displayName = 'SheetContent';
+SheetContent.displayName = "SheetContent";
 
-const SheetHeader = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<'div'>>(
-  function SheetHeader({ className, ...props }, ref) {
-    return (
-      <div
-        ref={ref}
-        data-slot="sheet-header"
-        className={cn('mw-ui-sheet-header', className)}
-        {...props}
-      />
-    );
-  }
-);
-SheetHeader.displayName = 'SheetHeader';
+const SheetHeader = React.forwardRef<
+  HTMLDivElement,
+  React.ComponentPropsWithoutRef<"div">
+>(function SheetHeader({ className, ...props }, ref) {
+  return (
+    <div
+      ref={ref}
+      data-slot="sheet-header"
+      className={cn("mw-ui-sheet-header", className)}
+      {...props}
+    />
+  );
+});
+SheetHeader.displayName = "SheetHeader";
 
-const SheetFooter = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<'div'>>(
-  function SheetFooter({ className, ...props }, ref) {
-    return (
-      <div
-        ref={ref}
-        data-slot="sheet-footer"
-        className={cn('mw-ui-sheet-footer', className)}
-        {...props}
-      />
-    );
-  }
-);
-SheetFooter.displayName = 'SheetFooter';
+const SheetFooter = React.forwardRef<
+  HTMLDivElement,
+  React.ComponentPropsWithoutRef<"div">
+>(function SheetFooter({ className, ...props }, ref) {
+  return (
+    <div
+      ref={ref}
+      data-slot="sheet-footer"
+      className={cn("mw-ui-sheet-footer", className)}
+      {...props}
+    />
+  );
+});
+SheetFooter.displayName = "SheetFooter";
 
 const SheetTitle = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Title>,
@@ -116,12 +122,12 @@ const SheetTitle = React.forwardRef<
     <SheetPrimitive.Title
       ref={ref}
       data-slot="sheet-title"
-      className={cn('mw-ui-sheet-title', className)}
+      className={cn("mw-ui-sheet-title", className)}
       {...props}
     />
   );
 });
-SheetTitle.displayName = 'SheetTitle';
+SheetTitle.displayName = "SheetTitle";
 
 const SheetDescription = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Description>,
@@ -131,12 +137,12 @@ const SheetDescription = React.forwardRef<
     <SheetPrimitive.Description
       ref={ref}
       data-slot="sheet-description"
-      className={cn('mw-ui-sheet-description', className)}
+      className={cn("mw-ui-sheet-description", className)}
       {...props}
     />
   );
 });
-SheetDescription.displayName = 'SheetDescription';
+SheetDescription.displayName = "SheetDescription";
 
 export {
   Sheet,

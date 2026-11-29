@@ -10,7 +10,8 @@
  * optimistic status when it is more restrictive.
  */
 
-export type AssetReviewStatus = 'approved' | 'review' | 'blocked' | 'unverified';
+export type AssetReviewStatus =
+  "approved" | "review" | "blocked" | "unverified";
 
 export type AssetManifestRecord = {
   path: string;
@@ -29,10 +30,10 @@ export type AssetProvenanceEntry = {
 };
 
 /** Provenance review states that must block runtime/distribution usage. */
-const BLOCKED_PROVENANCE_STATUSES = new Set(['blocked']);
+const BLOCKED_PROVENANCE_STATUSES = new Set(["blocked"]);
 
 /** License markers that mean provenance has not been verified yet. */
-const UNVERIFIED_LICENSES = new Set(['unverified', 'unknown', '']);
+const UNVERIFIED_LICENSES = new Set(["unverified", "unknown", ""]);
 
 /**
  * Resolve the canonical review status for a single asset.
@@ -48,46 +49,51 @@ const UNVERIFIED_LICENSES = new Set(['unverified', 'unknown', '']);
  */
 export function resolveAssetReviewStatus(
   asset: AssetManifestRecord,
-  provenance?: AssetProvenanceEntry
+  provenance?: AssetProvenanceEntry,
 ): AssetReviewStatus {
   const provenanceStatus = provenance?.status?.trim().toLowerCase();
   const license = provenance?.license?.trim().toLowerCase();
 
   if (provenanceStatus && BLOCKED_PROVENANCE_STATUSES.has(provenanceStatus)) {
-    return 'blocked';
+    return "blocked";
   }
-  if (provenance && provenanceStatus !== 'approved' && provenanceStatus !== 'review') {
-    return 'unverified';
+  if (
+    provenance &&
+    provenanceStatus !== "approved" &&
+    provenanceStatus !== "review"
+  ) {
+    return "unverified";
   }
   if (
     provenance &&
     (!license ||
       UNVERIFIED_LICENSES.has(license) ||
-      (license !== 'isc' &&
-        (provenance.termsVerified !== true || !provenance.distribution?.trim())))
+      (license !== "isc" &&
+        (provenance.termsVerified !== true ||
+          !provenance.distribution?.trim())))
   ) {
-    return 'unverified';
+    return "unverified";
   }
-  if (provenanceStatus === 'review') {
-    return 'review';
+  if (provenanceStatus === "review") {
+    return "review";
   }
 
   const manifestStatus = asset.status?.trim().toLowerCase();
-  if (manifestStatus === 'blocked') {
-    return 'blocked';
+  if (manifestStatus === "blocked") {
+    return "blocked";
   }
-  if (manifestStatus === 'review') {
-    return 'review';
+  if (manifestStatus === "review") {
+    return "review";
   }
   if (
-    manifestStatus === 'approved' &&
-    provenanceStatus === 'approved' &&
+    manifestStatus === "approved" &&
+    provenanceStatus === "approved" &&
     license &&
     !UNVERIFIED_LICENSES.has(license)
   ) {
-    return 'approved';
+    return "approved";
   }
-  return 'unverified';
+  return "unverified";
 }
 
 /**
@@ -96,11 +102,14 @@ export function resolveAssetReviewStatus(
  */
 export function resolveAssetReviewStatuses(
   assets: AssetManifestRecord[],
-  provenanceIndex: Map<string, AssetProvenanceEntry>
+  provenanceIndex: Map<string, AssetProvenanceEntry>,
 ): Map<string, AssetReviewStatus> {
   const resolved = new Map<string, AssetReviewStatus>();
   for (const asset of assets) {
-    resolved.set(asset.path, resolveAssetReviewStatus(asset, provenanceIndex.get(asset.path)));
+    resolved.set(
+      asset.path,
+      resolveAssetReviewStatus(asset, provenanceIndex.get(asset.path)),
+    );
   }
   return resolved;
 }
@@ -109,7 +118,7 @@ export function resolveAssetReviewStatuses(
  * Build a provenance index keyed by path from licenses.json sourceAssets.
  */
 export function buildProvenanceIndex(
-  sourceAssets: AssetProvenanceEntry[]
+  sourceAssets: AssetProvenanceEntry[],
 ): Map<string, AssetProvenanceEntry> {
   const resolved = new Map<string, AssetProvenanceEntry>();
   const ambiguous = new Set<string>();

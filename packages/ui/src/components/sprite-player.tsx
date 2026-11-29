@@ -1,15 +1,22 @@
-'use client';
+"use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { createSpriteSequenceAdapter } from '../lib/character-adapter.js';
-import { cn } from '../lib/cn.js';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import { createSpriteSequenceAdapter } from "../lib/character-adapter.js";
+import { cn } from "../lib/cn.js";
 import {
   createScenePlaybackController,
   type ScenePlaybackController,
   type ScenePlaybackSnapshot,
-} from '../lib/scene-playback.js';
-import { getActiveSceneHarness } from '../lib/scene-test-harness.js';
-import { useReducedMotion } from '../lib/use-reduced-motion.js';
+} from "../lib/scene-playback.js";
+import { getActiveSceneHarness } from "../lib/scene-test-harness.js";
+import { useReducedMotion } from "../lib/use-reduced-motion.js";
 
 export interface SpriteClipMetadata {
   readonly id: string;
@@ -52,9 +59,12 @@ export interface SpritePlayerProps {
 const DEFAULT_SPRITE_FPS = 12;
 const spriteAdapter = createSpriteSequenceAdapter();
 
-const isPositiveInt = (value: unknown): value is number => Number.isInteger(value) && (value as number) > 0;
+const isPositiveInt = (value: unknown): value is number =>
+  Number.isInteger(value) && (value as number) > 0;
 
-export function isValidSpriteSheet(atlas: SpriteSheetAtlas | undefined): atlas is SpriteSheetAtlas {
+export function isValidSpriteSheet(
+  atlas: SpriteSheetAtlas | undefined,
+): atlas is SpriteSheetAtlas {
   return (
     atlas !== undefined &&
     atlas.src.length > 0 &&
@@ -69,13 +79,15 @@ export function isValidSpriteSheet(atlas: SpriteSheetAtlas | undefined): atlas i
 
 export function resolveSpriteSheetFrameCount(atlas: SpriteSheetAtlas): number {
   const cells = atlas.columns * atlas.rows;
-  return isPositiveInt(atlas.frameCount) && atlas.frameCount <= cells ? atlas.frameCount : cells;
+  return isPositiveInt(atlas.frameCount) && atlas.frameCount <= cells
+    ? atlas.frameCount
+    : cells;
 }
 
 /** Background offset (in %) that shows grid cell `frameIndex`, filling rows left to right. */
 export function computeSpriteSheetOffset(
   frameIndex: number,
-  atlas: Pick<SpriteSheetAtlas, 'columns' | 'rows'>
+  atlas: Pick<SpriteSheetAtlas, "columns" | "rows">,
 ): { readonly x: number; readonly y: number } {
   const column = frameIndex % atlas.columns;
   const row = Math.floor(frameIndex / atlas.columns) % atlas.rows;
@@ -105,10 +117,10 @@ function SpriteSheetFrame({
       data-sprite-atlas="true"
       style={{
         ...style,
-        width: '100%',
-        height: '100%',
+        width: "100%",
+        height: "100%",
         backgroundImage: `url(${JSON.stringify(atlas.src)})`,
-        backgroundRepeat: 'no-repeat',
+        backgroundRepeat: "no-repeat",
         backgroundSize: `${atlas.columns * 100}% ${atlas.rows * 100}%`,
         backgroundPosition: `${offset.x}% ${offset.y}%`,
       }}
@@ -117,16 +129,18 @@ function SpriteSheetFrame({
 }
 
 function resolveClipCycleDurationMs(
-  clip: Pick<SpriteClipMetadata, 'frames' | 'fps' | 'durationMs' | 'pingPong'>
+  clip: Pick<SpriteClipMetadata, "frames" | "fps" | "durationMs" | "pingPong">,
 ): number {
   const count = clip.frames.length;
   if (count === 0) return 0;
   const fps =
-    typeof clip.fps === 'number' && Number.isFinite(clip.fps) && clip.fps > 0
+    typeof clip.fps === "number" && Number.isFinite(clip.fps) && clip.fps > 0
       ? clip.fps
       : DEFAULT_SPRITE_FPS;
   const baseDurationMs =
-    typeof clip.durationMs === 'number' && Number.isFinite(clip.durationMs) && clip.durationMs > 0
+    typeof clip.durationMs === "number" &&
+    Number.isFinite(clip.durationMs) &&
+    clip.durationMs > 0
       ? clip.durationMs
       : (count / fps) * 1000;
 
@@ -138,29 +152,32 @@ function resolveClipCycleDurationMs(
 }
 
 export function computeSpriteFrameIndex(
-  clip: Pick<SpriteClipMetadata, 'frames' | 'fps' | 'durationMs' | 'loop' | 'pingPong'>,
+  clip: Pick<
+    SpriteClipMetadata,
+    "frames" | "fps" | "durationMs" | "loop" | "pingPong"
+  >,
   timeMs: number,
   options?: {
     readonly reducedMotion?: boolean;
     readonly pinnedFrame?: number;
-  }
+  },
 ): number {
   const resolved = spriteAdapter.resolveFrame(
     {
-      id: 'sprite-clip',
-      format: 'sprite-sequence',
+      id: "sprite-clip",
+      format: "sprite-sequence",
       frames: clip.frames,
       fps: clip.fps,
       durationMs: clip.durationMs,
       loop: clip.loop,
       pingPong: clip.pingPong,
-      fallbackAsset: clip.frames[0] ?? '',
+      fallbackAsset: clip.frames[0] ?? "",
     },
     timeMs,
     {
       reducedMotion: options?.reducedMotion,
       pinnedFrame: options?.pinnedFrame,
-    }
+    },
   );
   return resolved.frameIndex;
 }
@@ -188,8 +205,11 @@ export function SpritePlayer({
     () =>
       atlasSrc === undefined
         ? sourceClip
-        : { ...sourceClip, frames: Array.from({ length: atlasFrameCount }, () => atlasSrc) },
-    [sourceClip, atlasSrc, atlasFrameCount]
+        : {
+            ...sourceClip,
+            frames: Array.from({ length: atlasFrameCount }, () => atlasSrc),
+          },
+    [sourceClip, atlasSrc, atlasFrameCount],
   );
   const effectiveReducedMotion = useReducedMotion(reducedMotion);
   const effectivePinnedFrame = pinnedFrame ?? harness?.fixedFrame;
@@ -208,23 +228,38 @@ export function SpritePlayer({
       [
         clip.id,
         clip.fallbackAsset,
-        String(clip.fps ?? ''),
-        String(clip.durationMs ?? ''),
-        String(clip.loop ?? ''),
-        String(clip.pingPong ?? ''),
-        clip.frames.join('|'),
-      ].join('::'),
-    [clip.id, clip.fallbackAsset, clip.fps, clip.durationMs, clip.loop, clip.pingPong, clip.frames]
+        String(clip.fps ?? ""),
+        String(clip.durationMs ?? ""),
+        String(clip.loop ?? ""),
+        String(clip.pingPong ?? ""),
+        clip.frames.join("|"),
+      ].join("::"),
+    [
+      clip.id,
+      clip.fallbackAsset,
+      clip.fps,
+      clip.durationMs,
+      clip.loop,
+      clip.pingPong,
+      clip.frames,
+    ],
   );
 
-  const cycleDurationMs = useMemo(() => resolveClipCycleDurationMs(clip), [clip]);
+  const cycleDurationMs = useMemo(
+    () => resolveClipCycleDurationMs(clip),
+    [clip],
+  );
 
   const [snapshot, setSnapshot] = useState<ScenePlaybackSnapshot>(() => ({
     timeMs: fixedTimeMs ?? 0,
     durationMs: cycleDurationMs > 0 ? cycleDurationMs : null,
     progress: 0,
     requestedPlaying: shouldPlay,
-    effectiveState: effectiveReducedMotion ? 'static' : shouldPlay ? 'playing' : 'paused',
+    effectiveState: effectiveReducedMotion
+      ? "static"
+      : shouldPlay
+        ? "playing"
+        : "paused",
     reducedMotion: effectiveReducedMotion,
     visible: true,
     documentHidden: false,
@@ -232,7 +267,8 @@ export function SpritePlayer({
     activeHandleCount: 0,
   }));
 
-  const [containerElement, setContainerElement] = useState<HTMLDivElement | null>(null);
+  const [containerElement, setContainerElement] =
+    useState<HTMLDivElement | null>(null);
   const controllerRef = useRef<ScenePlaybackController | null>(null);
   const lastReportedFrameRef = useRef<number | null>(null);
 
@@ -281,7 +317,7 @@ export function SpritePlayer({
   const resolved = spriteAdapter.resolveFrame(
     {
       id: clip.id,
-      format: 'sprite-sequence',
+      format: "sprite-sequence",
       frames: clip.frames,
       fps: clip.fps,
       durationMs: clip.durationMs,
@@ -293,7 +329,7 @@ export function SpritePlayer({
     {
       reducedMotion: isReduced,
       pinnedFrame: effectivePinnedFrame,
-    }
+    },
   );
 
   useEffect(() => {
@@ -305,14 +341,14 @@ export function SpritePlayer({
 
   const spriteState =
     isReduced || clip.frames.length === 0
-      ? 'static'
+      ? "static"
       : effectivePinnedFrame !== undefined
-        ? 'pinned'
+        ? "pinned"
         : resolved.completed
-          ? 'completed'
-          : shouldPlay && snapshot.effectiveState === 'playing'
-            ? 'playing'
-            : 'paused';
+          ? "completed"
+          : shouldPlay && snapshot.effectiveState === "playing"
+            ? "playing"
+            : "paused";
 
   const effectiveScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
   const scaledWidth = Math.max(1, Math.round(clip.width * effectiveScale));
@@ -321,14 +357,14 @@ export function SpritePlayer({
   return (
     <div
       ref={containerRef}
-      className={cn('mw-ui-sprite-player', className)}
+      className={cn("mw-ui-sprite-player", className)}
       data-sprite-clip={clip.id}
       data-sprite-frame={String(resolved.frameIndex)}
       data-sprite-state={spriteState}
       style={{
-        display: 'inline-block',
+        display: "inline-block",
         width: `min(100%, ${scaledWidth}px)`,
-        maxWidth: '100%',
+        maxWidth: "100%",
         aspectRatio: atlas
           ? `${atlas.frameWidth} / ${atlas.frameHeight}`
           : `${scaledWidth} / ${scaledHeight}`,
@@ -343,21 +379,21 @@ export function SpritePlayer({
           style={frameStyle}
         />
       ) : (
-      <img
-        className="mw-ui-sprite-player-frame"
-        src={resolved.asset}
-        alt={label ?? `${clip.id} sprite frame`}
-        width={scaledWidth}
-        height={scaledHeight}
-        decoding="async"
-        style={{
-          ...frameStyle,
-          display: 'block',
-          width: '100%',
-          height: '100%',
-          objectFit: 'contain',
-        }}
-      />
+        <img
+          className="mw-ui-sprite-player-frame"
+          src={resolved.asset}
+          alt={label ?? `${clip.id} sprite frame`}
+          width={scaledWidth}
+          height={scaledHeight}
+          decoding="async"
+          style={{
+            ...frameStyle,
+            display: "block",
+            width: "100%",
+            height: "100%",
+            objectFit: "contain",
+          }}
+        />
       )}
     </div>
   );

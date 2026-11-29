@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from "react";
 
-export type PaginationProps = Omit<ComponentProps<'nav'>, 'children'> & {
+export type PaginationProps = Omit<ComponentProps<"nav">, "children"> & {
   page: number;
   pageCount: number;
   onPageChange: (page: number) => void;
@@ -15,7 +15,7 @@ export function Pagination({
   page,
   pageCount,
   onPageChange,
-  label = 'Pagination',
+  label = "Pagination",
   formatPage = (current, total) => `Page ${current} of ${total}`,
   trailing,
   className,
@@ -26,7 +26,7 @@ export function Pagination({
   return (
     <nav
       aria-label={label}
-      className={['mw-ui-pagination', className].filter(Boolean).join(' ')}
+      className={["mw-ui-pagination", className].filter(Boolean).join(" ")}
       {...props}
     >
       <button

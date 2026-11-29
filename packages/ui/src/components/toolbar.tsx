@@ -1,14 +1,20 @@
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from "react";
 
-export type ToolbarProps = ComponentProps<'div'> & {
+export type ToolbarProps = ComponentProps<"div"> & {
   filters?: ReactNode;
   actions?: ReactNode;
 };
 
-export function Toolbar({ filters, actions, children, className, ...props }: ToolbarProps) {
+export function Toolbar({
+  filters,
+  actions,
+  children,
+  className,
+  ...props
+}: ToolbarProps) {
   return (
     <div
-      className={['mw-ui-toolbar', className].filter(Boolean).join(' ')}
+      className={["mw-ui-toolbar", className].filter(Boolean).join(" ")}
       role="toolbar"
       {...props}
     >

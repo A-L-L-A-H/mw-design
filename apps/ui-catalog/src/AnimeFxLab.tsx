@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { Button, CopyButton, getCharacterById } from '@moonwitness/ui';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
+import { Button, CopyButton, getCharacterById } from "@moonwitness/ui";
 import {
   CartoonRig,
   ImpactFlash,
@@ -8,14 +15,14 @@ import {
   type CartoonRigMood,
   type CartoonRigPose,
   type OnomatopoeiaTone,
-} from '@moonwitness/ui/cartoon';
+} from "@moonwitness/ui/cartoon";
 import {
   MotionProvider,
   ScreenFXOverlay,
   playProceduralSfx,
   type ScreenFXKind,
-} from '@moonwitness/ui/motion';
-import { SpeedLines } from '@moonwitness/ui/components/effects';
+} from "@moonwitness/ui/motion";
+import { SpeedLines } from "@moonwitness/ui/components/effects";
 import {
   CAMERA_QUICK_PRESET_IDS,
   FLASH_MODE_OPTIONS,
@@ -44,24 +51,27 @@ import {
   type ShakeFrame,
   type ShakePattern,
   type StageBackdropMode,
-} from './fxLabEngine.js';
+} from "./fxLabEngine.js";
 
 const STAGE_VIEWBOX_WIDTH = 640;
 const STAGE_VIEWBOX_HEIGHT = 320;
 const DEFAULT_SHAKE_DURATION_MS = 380;
 const DEFAULT_FRAME_DURATION_MS = 42;
 
-const BACKDROP_OPTIONS: ReadonlyArray<{ readonly id: StageBackdropMode; readonly label: string }> = [
-  { id: 'arena-dark', label: 'Dark Arena' },
-  { id: 'manga-halftone', label: 'Manga Halftone' },
-  { id: 'speedlines', label: 'Action Speedlines' },
+const BACKDROP_OPTIONS: ReadonlyArray<{
+  readonly id: StageBackdropMode;
+  readonly label: string;
+}> = [
+  { id: "arena-dark", label: "Dark Arena" },
+  { id: "manga-halftone", label: "Manga Halftone" },
+  { id: "speedlines", label: "Action Speedlines" },
 ];
 
 function renderParticleShape(particle: FxParticle) {
   const progress = Math.min(1, particle.age / Math.max(0.05, particle.lifeSec));
   const opacity = Math.max(0, 1 - Math.pow(progress, 1.5));
   const scale =
-    particle.kind === 'sakura'
+    particle.kind === "sakura"
       ? 0.85 + Math.sin(progress * Math.PI) * 0.25
       : Math.max(0.18, 1 - progress * 0.65);
 
@@ -69,9 +79,14 @@ function renderParticleShape(particle: FxParticle) {
   const transform = `translate(${particle.x.toFixed(1)} ${particle.y.toFixed(1)}) rotate(${particle.rotation.toFixed(1)}) scale(${scale.toFixed(2)})`;
   const s = particle.size;
 
-  if (particle.kind === 'sakura') {
+  if (particle.kind === "sakura") {
     return (
-      <g key={particle.id} transform={transform} opacity={opacity} className={toneClass}>
+      <g
+        key={particle.id}
+        transform={transform}
+        opacity={opacity}
+        className={toneClass}
+      >
         <path
           d={`M 0 ${-s} C ${s * 0.85} ${-s * 0.45}, ${s * 0.75} ${s * 0.65}, 0 ${s} C ${-s * 0.75} ${s * 0.65}, ${-s * 0.85} ${-s * 0.45}, 0 ${-s} Z`}
           className="anime-fx-particle-sakura"
@@ -80,9 +95,14 @@ function renderParticleShape(particle: FxParticle) {
     );
   }
 
-  if (particle.kind === 'volt') {
+  if (particle.kind === "volt") {
     return (
-      <g key={particle.id} transform={transform} opacity={opacity} className={toneClass}>
+      <g
+        key={particle.id}
+        transform={transform}
+        opacity={opacity}
+        className={toneClass}
+      >
         <polyline
           points={`${-s},0 ${-s * 0.25},${-s * 0.48} ${s * 0.15},${s * 0.36} ${s},0`}
           className="anime-fx-particle-volt"
@@ -91,10 +111,15 @@ function renderParticleShape(particle: FxParticle) {
     );
   }
 
-  if (particle.kind === 'stars') {
+  if (particle.kind === "stars") {
     const inner = s * 0.32;
     return (
-      <g key={particle.id} transform={transform} opacity={opacity} className={toneClass}>
+      <g
+        key={particle.id}
+        transform={transform}
+        opacity={opacity}
+        className={toneClass}
+      >
         <polygon
           points={`0,${-s} ${inner},${-inner} ${s},0 ${inner},${inner} 0,${s} ${-inner},${inner} ${-s},0 ${-inner},${-inner}`}
           className="anime-fx-particle-star"
@@ -103,9 +128,14 @@ function renderParticleShape(particle: FxParticle) {
     );
   }
 
-  if (particle.kind === 'ink') {
+  if (particle.kind === "ink") {
     return (
-      <g key={particle.id} transform={transform} opacity={opacity} className={toneClass}>
+      <g
+        key={particle.id}
+        transform={transform}
+        opacity={opacity}
+        className={toneClass}
+      >
         <circle cx="0" cy="0" r={s * 0.52} className="anime-fx-particle-ink" />
         <ellipse
           cx={s * 0.45}
@@ -119,7 +149,12 @@ function renderParticleShape(particle: FxParticle) {
   }
 
   return (
-    <g key={particle.id} transform={transform} opacity={opacity} className={toneClass}>
+    <g
+      key={particle.id}
+      transform={transform}
+      opacity={opacity}
+      className={toneClass}
+    >
       <polygon
         points={`${s * 1.35},0 0,${s * 0.36} ${-s * 1.15},0 0,${-s * 0.36}`}
         className="anime-fx-particle-spark"
@@ -130,44 +165,53 @@ function renderParticleShape(particle: FxParticle) {
 
 export function AnimeFxLab() {
   const [characterId, setCharacterId] =
-    useState<(typeof FX_LAB_CHARACTER_IDS)[number]>('kuro-signal');
-  const [backdrop, setBackdrop] = useState<StageBackdropMode>('arena-dark');
+    useState<(typeof FX_LAB_CHARACTER_IDS)[number]>("kuro-signal");
+  const [backdrop, setBackdrop] = useState<StageBackdropMode>("arena-dark");
   const [slowMo, setSlowMo] = useState(false);
   const [reducedMotionPreview, setReducedMotionPreview] = useState(false);
   const [sfxEnabled, setSfxEnabled] = useState(false);
 
   // Rumble & Shake preset library + parameters
-  const [rumbleCategory, setRumbleCategory] = useState<RumbleShakeCategory>('all');
-  const [activeShakePresetId, setActiveShakePresetId] = useState<string | null>('katana-whiplash');
+  const [rumbleCategory, setRumbleCategory] =
+    useState<RumbleShakeCategory>("all");
+  const [activeShakePresetId, setActiveShakePresetId] = useState<string | null>(
+    "katana-whiplash",
+  );
   const [loopSustained, setLoopSustained] = useState(false);
   const [isContinuousRumble, setIsContinuousRumble] = useState(false);
-  const [shakePattern, setShakePattern] = useState<ShakePattern>('whiplash');
+  const [shakePattern, setShakePattern] = useState<ShakePattern>("whiplash");
   const [shakeIntensity, setShakeIntensity] = useState(16);
   const [shakeDurationMs, setShakeDurationMs] = useState(340);
   const [shakeFrequency, setShakeFrequency] = useState(1.15);
   const [hitstopMs, setHitstopMs] = useState(75);
 
   // Flash / impact frame parameters
-  const [flashMode, setFlashMode] = useState<FlashFrameMode>('impact-bw');
+  const [flashMode, setFlashMode] = useState<FlashFrameMode>("impact-bw");
   const [flashFrames, setFlashFrames] = useState(4);
 
   // Particle burst parameters
-  const [burstKind, setBurstKind] = useState<ParticleBurstKind>('sparks');
+  const [burstKind, setBurstKind] = useState<ParticleBurstKind>("sparks");
   const [burstCount, setBurstCount] = useState(24);
 
   // Live animated runtime state
-  const [shakeFrame, setShakeFrame] = useState<ShakeFrame>({ x: 0, y: 0, rotateDeg: 0 });
+  const [shakeFrame, setShakeFrame] = useState<ShakeFrame>({
+    x: 0,
+    y: 0,
+    rotateDeg: 0,
+  });
   const [isShaking, setIsShaking] = useState(false);
   const [hitstopActive, setHitstopActive] = useState(false);
   const [flashPhase, setFlashPhase] = useState<FlashPhase>({
     active: false,
     frameIndex: -1,
-    polarity: 'none',
+    polarity: "none",
   });
-  const [activeScreenFx, setActiveScreenFx] = useState<ScreenFXKind | null>(null);
+  const [activeScreenFx, setActiveScreenFx] = useState<ScreenFXKind | null>(
+    null,
+  );
   const [particles, setParticles] = useState<FxParticle[]>([]);
-  const [rigPose, setRigPose] = useState<CartoonRigPose>('idle');
-  const [rigMood, setRigMood] = useState<CartoonRigMood>('happy');
+  const [rigPose, setRigPose] = useState<CartoonRigPose>("idle");
+  const [rigMood, setRigMood] = useState<CartoonRigMood>("happy");
   const [squashTick, setSquashTick] = useState(0);
   const [smearActive, setSmearActive] = useState(false);
   const [sfxCallout, setSfxCallout] = useState<{
@@ -175,7 +219,9 @@ export function AnimeFxLab() {
     text: string;
     tone: OnomatopoeiaTone;
   } | null>(null);
-  const [lastActionLabel, setLastActionLabel] = useState('Ready — trigger a preset or click stage');
+  const [lastActionLabel, setLastActionLabel] = useState(
+    "Ready — trigger a preset or click stage",
+  );
   const [triggerCount, setTriggerCount] = useState(0);
   const [burstOrigin, setBurstOrigin] = useState<{ x: number; y: number }>({
     x: STAGE_VIEWBOX_WIDTH / 2,
@@ -198,7 +244,7 @@ export function AnimeFxLab() {
     active: false,
     elapsedMs: 0,
     durationMs: DEFAULT_SHAKE_DURATION_MS,
-    pattern: 'quake',
+    pattern: "quake",
     intensity: 0,
     frequency: 1,
     continuous: false,
@@ -219,9 +265,9 @@ export function AnimeFxLab() {
   const timersRef = useRef<number[]>([]);
 
   const systemReducedMotion =
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const effectiveReduced = reducedMotionPreview || systemReducedMotion;
   const timeScale = slowMo ? 0.25 : 1;
 
@@ -258,11 +304,11 @@ export function AnimeFxLab() {
     setIsContinuousRumble(false);
     setIsShaking(false);
     setShakeFrame({ x: 0, y: 0, rotateDeg: 0 });
-    setLastActionLabel('Camera rumble stopped');
+    setLastActionLabel("Camera rumble stopped");
   }, []);
 
   const ensureLoopRunning = useCallback(() => {
-    if (rafRef.current !== null || typeof window === 'undefined') return;
+    if (rafRef.current !== null || typeof window === "undefined") return;
     lastFrameTimeRef.current = performance.now();
 
     const tick = (now: number) => {
@@ -275,8 +321,12 @@ export function AnimeFxLab() {
       if (shakeRunRef.current.active) {
         shakeRunRef.current.elapsedMs += scaledDtMs;
         const progress =
-          shakeRunRef.current.elapsedMs / Math.max(120, shakeRunRef.current.durationMs);
-        if ((!shakeRunRef.current.continuous && progress >= 1) || reducedRef.current) {
+          shakeRunRef.current.elapsedMs /
+          Math.max(120, shakeRunRef.current.durationMs);
+        if (
+          (!shakeRunRef.current.continuous && progress >= 1) ||
+          reducedRef.current
+        ) {
           shakeRunRef.current.active = false;
           shakeRunRef.current.continuous = false;
           setShakeFrame({ x: 0, y: 0, rotateDeg: 0 });
@@ -292,8 +342,8 @@ export function AnimeFxLab() {
               {
                 frequency: shakeRunRef.current.frequency,
                 continuous: shakeRunRef.current.continuous,
-              }
-            )
+              },
+            ),
           );
           keepRunning = true;
         }
@@ -304,11 +354,11 @@ export function AnimeFxLab() {
         const phase = computeFlashFramePhase(
           flashRunRef.current.elapsedMs,
           flashRunRef.current.frameCount,
-          DEFAULT_FRAME_DURATION_MS
+          DEFAULT_FRAME_DURATION_MS,
         );
         if (!phase.active || reducedRef.current) {
           flashRunRef.current.active = false;
-          setFlashPhase({ active: false, frameIndex: -1, polarity: 'none' });
+          setFlashPhase({ active: false, frameIndex: -1, polarity: "none" });
         } else {
           setFlashPhase(phase);
           keepRunning = true;
@@ -316,7 +366,11 @@ export function AnimeFxLab() {
       }
 
       if (particlesRef.current.length > 0) {
-        const nextParticles = stepParticles(particlesRef.current, rawDtMs / 1000, scale);
+        const nextParticles = stepParticles(
+          particlesRef.current,
+          rawDtMs / 1000,
+          scale,
+        );
         particlesRef.current = nextParticles;
         setParticles(nextParticles);
         if (nextParticles.length > 0) {
@@ -351,9 +405,9 @@ export function AnimeFxLab() {
         setSmearActive(true);
         scheduleTimer(() => setSmearActive(false), Math.round(240 / timeScale));
       }
-      scheduleTimer(() => setRigPose('idle'), Math.round(520 / timeScale));
+      scheduleTimer(() => setRigPose("idle"), Math.round(520 / timeScale));
     },
-    [effectiveReduced, scheduleTimer, timeScale]
+    [effectiveReduced, scheduleTimer, timeScale],
   );
 
   const triggerShake = useCallback(
@@ -366,7 +420,7 @@ export function AnimeFxLab() {
       continuous?: boolean;
       presetLabel?: string;
       presetId?: string | null;
-      sfx?: RumbleShakePreset['sfx'];
+      sfx?: RumbleShakePreset["sfx"];
     }) => {
       const pattern = options?.pattern ?? shakePattern;
       const intensity = options?.intensity ?? shakeIntensity;
@@ -382,13 +436,20 @@ export function AnimeFxLab() {
       seedRef.current += 1;
       const currentSeed = seedRef.current;
       setTriggerCount((c) => c + 1);
-      const labelPrefix = options?.presetLabel ? `Rumble Preset · ${options.presetLabel}` : `Screen Shake · ${pattern}`;
+      const labelPrefix = options?.presetLabel
+        ? `Rumble Preset · ${options.presetLabel}`
+        : `Screen Shake · ${pattern}`;
       setLastActionLabel(
-        `${labelPrefix} (${intensity}px, ${continuous ? 'looping' : `${duration}ms`}${freezeMs > 0 ? `, ${freezeMs}ms hitstop` : ''})`
+        `${labelPrefix} (${intensity}px, ${continuous ? "looping" : `${duration}ms`}${freezeMs > 0 ? `, ${freezeMs}ms hitstop` : ""})`,
       );
 
-      if (sfxEnabled) playProceduralSfx(options?.sfx ?? 'hit-impact', true, true);
-      pulseCharacterPose(intensity >= 16 ? 'hurt' : 'attack', intensity >= 16 ? 'surprised' : 'determined', intensity >= 12);
+      if (sfxEnabled)
+        playProceduralSfx(options?.sfx ?? "hit-impact", true, true);
+      pulseCharacterPose(
+        intensity >= 16 ? "hurt" : "attack",
+        intensity >= 16 ? "surprised" : "determined",
+        intensity >= 12,
+      );
 
       if (effectiveReduced) {
         shakeRunRef.current.active = false;
@@ -417,11 +478,14 @@ export function AnimeFxLab() {
 
       if (freezeMs > 0 && !continuous) {
         setHitstopActive(true);
-        scheduleTimer(() => {
-          if (seedRef.current !== currentSeed) return;
-          setHitstopActive(false);
-          startShake();
-        }, Math.round(freezeMs / timeScale));
+        scheduleTimer(
+          () => {
+            if (seedRef.current !== currentSeed) return;
+            setHitstopActive(false);
+            startShake();
+          },
+          Math.round(freezeMs / timeScale),
+        );
       } else {
         setHitstopActive(false);
         startShake();
@@ -439,7 +503,7 @@ export function AnimeFxLab() {
       ensureLoopRunning,
       scheduleTimer,
       timeScale,
-    ]
+    ],
   );
 
   const triggerRumblePreset = useCallback(
@@ -463,7 +527,7 @@ export function AnimeFxLab() {
         sfx: preset.sfx,
       });
     },
-    [loopSustained, triggerShake]
+    [loopSustained, triggerShake],
   );
 
   const triggerFlash = useCallback(
@@ -472,19 +536,19 @@ export function AnimeFxLab() {
       const frames = framesOverride ?? flashFrames;
       setTriggerCount((c) => c + 1);
       setLastActionLabel(`Flash Frame · ${mode} (${frames}f @ 24fps)`);
-      if (sfxEnabled) playProceduralSfx('toggle-pop', true, true);
+      if (sfxEnabled) playProceduralSfx("toggle-pop", true, true);
 
       const overlayMap: Record<FlashFrameMode, ScreenFXKind> = {
-        'impact-bw': 'speedlines-burst',
-        whiteout: 'flash',
-        'invert-negative': 'vignette',
-        'chromatic-split': 'chromatic-pulse',
+        "impact-bw": "speedlines-burst",
+        whiteout: "flash",
+        "invert-negative": "vignette",
+        "chromatic-split": "chromatic-pulse",
       };
       setActiveScreenFx(overlayMap[mode]);
       scheduleTimer(() => setActiveScreenFx(null), Math.round(420 / timeScale));
 
       if (effectiveReduced) {
-        setFlashPhase({ active: false, frameIndex: -1, polarity: 'none' });
+        setFlashPhase({ active: false, frameIndex: -1, polarity: "none" });
         return;
       }
 
@@ -493,17 +557,25 @@ export function AnimeFxLab() {
         elapsedMs: 0,
         frameCount: frames,
       };
-      setFlashPhase({ active: true, frameIndex: 0, polarity: 'dark' });
+      setFlashPhase({ active: true, frameIndex: 0, polarity: "dark" });
       ensureLoopRunning();
     },
-    [flashMode, flashFrames, sfxEnabled, scheduleTimer, timeScale, effectiveReduced, ensureLoopRunning]
+    [
+      flashMode,
+      flashFrames,
+      sfxEnabled,
+      scheduleTimer,
+      timeScale,
+      effectiveReduced,
+      ensureLoopRunning,
+    ],
   );
 
   const triggerParticleBurst = useCallback(
     (
       kindOverride?: ParticleBurstKind,
       countOverride?: number,
-      originOverride?: { x: number; y: number }
+      originOverride?: { x: number; y: number },
     ) => {
       const kind = kindOverride ?? burstKind;
       const count = countOverride ?? burstCount;
@@ -515,8 +587,8 @@ export function AnimeFxLab() {
       setBurstOrigin(origin);
       setTriggerCount((c) => c + 1);
       setLastActionLabel(`Particle Burst · ${kind} (${count} particles)`);
-      if (sfxEnabled) playProceduralSfx('boing', true, true);
-      pulseCharacterPose('attack', 'happy', false);
+      if (sfxEnabled) playProceduralSfx("boing", true, true);
+      pulseCharacterPose("attack", "happy", false);
 
       const spawned = generateParticleBurst({
         kind,
@@ -537,12 +609,22 @@ export function AnimeFxLab() {
         return;
       }
 
-      const merged = [...particlesRef.current, ...spawned].slice(-MAX_ACTIVE_PARTICLES);
+      const merged = [...particlesRef.current, ...spawned].slice(
+        -MAX_ACTIVE_PARTICLES,
+      );
       particlesRef.current = merged;
       setParticles(merged);
       ensureLoopRunning();
     },
-    [burstKind, burstCount, sfxEnabled, pulseCharacterPose, effectiveReduced, scheduleTimer, ensureLoopRunning]
+    [
+      burstKind,
+      burstCount,
+      sfxEnabled,
+      pulseCharacterPose,
+      effectiveReduced,
+      scheduleTimer,
+      ensureLoopRunning,
+    ],
   );
 
   const triggerCombo = useCallback(
@@ -560,10 +642,17 @@ export function AnimeFxLab() {
 
       seedRef.current += 1;
       const calloutId = seedRef.current;
-      setSfxCallout({ id: calloutId, text: preset.onomatopoeia, tone: preset.onomatopoeiaTone });
-      scheduleTimer(() => {
-        setSfxCallout((curr) => (curr?.id === calloutId ? null : curr));
-      }, Math.round(900 / timeScale));
+      setSfxCallout({
+        id: calloutId,
+        text: preset.onomatopoeia,
+        tone: preset.onomatopoeiaTone,
+      });
+      scheduleTimer(
+        () => {
+          setSfxCallout((curr) => (curr?.id === calloutId ? null : curr));
+        },
+        Math.round(900 / timeScale),
+      );
 
       setActiveScreenFx(preset.screenFx);
       scheduleTimer(() => setActiveScreenFx(null), Math.round(520 / timeScale));
@@ -574,7 +663,10 @@ export function AnimeFxLab() {
       setTriggerCount((c) => c + 1);
       setLastActionLabel(`Combo · ${preset.label} (${preset.subtitle})`);
 
-      const origin = { x: STAGE_VIEWBOX_WIDTH / 2, y: STAGE_VIEWBOX_HEIGHT / 2 };
+      const origin = {
+        x: STAGE_VIEWBOX_WIDTH / 2,
+        y: STAGE_VIEWBOX_HEIGHT / 2,
+      };
       setBurstOrigin(origin);
       const spawned = generateParticleBurst({
         kind: preset.burstKind,
@@ -595,7 +687,9 @@ export function AnimeFxLab() {
         return;
       }
 
-      const merged = [...particlesRef.current, ...spawned].slice(-MAX_ACTIVE_PARTICLES);
+      const merged = [...particlesRef.current, ...spawned].slice(
+        -MAX_ACTIVE_PARTICLES,
+      );
       particlesRef.current = merged;
       setParticles(merged);
 
@@ -604,7 +698,7 @@ export function AnimeFxLab() {
         elapsedMs: 0,
         frameCount: preset.flashFrames,
       };
-      setFlashPhase({ active: true, frameIndex: 0, polarity: 'dark' });
+      setFlashPhase({ active: true, frameIndex: 0, polarity: "dark" });
 
       const startShake = () => {
         shakeRunRef.current = {
@@ -624,16 +718,26 @@ export function AnimeFxLab() {
 
       if (preset.hitstopMs > 0) {
         setHitstopActive(true);
-        scheduleTimer(() => {
-          setHitstopActive(false);
-          startShake();
-        }, Math.round(preset.hitstopMs / timeScale));
+        scheduleTimer(
+          () => {
+            setHitstopActive(false);
+            startShake();
+          },
+          Math.round(preset.hitstopMs / timeScale),
+        );
       } else {
         startShake();
       }
       ensureLoopRunning();
     },
-    [effectiveReduced, ensureLoopRunning, pulseCharacterPose, scheduleTimer, sfxEnabled, timeScale]
+    [
+      effectiveReduced,
+      ensureLoopRunning,
+      pulseCharacterPose,
+      scheduleTimer,
+      sfxEnabled,
+      timeScale,
+    ],
   );
 
   const handleStageClick = useCallback(
@@ -678,7 +782,7 @@ export function AnimeFxLab() {
       shakeIntensity,
       shakePattern,
       triggerParticleBurst,
-    ]
+    ],
   );
 
   const handleReset = useCallback(() => {
@@ -692,30 +796,33 @@ export function AnimeFxLab() {
     setIsShaking(false);
     setIsContinuousRumble(false);
     setHitstopActive(false);
-    setFlashPhase({ active: false, frameIndex: -1, polarity: 'none' });
+    setFlashPhase({ active: false, frameIndex: -1, polarity: "none" });
     setActiveScreenFx(null);
     setParticles([]);
-    setRigPose('idle');
-    setRigMood('happy');
+    setRigPose("idle");
+    setRigMood("happy");
     setSmearActive(false);
     setSfxCallout(null);
     setTriggerCount(0);
-    setLastActionLabel('Stage reset — ready for next trigger');
+    setLastActionLabel("Stage reset — ready for next trigger");
   }, [clearScheduledTimers, stopLoop]);
 
-  const activeCharacter = useMemo(() => getCharacterById(characterId), [characterId]);
+  const activeCharacter = useMemo(
+    () => getCharacterById(characterId),
+    [characterId],
+  );
 
   const filteredRumblePresets = useMemo(
     () => filterRumbleShakePresets(rumbleCategory),
-    [rumbleCategory]
+    [rumbleCategory],
   );
 
   const cameraQuickPresets = useMemo(
     () =>
       CAMERA_QUICK_PRESET_IDS.map((id) => getRumbleShakePresetById(id)).filter(
-        (preset): preset is RumbleShakePreset => preset !== null
+        (preset): preset is RumbleShakePreset => preset !== null,
       ),
-    []
+    [],
   );
 
   const presetWaveforms = useMemo(
@@ -727,11 +834,11 @@ export function AnimeFxLab() {
             preset.pattern,
             preset.intensityPx,
             preset.frequency,
-            Boolean(preset.sustained)
+            Boolean(preset.sustained),
           ),
-        ])
+        ]),
       ),
-    []
+    [],
   );
 
   const snippet = useMemo(
@@ -761,7 +868,7 @@ export function AnimeFxLab() {
       burstKind,
       burstCount,
       effectiveReduced,
-    ]
+    ],
   );
 
   const stageTransformStyle =
@@ -773,14 +880,18 @@ export function AnimeFxLab() {
 
   return (
     <MotionProvider
-      profile={effectiveReduced ? 'off' : 'expressive'}
+      profile={effectiveReduced ? "off" : "expressive"}
       sfxEnabled={sfxEnabled}
       syncDocumentAttribute={false}
     >
       <div className="anime-fx-lab" data-testid="anime-fx-lab">
         <div className="anime-fx-lab-topbar">
           <div className="anime-fx-lab-context-controls">
-            <div className="anime-fx-control-group" role="group" aria-label="Stage character">
+            <div
+              className="anime-fx-control-group"
+              role="group"
+              aria-label="Stage character"
+            >
               {FX_LAB_CHARACTER_IDS.map((id) => {
                 const profile = getCharacterById(id);
                 const active = characterId === id;
@@ -789,7 +900,7 @@ export function AnimeFxLab() {
                     key={id}
                     type="button"
                     className="catalog-playground-option"
-                    data-active={active ? 'true' : 'false'}
+                    data-active={active ? "true" : "false"}
                     aria-pressed={active}
                     onClick={() => setCharacterId(id)}
                   >
@@ -799,7 +910,11 @@ export function AnimeFxLab() {
               })}
             </div>
 
-            <div className="anime-fx-control-group" role="group" aria-label="Stage backdrop">
+            <div
+              className="anime-fx-control-group"
+              role="group"
+              aria-label="Stage backdrop"
+            >
               {BACKDROP_OPTIONS.map((option) => {
                 const active = backdrop === option.id;
                 return (
@@ -807,7 +922,7 @@ export function AnimeFxLab() {
                     key={option.id}
                     type="button"
                     className="catalog-playground-option"
-                    data-active={active ? 'true' : 'false'}
+                    data-active={active ? "true" : "false"}
                     aria-pressed={active}
                     onClick={() => setBackdrop(option.id)}
                   >
@@ -822,33 +937,35 @@ export function AnimeFxLab() {
             <button
               type="button"
               className="catalog-playground-option"
-              data-active={slowMo ? 'true' : 'false'}
+              data-active={slowMo ? "true" : "false"}
               aria-pressed={slowMo}
               onClick={() => setSlowMo((prev) => !prev)}
             >
-              {slowMo ? 'Speed: 0.25x' : 'Speed: 1x'}
+              {slowMo ? "Speed: 0.25x" : "Speed: 1x"}
             </button>
             <button
               type="button"
               className="catalog-playground-option"
-              data-active={reducedMotionPreview ? 'true' : 'false'}
+              data-active={reducedMotionPreview ? "true" : "false"}
               aria-pressed={reducedMotionPreview}
               onClick={() => setReducedMotionPreview((prev) => !prev)}
             >
-              {reducedMotionPreview ? 'Reduced Motion: On' : 'Reduced Motion: Off'}
+              {reducedMotionPreview
+                ? "Reduced Motion: On"
+                : "Reduced Motion: Off"}
             </button>
             <button
               type="button"
               className="catalog-playground-option"
-              data-active={sfxEnabled ? 'true' : 'false'}
+              data-active={sfxEnabled ? "true" : "false"}
               aria-pressed={sfxEnabled}
               onClick={() => {
                 const next = !sfxEnabled;
                 setSfxEnabled(next);
-                if (next) playProceduralSfx('success-chime', true, true);
+                if (next) playProceduralSfx("success-chime", true, true);
               }}
             >
-              {sfxEnabled ? 'SFX: On' : 'SFX: Off'}
+              {sfxEnabled ? "SFX: On" : "SFX: Off"}
             </button>
             <Button size="sm" variant="outline" onClick={handleReset}>
               Reset Stage
@@ -862,19 +979,19 @@ export function AnimeFxLab() {
               className="anime-fx-stage-camera"
               data-testid="anime-fx-stage"
               data-backdrop={backdrop}
-              data-shaking={isShaking ? 'true' : 'false'}
-              data-continuous-rumble={isContinuousRumble ? 'true' : 'false'}
+              data-shaking={isShaking ? "true" : "false"}
+              data-continuous-rumble={isContinuousRumble ? "true" : "false"}
               data-shake-pattern={shakePattern}
-              data-active-shake-preset={activeShakePresetId ?? 'custom'}
-              data-hitstop={hitstopActive ? 'true' : 'false'}
-              data-flash-active={flashPhase.active ? 'true' : 'false'}
+              data-active-shake-preset={activeShakePresetId ?? "custom"}
+              data-hitstop={hitstopActive ? "true" : "false"}
+              data-flash-active={flashPhase.active ? "true" : "false"}
               data-flash-mode={flashMode}
               data-flash-polarity={flashPhase.polarity}
               data-particle-count={particles.length}
-              data-reduced-motion={effectiveReduced ? 'true' : 'false'}
+              data-reduced-motion={effectiveReduced ? "true" : "false"}
               style={stageTransformStyle}
             >
-              {backdrop === 'speedlines' ? (
+              {backdrop === "speedlines" ? (
                 <div className="anime-fx-stage-speedlines" aria-hidden="true">
                   <SpeedLines count={28} />
                 </div>
@@ -886,7 +1003,9 @@ export function AnimeFxLab() {
                 onClick={handleStageClick}
                 aria-label={`Fire ${burstKind} particle burst on stage`}
               >
-                <span className="anime-fx-stage-hint">Click stage to burst</span>
+                <span className="anime-fx-stage-hint">
+                  Click stage to burst
+                </span>
               </button>
 
               <div className="anime-fx-stage-subject" aria-hidden="true">
@@ -902,8 +1021,8 @@ export function AnimeFxLab() {
                   />
                 </SmearFrame>
                 <div className="anime-fx-stage-subject-caption">
-                  <strong>{activeCharacter?.name ?? 'Kuro'}</strong>
-                  <span>{activeCharacter?.title ?? 'Ink Striker'}</span>
+                  <strong>{activeCharacter?.name ?? "Kuro"}</strong>
+                  <span>{activeCharacter?.title ?? "Ink Striker"}</span>
                 </div>
               </div>
 
@@ -937,9 +1056,13 @@ export function AnimeFxLab() {
                 {particles.map(renderParticleShape)}
               </svg>
 
-              <ImpactFlash active={flashPhase.active && flashMode === 'whiteout'} />
+              <ImpactFlash
+                active={flashPhase.active && flashMode === "whiteout"}
+              />
 
-              {activeScreenFx ? <ScreenFXOverlay effect={activeScreenFx} active /> : null}
+              {activeScreenFx ? (
+                <ScreenFXOverlay effect={activeScreenFx} active />
+              ) : null}
 
               {flashPhase.active ? (
                 <div
@@ -949,7 +1072,7 @@ export function AnimeFxLab() {
                   data-polarity={flashPhase.polarity}
                   data-testid="anime-fx-impact-overlay"
                 >
-                  {flashMode === 'impact-bw' ? (
+                  {flashMode === "impact-bw" ? (
                     <svg
                       viewBox="0 0 640 320"
                       preserveAspectRatio="none"
@@ -972,7 +1095,7 @@ export function AnimeFxLab() {
             <div className="anime-fx-camera-hud-top" aria-hidden="true">
               <span>CAM PREVIEW</span>
               <span>
-                X {shakeFrame.x.toFixed(1)} · Y {shakeFrame.y.toFixed(1)} · ROT{' '}
+                X {shakeFrame.x.toFixed(1)} · Y {shakeFrame.y.toFixed(1)} · ROT{" "}
                 {shakeFrame.rotateDeg.toFixed(1)}°
               </span>
             </div>
@@ -991,7 +1114,7 @@ export function AnimeFxLab() {
                     key={preset.id}
                     type="button"
                     className="anime-fx-camera-dock-btn"
-                    data-active={active ? 'true' : 'false'}
+                    data-active={active ? "true" : "false"}
                     aria-label={`Trigger ${preset.name} in camera preview`}
                     onClick={() => triggerRumblePreset(preset)}
                   >
@@ -1027,7 +1150,7 @@ export function AnimeFxLab() {
                 Offset: {shakeFrame.x.toFixed(1)}, {shakeFrame.y.toFixed(1)}px
               </span>
               <span aria-hidden="true">·</span>
-              <span>Playback: {slowMo ? '0.25x' : '1.0x'}</span>
+              <span>Playback: {slowMo ? "0.25x" : "1.0x"}</span>
             </span>
           </div>
         </div>
@@ -1039,10 +1162,12 @@ export function AnimeFxLab() {
         >
           <div className="anime-fx-rumble-head">
             <div>
-              <h3 id="rumble-shake-library-heading">Rumble &amp; Shake Preset Library</h3>
+              <h3 id="rumble-shake-library-heading">
+                Rumble &amp; Shake Preset Library
+              </h3>
               <p>
-                Trigger calibrated screen-shake intensities, axes, and seismic loops directly inside
-                the camera preview above.
+                Trigger calibrated screen-shake intensities, axes, and seismic
+                loops directly inside the camera preview above.
               </p>
             </div>
             <div className="anime-fx-rumble-controls">
@@ -1056,7 +1181,9 @@ export function AnimeFxLab() {
                     key={category.id}
                     type="button"
                     className="catalog-playground-option"
-                    data-active={rumbleCategory === category.id ? 'true' : 'false'}
+                    data-active={
+                      rumbleCategory === category.id ? "true" : "false"
+                    }
                     aria-pressed={rumbleCategory === category.id}
                     onClick={() => setRumbleCategory(category.id)}
                   >
@@ -1067,7 +1194,7 @@ export function AnimeFxLab() {
               <button
                 type="button"
                 className="catalog-playground-option"
-                data-active={loopSustained ? 'true' : 'false'}
+                data-active={loopSustained ? "true" : "false"}
                 aria-pressed={loopSustained}
                 onClick={() => {
                   const next = !loopSustained;
@@ -1075,7 +1202,7 @@ export function AnimeFxLab() {
                   if (!next && isContinuousRumble) stopRumble();
                 }}
               >
-                {loopSustained ? 'Loop Sustained: On' : 'Loop Sustained: Off'}
+                {loopSustained ? "Loop Sustained: On" : "Loop Sustained: Off"}
               </button>
               {isContinuousRumble ? (
                 <Button size="sm" variant="destructive" onClick={stopRumble}>
@@ -1093,43 +1220,60 @@ export function AnimeFxLab() {
                   key={preset.id}
                   type="button"
                   className="anime-fx-rumble-card"
-                  data-active={active ? 'true' : 'false'}
+                  data-active={active ? "true" : "false"}
                   data-preset-id={preset.id}
                   aria-pressed={active}
                   onClick={() => triggerRumblePreset(preset)}
                 >
                   <div className="anime-fx-rumble-card-top">
                     <span className="anime-fx-rumble-name">{preset.name}</span>
-                    <span className="anime-fx-rumble-cat">{preset.category}</span>
+                    <span className="anime-fx-rumble-cat">
+                      {preset.category}
+                    </span>
                   </div>
                   <svg
                     viewBox="0 0 120 28"
                     className="anime-fx-rumble-wave"
                     aria-hidden="true"
                   >
-                    <line x1="0" y1="14" x2="120" y2="14" className="anime-fx-rumble-wave-axis" />
+                    <line
+                      x1="0"
+                      y1="14"
+                      x2="120"
+                      y2="14"
+                      className="anime-fx-rumble-wave-axis"
+                    />
                     <polyline
                       points={presetWaveforms[preset.id]}
                       className="anime-fx-rumble-wave-line"
                     />
                   </svg>
                   <span className="anime-fx-rumble-meta">
-                    {preset.intensityPx}px · {preset.durationMs}ms · {preset.pattern}
-                    {preset.hitstopMs > 0 ? ` · ${preset.hitstopMs}ms stop` : ''}
+                    {preset.intensityPx}px · {preset.durationMs}ms ·{" "}
+                    {preset.pattern}
+                    {preset.hitstopMs > 0
+                      ? ` · ${preset.hitstopMs}ms stop`
+                      : ""}
                   </span>
-                  <span className="anime-fx-rumble-desc">{preset.description}</span>
+                  <span className="anime-fx-rumble-desc">
+                    {preset.description}
+                  </span>
                 </button>
               );
             })}
           </div>
         </section>
 
-        <div className="anime-fx-combos" role="group" aria-label="Choreographed anime FX combos">
+        <div
+          className="anime-fx-combos"
+          role="group"
+          aria-label="Choreographed anime FX combos"
+        >
           <div className="anime-fx-combos-head">
             <h3>Choreographed Anime Combos</h3>
             <p>
-              Trigger layered camera shake, hitstop freeze, 24fps impact frames, and particle bursts
-              together.
+              Trigger layered camera shake, hitstop freeze, 24fps impact frames,
+              and particle bursts together.
             </p>
           </div>
           <div className="anime-fx-combos-grid">
@@ -1148,24 +1292,38 @@ export function AnimeFxLab() {
         </div>
 
         <div className="anime-fx-workbench">
-          <section className="anime-fx-panel" aria-labelledby="fx-shake-heading">
+          <section
+            className="anime-fx-panel"
+            aria-labelledby="fx-shake-heading"
+          >
             <div className="anime-fx-panel-head">
               <div>
                 <h3 id="fx-shake-heading">Screen Shake &amp; Hitstop</h3>
-                <p>Damped camera impulse with optional freeze-frame pause before impact recoil.</p>
+                <p>
+                  Damped camera impulse with optional freeze-frame pause before
+                  impact recoil.
+                </p>
               </div>
-              <Button size="sm" variant="default" onClick={() => triggerShake({ presetId: null })}>
+              <Button
+                size="sm"
+                variant="default"
+                onClick={() => triggerShake({ presetId: null })}
+              >
                 Trigger Screen Shake
               </Button>
             </div>
 
-            <div className="anime-fx-control-group" role="group" aria-label="Shake pattern">
+            <div
+              className="anime-fx-control-group"
+              role="group"
+              aria-label="Shake pattern"
+            >
               {SHAKE_PATTERN_OPTIONS.map((option) => (
                 <button
                   key={option.id}
                   type="button"
                   className="catalog-playground-option"
-                  data-active={shakePattern === option.id ? 'true' : 'false'}
+                  data-active={shakePattern === option.id ? "true" : "false"}
                   aria-pressed={shakePattern === option.id}
                   title={option.description}
                   onClick={() => {
@@ -1232,26 +1390,38 @@ export function AnimeFxLab() {
             </div>
           </section>
 
-          <section className="anime-fx-panel" aria-labelledby="fx-flash-heading">
+          <section
+            className="anime-fx-panel"
+            aria-labelledby="fx-flash-heading"
+          >
             <div className="anime-fx-panel-head">
               <div>
                 <h3 id="fx-flash-heading">Flash &amp; Impact Frames</h3>
                 <p>
-                  24fps cel impact silhouettes, whiteout blooms, negative inversion, and RGB split.
+                  24fps cel impact silhouettes, whiteout blooms, negative
+                  inversion, and RGB split.
                 </p>
               </div>
-              <Button size="sm" variant="magenta" onClick={() => triggerFlash()}>
+              <Button
+                size="sm"
+                variant="magenta"
+                onClick={() => triggerFlash()}
+              >
                 Trigger Flash Frame
               </Button>
             </div>
 
-            <div className="anime-fx-control-group" role="group" aria-label="Flash frame mode">
+            <div
+              className="anime-fx-control-group"
+              role="group"
+              aria-label="Flash frame mode"
+            >
               {FLASH_MODE_OPTIONS.map((option) => (
                 <button
                   key={option.id}
                   type="button"
                   className="catalog-playground-option"
-                  data-active={flashMode === option.id ? 'true' : 'false'}
+                  data-active={flashMode === option.id ? "true" : "false"}
                   aria-pressed={flashMode === option.id}
                   title={option.description}
                   onClick={() => {
@@ -1273,34 +1443,47 @@ export function AnimeFxLab() {
                   max={6}
                   step={1}
                   value={flashFrames}
-                  onChange={(event) => setFlashFrames(Number(event.target.value))}
+                  onChange={(event) =>
+                    setFlashFrames(Number(event.target.value))
+                  }
                   aria-label="Impact flash frame count"
                 />
               </label>
             </div>
           </section>
 
-          <section className="anime-fx-panel" aria-labelledby="fx-burst-heading">
+          <section
+            className="anime-fx-panel"
+            aria-labelledby="fx-burst-heading"
+          >
             <div className="anime-fx-panel-head">
               <div>
                 <h3 id="fx-burst-heading">Particle Bursts</h3>
                 <p>
-                  Bounded radial physics emitters for hit sparks, drifting petals, volt arcs, stars,
-                  and ink.
+                  Bounded radial physics emitters for hit sparks, drifting
+                  petals, volt arcs, stars, and ink.
                 </p>
               </div>
-              <Button size="sm" variant="default" onClick={() => triggerParticleBurst()}>
+              <Button
+                size="sm"
+                variant="default"
+                onClick={() => triggerParticleBurst()}
+              >
                 Trigger Particle Burst
               </Button>
             </div>
 
-            <div className="anime-fx-control-group" role="group" aria-label="Particle burst style">
+            <div
+              className="anime-fx-control-group"
+              role="group"
+              aria-label="Particle burst style"
+            >
               {PARTICLE_BURST_OPTIONS.map((option) => (
                 <button
                   key={option.id}
                   type="button"
                   className="catalog-playground-option"
-                  data-active={burstKind === option.id ? 'true' : 'false'}
+                  data-active={burstKind === option.id ? "true" : "false"}
                   aria-pressed={burstKind === option.id}
                   title={option.description}
                   onClick={() => {
@@ -1322,7 +1505,9 @@ export function AnimeFxLab() {
                   max={40}
                   step={4}
                   value={burstCount}
-                  onChange={(event) => setBurstCount(Number(event.target.value))}
+                  onChange={(event) =>
+                    setBurstCount(Number(event.target.value))
+                  }
                   aria-label="Particle burst count"
                 />
               </label>
@@ -1335,7 +1520,10 @@ export function AnimeFxLab() {
             <span>Composition JSX</span>
             <CopyButton value={snippet} label="Copy FX JSX" />
           </div>
-          <pre className="anime-fx-code-block" data-testid="anime-fx-jsx-output">
+          <pre
+            className="anime-fx-code-block"
+            data-testid="anime-fx-jsx-output"
+          >
             <code>{snippet}</code>
           </pre>
         </div>

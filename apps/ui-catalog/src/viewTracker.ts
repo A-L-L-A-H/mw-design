@@ -1,4 +1,4 @@
-export const VIEW_TRACKER_STORAGE_KEY = 'mw-ui-catalog:section-views:v1';
+export const VIEW_TRACKER_STORAGE_KEY = "mw-ui-catalog:section-views:v1";
 
 export type SectionViewCounts = Record<string, number>;
 
@@ -8,7 +8,7 @@ export interface MostViewedSectionEntry<T extends { id: string }> {
 }
 
 function getDefaultStorage(): Storage | null {
-  if (typeof window === 'undefined') return null;
+  if (typeof window === "undefined") return null;
   try {
     return window.localStorage;
   } catch {
@@ -16,18 +16,26 @@ function getDefaultStorage(): Storage | null {
   }
 }
 
-export function readSectionViews(storage: Storage | null = getDefaultStorage()): SectionViewCounts {
+export function readSectionViews(
+  storage: Storage | null = getDefaultStorage(),
+): SectionViewCounts {
   if (!storage) return {};
   try {
     const raw = storage.getItem(VIEW_TRACKER_STORAGE_KEY);
     if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       return {};
     }
     const sanitized: SectionViewCounts = {};
-    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
-      if (typeof key === 'string' && key.length > 0 && typeof value === 'number') {
+    for (const [key, value] of Object.entries(
+      parsed as Record<string, unknown>,
+    )) {
+      if (
+        typeof key === "string" &&
+        key.length > 0 &&
+        typeof value === "number"
+      ) {
         const count = Math.floor(value);
         if (Number.isFinite(count) && count > 0) {
           sanitized[key] = count;
@@ -42,7 +50,7 @@ export function readSectionViews(storage: Storage | null = getDefaultStorage()):
 
 function persistSectionViews(
   views: SectionViewCounts,
-  storage: Storage | null = getDefaultStorage()
+  storage: Storage | null = getDefaultStorage(),
 ): void {
   if (!storage) return;
   try {
@@ -54,7 +62,7 @@ function persistSectionViews(
 
 export function recordSectionView(
   sectionId: string,
-  storage: Storage | null = getDefaultStorage()
+  storage: Storage | null = getDefaultStorage(),
 ): SectionViewCounts {
   const trimmedId = sectionId.trim();
   const current = readSectionViews(storage);
@@ -68,7 +76,7 @@ export function recordSectionView(
 }
 
 export function clearSectionViews(
-  storage: Storage | null = getDefaultStorage()
+  storage: Storage | null = getDefaultStorage(),
 ): SectionViewCounts {
   if (storage) {
     try {
@@ -83,7 +91,7 @@ export function clearSectionViews(
 export function getMostViewedSections<T extends { id: string }>(
   views: SectionViewCounts,
   sections: readonly T[],
-  limit = 4
+  limit = 4,
 ): MostViewedSectionEntry<T>[] {
   if (limit <= 0) return [];
   return sections

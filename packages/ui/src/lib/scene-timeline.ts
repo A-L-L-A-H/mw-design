@@ -1,8 +1,9 @@
-import { evaluateEasing, type MotionEasingName } from '../motion/physics.js';
+import { evaluateEasing, type MotionEasingName } from "../motion/physics.js";
 
 export const MAX_TIMELINE_DEPTH = 16;
 
-export type TimelineTrackKind = 'entrance' | 'layer-transition' | 'clip' | 'event';
+export type TimelineTrackKind =
+  "entrance" | "layer-transition" | "clip" | "event";
 
 export type TimelineEasing = MotionEasingName;
 
@@ -33,7 +34,8 @@ export interface TimelineActiveTrack {
   readonly progress: number;
 }
 
-export type TimelineStatus = 'idle' | 'playing' | 'paused' | 'completed' | 'cancelled' | 'disposed';
+export type TimelineStatus =
+  "idle" | "playing" | "paused" | "completed" | "cancelled" | "disposed";
 
 export interface TimelineState {
   readonly status: TimelineStatus;
@@ -67,27 +69,34 @@ export interface SceneTimeline {
   dispose(): void;
 }
 
-function applyEasing(progress: number, easing: TimelineEasing | undefined): number {
-  return evaluateEasing(progress, easing ?? 'linear');
+function applyEasing(
+  progress: number,
+  easing: TimelineEasing | undefined,
+): number {
+  return evaluateEasing(progress, easing ?? "linear");
 }
 
 export function validateTimelineTracks(
   tracks: readonly TimelineTrack[],
-  maxDepth: number = MAX_TIMELINE_DEPTH
+  maxDepth: number = MAX_TIMELINE_DEPTH,
 ): void {
   if (!Array.isArray(tracks)) {
-    throw new Error('Scene timeline tracks must be an array.');
+    throw new Error("Scene timeline tracks must be an array.");
   }
 
   const effectiveMaxDepth = Math.min(
     MAX_TIMELINE_DEPTH,
-    Number.isInteger(maxDepth) && maxDepth > 0 ? maxDepth : MAX_TIMELINE_DEPTH
+    Number.isInteger(maxDepth) && maxDepth > 0 ? maxDepth : MAX_TIMELINE_DEPTH,
   );
 
   const trackMap = new Map<string, TimelineTrack>();
   for (const track of tracks) {
-    if (!track || typeof track.id !== 'string' || track.id.trim().length === 0) {
-      throw new Error('Timeline track requires a non-empty string id.');
+    if (
+      !track ||
+      typeof track.id !== "string" ||
+      track.id.trim().length === 0
+    ) {
+      throw new Error("Timeline track requires a non-empty string id.");
     }
     if (trackMap.has(track.id)) {
       throw new Error(`Duplicate timeline track id "${track.id}".`);
@@ -101,7 +110,9 @@ export function validateTimelineTracks(
     if (track.triggers) {
       for (const triggerId of track.triggers) {
         if (triggerId === track.id) {
-          throw new Error(`Timeline track "${track.id}" cannot self-reference in triggers.`);
+          throw new Error(
+            `Timeline track "${track.id}" cannot self-reference in triggers.`,
+          );
         }
       }
     }
@@ -113,7 +124,9 @@ export function validateTimelineTracks(
 
   function measureChainDepth(trackId: string): number {
     if (visiting.has(trackId)) {
-      throw new Error(`Cyclic timeline trigger chain detected involving "${trackId}".`);
+      throw new Error(
+        `Cyclic timeline trigger chain detected involving "${trackId}".`,
+      );
     }
     const cached = memoDepth.get(trackId);
     if (cached !== undefined) {
@@ -129,10 +142,12 @@ export function validateTimelineTracks(
     visiting.add(trackId);
     let deepest = 0;
     for (const nextId of track.triggers) {
-      const childDepth = trackMap.has(nextId) ? 1 + measureChainDepth(nextId) : 1;
+      const childDepth = trackMap.has(nextId)
+        ? 1 + measureChainDepth(nextId)
+        : 1;
       if (childDepth > effectiveMaxDepth) {
         throw new Error(
-          `Timeline trigger chain from "${trackId}" exceeds maximum depth ${effectiveMaxDepth}.`
+          `Timeline trigger chain from "${trackId}" exceeds maximum depth ${effectiveMaxDepth}.`,
         );
       }
       if (childDepth > deepest) {
@@ -149,7 +164,9 @@ export function validateTimelineTracks(
   }
 }
 
-export function createSceneTimeline(options: SceneTimelineOptions): SceneTimeline {
+export function createSceneTimeline(
+  options: SceneTimelineOptions,
+): SceneTimeline {
   validateTimelineTracks(options.tracks, options.maxDepth);
 
   const sortedTracks = [...options.tracks].sort((left, right) => {
@@ -163,26 +180,30 @@ export function createSceneTimeline(options: SceneTimelineOptions): SceneTimelin
   }, 0);
 
   const totalDurationMs =
-    options.totalDurationMs !== undefined ? options.totalDurationMs : computedDurationMs;
+    options.totalDurationMs !== undefined
+      ? options.totalDurationMs
+      : computedDurationMs;
 
   if (!Number.isFinite(totalDurationMs) || totalDurationMs < 0) {
-    throw new Error('Scene timeline totalDurationMs must be a finite non-negative number.');
+    throw new Error(
+      "Scene timeline totalDurationMs must be a finite non-negative number.",
+    );
   }
 
-  let status: TimelineStatus = 'idle';
+  let status: TimelineStatus = "idle";
   let timeMs = 0;
   const firedEventIds = new Set<string>();
   const listeners = new Set<SceneTimelineListener>();
 
   function computeActiveTracks(): readonly TimelineActiveTrack[] {
-    if (status === 'cancelled' || status === 'disposed') {
+    if (status === "cancelled" || status === "disposed") {
       return [];
     }
     const active: TimelineActiveTrack[] = [];
     for (const track of sortedTracks) {
       const endMs = track.startMs + track.durationMs;
       if (track.durationMs === 0) {
-        if (timeMs === track.startMs && status !== 'idle') {
+        if (timeMs === track.startMs && status !== "idle") {
           active.push({ track, localTimeMs: 0, progress: 1 });
         }
         continue;
@@ -195,7 +216,11 @@ export function createSceneTimeline(options: SceneTimelineOptions): SceneTimelin
           localTimeMs,
           progress: applyEasing(rawProgress, track.easing),
         });
-      } else if (status === 'completed' && timeMs >= endMs && endMs === totalDurationMs) {
+      } else if (
+        status === "completed" &&
+        timeMs >= endMs &&
+        endMs === totalDurationMs
+      ) {
         active.push({
           track,
           localTimeMs: track.durationMs,
@@ -208,7 +233,10 @@ export function createSceneTimeline(options: SceneTimelineOptions): SceneTimelin
 
   function buildState(): TimelineState {
     const activeTracks = computeActiveTracks();
-    const progress = totalDurationMs > 0 ? Math.min(1, Math.max(0, timeMs / totalDurationMs)) : 1;
+    const progress =
+      totalDurationMs > 0
+        ? Math.min(1, Math.max(0, timeMs / totalDurationMs))
+        : 1;
     return {
       status,
       timeMs,
@@ -230,7 +258,7 @@ export function createSceneTimeline(options: SceneTimelineOptions): SceneTimelin
   function fireDueEvents(
     previousTimeMs: number,
     currentTimeMs: number,
-    includeAtStart: boolean
+    includeAtStart: boolean,
   ): void {
     for (const track of sortedTracks) {
       if (firedEventIds.has(track.id)) continue;
@@ -253,40 +281,40 @@ export function createSceneTimeline(options: SceneTimelineOptions): SceneTimelin
 
   return {
     play(): TimelineState {
-      if (status === 'disposed') return buildState();
-      if (status === 'completed' || status === 'cancelled') {
+      if (status === "disposed") return buildState();
+      if (status === "completed" || status === "cancelled") {
         timeMs = 0;
         firedEventIds.clear();
       }
-      const wasIdle = status === 'idle' || firedEventIds.size === 0;
-      status = 'playing';
+      const wasIdle = status === "idle" || firedEventIds.size === 0;
+      status = "playing";
       fireDueEvents(timeMs, timeMs, wasIdle);
       if (totalDurationMs === 0) {
-        status = 'completed';
+        status = "completed";
       }
       return emitState();
     },
 
     pause(): TimelineState {
-      if (status !== 'playing') return buildState();
-      status = 'paused';
+      if (status !== "playing") return buildState();
+      status = "paused";
       return emitState();
     },
 
     restart(): TimelineState {
-      if (status === 'disposed') return buildState();
+      if (status === "disposed") return buildState();
       timeMs = 0;
       firedEventIds.clear();
-      status = 'playing';
+      status = "playing";
       fireDueEvents(0, 0, true);
       if (totalDurationMs === 0) {
-        status = 'completed';
+        status = "completed";
       }
       return emitState();
     },
 
     seek(targetTimeMs: number): TimelineState {
-      if (status === 'disposed') return buildState();
+      if (status === "disposed") return buildState();
       const clamped = Number.isFinite(targetTimeMs)
         ? Math.min(totalDurationMs, Math.max(0, targetTimeMs))
         : 0;
@@ -300,44 +328,48 @@ export function createSceneTimeline(options: SceneTimelineOptions): SceneTimelin
           }
         }
       } else {
-        fireDueEvents(previousTimeMs, clamped, previousTimeMs === 0 && firedEventIds.size === 0);
+        fireDueEvents(
+          previousTimeMs,
+          clamped,
+          previousTimeMs === 0 && firedEventIds.size === 0,
+        );
       }
-      if (status === 'cancelled') {
-        status = 'paused';
+      if (status === "cancelled") {
+        status = "paused";
       }
       if (clamped >= totalDurationMs && totalDurationMs > 0) {
-        status = 'completed';
-      } else if (status === 'completed' && clamped < totalDurationMs) {
-        status = 'paused';
+        status = "completed";
+      } else if (status === "completed" && clamped < totalDurationMs) {
+        status = "paused";
       }
       return emitState();
     },
 
     advance(deltaMs: number): TimelineState {
-      if (status !== 'playing') return buildState();
+      if (status !== "playing") return buildState();
       const safeDelta = Number.isFinite(deltaMs) && deltaMs > 0 ? deltaMs : 0;
       const previousTimeMs = timeMs;
       const nextTimeMs = Math.min(totalDurationMs, timeMs + safeDelta);
       timeMs = nextTimeMs;
       fireDueEvents(previousTimeMs, nextTimeMs, false);
       if (nextTimeMs >= totalDurationMs) {
-        status = 'completed';
+        status = "completed";
       }
       return emitState();
     },
 
     complete(): TimelineState {
-      if (status === 'disposed') return buildState();
+      if (status === "disposed") return buildState();
       const previousTimeMs = timeMs;
       timeMs = totalDurationMs;
       fireDueEvents(previousTimeMs, totalDurationMs, firedEventIds.size === 0);
-      status = 'completed';
+      status = "completed";
       return emitState();
     },
 
     cancel(): TimelineState {
-      if (status === 'disposed') return buildState();
-      status = 'cancelled';
+      if (status === "disposed") return buildState();
+      status = "cancelled";
       return emitState();
     },
 
@@ -350,7 +382,7 @@ export function createSceneTimeline(options: SceneTimelineOptions): SceneTimelin
     },
 
     subscribe(listener: SceneTimelineListener): () => void {
-      if (status === 'disposed') return () => {};
+      if (status === "disposed") return () => {};
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
@@ -358,7 +390,7 @@ export function createSceneTimeline(options: SceneTimelineOptions): SceneTimelin
     },
 
     dispose(): void {
-      status = 'disposed';
+      status = "disposed";
       listeners.clear();
       firedEventIds.clear();
     },

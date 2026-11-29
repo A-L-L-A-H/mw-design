@@ -5,7 +5,7 @@
 Only the latest release on the default branch receives security updates.
 
 | Version | Supported |
-|---------|-----------|
+| ------- | --------- |
 | Latest  | ✅        |
 | Older   | ❌        |
 

@@ -1,21 +1,21 @@
-import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import { argv, stdout } from 'node:process';
-import { fileURLToPath } from 'node:url';
-import opentype from 'opentype.js';
-import subsetFont from 'subset-font';
-import { atomicWrite } from './atomic-write.mjs';
-import { replaceGeneratedAssets } from './manifest-ownership.mjs';
+import { createHash } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { argv, stdout } from "node:process";
+import { fileURLToPath } from "node:url";
+import opentype from "opentype.js";
+import subsetFont from "subset-font";
+import { atomicWrite } from "./atomic-write.mjs";
+import { replaceGeneratedAssets } from "./manifest-ownership.mjs";
 
-const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const sourceRelativePath = 'source/fonts/MoonWitnessGrunge-Regular.otf';
-const woff2RelativePath = 'fonts/MoonWitnessGrunge-latin.woff2';
+const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const sourceRelativePath = "source/fonts/MoonWitnessGrunge-Regular.otf";
+const woff2RelativePath = "fonts/MoonWitnessGrunge-latin.woff2";
 const sourceOutputPath = resolve(packageRoot, sourceRelativePath);
 const woff2OutputPath = resolve(packageRoot, woff2RelativePath);
 
-export const FONT_FAMILY = 'MoonWitness Grunge';
-export const FONT_STYLE = 'Regular';
+export const FONT_FAMILY = "MoonWitness Grunge";
+export const FONT_STYLE = "Regular";
 export const UNITS_PER_EM = 1000;
 export const ASCENDER = 840;
 export const DESCENDER = -200;
@@ -60,13 +60,19 @@ function ensureWinding(points, wantCcw = true) {
   const cleaned = [];
   for (const point of points) {
     const previous = cleaned.at(-1);
-    if (!previous || Math.hypot(point.x - previous.x, point.y - previous.y) > 1.5) {
+    if (
+      !previous ||
+      Math.hypot(point.x - previous.x, point.y - previous.y) > 1.5
+    ) {
       cleaned.push(point);
     }
   }
   if (
     cleaned.length > 2 &&
-    Math.hypot(cleaned[0].x - cleaned.at(-1).x, cleaned[0].y - cleaned.at(-1).y) <= 1.5
+    Math.hypot(
+      cleaned[0].x - cleaned.at(-1).x,
+      cleaned[0].y - cleaned.at(-1).y,
+    ) <= 1.5
   ) {
     cleaned.pop();
   }
@@ -90,7 +96,7 @@ function contour(points, { hole = false, noGrunge = false } = {}) {
 /** Translate and optionally tilt/scale a list of contour descriptors. */
 function transformContours(
   contours,
-  { dx = 0, dy = 0, skewX = 0, scaleX = 1, scaleY = 1, pivotY = 300 } = {}
+  { dx = 0, dy = 0, skewX = 0, scaleX = 1, scaleY = 1, pivotY = 300 } = {},
 ) {
   return contours.map((shape) => ({
     ...shape,
@@ -100,7 +106,7 @@ function transformContours(
         x: vertex.x * scaleX + (vertex.y - pivotY) * skewX + dx,
         y: vertex.y * scaleY + dy,
       })),
-      !shape.hole
+      !shape.hole,
     ),
   }));
 }
@@ -142,7 +148,7 @@ function sampleSuperellipse(
     closed = true,
     smooth = true,
     noGrunge = false,
-  } = {}
+  } = {},
 ) {
   const cosTilt = Math.cos(tilt);
   const sinTilt = Math.sin(tilt);
@@ -171,8 +177,16 @@ function sampleCubic(p0, p1, p2, p3, steps = 16) {
   for (let step = 0; step <= steps; step += 1) {
     const t = step / steps;
     const u = 1 - t;
-    const x = u ** 3 * p0[0] + 3 * u ** 2 * t * p1[0] + 3 * u * t ** 2 * p2[0] + t ** 3 * p3[0];
-    const y = u ** 3 * p0[1] + 3 * u ** 2 * t * p1[1] + 3 * u * t ** 2 * p2[1] + t ** 3 * p3[1];
+    const x =
+      u ** 3 * p0[0] +
+      3 * u ** 2 * t * p1[0] +
+      3 * u * t ** 2 * p2[0] +
+      t ** 3 * p3[0];
+    const y =
+      u ** 3 * p0[1] +
+      3 * u ** 2 * t * p1[1] +
+      3 * u * t ** 2 * p2[1] +
+      t ** 3 * p3[1];
     result.push([x, y]);
   }
   return result;
@@ -184,7 +198,10 @@ function joinCenterline(...segments) {
   for (const segment of segments) {
     for (const point of segment) {
       const previous = merged.at(-1);
-      if (!previous || Math.hypot(point[0] - previous[0], point[1] - previous[1]) > 1) {
+      if (
+        !previous ||
+        Math.hypot(point[0] - previous[0], point[1] - previous[1]) > 1
+      ) {
         merged.push(point);
       }
     }
@@ -199,7 +216,13 @@ function joinCenterline(...segments) {
 function strokeRibbon(
   centerPoints,
   widthFn,
-  { flareStart = 18, flareEnd = 18, slantStart = 0, slantEnd = 0, noGrunge = false } = {}
+  {
+    flareStart = 18,
+    flareEnd = 18,
+    slantStart = 0,
+    slantEnd = 0,
+    noGrunge = false,
+  } = {},
 ) {
   const count = centerPoints.length;
   const cumulative = [0];
@@ -214,7 +237,7 @@ function strokeRibbon(
   const rightSide = [];
   for (let index = 0; index < count; index += 1) {
     const ratio = cumulative[index] / totalLength;
-    const baseWidth = typeof widthFn === 'function' ? widthFn(ratio) : widthFn;
+    const baseWidth = typeof widthFn === "function" ? widthFn(ratio) : widthFn;
     let flare = 0;
     if (ratio < 0.16) {
       flare += flareStart * ((0.16 - ratio) / 0.16) ** 1.6;
@@ -235,13 +258,24 @@ function strokeRibbon(
     const ny = tx;
 
     const isCap = index === 0 || index === count - 1;
-    const capSlant = index === 0 ? slantStart : index === count - 1 ? slantEnd : 0;
+    const capSlant =
+      index === 0 ? slantStart : index === count - 1 ? slantEnd : 0;
     const [cx, cy] = centerPoints[index];
     leftSide.push(
-      pt(cx + nx * halfWidth + tx * capSlant, cy + ny * halfWidth + ty * capSlant, !isCap, noGrunge)
+      pt(
+        cx + nx * halfWidth + tx * capSlant,
+        cy + ny * halfWidth + ty * capSlant,
+        !isCap,
+        noGrunge,
+      ),
     );
     rightSide.push(
-      pt(cx - nx * halfWidth - tx * capSlant, cy - ny * halfWidth - ty * capSlant, !isCap, noGrunge)
+      pt(
+        cx - nx * halfWidth - tx * capSlant,
+        cy - ny * halfWidth - ty * capSlant,
+        !isCap,
+        noGrunge,
+      ),
     );
   }
   rightSide.reverse();
@@ -255,7 +289,7 @@ function flaredBar(
   x1,
   y1,
   width,
-  { flare0 = 10, flare1 = 10, bevel0 = 0, bevel1 = 0 } = {}
+  { flare0 = 10, flare1 = 10, bevel0 = 0, bevel1 = 0 } = {},
 ) {
   const dx = x1 - x0;
   const dy = y1 - y0;
@@ -285,7 +319,7 @@ function funkyDot(cx, cy, rx = 74, ry = 76, tilt = 0.22) {
       bottomScale: 0.94,
       noGrunge: true,
     }),
-    { hole: false, noGrunge: true }
+    { hole: false, noGrunge: true },
   );
 }
 
@@ -324,7 +358,9 @@ function distressContour(shape, rng) {
     if (start.smooth) {
       // Gentle deterministic organic ink texture along curved edges.
       const microJitter = (rng() - 0.48) * 8.5;
-      distressed.push(pt(start.x + outX * microJitter, start.y + outY * microJitter, true));
+      distressed.push(
+        pt(start.x + outX * microJitter, start.y + outY * microJitter, true),
+      );
 
       // Inject 2-3 crisp micro xerox chips on curved outer flanks so curves match straight stems.
       if (
@@ -349,11 +385,14 @@ function distressContour(shape, rng) {
       continue;
     }
 
-    const notchCount = edgeLength >= 370 ? 2 : edgeLength >= 150 ? 1 : rng() < 0.55 ? 1 : 0;
+    const notchCount =
+      edgeLength >= 370 ? 2 : edgeLength >= 150 ? 1 : rng() < 0.55 ? 1 : 0;
     if (notchCount === 0) continue;
 
     const slots =
-      notchCount === 2 ? [0.26 + rng() * 0.16, 0.58 + rng() * 0.16] : [0.3 + rng() * 0.4];
+      notchCount === 2
+        ? [0.26 + rng() * 0.16, 0.58 + rng() * 0.16]
+        : [0.3 + rng() * 0.4];
 
     const ux = dx / edgeLength;
     const uy = dy / edgeLength;
@@ -394,15 +433,15 @@ function distressContour(shape, rng) {
           pt(
             start.x + ux * innerStart + outX * depth * direction,
             start.y + uy * innerStart + outY * depth * direction,
-            false
-          )
+            false,
+          ),
         );
         distressed.push(
           pt(
             start.x + ux * innerEnd + outX * depth2 * direction,
             start.y + uy * innerEnd + outY * depth2 * direction,
-            false
-          )
+            false,
+          ),
         );
         distressed.push(pt(exitX, exitY, false));
       }
@@ -417,7 +456,7 @@ function distressContour(shape, rng) {
         x: Math.round(vertex.x),
         y: Math.round(vertex.y),
       })),
-      !shape.hole
+      !shape.hole,
     ),
   };
 }
@@ -497,9 +536,13 @@ function contoursToPath(contours) {
       for (let runIndex = 0; runIndex < run.length; runIndex += 1) {
         const ctrl = run[runIndex];
         const endX =
-          runIndex < run.length - 1 ? Math.round((ctrl.x + run[runIndex + 1].x) * 0.5) : anchorX;
+          runIndex < run.length - 1
+            ? Math.round((ctrl.x + run[runIndex + 1].x) * 0.5)
+            : anchorX;
         const endY =
-          runIndex < run.length - 1 ? Math.round((ctrl.y + run[runIndex + 1].y) * 0.5) : anchorY;
+          runIndex < run.length - 1
+            ? Math.round((ctrl.y + run[runIndex + 1].y) * 0.5)
+            : anchorY;
         const c1x = Math.round(curX + (2 / 3) * (ctrl.x - curX));
         const c1y = Math.round(curY + (2 / 3) * (ctrl.y - curY));
         const c2x = Math.round(endX + (2 / 3) * (ctrl.x - endX));
@@ -582,14 +625,14 @@ const GLYPH_RHYTHM = {
   7: { dy: -14, skewX: 0.04 },
   8: { dy: 14, skewX: -0.02 },
   9: { dy: -14, skewX: 0.03 },
-  '!': { dy: 16, skewX: 0.055 },
-  '?': { dy: 14, skewX: -0.045 },
-  '&': { dy: -10, skewX: -0.03 },
-  '@': { dy: 8, skewX: -0.02 },
-  '#': { dy: 10, skewX: 0.06 },
+  "!": { dy: 16, skewX: 0.055 },
+  "?": { dy: 14, skewX: -0.045 },
+  "&": { dy: -10, skewX: -0.03 },
+  "@": { dy: 8, skewX: -0.02 },
+  "#": { dy: 10, skewX: 0.06 },
   $: { dy: -8, skewX: -0.03 },
-  '%': { dy: 8, skewX: 0.02 },
-  '*': { dy: 14, skewX: 0.03 },
+  "%": { dy: 8, skewX: 0.02 },
+  "*": { dy: 14, skewX: 0.03 },
 };
 
 /* ============================================================================
@@ -608,7 +651,9 @@ function buildUpperA() {
     pt(458, 728),
     pt(216, 712),
   ]);
-  const hole = contour([pt(276, 322), pt(390, 322), pt(334, 548)], { hole: true });
+  const hole = contour([pt(276, 322), pt(390, 322), pt(334, 548)], {
+    hole: true,
+  });
   return [outer, hole];
 }
 
@@ -638,11 +683,11 @@ function buildUpperB() {
   ]);
   const upperHole = contour(
     sampleSuperellipse(298, 534, 108, 72, { exp: 2.6, steps: 16, tilt: -0.1 }),
-    { hole: true }
+    { hole: true },
   );
   const lowerHole = contour(
     sampleSuperellipse(314, 192, 124, 80, { exp: 2.6, steps: 16, tilt: 0.08 }),
-    { hole: true }
+    { hole: true },
   );
   return [outer, upperHole, lowerHole];
 }
@@ -677,10 +722,20 @@ function buildUpperD() {
     bottomScale: 1.04,
     closed: false,
   });
-  const outer = contour([pt(0, 0), ...rightArc, pt(6, 724), pt(32, 560), pt(32, 160)]);
+  const outer = contour([
+    pt(0, 0),
+    ...rightArc,
+    pt(6, 724),
+    pt(32, 560),
+    pt(32, 160),
+  ]);
   const hole = contour(
-    sampleSuperellipse(292, 360, 128, 204, { exp: 2.6, steps: 20, tilt: -0.07 }),
-    { hole: true }
+    sampleSuperellipse(292, 360, 128, 204, {
+      exp: 2.6,
+      steps: 20,
+      tilt: -0.07,
+    }),
+    { hole: true },
   );
   return [outer, hole];
 }
@@ -802,14 +857,18 @@ function buildUpperJ() {
       [404, 268],
     ],
     sampleCubic([404, 268], [404, 86], [286, 56], [190, 62], 12),
-    sampleCubic([190, 62], [108, 68], [76, 134], [72, 236], 8)
+    sampleCubic([190, 62], [108, 68], [76, 134], [72, 236], 8),
   );
-  const body = strokeRibbon(centerline, (t) => 162 + 12 * Math.sin(t * Math.PI), {
-    flareStart: 36,
-    flareEnd: 24,
-    slantStart: -8,
-    slantEnd: 12,
-  });
+  const body = strokeRibbon(
+    centerline,
+    (t) => 162 + 12 * Math.sin(t * Math.PI),
+    {
+      flareStart: 36,
+      flareEnd: 24,
+      slantStart: -8,
+      slantEnd: 12,
+    },
+  );
   return [body];
 }
 
@@ -896,7 +955,7 @@ function buildUpperO() {
       steps: 32,
       topScale: 0.96,
       bottomScale: 1.04,
-    })
+    }),
   );
   const hole = contour(
     sampleSuperellipse(336, 362, 148, 206, {
@@ -904,7 +963,7 @@ function buildUpperO() {
       steps: 24,
       tilt: -0.14,
     }),
-    { hole: true }
+    { hole: true },
   );
   return [outer, hole];
 }
@@ -928,7 +987,7 @@ function buildUpperP() {
   ]);
   const hole = contour(
     sampleSuperellipse(314, 502, 114, 90, { exp: 2.5, steps: 18, tilt: -0.11 }),
-    { hole: true }
+    { hole: true },
   );
   return [outer, hole];
 }
@@ -951,7 +1010,7 @@ function buildUpperQ() {
       steps: 24,
       tilt: -0.14,
     }),
-    { hole: true }
+    { hole: true },
   );
   return [outer, hole];
 }
@@ -977,9 +1036,12 @@ function buildUpperR() {
     pt(30, 540),
     pt(26, 175),
   ]);
-  const hole = contour(sampleSuperellipse(310, 514, 118, 86, { exp: 2.5, steps: 18, tilt: -0.1 }), {
-    hole: true,
-  });
+  const hole = contour(
+    sampleSuperellipse(310, 514, 118, 86, { exp: 2.5, steps: 18, tilt: -0.1 }),
+    {
+      hole: true,
+    },
+  );
   return [outer, hole];
 }
 
@@ -990,7 +1052,7 @@ function buildUpperS() {
     sampleCubic([116, 526], [126, 428], [266, 396], [362, 364], 10),
     sampleCubic([362, 364], [492, 320], [520, 232], [492, 134], 10),
     sampleCubic([492, 134], [462, 42], [336, 28], [220, 44], 10),
-    sampleCubic([220, 44], [134, 56], [96, 108], [86, 168], 6)
+    sampleCubic([220, 44], [134, 56], [96, 108], [86, 168], 6),
   );
   return [
     strokeRibbon(centerline, (t) => 148 + 26 * Math.sin(t * Math.PI), {
@@ -1030,7 +1092,7 @@ function buildUpperU() {
     [
       [498, 278],
       [500, 712],
-    ]
+    ],
   );
   return [
     strokeRibbon(centerline, (t) => 158 + 16 * Math.sin(t * Math.PI), {
@@ -1169,9 +1231,12 @@ function buildLowerA() {
     ...bellyOuter,
     pt(350, 44),
   ]);
-  const hole = contour(sampleSuperellipse(252, 170, 96, 74, { exp: 2.5, steps: 16, tilt: 0.16 }), {
-    hole: true,
-  });
+  const hole = contour(
+    sampleSuperellipse(252, 170, 96, 74, { exp: 2.5, steps: 16, tilt: 0.16 }),
+    {
+      hole: true,
+    },
+  );
   return [outer, hole];
 }
 
@@ -1195,8 +1260,12 @@ function buildLowerB() {
     pt(18, 160),
   ]);
   const hole = contour(
-    sampleSuperellipse(282, 268, 112, 132, { exp: 2.55, steps: 18, tilt: -0.14 }),
-    { hole: true }
+    sampleSuperellipse(282, 268, 112, 132, {
+      exp: 2.55,
+      steps: 18,
+      tilt: -0.14,
+    }),
+    { hole: true },
   );
   return [outer, hole];
 }
@@ -1239,8 +1308,12 @@ function buildLowerD() {
     pt(372, 46),
   ]);
   const hole = contour(
-    sampleSuperellipse(266, 268, 112, 132, { exp: 2.55, steps: 18, tilt: 0.14 }),
-    { hole: true }
+    sampleSuperellipse(266, 268, 112, 132, {
+      exp: 2.55,
+      steps: 18,
+      tilt: 0.14,
+    }),
+    { hole: true },
   );
   return [outer, hole];
 }
@@ -1263,7 +1336,12 @@ function buildLowerE() {
     endAngle: Math.PI * 0.96,
     closed: false,
   });
-  const outer = contour([...outerArc, pt(424, 152), ...innerLower, pt(552, 278)]);
+  const outer = contour([
+    ...outerArc,
+    pt(424, 152),
+    ...innerLower,
+    pt(552, 278),
+  ]);
   // Bright tilted diagonal eye counter clearly above crossbar.
   const eyeHole = contour(
     [
@@ -1277,15 +1355,27 @@ function buildLowerE() {
         closed: false,
       }),
     ],
-    { hole: true }
+    { hole: true },
   );
   return [outer, eyeHole];
 }
 
 function buildLowerF() {
   // Unified single-perimeter f with integrated crossbar and curved top hook (zero overlap!).
-  const topOuter = sampleCubic([128, 520], [126, 742], [248, 764], [404, 728], 12);
-  const topInner = sampleCubic([386, 588], [304, 608], [268, 578], [268, 514], 10);
+  const topOuter = sampleCubic(
+    [128, 520],
+    [126, 742],
+    [248, 764],
+    [404, 728],
+    12,
+  );
+  const topInner = sampleCubic(
+    [386, 588],
+    [304, 608],
+    [268, 578],
+    [268, 514],
+    10,
+  );
   return [
     contour([
       pt(112, 0),
@@ -1325,16 +1415,22 @@ function buildLowerG() {
     [528, -148],
     [388, LOWERCASE_DESCENDER],
     [220, LOWERCASE_DESCENDER],
-    12
+    12,
   );
   const tailTip = sampleCubic(
     [220, LOWERCASE_DESCENDER],
     [110, LOWERCASE_DESCENDER],
     [52, -132],
     [38, -62],
-    8
+    8,
   );
-  const tailInner = sampleCubic([164, -22], [190, -64], [280, -60], [364, -18], 10);
+  const tailInner = sampleCubic(
+    [164, -22],
+    [190, -64],
+    [280, -60],
+    [364, -18],
+    10,
+  );
   const outer = contour([
     pt(374, 536),
     pt(538, 536),
@@ -1348,7 +1444,7 @@ function buildLowerG() {
   ]);
   const hole = contour(
     sampleSuperellipse(266, 320, 112, 98, { exp: 2.55, steps: 18, tilt: 0.14 }),
-    { hole: true }
+    { hole: true },
   );
   return [outer, hole];
 }
@@ -1412,7 +1508,7 @@ function buildLowerJ() {
       [226, 522],
       [224, 80],
     ],
-    sampleCubic([224, 80], [220, -104], [140, -138], [32, -106], 10)
+    sampleCubic([224, 80], [220, -104], [140, -138], [32, -106], 10),
   );
   const stem = strokeRibbon(centerline, () => 146, {
     flareStart: 22,
@@ -1553,7 +1649,7 @@ function buildLowerO() {
       steps: 28,
       topScale: 0.96,
       bottomScale: 1.05,
-    })
+    }),
   );
   const hole = contour(
     sampleSuperellipse(276, 268, 114, 134, {
@@ -1561,7 +1657,7 @@ function buildLowerO() {
       steps: 20,
       tilt: -0.18,
     }),
-    { hole: true }
+    { hole: true },
   );
   return [outer, hole];
 }
@@ -1585,8 +1681,12 @@ function buildLowerP() {
     pt(24, 240),
   ]);
   const hole = contour(
-    sampleSuperellipse(282, 268, 112, 132, { exp: 2.55, steps: 18, tilt: -0.14 }),
-    { hole: true }
+    sampleSuperellipse(282, 268, 112, 132, {
+      exp: 2.55,
+      steps: 18,
+      tilt: -0.14,
+    }),
+    { hole: true },
   );
   return [outer, hole];
 }
@@ -1610,8 +1710,12 @@ function buildLowerQ() {
     pt(372, 46),
   ]);
   const hole = contour(
-    sampleSuperellipse(266, 268, 112, 132, { exp: 2.55, steps: 18, tilt: 0.14 }),
-    { hole: true }
+    sampleSuperellipse(266, 268, 112, 132, {
+      exp: 2.55,
+      steps: 18,
+      tilt: 0.14,
+    }),
+    { hole: true },
   );
   return [outer, hole];
 }
@@ -1654,7 +1758,7 @@ function buildLowerS() {
     sampleCubic([100, 382], [110, 310], [226, 286], [308, 262], 10),
     sampleCubic([308, 262], [414, 230], [434, 162], [412, 96], 10),
     sampleCubic([412, 96], [388, 28], [282, 18], [186, 30], 10),
-    sampleCubic([186, 30], [114, 40], [82, 82], [74, 128], 6)
+    sampleCubic([186, 30], [114, 40], [82, 82], [74, 128], 6),
   );
   return [
     strokeRibbon(centerline, (t) => 126 + 22 * Math.sin(t * Math.PI), {
@@ -1668,8 +1772,20 @@ function buildLowerS() {
 
 function buildLowerT() {
   // Unified single-perimeter t with angled crown, integrated crossbar, and curved chunky foot (zero overlap!).
-  const footOuter = sampleCubic([122, 166], [122, 6], [234, -14], [386, 10], 10);
-  const footInner = sampleCubic([378, 138], [296, 128], [272, 148], [272, 206], 8);
+  const footOuter = sampleCubic(
+    [122, 166],
+    [122, 6],
+    [234, -14],
+    [386, 10],
+    10,
+  );
+  const footInner = sampleCubic(
+    [378, 138],
+    [296, 128],
+    [272, 148],
+    [272, 206],
+    8,
+  );
   return [
     contour([
       ...footOuter.map(([x, y]) => pt(x, y, true)),
@@ -1818,7 +1934,7 @@ function buildDigit0() {
       steps: 30,
       topScale: 0.96,
       bottomScale: 1.04,
-    })
+    }),
   );
   const hole = contour(
     sampleSuperellipse(294, 362, 118, 206, {
@@ -1826,7 +1942,7 @@ function buildDigit0() {
       steps: 22,
       tilt: -0.15,
     }),
-    { hole: true }
+    { hole: true },
   );
   return [outer, hole];
 }
@@ -1851,12 +1967,48 @@ function buildDigit1() {
 
 function buildDigit2() {
   // Unified single-perimeter 2: smooth funky swan-neck top + sharp chunky flared base (zero corner kink!).
-  const topOuter = sampleCubic([26, 484], [42, 718], [218, 742], [356, 730], 12);
-  const neckOuter = sampleCubic([356, 730], [526, 714], [574, 586], [548, 456], 12);
-  const slopeOuter = sampleCubic([548, 456], [520, 316], [344, 212], [250, 152], 10);
-  const slopeInner = sampleCubic([26, 150], [160, 276], [356, 386], [374, 480], 10);
-  const topInner = sampleCubic([374, 480], [386, 548], [336, 584], [276, 584], 8);
-  const hookInner = sampleCubic([276, 584], [216, 584], [186, 544], [178, 476], 6);
+  const topOuter = sampleCubic(
+    [26, 484],
+    [42, 718],
+    [218, 742],
+    [356, 730],
+    12,
+  );
+  const neckOuter = sampleCubic(
+    [356, 730],
+    [526, 714],
+    [574, 586],
+    [548, 456],
+    12,
+  );
+  const slopeOuter = sampleCubic(
+    [548, 456],
+    [520, 316],
+    [344, 212],
+    [250, 152],
+    10,
+  );
+  const slopeInner = sampleCubic(
+    [26, 150],
+    [160, 276],
+    [356, 386],
+    [374, 480],
+    10,
+  );
+  const topInner = sampleCubic(
+    [374, 480],
+    [386, 548],
+    [336, 584],
+    [276, 584],
+    8,
+  );
+  const hookInner = sampleCubic(
+    [276, 584],
+    [216, 584],
+    [186, 544],
+    [178, 476],
+    6,
+  );
   return [
     contour([
       pt(0, 0),
@@ -1958,7 +2110,9 @@ function buildDigit4() {
     pt(0, 166),
     pt(344, 170),
   ]);
-  const hole = contour([pt(184, 316), pt(354, 316), pt(354, 536)], { hole: true });
+  const hole = contour([pt(184, 316), pt(354, 316), pt(354, 536)], {
+    hole: true,
+  });
   return [outer, hole];
 }
 
@@ -1971,7 +2125,7 @@ function buildDigit5() {
     ],
     sampleCubic([154, 412], [254, 446], [420, 424], [468, 314], 10),
     sampleCubic([468, 314], [516, 200], [452, 68], [306, 56], 10),
-    sampleCubic([306, 56], [182, 46], [118, 92], [96, 164], 8)
+    sampleCubic([306, 56], [182, 46], [118, 92], [96, 164], 8),
   );
   return [
     strokeRibbon(centerline, (t) => 150 + 18 * Math.sin(t * Math.PI), {
@@ -1992,7 +2146,13 @@ function buildDigit6() {
     closed: false,
   });
   const topOuter = sampleCubic([0, 240], [2, 624], [184, 736], [462, 724], 14);
-  const topInner = sampleCubic([458, 566], [276, 580], [186, 502], [174, 424], 10);
+  const topInner = sampleCubic(
+    [458, 566],
+    [276, 580],
+    [186, 502],
+    [174, 424],
+    10,
+  );
   const outer = contour([
     ...lowerBowl,
     ...topInner
@@ -2008,8 +2168,12 @@ function buildDigit6() {
       .map(([x, y]) => pt(x, y, true)),
   ]);
   const hole = contour(
-    sampleSuperellipse(296, 238, 120, 102, { exp: 2.55, steps: 18, tilt: -0.14 }),
-    { hole: true }
+    sampleSuperellipse(296, 238, 120, 102, {
+      exp: 2.55,
+      steps: 18,
+      tilt: -0.14,
+    }),
+    { hole: true },
   );
   return [outer, hole];
 }
@@ -2053,11 +2217,11 @@ function buildDigit8() {
   const outer = contour([...lowerRight, ...upperLoop, ...lowerLeft]);
   const upperHole = contour(
     sampleSuperellipse(296, 540, 106, 74, { exp: 2.5, steps: 16, tilt: 0.1 }),
-    { hole: true }
+    { hole: true },
   );
   const lowerHole = contour(
     sampleSuperellipse(296, 196, 128, 84, { exp: 2.5, steps: 16, tilt: -0.1 }),
-    { hole: true }
+    { hole: true },
   );
   return [outer, upperHole, lowerHole];
 }
@@ -2069,9 +2233,9 @@ function buildDigit9() {
     ...shape,
     points: ensureWinding(
       shape.points.map((vertex) =>
-        pt(588 - vertex.x, 724 - vertex.y, vertex.smooth, vertex.noGrunge)
+        pt(588 - vertex.x, 724 - vertex.y, vertex.smooth, vertex.noGrunge),
       ),
-      !shape.hole
+      !shape.hole,
     ),
   }));
 }
@@ -2089,7 +2253,7 @@ function buildQuestion() {
   const centerline = joinCenterline(
     sampleCubic([96, 536], [110, 668], [234, 682], [318, 672], 10),
     sampleCubic([318, 672], [430, 658], [456, 566], [428, 476], 10),
-    sampleCubic([428, 476], [398, 384], [256, 366], [250, 250], 10)
+    sampleCubic([428, 476], [398, 384], [256, 366], [250, 250], 10),
   );
   const hook = strokeRibbon(centerline, (t) => 144 - 16 * t, {
     flareStart: 22,
@@ -2107,8 +2271,16 @@ function buildPeriod() {
 function buildComma() {
   return [
     contour(
-      [pt(16, -98), pt(126, -74), pt(194, 58), pt(184, 172), pt(30, 162), pt(22, 54), pt(84, 24)],
-      { noGrunge: true }
+      [
+        pt(16, -98),
+        pt(126, -74),
+        pt(194, 58),
+        pt(184, 172),
+        pt(30, 162),
+        pt(22, 54),
+        pt(84, 24),
+      ],
+      { noGrunge: true },
     ),
   ];
 }
@@ -2122,19 +2294,47 @@ function buildSemicolon() {
 }
 
 function buildHyphen() {
-  return [flaredBar(0, 326, 314, 344, 134, { flare0: 14, flare1: 14, bevel0: 10, bevel1: -10 })];
+  return [
+    flaredBar(0, 326, 314, 344, 134, {
+      flare0: 14,
+      flare1: 14,
+      bevel0: 10,
+      bevel1: -10,
+    }),
+  ];
 }
 
 function buildEnDash() {
-  return [flaredBar(0, 330, 488, 348, 128, { flare0: 14, flare1: 14, bevel0: 10, bevel1: -10 })];
+  return [
+    flaredBar(0, 330, 488, 348, 128, {
+      flare0: 14,
+      flare1: 14,
+      bevel0: 10,
+      bevel1: -10,
+    }),
+  ];
 }
 
 function buildEmDash() {
-  return [flaredBar(0, 330, 740, 348, 126, { flare0: 16, flare1: 16, bevel0: 10, bevel1: -10 })];
+  return [
+    flaredBar(0, 330, 740, 348, 126, {
+      flare0: 16,
+      flare1: 16,
+      bevel0: 10,
+      bevel1: -10,
+    }),
+  ];
 }
 
 function buildUnderscore() {
-  return [flaredBar(0, -104, 520, -96, 114, { flare0: 12, flare1: 12, bevel0: 8, bevel1: -8 })];
+  return [
+    flaredBar(0, -104, 520, -96, 114, {
+      flare0: 12,
+      flare1: 12,
+      bevel0: 8,
+      bevel1: -8,
+    }),
+  ];
 }
 
 function buildMiddleDot() {
@@ -2154,18 +2354,30 @@ function buildEllipsis() {
 }
 
 function buildSingleQuote() {
-  return [contour([pt(28, 470), pt(146, 470), pt(178, 734), pt(0, 722)], { noGrunge: true })];
+  return [
+    contour([pt(28, 470), pt(146, 470), pt(178, 734), pt(0, 722)], {
+      noGrunge: true,
+    }),
+  ];
 }
 
 function buildDoubleQuote() {
   return [
-    contour([pt(24, 470), pt(138, 470), pt(168, 734), pt(0, 722)], { noGrunge: true }),
-    contour([pt(214, 464), pt(328, 464), pt(360, 734), pt(192, 722)], { noGrunge: true }),
+    contour([pt(24, 470), pt(138, 470), pt(168, 734), pt(0, 722)], {
+      noGrunge: true,
+    }),
+    contour([pt(214, 464), pt(328, 464), pt(360, 734), pt(192, 722)], {
+      noGrunge: true,
+    }),
   ];
 }
 
 function buildGraveSymbol() {
-  return [contour([pt(124, 530), pt(236, 558), pt(106, 746), pt(0, 704)], { noGrunge: true })];
+  return [
+    contour([pt(124, 530), pt(236, 558), pt(106, 746), pt(0, 704)], {
+      noGrunge: true,
+    }),
+  ];
 }
 
 function buildLeftSingleCurlyQuote() {
@@ -2180,7 +2392,7 @@ function buildLeftSingleCurlyQuote() {
         pt(64, 722),
         pt(4, 588),
       ],
-      { noGrunge: true }
+      { noGrunge: true },
     ),
   ];
 }
@@ -2197,7 +2409,7 @@ function buildRightSingleCurlyQuote() {
         pt(16, 618),
         pt(76, 586),
       ],
-      { noGrunge: true }
+      { noGrunge: true },
     ),
   ];
 }
@@ -2229,14 +2441,20 @@ function buildPipe() {
 function buildLeftParen() {
   const arc = sampleCubic([274, 742], [68, 560], [68, 136], [274, -104], 18);
   return [
-    strokeRibbon(arc, (t) => 128 + 26 * Math.sin(t * Math.PI), { flareStart: 14, flareEnd: 14 }),
+    strokeRibbon(arc, (t) => 128 + 26 * Math.sin(t * Math.PI), {
+      flareStart: 14,
+      flareEnd: 14,
+    }),
   ];
 }
 
 function buildRightParen() {
   const arc = sampleCubic([64, 742], [270, 560], [270, 136], [64, -104], 18);
   return [
-    strokeRibbon(arc, (t) => 128 + 26 * Math.sin(t * Math.PI), { flareStart: 14, flareEnd: 14 }),
+    strokeRibbon(arc, (t) => 128 + 26 * Math.sin(t * Math.PI), {
+      flareStart: 14,
+      flareEnd: 14,
+    }),
   ];
 }
 
@@ -2278,9 +2496,11 @@ function buildLeftBrace() {
       [70, 326],
       [168, 220],
     ],
-    sampleCubic([168, 220], [168, 76], [164, -84], [306, -80], 8)
+    sampleCubic([168, 220], [168, 76], [164, -84], [306, -80], 8),
   );
-  return [strokeRibbon(centerline, () => 122, { flareStart: 14, flareEnd: 14 })];
+  return [
+    strokeRibbon(centerline, () => 122, { flareStart: 14, flareEnd: 14 }),
+  ];
 }
 
 function buildRightBrace() {
@@ -2291,9 +2511,11 @@ function buildRightBrace() {
       [300, 326],
       [202, 220],
     ],
-    sampleCubic([202, 220], [202, 76], [206, -84], [64, -80], 8)
+    sampleCubic([202, 220], [202, 76], [206, -84], [64, -80], 8),
   );
-  return [strokeRibbon(centerline, () => 122, { flareStart: 14, flareEnd: 14 })];
+  return [
+    strokeRibbon(centerline, () => 122, { flareStart: 14, flareEnd: 14 }),
+  ];
 }
 
 function buildLessThan() {
@@ -2302,7 +2524,9 @@ function buildLessThan() {
     [82, 344],
     [454, 96],
   ];
-  return [strokeRibbon(centerline, () => 136, { flareStart: 18, flareEnd: 18 })];
+  return [
+    strokeRibbon(centerline, () => 136, { flareStart: 18, flareEnd: 18 }),
+  ];
 }
 
 function buildGreaterThan() {
@@ -2311,7 +2535,9 @@ function buildGreaterThan() {
     [454, 344],
     [82, 96],
   ];
-  return [strokeRibbon(centerline, () => 136, { flareStart: 18, flareEnd: 18 })];
+  return [
+    strokeRibbon(centerline, () => 136, { flareStart: 18, flareEnd: 18 }),
+  ];
 }
 
 function buildPlus() {
@@ -2349,15 +2575,25 @@ function buildMultiply() {
         const ry = vertex.y - cy;
         return pt(rx * cosA - ry * sinA + cx, rx * sinA + ry * cosA + cy);
       }),
-      true
+      true,
     ),
   }));
 }
 
 function buildEquals() {
   return [
-    flaredBar(0, 436, 488, 452, 130, { flare0: 12, flare1: 12, bevel0: 8, bevel1: -8 }),
-    flaredBar(0, 212, 488, 228, 130, { flare0: 12, flare1: 12, bevel0: 8, bevel1: -8 }),
+    flaredBar(0, 436, 488, 452, 130, {
+      flare0: 12,
+      flare1: 12,
+      bevel0: 8,
+      bevel1: -8,
+    }),
+    flaredBar(0, 212, 488, 228, 130, {
+      flare0: 12,
+      flare1: 12,
+      bevel0: 8,
+      bevel1: -8,
+    }),
   ];
 }
 
@@ -2371,8 +2607,11 @@ function buildAsterisk() {
   const innerR = 88;
   for (let index = 0; index < spikes * 2; index += 1) {
     const angle = (index * Math.PI) / spikes - Math.PI * 0.5 + 0.14;
-    const radius = index % 2 === 0 ? outerR * (index % 4 === 0 ? 1.06 : 0.96) : innerR;
-    points.push(pt(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius));
+    const radius =
+      index % 2 === 0 ? outerR * (index % 4 === 0 ? 1.06 : 0.96) : innerR;
+    points.push(
+      pt(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius),
+    );
   }
   return [contour(points, { noGrunge: true })];
 }
@@ -2409,37 +2648,54 @@ function buildHash() {
     pt(10, 146),
     pt(98, 152),
   ]);
-  const windowHole = contour([pt(246, 280), pt(358, 280), pt(376, 434), pt(264, 434)], {
-    hole: true,
-  });
+  const windowHole = contour(
+    [pt(246, 280), pt(358, 280), pt(376, 434), pt(264, 434)],
+    {
+      hole: true,
+    },
+  );
   return [outer, windowHole];
 }
 
 function buildDollar() {
   // Juicy S-body + non-overlapping top and bottom protruding stencil-punk spikes (zero CFF overlap!).
   const sShape = buildUpperS();
-  const topSpike = flaredBar(298, 704, 304, 822, 118, { flare0: 4, flare1: 18 });
-  const bottomSpike = flaredBar(284, -104, 290, 16, 118, { flare0: 18, flare1: 4 });
+  const topSpike = flaredBar(298, 704, 304, 822, 118, {
+    flare0: 4,
+    flare1: 18,
+  });
+  const bottomSpike = flaredBar(284, -104, 290, 16, 118, {
+    flare0: 18,
+    flare1: 4,
+  });
   return [...sShape, topSpike, bottomSpike];
 }
 
 function buildPercent() {
   const slash = flaredBar(128, -28, 526, 744, 128, { flare0: 16, flare1: 16 });
   const topRingOuter = contour(
-    sampleSuperellipse(148, 566, 148, 152, { exp: 2.6, steps: 20, noGrunge: true }),
-    { noGrunge: true }
+    sampleSuperellipse(148, 566, 148, 152, {
+      exp: 2.6,
+      steps: 20,
+      noGrunge: true,
+    }),
+    { noGrunge: true },
   );
   const topRingHole = contour(
     sampleSuperellipse(148, 566, 56, 60, { exp: 2.4, steps: 14, tilt: -0.15 }),
-    { hole: true }
+    { hole: true },
   );
   const bottomRingOuter = contour(
-    sampleSuperellipse(506, 152, 148, 152, { exp: 2.6, steps: 20, noGrunge: true }),
-    { noGrunge: true }
+    sampleSuperellipse(506, 152, 148, 152, {
+      exp: 2.6,
+      steps: 20,
+      noGrunge: true,
+    }),
+    { noGrunge: true },
   );
   const bottomRingHole = contour(
     sampleSuperellipse(506, 152, 56, 60, { exp: 2.4, steps: 14, tilt: 0.15 }),
-    { hole: true }
+    { hole: true },
   );
   return [slash, topRingOuter, topRingHole, bottomRingOuter, bottomRingHole];
 }
@@ -2473,11 +2729,11 @@ function buildAmpersand() {
   ]);
   const topHole = contour(
     sampleSuperellipse(270, 560, 82, 68, { exp: 2.4, steps: 16, tilt: -0.14 }),
-    { hole: true }
+    { hole: true },
   );
   const bottomHole = contour(
     sampleSuperellipse(244, 204, 102, 84, { exp: 2.5, steps: 16, tilt: 0.14 }),
-    { hole: true }
+    { hole: true },
   );
   return [outer, topHole, bottomHole];
 }
@@ -2491,7 +2747,10 @@ function buildAt() {
     endAngle: Math.PI * 1.62,
     closed: false,
   }).map((vertex) => [vertex.x, vertex.y]);
-  const swirl = strokeRibbon(outerSwirl, () => 104, { flareStart: 12, flareEnd: 14 });
+  const swirl = strokeRibbon(outerSwirl, () => 104, {
+    flareStart: 12,
+    flareEnd: 14,
+  });
   const innerAOuter = contour(
     [
       pt(452, 174),
@@ -2508,11 +2767,11 @@ function buildAt() {
       }),
       pt(452, 206),
     ],
-    { noGrunge: true }
+    { noGrunge: true },
   );
   const innerAHole = contour(
     sampleSuperellipse(366, 344, 62, 78, { exp: 2.4, steps: 16, tilt: -0.12 }),
-    { hole: true }
+    { hole: true },
   );
   return [swirl, innerAOuter, innerAHole];
 }
@@ -2523,15 +2782,19 @@ function buildCaret() {
     [252, 706],
     [450, 412],
   ];
-  return [strokeRibbon(centerline, () => 126, { flareStart: 16, flareEnd: 16 })];
+  return [
+    strokeRibbon(centerline, () => 126, { flareStart: 16, flareEnd: 16 }),
+  ];
 }
 
 function buildTilde() {
   const centerline = joinCenterline(
     sampleCubic([34, 320], [116, 476], [238, 456], [310, 366], 10),
-    sampleCubic([310, 366], [386, 272], [488, 286], [568, 424], 10)
+    sampleCubic([310, 366], [386, 272], [488, 286], [568, 424], 10),
   );
-  return [strokeRibbon(centerline, () => 118, { flareStart: 14, flareEnd: 14 })];
+  return [
+    strokeRibbon(centerline, () => 118, { flareStart: 14, flareEnd: 14 }),
+  ];
 }
 
 /* ============================================================================
@@ -2541,7 +2804,7 @@ function buildTilde() {
 function buildDiacritic(kind, centerX, anchorY, isUpper) {
   const y = anchorY + (isUpper ? 42 : 46);
   switch (kind) {
-    case 'grave':
+    case "grave":
       return [
         contour(
           [
@@ -2550,10 +2813,10 @@ function buildDiacritic(kind, centerX, anchorY, isUpper) {
             pt(centerX - 18, y + 148),
             pt(centerX - 108, y + 104),
           ],
-          { noGrunge: true }
+          { noGrunge: true },
         ),
       ];
-    case 'acute':
+    case "acute":
       return [
         contour(
           [
@@ -2562,52 +2825,71 @@ function buildDiacritic(kind, centerX, anchorY, isUpper) {
             pt(centerX + 108, y + 104),
             pt(centerX + 18, y + 148),
           ],
-          { noGrunge: true }
+          { noGrunge: true },
         ),
       ];
-    case 'circumflex': {
+    case "circumflex": {
       const centerline = [
         [centerX - 126, y + 26],
         [centerX, y + 132],
         [centerX + 126, y + 26],
       ];
-      return [strokeRibbon(centerline, () => 78, { flareStart: 8, flareEnd: 8, noGrunge: true })];
+      return [
+        strokeRibbon(centerline, () => 78, {
+          flareStart: 8,
+          flareEnd: 8,
+          noGrunge: true,
+        }),
+      ];
     }
-    case 'tilde': {
+    case "tilde": {
       const centerline = joinCenterline(
         sampleCubic(
           [centerX - 148, y + 44],
           [centerX - 88, y + 138],
           [centerX - 12, y + 122],
           [centerX + 8, y + 76],
-          8
+          8,
         ),
         sampleCubic(
           [centerX + 8, y + 76],
           [centerX + 38, y + 22],
           [centerX + 108, y + 36],
           [centerX + 148, y + 114],
-          8
-        )
+          8,
+        ),
       );
-      return [strokeRibbon(centerline, () => 76, { flareStart: 8, flareEnd: 8, noGrunge: true })];
+      return [
+        strokeRibbon(centerline, () => 76, {
+          flareStart: 8,
+          flareEnd: 8,
+          noGrunge: true,
+        }),
+      ];
     }
-    case 'diaeresis':
+    case "diaeresis":
       return [
         funkyDot(centerX - 96, y + 66, 62, 60, 0.2),
         funkyDot(centerX + 96, y + 72, 62, 60, -0.2),
       ];
-    case 'ring':
+    case "ring":
       return [
         contour(
-          sampleSuperellipse(centerX, y + 76, 92, 92, { exp: 2.5, steps: 18, noGrunge: true }),
-          { noGrunge: true }
+          sampleSuperellipse(centerX, y + 76, 92, 92, {
+            exp: 2.5,
+            steps: 18,
+            noGrunge: true,
+          }),
+          { noGrunge: true },
         ),
-        contour(sampleSuperellipse(centerX, y + 76, 36, 36, { exp: 2.4, steps: 14 }), {
-          hole: true,
-        }),
+        contour(
+          sampleSuperellipse(centerX, y + 76, 36, 36, { exp: 2.4, steps: 14 }),
+          {
+            hole: true,
+          },
+        ),
       ];
-    case 'cedilla': {
+    case "cedilla": {
       // Positioned cleanly below baseline so cedilla never self-overlaps C/c outer contour.
       const centerline = joinCenterline(
         [
@@ -2619,10 +2901,16 @@ function buildDiacritic(kind, centerX, anchorY, isUpper) {
           [centerX + 76, -80],
           [centerX + 78, -162],
           [centerX - 58, -166],
-          10
-        )
+          10,
+        ),
       );
-      return [strokeRibbon(centerline, () => 64, { flareStart: 6, flareEnd: 8, noGrunge: true })];
+      return [
+        strokeRibbon(centerline, () => 64, {
+          flareStart: 6,
+          flareEnd: 8,
+          noGrunge: true,
+        }),
+      ];
     }
     default:
       throw new Error(`Unsupported diacritic kind: ${kind}`);
@@ -2635,7 +2923,10 @@ function buildDiacritic(kind, centerX, anchorY, isUpper) {
 
 function buildNotdef() {
   const outer = contour([pt(50, 0), pt(550, 0), pt(550, 720), pt(50, 720)]);
-  const hole = contour([pt(156, 106), pt(444, 106), pt(444, 614), pt(156, 614)], { hole: true });
+  const hole = contour(
+    [pt(156, 106), pt(444, 106), pt(444, 614), pt(156, 614)],
+    { hole: true },
+  );
   return [outer, hole];
 }
 
@@ -2706,168 +2997,177 @@ const BASE_BUILDERS = {
   7: buildDigit7,
   8: buildDigit8,
   9: buildDigit9,
-  '!': buildExclamation,
+  "!": buildExclamation,
   '"': buildDoubleQuote,
-  '#': buildHash,
+  "#": buildHash,
   $: buildDollar,
-  '%': buildPercent,
-  '&': buildAmpersand,
+  "%": buildPercent,
+  "&": buildAmpersand,
   "'": buildSingleQuote,
-  '(': buildLeftParen,
-  ')': buildRightParen,
-  '*': buildAsterisk,
-  '+': buildPlus,
-  ',': buildComma,
-  '-': buildHyphen,
-  '.': buildPeriod,
-  '/': buildSlash,
-  ':': buildColon,
-  ';': buildSemicolon,
-  '<': buildLessThan,
-  '=': buildEquals,
-  '>': buildGreaterThan,
-  '?': buildQuestion,
-  '@': buildAt,
-  '[': buildLeftBracket,
-  '\\': buildBackslash,
-  ']': buildRightBracket,
-  '^': buildCaret,
+  "(": buildLeftParen,
+  ")": buildRightParen,
+  "*": buildAsterisk,
+  "+": buildPlus,
+  ",": buildComma,
+  "-": buildHyphen,
+  ".": buildPeriod,
+  "/": buildSlash,
+  ":": buildColon,
+  ";": buildSemicolon,
+  "<": buildLessThan,
+  "=": buildEquals,
+  ">": buildGreaterThan,
+  "?": buildQuestion,
+  "@": buildAt,
+  "[": buildLeftBracket,
+  "\\": buildBackslash,
+  "]": buildRightBracket,
+  "^": buildCaret,
   _: buildUnderscore,
-  '`': buildGraveSymbol,
-  '{': buildLeftBrace,
-  '|': buildPipe,
-  '}': buildRightBrace,
-  '~': buildTilde,
-  '–': buildEnDash,
-  '—': buildEmDash,
-  '·': buildMiddleDot,
-  '•': buildBullet,
-  '…': buildEllipsis,
-  '‘': buildLeftSingleCurlyQuote,
-  '’': buildRightSingleCurlyQuote,
-  '“': buildLeftDoubleCurlyQuote,
-  '”': buildRightDoubleCurlyQuote,
-  '×': buildMultiply,
+  "`": buildGraveSymbol,
+  "{": buildLeftBrace,
+  "|": buildPipe,
+  "}": buildRightBrace,
+  "~": buildTilde,
+  "–": buildEnDash,
+  "—": buildEmDash,
+  "·": buildMiddleDot,
+  "•": buildBullet,
+  "…": buildEllipsis,
+  "‘": buildLeftSingleCurlyQuote,
+  "’": buildRightSingleCurlyQuote,
+  "“": buildLeftDoubleCurlyQuote,
+  "”": buildRightDoubleCurlyQuote,
+  "×": buildMultiply,
 };
 
 const ACCENTED_SPECS = [
-  ['À', 'A', 'grave'],
-  ['Á', 'A', 'acute'],
-  ['Â', 'A', 'circumflex'],
-  ['Ã', 'A', 'tilde'],
-  ['Ä', 'A', 'diaeresis'],
-  ['Å', 'A', 'ring'],
-  ['Ç', 'C', 'cedilla'],
-  ['È', 'E', 'grave'],
-  ['É', 'E', 'acute'],
-  ['Ê', 'E', 'circumflex'],
-  ['Ë', 'E', 'diaeresis'],
-  ['Ì', 'I', 'grave'],
-  ['Í', 'I', 'acute'],
-  ['Î', 'I', 'circumflex'],
-  ['Ï', 'I', 'diaeresis'],
-  ['Ñ', 'N', 'tilde'],
-  ['Ò', 'O', 'grave'],
-  ['Ó', 'O', 'acute'],
-  ['Ô', 'O', 'circumflex'],
-  ['Õ', 'O', 'tilde'],
-  ['Ö', 'O', 'diaeresis'],
-  ['Ù', 'U', 'grave'],
-  ['Ú', 'U', 'acute'],
-  ['Û', 'U', 'circumflex'],
-  ['Ü', 'U', 'diaeresis'],
-  ['Ý', 'Y', 'acute'],
-  ['à', 'a', 'grave'],
-  ['á', 'a', 'acute'],
-  ['â', 'a', 'circumflex'],
-  ['ã', 'a', 'tilde'],
-  ['ä', 'a', 'diaeresis'],
-  ['å', 'a', 'ring'],
-  ['ç', 'c', 'cedilla'],
-  ['è', 'e', 'grave'],
-  ['é', 'e', 'acute'],
-  ['ê', 'e', 'circumflex'],
-  ['ë', 'e', 'diaeresis'],
-  ['ì', 'ı', 'grave'],
-  ['í', 'ı', 'acute'],
-  ['î', 'ı', 'circumflex'],
-  ['ï', 'ı', 'diaeresis'],
-  ['ñ', 'n', 'tilde'],
-  ['ò', 'o', 'grave'],
-  ['ó', 'o', 'acute'],
-  ['ô', 'o', 'circumflex'],
-  ['õ', 'o', 'tilde'],
-  ['ö', 'o', 'diaeresis'],
-  ['ù', 'u', 'grave'],
-  ['ú', 'u', 'acute'],
-  ['û', 'u', 'circumflex'],
-  ['ü', 'u', 'diaeresis'],
-  ['ý', 'y', 'acute'],
-  ['ÿ', 'y', 'diaeresis'],
+  ["À", "A", "grave"],
+  ["Á", "A", "acute"],
+  ["Â", "A", "circumflex"],
+  ["Ã", "A", "tilde"],
+  ["Ä", "A", "diaeresis"],
+  ["Å", "A", "ring"],
+  ["Ç", "C", "cedilla"],
+  ["È", "E", "grave"],
+  ["É", "E", "acute"],
+  ["Ê", "E", "circumflex"],
+  ["Ë", "E", "diaeresis"],
+  ["Ì", "I", "grave"],
+  ["Í", "I", "acute"],
+  ["Î", "I", "circumflex"],
+  ["Ï", "I", "diaeresis"],
+  ["Ñ", "N", "tilde"],
+  ["Ò", "O", "grave"],
+  ["Ó", "O", "acute"],
+  ["Ô", "O", "circumflex"],
+  ["Õ", "O", "tilde"],
+  ["Ö", "O", "diaeresis"],
+  ["Ù", "U", "grave"],
+  ["Ú", "U", "acute"],
+  ["Û", "U", "circumflex"],
+  ["Ü", "U", "diaeresis"],
+  ["Ý", "Y", "acute"],
+  ["à", "a", "grave"],
+  ["á", "a", "acute"],
+  ["â", "a", "circumflex"],
+  ["ã", "a", "tilde"],
+  ["ä", "a", "diaeresis"],
+  ["å", "a", "ring"],
+  ["ç", "c", "cedilla"],
+  ["è", "e", "grave"],
+  ["é", "e", "acute"],
+  ["ê", "e", "circumflex"],
+  ["ë", "e", "diaeresis"],
+  ["ì", "ı", "grave"],
+  ["í", "ı", "acute"],
+  ["î", "ı", "circumflex"],
+  ["ï", "ı", "diaeresis"],
+  ["ñ", "n", "tilde"],
+  ["ò", "o", "grave"],
+  ["ó", "o", "acute"],
+  ["ô", "o", "circumflex"],
+  ["õ", "o", "tilde"],
+  ["ö", "o", "diaeresis"],
+  ["ù", "u", "grave"],
+  ["ú", "u", "acute"],
+  ["û", "u", "circumflex"],
+  ["ü", "u", "diaeresis"],
+  ["ý", "y", "acute"],
+  ["ÿ", "y", "diaeresis"],
 ];
 
 const POSTSCRIPT_NAMES = {
-  ' ': 'space',
-  '!': 'exclam',
-  '"': 'quotedbl',
-  '#': 'numbersign',
-  $: 'dollar',
-  '%': 'percent',
-  '&': 'ampersand',
-  "'": 'quotesingle',
-  '(': 'parenleft',
-  ')': 'parenright',
-  '*': 'asterisk',
-  '+': 'plus',
-  ',': 'comma',
-  '-': 'hyphen',
-  '.': 'period',
-  '/': 'slash',
-  ':': 'colon',
-  ';': 'semicolon',
-  '<': 'less',
-  '=': 'equal',
-  '>': 'greater',
-  '?': 'question',
-  '@': 'at',
-  '[': 'bracketleft',
-  '\\': 'backslash',
-  ']': 'bracketright',
-  '^': 'asciicircum',
-  _: 'underscore',
-  '`': 'grave',
-  '{': 'braceleft',
-  '|': 'bar',
-  '}': 'braceright',
-  '~': 'asciitilde',
-  '–': 'endash',
-  '—': 'emdash',
-  '·': 'periodcentered',
-  '•': 'bullet',
-  '…': 'ellipsis',
-  '‘': 'quoteleft',
-  '’': 'quoteright',
-  '“': 'quotedblleft',
-  '”': 'quotedblright',
-  '×': 'multiply',
+  " ": "space",
+  "!": "exclam",
+  '"': "quotedbl",
+  "#": "numbersign",
+  $: "dollar",
+  "%": "percent",
+  "&": "ampersand",
+  "'": "quotesingle",
+  "(": "parenleft",
+  ")": "parenright",
+  "*": "asterisk",
+  "+": "plus",
+  ",": "comma",
+  "-": "hyphen",
+  ".": "period",
+  "/": "slash",
+  ":": "colon",
+  ";": "semicolon",
+  "<": "less",
+  "=": "equal",
+  ">": "greater",
+  "?": "question",
+  "@": "at",
+  "[": "bracketleft",
+  "\\": "backslash",
+  "]": "bracketright",
+  "^": "asciicircum",
+  _: "underscore",
+  "`": "grave",
+  "{": "braceleft",
+  "|": "bar",
+  "}": "braceright",
+  "~": "asciitilde",
+  "–": "endash",
+  "—": "emdash",
+  "·": "periodcentered",
+  "•": "bullet",
+  "…": "ellipsis",
+  "‘": "quoteleft",
+  "’": "quoteright",
+  "“": "quotedblleft",
+  "”": "quotedblright",
+  "×": "multiply",
 };
 
 function glyphNameForChar(character) {
   if (POSTSCRIPT_NAMES[character]) return POSTSCRIPT_NAMES[character];
   if (/^[A-Za-z]$/u.test(character)) return character;
   if (/^[0-9]$/u.test(character)) {
-    return ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][
-      Number(character)
-    ];
+    return [
+      "zero",
+      "one",
+      "two",
+      "three",
+      "four",
+      "five",
+      "six",
+      "seven",
+      "eight",
+      "nine",
+    ][Number(character)];
   }
-  return `uni${character.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`;
+  return `uni${character.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}`;
 }
 
 /** Build distressed, rhythm-bounced contours + normalized sidebearings for any glyph. */
 function compileGlyphContours(
   character,
   rawContours,
-  { rhythmKey = character, lsb = 40, rsb = 40 } = {}
+  { rhythmKey = character, lsb = 40, rsb = 40 } = {},
 ) {
   const codePoint = character.codePointAt(0) ?? 0;
   const rhythm = GLYPH_RHYTHM[rhythmKey] ?? { dy: 0, skewX: 0 };
@@ -2878,7 +3178,10 @@ function compileGlyphContours(
   });
 
   const distressed = transformed.map((shape, contourIndex) => {
-    const seed = (Math.imul(codePoint, 2654435761) ^ Math.imul(contourIndex + 1, 1597334677)) >>> 0;
+    const seed =
+      (Math.imul(codePoint, 2654435761) ^
+        Math.imul(contourIndex + 1, 1597334677)) >>>
+      0;
     return distressContour(shape, createPrng(seed));
   });
 
@@ -2923,8 +3226,8 @@ function encodeDeterministicOtf(font) {
 
   for (let tableIndex = 0; tableIndex < numTables; tableIndex += 1) {
     const recordOffset = 12 + tableIndex * 16;
-    const tag = bytes.toString('ascii', recordOffset, recordOffset + 4);
-    if (tag === 'head') {
+    const tag = bytes.toString("ascii", recordOffset, recordOffset + 4);
+    if (tag === "head") {
       headRecordOffset = recordOffset;
       headTableOffset = bytes.readUInt32BE(recordOffset + 8);
       headTableLength = bytes.readUInt32BE(recordOffset + 12);
@@ -2932,14 +3235,23 @@ function encodeDeterministicOtf(font) {
     }
   }
   if (headRecordOffset < 0 || headTableOffset < 0) {
-    throw new Error('Compiled OpenType font is missing its head table.');
+    throw new Error("Compiled OpenType font is missing its head table.");
   }
 
   // Copy 8-byte LONGDATETIME `created` (offset +20) into `modified` (offset +28).
-  bytes.copy(bytes, headTableOffset + 28, headTableOffset + 20, headTableOffset + 28);
+  bytes.copy(
+    bytes,
+    headTableOffset + 28,
+    headTableOffset + 20,
+    headTableOffset + 28,
+  );
   // Zero checkSumAdjustment before recomputing checksums.
   bytes.writeUInt32BE(0, headTableOffset + 8);
-  const headCheckSum = computeSfntChecksum(bytes, headTableOffset, headTableLength);
+  const headCheckSum = computeSfntChecksum(
+    bytes,
+    headTableOffset,
+    headTableLength,
+  );
   bytes.writeUInt32BE(headCheckSum, headRecordOffset + 4);
 
   const wholeFileCheckSum = computeSfntChecksum(bytes, 0, bytes.length);
@@ -2954,26 +3266,28 @@ export async function generateBrandFontBuffers() {
   const allCharacters = [];
 
   // Index 0: .notdef
-  const notdefContours = buildNotdef().map((shape) => distressContour(shape, createPrng(0x2026)));
+  const notdefContours = buildNotdef().map((shape) =>
+    distressContour(shape, createPrng(0x2026)),
+  );
   glyphs.push(
     new opentype.Glyph({
-      name: '.notdef',
+      name: ".notdef",
       unicode: 0,
       advanceWidth: 600,
       path: contoursToPath(notdefContours),
-    })
+    }),
   );
 
   // Space (U+0020)
   glyphs.push(
     new opentype.Glyph({
-      name: 'space',
+      name: "space",
       unicode: 0x20,
       advanceWidth: 280,
       path: new opentype.Path(),
-    })
+    }),
   );
-  allCharacters.push(' ');
+  allCharacters.push(" ");
 
   // Base printable ASCII + typography punctuation
   const baseCache = new Map();
@@ -2989,32 +3303,42 @@ export async function generateBrandFontBuffers() {
         unicode: character.codePointAt(0),
         advanceWidth: compiled.advanceWidth,
         path: contoursToPath(compiled.contours),
-      })
+      }),
     );
     allCharacters.push(character);
   }
 
   // Dotless lowercase i cache for composed ì í î ï
-  const dotlessICompiled = compileGlyphContours('i', buildLowerDotlessI(), {
-    rhythmKey: 'i',
+  const dotlessICompiled = compileGlyphContours("i", buildLowerDotlessI(), {
+    rhythmKey: "i",
     lsb: 54,
     rsb: 54,
   });
-  baseCache.set('ı', dotlessICompiled);
+  baseCache.set("ı", dotlessICompiled);
 
   // Composed Latin-1 accented letters
   for (const [character, baseChar, diacriticKind] of ACCENTED_SPECS) {
     const baseCompiled = baseCache.get(baseChar);
     if (!baseCompiled) {
-      throw new Error(`Missing base glyph '${baseChar}' for accented character '${character}'.`);
+      throw new Error(
+        `Missing base glyph '${baseChar}' for accented character '${character}'.`,
+      );
     }
-    const isUpper = baseChar === baseChar.toUpperCase() && baseChar !== 'ı';
+    const isUpper = baseChar === baseChar.toUpperCase() && baseChar !== "ı";
     const centerX = (baseCompiled.bounds.minX + baseCompiled.bounds.maxX) * 0.5;
     const anchorY =
-      diacriticKind === 'cedilla'
+      diacriticKind === "cedilla"
         ? 0
-        : Math.max(baseCompiled.bounds.maxY, isUpper ? UPPERCASE_HEIGHT : LOWERCASE_HEIGHT);
-    const accentContours = buildDiacritic(diacriticKind, centerX, anchorY, isUpper);
+        : Math.max(
+            baseCompiled.bounds.maxY,
+            isUpper ? UPPERCASE_HEIGHT : LOWERCASE_HEIGHT,
+          );
+    const accentContours = buildDiacritic(
+      diacriticKind,
+      centerX,
+      anchorY,
+      isUpper,
+    );
     const combined = [...baseCompiled.contours, ...accentContours];
 
     glyphs.push(
@@ -3023,7 +3347,7 @@ export async function generateBrandFontBuffers() {
         unicode: character.codePointAt(0),
         advanceWidth: baseCompiled.advanceWidth,
         path: contoursToPath(combined),
-      })
+      }),
     );
     allCharacters.push(character);
   }
@@ -3034,30 +3358,43 @@ export async function generateBrandFontBuffers() {
     unitsPerEm: UNITS_PER_EM,
     ascender: ASCENDER,
     descender: DESCENDER,
-    copyright: 'Copyright (c) 2026 MoonWitness Studio. Licensed under ISC.',
-    designer: 'MoonWitness Studio',
-    manufacturer: 'MoonWitness Studio',
-    license: 'ISC',
+    copyright: "Copyright (c) 2026 MoonWitness Studio. Licensed under ISC.",
+    designer: "MoonWitness Studio",
+    manufacturer: "MoonWitness Studio",
+    license: "ISC",
     description:
-      'Proprietary Grunge x Funky x Gen-Z display typeface authored for MoonWitness headlines, ribbons, and stamps.',
-    version: 'Version 1.000',
-    postScriptName: 'MoonWitnessGrunge-Regular',
+      "Proprietary Grunge x Funky x Gen-Z display typeface authored for MoonWitness headlines, ribbons, and stamps.",
+    version: "Version 1.000",
+    postScriptName: "MoonWitnessGrunge-Regular",
     createdTimestamp: FIXED_TIMESTAMP,
     glyphs,
   });
 
   const otfBuffer = encodeDeterministicOtf(font);
   const parsedCheck = opentype.parse(
-    otfBuffer.buffer.slice(otfBuffer.byteOffset, otfBuffer.byteOffset + otfBuffer.byteLength)
+    otfBuffer.buffer.slice(
+      otfBuffer.byteOffset,
+      otfBuffer.byteOffset + otfBuffer.byteLength,
+    ),
   );
-  if (parsedCheck.getEnglishName('fontFamily') !== FONT_FAMILY) {
-    throw new Error(`Unexpected parsed family name: ${parsedCheck.getEnglishName('fontFamily')}`);
+  if (parsedCheck.getEnglishName("fontFamily") !== FONT_FAMILY) {
+    throw new Error(
+      `Unexpected parsed family name: ${parsedCheck.getEnglishName("fontFamily")}`,
+    );
   }
 
-  const charset = allCharacters.join('');
-  const woff2Buffer = await subsetFont(otfBuffer, charset, { targetFormat: 'woff2' });
-  const otfSha256 = createHash('sha256').update(otfBuffer).digest('hex').toUpperCase();
-  const woff2Sha256 = createHash('sha256').update(woff2Buffer).digest('hex').toUpperCase();
+  const charset = allCharacters.join("");
+  const woff2Buffer = await subsetFont(otfBuffer, charset, {
+    targetFormat: "woff2",
+  });
+  const otfSha256 = createHash("sha256")
+    .update(otfBuffer)
+    .digest("hex")
+    .toUpperCase();
+  const woff2Sha256 = createHash("sha256")
+    .update(woff2Buffer)
+    .digest("hex")
+    .toUpperCase();
 
   return {
     otfBuffer,
@@ -3078,60 +3415,64 @@ export async function runBrandFontGenerator() {
   await writeFile(sourceOutputPath, otfBuffer);
   await writeFile(woff2OutputPath, woff2Buffer);
 
-  const manifestPath = resolve(packageRoot, 'manifest.json');
-  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+  const manifestPath = resolve(packageRoot, "manifest.json");
+  const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   const woff2Asset = {
     path: woff2RelativePath,
     source: sourceRelativePath,
-    kind: 'font',
-    variant: 'latin-display-subset',
-    format: 'woff2',
-    license: 'ISC',
+    kind: "font",
+    variant: "latin-display-subset",
+    format: "woff2",
+    license: "ISC",
     sha256: woff2Sha256,
   };
   const sourceAsset = {
     path: sourceRelativePath,
-    source: 'scripts/generate-brand-font.mjs',
-    kind: 'source',
-    variant: 'moonwitness-grunge-regular',
-    format: 'otf',
-    license: 'ISC',
+    source: "scripts/generate-brand-font.mjs",
+    kind: "source",
+    variant: "moonwitness-grunge-regular",
+    format: "otf",
+    license: "ISC",
     sha256: otfSha256,
   };
   manifest.assets = replaceGeneratedAssets(
     manifest.assets,
     [woff2Asset, sourceAsset],
-    new Set([woff2RelativePath, sourceRelativePath])
+    new Set([woff2RelativePath, sourceRelativePath]),
   );
   await atomicWrite(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
-  const licensesPath = resolve(packageRoot, 'licenses.json');
-  const licenses = JSON.parse(await readFile(licensesPath, 'utf8'));
-  licenses.fonts = licenses.fonts.filter(({ family }) => family !== FONT_FAMILY);
+  const licensesPath = resolve(packageRoot, "licenses.json");
+  const licenses = JSON.parse(await readFile(licensesPath, "utf8"));
+  licenses.fonts = licenses.fonts.filter(
+    ({ family }) => family !== FONT_FAMILY,
+  );
   licenses.originalFonts = [
-    ...(licenses.originalFonts ?? []).filter(({ family }) => family !== FONT_FAMILY),
+    ...(licenses.originalFonts ?? []).filter(
+      ({ family }) => family !== FONT_FAMILY,
+    ),
     {
       family: FONT_FAMILY,
-      designer: 'MoonWitness Studio',
-      source: 'packages/assets/scripts/generate-brand-font.mjs',
-      license: 'ISC',
+      designer: "MoonWitness Studio",
+      source: "packages/assets/scripts/generate-brand-font.mjs",
+      license: "ISC",
       files: [
         {
           path: woff2RelativePath,
-          source: 'packages/assets/scripts/generate-brand-font.mjs',
+          source: "packages/assets/scripts/generate-brand-font.mjs",
           sourceFile: sourceRelativePath,
           sourceSha256: otfSha256,
           sha256: woff2Sha256,
         },
       ],
       usage:
-        'Bundled proprietary Grunge x Funky x Gen-Z display WOFF2 for MoonWitness headlines, ribbons, and stamps.',
+        "Bundled proprietary Grunge x Funky x Gen-Z display WOFF2 for MoonWitness headlines, ribbons, and stamps.",
     },
   ].sort((left, right) => left.family.localeCompare(right.family));
   await atomicWrite(licensesPath, `${JSON.stringify(licenses, null, 2)}\n`);
 
   stdout.write(
-    `Generated ${FONT_FAMILY}: ${glyphCount} glyphs, OTF ${otfBuffer.length} bytes (${otfSha256}), WOFF2 ${woff2Buffer.length} bytes (${woff2Sha256}).\n`
+    `Generated ${FONT_FAMILY}: ${glyphCount} glyphs, OTF ${otfBuffer.length} bytes (${otfSha256}), WOFF2 ${woff2Buffer.length} bytes (${woff2Sha256}).\n`,
   );
   return { otfBuffer, woff2Buffer, otfSha256, woff2Sha256, glyphCount };
 }

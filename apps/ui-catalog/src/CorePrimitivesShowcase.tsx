@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import {
   Accordion,
   AccordionContent,
@@ -23,8 +29,8 @@ import {
   RadioGroupItem,
   Separator,
   Spinner,
-} from '@moonwitness/ui';
-import { ComponentApiTable } from './ComponentApiTable.js';
+} from "@moonwitness/ui";
+import { ComponentApiTable } from "./ComponentApiTable.js";
 
 type ExampleWrapper = ComponentType<{
   title: string;
@@ -32,18 +38,24 @@ type ExampleWrapper = ComponentType<{
   children: ReactNode;
 }>;
 
-export function CorePrimitivesShowcase({ Example }: { Example: ExampleWrapper }) {
+export function CorePrimitivesShowcase({
+  Example,
+}: {
+  Example: ExampleWrapper;
+}) {
   const [alertVisible, setAlertVisible] = useState(true);
   const [uploadProgress, setUploadProgress] = useState(64);
   const [saving, setSaving] = useState(false);
-  const [channel, setChannel] = useState('editorial');
+  const [channel, setChannel] = useState("editorial");
   const [agree, setAgree] = useState(true);
-  const [partial, setPartial] = useState<boolean | 'indeterminate'>('indeterminate');
+  const [partial, setPartial] = useState<boolean | "indeterminate">(
+    "indeterminate",
+  );
   const indeterminateRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (indeterminateRef.current) {
-      indeterminateRef.current.indeterminate = partial === 'indeterminate';
+      indeterminateRef.current.indeterminate = partial === "indeterminate";
     }
   }, [partial]);
 
@@ -57,23 +69,29 @@ export function CorePrimitivesShowcase({ Example }: { Example: ExampleWrapper })
           <Alert variant="info">
             <AlertTitle>Broadcast synced</AlertTitle>
             <AlertDescription>
-              All theme tokens and component stylesheets are imported directly from @moonwitness/ui.
+              All theme tokens and component stylesheets are imported directly
+              from @moonwitness/ui.
             </AlertDescription>
           </Alert>
           <Alert variant="success">
             <AlertTitle>Publication ready</AlertTitle>
             <AlertDescription>
-              Accessibility contrast and keyboard navigation checks passed across all three theme modes.
+              Accessibility contrast and keyboard navigation checks passed
+              across all three theme modes.
             </AlertDescription>
           </Alert>
           <Alert variant="warning">
             <AlertTitle>Pending review</AlertTitle>
             <AlertDescription>
-              Two field notes still need final editorial approval before dispatch.
+              Two field notes still need final editorial approval before
+              dispatch.
             </AlertDescription>
           </Alert>
           {alertVisible ? (
-            <Alert variant="destructive" onDismiss={() => setAlertVisible(false)}>
+            <Alert
+              variant="destructive"
+              onDismiss={() => setAlertVisible(false)}
+            >
               <AlertTitle>Connection interrupted</AlertTitle>
               <AlertDescription>
                 Click the close button to test dismissible alert handling.
@@ -81,7 +99,11 @@ export function CorePrimitivesShowcase({ Example }: { Example: ExampleWrapper })
             </Alert>
           ) : (
             <div>
-              <Button variant="outline" size="sm" onClick={() => setAlertVisible(true)}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setAlertVisible(true)}
+              >
                 Restore dismissible alert
               </Button>
             </div>
@@ -94,14 +116,34 @@ export function CorePrimitivesShowcase({ Example }: { Example: ExampleWrapper })
         description="Accessible progress bars, inline spinners, and native Button loading state with aria-busy protection."
       >
         <div className="catalog-primitives-stack">
-          <Progress label="Issue build pipeline" value={uploadProgress} showValue variant="default" />
-          <Progress label="Media verification" value={88} showValue variant="success" size="sm" />
-          <Progress label="Streaming live feed" indeterminate variant="magenta" size="lg" />
+          <Progress
+            label="Issue build pipeline"
+            value={uploadProgress}
+            showValue
+            variant="default"
+          />
+          <Progress
+            label="Media verification"
+            value={88}
+            showValue
+            variant="success"
+            size="sm"
+          />
+          <Progress
+            label="Streaming live feed"
+            indeterminate
+            variant="magenta"
+            size="lg"
+          />
           <div className="catalog-inline">
             <Button
               size="sm"
               variant="outline"
-              onClick={() => setUploadProgress((prev) => (prev >= 100 ? 15 : Math.min(100, prev + 18)))}
+              onClick={() =>
+                setUploadProgress((prev) =>
+                  prev >= 100 ? 15 : Math.min(100, prev + 18),
+                )
+              }
             >
               Advance progress
             </Button>
@@ -113,9 +155,12 @@ export function CorePrimitivesShowcase({ Example }: { Example: ExampleWrapper })
                 window.setTimeout(() => setSaving(false), 1200);
               }}
             >
-              {saving ? 'Saving draft' : 'Save with loading state'}
+              {saving ? "Saving draft" : "Save with loading state"}
             </Button>
-            <CopyButton value="import { Button, Alert, Card } from '@moonwitness/ui';" label="Copy import" />
+            <CopyButton
+              value="import { Button, Alert, Card } from '@moonwitness/ui';"
+              label="Copy import"
+            />
           </div>
           <div className="catalog-inline">
             <Spinner size="sm" label="Syncing" showLabel />
@@ -133,7 +178,9 @@ export function CorePrimitivesShowcase({ Example }: { Example: ExampleWrapper })
           <Card variant="default">
             <CardHeader>
               <CardTitle>Default Card</CardTitle>
-              <CardDescription>Balanced frame for structured consumer content.</CardDescription>
+              <CardDescription>
+                Balanced frame for structured consumer content.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="catalog-inline">
@@ -154,7 +201,9 @@ export function CorePrimitivesShowcase({ Example }: { Example: ExampleWrapper })
           <Card variant="elevated">
             <CardHeader>
               <CardTitle>Elevated Card</CardTitle>
-              <CardDescription>Paper surface with deeper ink drop-shadow.</CardDescription>
+              <CardDescription>
+                Paper surface with deeper ink drop-shadow.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <Separator label="Signal split" />
@@ -184,19 +233,23 @@ export function CorePrimitivesShowcase({ Example }: { Example: ExampleWrapper })
             <AccordionItem value="item-1">
               <AccordionTrigger>Single root import available?</AccordionTrigger>
               <AccordionContent>
-                Yes — import primitives from @moonwitness/ui or keep granular subpath imports for minimal bundles.
+                Yes — import primitives from @moonwitness/ui or keep granular
+                subpath imports for minimal bundles.
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="item-2">
               <AccordionTrigger>Works without Tailwind CSS?</AccordionTrigger>
               <AccordionContent>
-                Every component, Switch, Checkbox, and overlay ships complete CSS inside @moonwitness/ui/components.css — zero Tailwind runtime required.
+                Every component, Switch, Checkbox, and overlay ships complete
+                CSS inside @moonwitness/ui/components.css — zero Tailwind
+                runtime required.
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="item-3">
               <AccordionTrigger>How is theming controlled?</AccordionTrigger>
               <AccordionContent>
-                Wrap your app in ThemeProvider and call useTheme() to toggle light, dark, high-contrast, skin, and density.
+                Wrap your app in ThemeProvider and call useTheme() to toggle
+                light, dark, high-contrast, skin, and density.
               </AccordionContent>
             </AccordionItem>
           </Accordion>
@@ -204,7 +257,11 @@ export function CorePrimitivesShowcase({ Example }: { Example: ExampleWrapper })
           <div className="catalog-primitives-stack">
             <div className="catalog-radio-group-box">
               <span className="mw-ui-label">Dispatch channel ({channel})</span>
-              <RadioGroup value={channel} onValueChange={setChannel} aria-label="Dispatch channel">
+              <RadioGroup
+                value={channel}
+                onValueChange={setChannel}
+                aria-label="Dispatch channel"
+              >
                 <label className="mw-ui-radio-option">
                   <RadioGroupItem value="editorial" id="radio-editorial" />
                   <span>Editorial desk</span>
@@ -228,7 +285,10 @@ export function CorePrimitivesShowcase({ Example }: { Example: ExampleWrapper })
                   checked={agree}
                   onChange={(event) => setAgree(event.target.checked)}
                 />
-                <span>Custom cross-browser checkbox ({agree ? 'checked' : 'unchecked'})</span>
+                <span>
+                  Custom cross-browser checkbox (
+                  {agree ? "checked" : "unchecked"})
+                </span>
               </label>
               <label className="mw-ui-radio-option">
                 <Checkbox
@@ -236,7 +296,11 @@ export function CorePrimitivesShowcase({ Example }: { Example: ExampleWrapper })
                   checked={partial === true}
                   onChange={() =>
                     setPartial((prev) =>
-                      prev === 'indeterminate' ? true : prev === true ? false : 'indeterminate'
+                      prev === "indeterminate"
+                        ? true
+                        : prev === true
+                          ? false
+                          : "indeterminate",
                     )
                   }
                 />

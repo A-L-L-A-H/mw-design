@@ -1,12 +1,15 @@
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from "react";
 import {
   STATE_ILLUSTRATIONS,
   getStateIllustration,
   type StateIllustrationSlug,
-} from '../lib/asset-registry.js';
-import { cn } from '../lib/cn.js';
+} from "../lib/asset-registry.js";
+import { cn } from "../lib/cn.js";
 
-export type EmptyStateProps = Omit<ComponentProps<'section'>, 'children' | 'title'> & {
+export type EmptyStateProps = Omit<
+  ComponentProps<"section">,
+  "children" | "title"
+> & {
   title: ReactNode;
   description?: ReactNode;
   icon?: ReactNode;
@@ -16,8 +19,13 @@ export type EmptyStateProps = Omit<ComponentProps<'section'>, 'children' | 'titl
   headingLevel?: 2 | 3 | 4;
 };
 
-function isStateIllustrationSlug(value: unknown): value is StateIllustrationSlug {
-  return typeof value === 'string' && (STATE_ILLUSTRATIONS as readonly string[]).includes(value);
+function isStateIllustrationSlug(
+  value: unknown,
+): value is StateIllustrationSlug {
+  return (
+    typeof value === "string" &&
+    (STATE_ILLUSTRATIONS as readonly string[]).includes(value)
+  );
 }
 
 export function EmptyState({
@@ -25,7 +33,7 @@ export function EmptyState({
   description,
   icon,
   illustration,
-  basePath = '',
+  basePath = "",
   action,
   headingLevel = 2,
   className,
@@ -37,7 +45,7 @@ export function EmptyState({
     : null;
 
   return (
-    <section className={cn('mw-ui-empty-state', className)} {...props}>
+    <section className={cn("mw-ui-empty-state", className)} {...props}>
       {resolvedIllustration ? (
         <div className="mw-ui-empty-state-illustration" aria-hidden="true">
           <img src={resolvedIllustration.src} alt="" decoding="async" />
@@ -52,7 +60,9 @@ export function EmptyState({
         </div>
       ) : null}
       <Heading className="mw-ui-empty-state-title">{title}</Heading>
-      {description ? <p className="mw-ui-empty-state-description">{description}</p> : null}
+      {description ? (
+        <p className="mw-ui-empty-state-description">{description}</p>
+      ) : null}
       {action ? <div className="mw-ui-empty-state-action">{action}</div> : null}
     </section>
   );

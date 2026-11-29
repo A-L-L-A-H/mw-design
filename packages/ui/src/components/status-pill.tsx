@@ -1,36 +1,39 @@
-import { forwardRef, type ComponentProps } from 'react';
+import { forwardRef, type ComponentProps } from "react";
 
 export type StatusPillVariant =
-  | 'live'
-  | 'reconnecting'
-  | 'offline'
-  | 'magpie'
-  | 'ready'
-  | 'absent'
-  | 'clean'
-  | 'dirty'
-  | 'online'
-  | 'offline-svc';
+  | "live"
+  | "reconnecting"
+  | "offline"
+  | "magpie"
+  | "ready"
+  | "absent"
+  | "clean"
+  | "dirty"
+  | "online"
+  | "offline-svc";
 
-export type StatusPillSize = 'sm' | 'md';
+export type StatusPillSize = "sm" | "md";
 
-export type StatusPillProps = ComponentProps<'span'> & {
+export type StatusPillProps = ComponentProps<"span"> & {
   variant: StatusPillVariant;
   size?: StatusPillSize;
   pulse?: boolean;
 };
 
 export const StatusPill = forwardRef<HTMLSpanElement, StatusPillProps>(
-  function StatusPill({ className, variant, size = 'sm', pulse = true, children, ...props }, ref) {
+  function StatusPill(
+    { className, variant, size = "sm", pulse = true, children, ...props },
+    ref,
+  ) {
     const classes = [
-      'mw-ui-status-pill',
+      "mw-ui-status-pill",
       `mw-ui-status-pill--${variant}`,
-      size !== 'md' ? `mw-ui-status-pill--${size}` : '',
-      pulse ? 'mw-ui-status-pill--pulse' : '',
+      size !== "md" ? `mw-ui-status-pill--${size}` : "",
+      pulse ? "mw-ui-status-pill--pulse" : "",
       className,
     ]
       .filter(Boolean)
-      .join(' ');
+      .join(" ");
 
     return (
       <span
@@ -44,5 +47,5 @@ export const StatusPill = forwardRef<HTMLSpanElement, StatusPillProps>(
         {children}
       </span>
     );
-  }
+  },
 );

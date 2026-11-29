@@ -4,17 +4,17 @@ import {
   type ComponentProps,
   type ReactElement,
   type ReactNode,
-} from 'react';
+} from "react";
 
 type DescribedControlProps = {
   id?: string;
   required?: boolean;
-  'aria-describedby'?: string;
-  'aria-invalid'?: boolean | 'true' | 'false';
-  'aria-required'?: boolean | 'true' | 'false';
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean | "true" | "false";
+  "aria-required"?: boolean | "true" | "false";
 };
 
-export type FieldProps = Omit<ComponentProps<'div'>, 'children'> & {
+export type FieldProps = Omit<ComponentProps<"div">, "children"> & {
   label: ReactNode;
   htmlFor: string;
   description?: ReactNode;
@@ -24,24 +24,39 @@ export type FieldProps = Omit<ComponentProps<'div'>, 'children'> & {
 };
 
 export const Field = forwardRef<HTMLDivElement, FieldProps>(function Field(
-  { label, htmlFor, description, error, required = false, children, className, ...props },
-  ref
+  {
+    label,
+    htmlFor,
+    description,
+    error,
+    required = false,
+    children,
+    className,
+    ...props
+  },
+  ref,
 ) {
   const descriptionId = description ? `${htmlFor}-description` : undefined;
   const errorId = error ? `${htmlFor}-error` : undefined;
-  const describedBy = [descriptionId, errorId].filter(Boolean).join(' ') || undefined;
+  const describedBy =
+    [descriptionId, errorId].filter(Boolean).join(" ") || undefined;
   const childProps = children.props as DescribedControlProps;
   const control = cloneElement(children, {
     id: htmlFor,
     required: required || childProps.required,
-    'aria-describedby':
-      [childProps['aria-describedby'], describedBy].filter(Boolean).join(' ') || undefined,
-    'aria-invalid': error ? true : childProps['aria-invalid'],
-    'aria-required': required ? true : childProps['aria-required'],
+    "aria-describedby":
+      [childProps["aria-describedby"], describedBy].filter(Boolean).join(" ") ||
+      undefined,
+    "aria-invalid": error ? true : childProps["aria-invalid"],
+    "aria-required": required ? true : childProps["aria-required"],
   });
 
   return (
-    <div ref={ref} className={['mw-ui-field', className].filter(Boolean).join(' ')} {...props}>
+    <div
+      ref={ref}
+      className={["mw-ui-field", className].filter(Boolean).join(" ")}
+      {...props}
+    >
       <label className="mw-ui-field-label" htmlFor={htmlFor}>
         {label}
         {required ? <span aria-hidden="true"> *</span> : null}

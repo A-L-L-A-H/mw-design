@@ -1,9 +1,9 @@
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import test from 'node:test';
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import test from "node:test";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import {
   CHARACTER_FACTIONS,
   CHARACTER_REGISTRY,
@@ -15,13 +15,13 @@ import {
   getGenreDnaPresetById,
   getPlayableCharacters,
   rollGachaCharacter,
-} from '../dist/index.js';
+} from "../dist/index.js";
 import {
   getGlobalAudioEnabled,
   setGlobalAudioEnabled,
   subscribeAudioPreference,
-} from '../dist/lib/audio-runtime.js';
-import * as AllIcons from '../dist/icons/index.js';
+} from "../dist/lib/audio-runtime.js";
+import * as AllIcons from "../dist/icons/index.js";
 import {
   AnimeCutIn,
   AnimeEmoteBubble,
@@ -29,7 +29,7 @@ import {
   EpisodeTitleCard,
   OnomatopoeiaSFX,
   VisualNovelStage,
-} from '../dist/cartoon/index.js';
+} from "../dist/cartoon/index.js";
 import {
   AchievementBadge,
   AchievementToast,
@@ -43,15 +43,15 @@ import {
   StatGauge,
   TacticalRadar,
   TurnOrderStrip,
-} from '../dist/game/index.js';
-import { MotionProvider, MotionStage } from '../dist/motion/index.js';
+} from "../dist/game/index.js";
+import { MotionProvider, MotionStage } from "../dist/motion/index.js";
 
 const COMPONENTS_CSS = readFileSync(
-  resolve(import.meta.dirname, '..', 'src', 'styles', 'components.css'),
-  'utf8'
+  resolve(import.meta.dirname, "..", "src", "styles", "components.css"),
+  "utf8",
 );
 
-test('Phase 8: CHARACTER_REGISTRY exports 30 unique characters across 6 factions x 5', () => {
+test("Phase 8: CHARACTER_REGISTRY exports 30 unique characters across 6 factions x 5", () => {
   assert.equal(CHARACTER_REGISTRY.length, 30);
   assert.equal(CHARACTER_FACTIONS.length, 6);
 
@@ -60,58 +60,62 @@ test('Phase 8: CHARACTER_REGISTRY exports 30 unique characters across 6 factions
 
   for (const faction of CHARACTER_FACTIONS) {
     const members = filterCharacters({ faction: faction.id });
-    assert.equal(members.length, 5, `Faction ${faction.id} must have exactly 5 characters`);
+    assert.equal(
+      members.length,
+      5,
+      `Faction ${faction.id} must have exactly 5 characters`,
+    );
   }
 
   assert.equal(getPlayableCharacters().length, 25);
   assert.equal(getBossCharacters().length, 5);
 
-  const kuro = getCharacterById('kuro-signal');
+  const kuro = getCharacterById("kuro-signal");
   assert.ok(kuro);
-  assert.equal(kuro.name, 'Kuro');
+  assert.equal(kuro.name, "Kuro");
   assert.ok(kuro.ultimate.jpCallout.length > 0);
 
   const rolled = rollGachaCharacter(42);
   assert.ok(getCharacterById(rolled.id));
 });
 
-test('Phase 7: 120 typed icons exported including 32 custom anime/game icons and DnaIcon treatments', () => {
-  const iconKeys = Object.keys(AllIcons).filter((key) => key.endsWith('Icon'));
+test("Phase 7: 120 typed icons exported including 32 custom anime/game icons and DnaIcon treatments", () => {
+  const iconKeys = Object.keys(AllIcons).filter((key) => key.endsWith("Icon"));
   assert.equal(iconKeys.length, 120);
 
   const requiredCustomIcons = [
-    'KatanaIcon',
-    'ShurikenIcon',
-    'ShieldCrestIcon',
-    'HeartHpIcon',
-    'ManaCrystalIcon',
-    'BossSkullIcon',
-    'PotionFlaskIcon',
-    'LootChestIcon',
-    'TrophyCrownIcon',
-    'QuestScrollIcon',
-    'ElementFireIcon',
-    'ElementIceIcon',
-    'ElementVoltIcon',
-    'ElementVoidIcon',
-    'ElementWindIcon',
-    'ElementSolarIcon',
-    'ComboFlameIcon',
-    'CriticalStarIcon',
-    'AnimeSweatdropIcon',
-    'AnimeAngerIcon',
-    'AnimeShockIcon',
-    'AnimeSparkleIcon',
-    'SpeechBurstIcon',
-    'ImpactSlashIcon',
-    'ClapperboardIcon',
-    'KeyframeDiamondIcon',
-    'GamepadIcon',
-    'DpadIcon',
-    'RadarPingIcon',
-    'GachaTicketIcon',
-    'SkillNodeIcon',
-    'MechaHelmIcon',
+    "KatanaIcon",
+    "ShurikenIcon",
+    "ShieldCrestIcon",
+    "HeartHpIcon",
+    "ManaCrystalIcon",
+    "BossSkullIcon",
+    "PotionFlaskIcon",
+    "LootChestIcon",
+    "TrophyCrownIcon",
+    "QuestScrollIcon",
+    "ElementFireIcon",
+    "ElementIceIcon",
+    "ElementVoltIcon",
+    "ElementVoidIcon",
+    "ElementWindIcon",
+    "ElementSolarIcon",
+    "ComboFlameIcon",
+    "CriticalStarIcon",
+    "AnimeSweatdropIcon",
+    "AnimeAngerIcon",
+    "AnimeShockIcon",
+    "AnimeSparkleIcon",
+    "SpeechBurstIcon",
+    "ImpactSlashIcon",
+    "ClapperboardIcon",
+    "KeyframeDiamondIcon",
+    "GamepadIcon",
+    "DpadIcon",
+    "RadarPingIcon",
+    "GachaTicketIcon",
+    "SkillNodeIcon",
+    "MechaHelmIcon",
   ];
 
   for (const iconName of requiredCustomIcons) {
@@ -122,22 +126,22 @@ test('Phase 7: 120 typed icons exported including 32 custom anime/game icons and
     React.createElement(
       DnaIcon,
       {
-        treatment: 'cel-ink',
-        tone: 'magenta',
-        label: 'Katana slash',
+        treatment: "cel-ink",
+        tone: "magenta",
+        label: "Katana slash",
       },
-      React.createElement(AllIcons.KatanaIcon, { size: 22 })
-    )
+      React.createElement(AllIcons.KatanaIcon, { size: 22 }),
+    ),
   );
   assert.match(html, /data-treatment="cel-ink"/);
   assert.match(html, /data-tone="magenta"/);
   assert.match(html, /<svg/);
 });
 
-test('Phase 2 & 3: GENRE_DNA_PRESETS (5 presets) and unified global audio bus', () => {
+test("Phase 2 & 3: GENRE_DNA_PRESETS (5 presets) and unified global audio bus", () => {
   assert.equal(GENRE_DNA_PRESETS.length, 5);
-  assert.equal(getGenreDnaPresetById('shonen-anime')?.skin, 'moonwitness-ink');
-  assert.equal(getGenreDnaPresetById('arcade-fighter')?.skin, 'arcade-neon');
+  assert.equal(getGenreDnaPresetById("shonen-anime")?.skin, "moonwitness-ink");
+  assert.equal(getGenreDnaPresetById("arcade-fighter")?.skin, "arcade-neon");
 
   let observed = null;
   const unsub = subscribeAudioPreference((enabled) => {
@@ -151,36 +155,39 @@ test('Phase 2 & 3: GENRE_DNA_PRESETS (5 presets) and unified global audio bus', 
   unsub();
 });
 
-test('Phase 4: Anime Suite SSR renders cel-shaded CartoonRig, EmoteBubble, CutIn, VNStage, EpisodeTitleCard', () => {
+test("Phase 4: Anime Suite SSR renders cel-shaded CartoonRig, EmoteBubble, CutIn, VNStage, EpisodeTitleCard", () => {
   const html = renderToStaticMarkup(
     React.createElement(
       MotionProvider,
       null,
       React.createElement(CartoonRig, {
-        characterId: 'kuro-signal',
-        mood: 'determined',
-        emote: 'sparkle',
-        pose: 'attack',
+        characterId: "kuro-signal",
+        mood: "determined",
+        emote: "sparkle",
+        pose: "attack",
       }),
-      React.createElement(AnimeEmoteBubble, { kind: 'sweatdrop' }),
-      React.createElement(AnimeCutIn, { active: true, characterId: 'kuro-signal' }),
+      React.createElement(AnimeEmoteBubble, { kind: "sweatdrop" }),
+      React.createElement(AnimeCutIn, {
+        active: true,
+        characterId: "kuro-signal",
+      }),
       React.createElement(EpisodeTitleCard, {
-        episodeLabel: 'EP 01',
-        title: 'SIGNAL OVERDRIVE',
+        episodeLabel: "EP 01",
+        title: "SIGNAL OVERDRIVE",
       }),
-      React.createElement(OnomatopoeiaSFX, { text: 'DOOM!', tone: 'impact' }),
+      React.createElement(OnomatopoeiaSFX, { text: "DOOM!", tone: "impact" }),
       React.createElement(VisualNovelStage, {
-        castIds: ['kuro-signal', 'vesper-ink'],
+        castIds: ["kuro-signal", "vesper-ink"],
         lines: [
           {
-            id: 'l1',
-            speakerId: 'kuro-signal',
-            position: 'left',
-            text: 'Ready to strike!',
+            id: "l1",
+            speakerId: "kuro-signal",
+            position: "left",
+            text: "Ready to strike!",
           },
         ],
-      })
-    )
+      }),
+    ),
   );
 
   assert.match(html, /data-character-id="kuro-signal"/);
@@ -192,7 +199,7 @@ test('Phase 4: Anime Suite SSR renders cel-shaded CartoonRig, EmoteBubble, CutIn
   assert.match(html, /mw-ui-vn-stage/);
 });
 
-test('Phase 5: Game HUD Suite SSR renders BossHealthBar, TurnOrderStrip, LootRevealCard, AchievementToast, TacticalRadar, SkillTreeGraph, and re-exports', () => {
+test("Phase 5: Game HUD Suite SSR renders BossHealthBar, TurnOrderStrip, LootRevealCard, AchievementToast, TacticalRadar, SkillTreeGraph, and re-exports", () => {
   assert.ok(QuestCard);
   assert.ok(AchievementBadge);
   assert.ok(RewardPanel);
@@ -205,7 +212,7 @@ test('Phase 5: Game HUD Suite SSR renders BossHealthBar, TurnOrderStrip, LootRev
         MotionStage,
         { shakeIntensity: 6, hitstopMs: 40 },
         React.createElement(BossHealthBar, {
-          characterId: 'lord-null',
+          characterId: "lord-null",
           hp: 260,
           maxHp: 380,
           phases: 3,
@@ -213,43 +220,73 @@ test('Phase 5: Game HUD Suite SSR renders BossHealthBar, TurnOrderStrip, LootRev
         }),
         React.createElement(TurnOrderStrip, {
           entries: [
-            { id: 't1', characterId: 'kuro-signal', team: 'ally', actionValue: 0 },
-            { id: 't2', characterId: 'lord-null', team: 'enemy', actionValue: 18 },
+            {
+              id: "t1",
+              characterId: "kuro-signal",
+              team: "ally",
+              actionValue: 0,
+            },
+            {
+              id: "t2",
+              characterId: "lord-null",
+              team: "enemy",
+              actionValue: 18,
+            },
           ],
-          activeId: 't1',
+          activeId: "t1",
         }),
-        React.createElement(LootRevealCard, { characterId: 'aria-lumina', revealed: true }),
+        React.createElement(LootRevealCard, {
+          characterId: "aria-lumina",
+          revealed: true,
+        }),
         React.createElement(AchievementToast, {
           open: true,
-          title: 'Boss Defeated',
+          title: "Boss Defeated",
           points: 200,
-          rarity: 'legendary',
+          rarity: "legendary",
         }),
         React.createElement(TacticalRadar, {
-          blips: [{ id: 'b1', label: 'Boss', x: 0.4, y: -0.3, kind: 'boss' }],
+          blips: [{ id: "b1", label: "Boss", x: 0.4, y: -0.3, kind: "boss" }],
         }),
         React.createElement(SkillTreeGraph, {
           availablePoints: 3,
           nodes: [
-            { id: 'n1', label: 'Core', summary: 'Root', cost: 1, x: 50, y: 20, state: 'unlocked' },
-            { id: 'n2', label: 'Slash', summary: 'Atk', cost: 1, x: 50, y: 70, requires: ['n1'], state: 'available' },
+            {
+              id: "n1",
+              label: "Core",
+              summary: "Root",
+              cost: 1,
+              x: 50,
+              y: 20,
+              state: "unlocked",
+            },
+            {
+              id: "n2",
+              label: "Slash",
+              summary: "Atk",
+              cost: 1,
+              x: 50,
+              y: 70,
+              requires: ["n1"],
+              state: "available",
+            },
           ],
         }),
         React.createElement(StatGauge, {
-          label: 'HP',
+          label: "HP",
           value: 20,
           max: 100,
-          tone: 'hp',
-          variant: 'arcade-skew',
+          tone: "hp",
+          variant: "arcade-skew",
         }),
         React.createElement(ComboCounter, { count: 25 }),
         React.createElement(DialogueBox, {
-          characterId: 'kuro-signal',
-          text: 'Testing auto character dialogue.',
+          characterId: "kuro-signal",
+          text: "Testing auto character dialogue.",
           instant: true,
-        })
-      )
-    )
+        }),
+      ),
+    ),
   );
 
   assert.match(html, /data-slot="boss-health-bar"/);
@@ -264,7 +301,7 @@ test('Phase 5: Game HUD Suite SSR renders BossHealthBar, TurnOrderStrip, LootRev
   assert.match(html, /Kuro/);
 });
 
-test('Phase 1: components.css wires all previously dead visual hooks', () => {
+test("Phase 1: components.css wires all previously dead visual hooks", () => {
   const requiredSelectors = [
     "[data-effect='flash']",
     "[data-effect='speedlines-burst']",
@@ -277,12 +314,12 @@ test('Phase 1: components.css wires all previously dead visual hooks', () => {
     "[data-platform='xbox']",
     "[data-platform='playstation']",
     "[data-blink='true']",
-    '--mw-sfx-tilt',
+    "--mw-sfx-tilt",
   ];
   for (const selector of requiredSelectors) {
     assert.ok(
       COMPONENTS_CSS.includes(selector),
-      `Expected components.css to contain hook ${selector}`
+      `Expected components.css to contain hook ${selector}`,
     );
   }
 });

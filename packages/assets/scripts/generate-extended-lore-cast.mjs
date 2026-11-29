@@ -1,49 +1,49 @@
-import { createHash } from 'node:crypto';
-import { existsSync } from 'node:fs';
-import { mkdir, readFile, stat } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import { argv, stdout } from 'node:process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import sharp from 'sharp';
-import { atomicWrite } from './atomic-write.mjs';
-import { replaceGeneratedAssets } from './manifest-ownership.mjs';
-import { RUNTIME_BUDGET_BYTES } from './asset-qa.mjs';
+import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import { mkdir, readFile, stat } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { argv, stdout } from "node:process";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import sharp from "sharp";
+import { atomicWrite } from "./atomic-write.mjs";
+import { replaceGeneratedAssets } from "./manifest-ownership.mjs";
+import { RUNTIME_BUDGET_BYTES } from "./asset-qa.mjs";
 import {
   assertCan0004NoAliasAutoMerge,
   validateCan0011Text,
   validateCanonGuardMetadata,
-} from './character-registry-schema.mjs';
+} from "./character-registry-schema.mjs";
 
-const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const MAX_SPRITE_BYTES = RUNTIME_BUDGET_BYTES['character-sprite'];
+const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const MAX_SPRITE_BYTES = RUNTIME_BUDGET_BYTES["character-sprite"];
 
 const PALETTE = Object.freeze({
-  ink: '#0d0d0d',
-  charcoal: '#17171c',
-  graphite: '#282a35',
-  slate: '#3b4052',
-  ash: '#555b70',
-  paper: '#f3efe4',
-  paperBright: '#fffdf6',
-  paperShade: '#ded8c8',
-  porcelain: '#f6f1e7',
-  porcelainShade: '#d0c8b8',
-  crimson: '#d1132a',
-  crimsonDark: '#8c0c1c',
-  yellow: '#ffe031',
-  yellowShade: '#cca608',
-  magenta: '#ff2e88',
-  magentaDark: '#b3165b',
-  cyan: '#00b8f0',
-  cyanDark: '#00789e',
-  cobalt: '#2563eb',
-  cobaltDark: '#173896',
-  violet: '#c084fc',
-  violetDark: '#6d28d9',
-  mercyGreen: '#22c55e',
-  greenDark: '#15803d',
-  copper: '#d97706',
-  copperDark: '#92400e',
+  ink: "#0d0d0d",
+  charcoal: "#17171c",
+  graphite: "#282a35",
+  slate: "#3b4052",
+  ash: "#555b70",
+  paper: "#f3efe4",
+  paperBright: "#fffdf6",
+  paperShade: "#ded8c8",
+  porcelain: "#f6f1e7",
+  porcelainShade: "#d0c8b8",
+  crimson: "#d1132a",
+  crimsonDark: "#8c0c1c",
+  yellow: "#ffe031",
+  yellowShade: "#cca608",
+  magenta: "#ff2e88",
+  magentaDark: "#b3165b",
+  cyan: "#00b8f0",
+  cyanDark: "#00789e",
+  cobalt: "#2563eb",
+  cobaltDark: "#173896",
+  violet: "#c084fc",
+  violetDark: "#6d28d9",
+  mercyGreen: "#22c55e",
+  greenDark: "#15803d",
+  copper: "#d97706",
+  copperDark: "#92400e",
 });
 
 const f1 = (value) => Math.round(value * 10) / 10;
@@ -75,22 +75,33 @@ function starPath(cx, cy, outerR, innerR, points = 4) {
     const angle = (Math.PI * i) / points - Math.PI / 2;
     const radius = i % 2 === 0 ? outerR : innerR;
     coords.push(
-      `${i === 0 ? 'M' : 'L'} ${f1(cx + Math.cos(angle) * radius)} ${f1(cy + Math.sin(angle) * radius)}`
+      `${i === 0 ? "M" : "L"} ${f1(cx + Math.cos(angle) * radius)} ${f1(cy + Math.sin(angle) * radius)}`,
     );
   }
-  return `${coords.join(' ')} Z`;
+  return `${coords.join(" ")} Z`;
 }
 
-function halftoneDots(cols, rows, startX, startY, step, radius, color, opacity = 0.28) {
+function halftoneDots(
+  cols,
+  rows,
+  startX,
+  startY,
+  step,
+  radius,
+  color,
+  opacity = 0.28,
+) {
   const dots = [];
   for (let row = 0; row < rows; row += 1) {
     for (let col = 0; col < cols; col += 1) {
       const cx = f1(startX + col * step + (row % 2 === 1 ? step / 2 : 0));
       const cy = f1(startY + row * step);
-      dots.push(`<circle cx="${cx}" cy="${cy}" r="${radius}" fill="${color}" fill-opacity="${opacity}"/>`);
+      dots.push(
+        `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="${color}" fill-opacity="${opacity}"/>`,
+      );
     }
   }
-  return dots.join('');
+  return dots.join("");
 }
 
 function sketchSegment(p1, p2, rng, jitter = 1.6) {
@@ -116,12 +127,18 @@ function sketchPolyEdge(p1, p2, rng, overshoot = 5) {
   for (let i = 1; i <= segs; i += 1) {
     const t = i / segs;
     const j = i === segs ? 0 : rnd(rng, -1.7, 1.7);
-    parts.push(`L${f1(sx + (ex - sx) * t - uy * j)} ${f1(sy + (ey - sy) * t + ux * j)}`);
+    parts.push(
+      `L${f1(sx + (ex - sx) * t - uy * j)} ${f1(sy + (ey - sy) * t + ux * j)}`,
+    );
   }
-  return parts.join('');
+  return parts.join("");
 }
 
-function sketchLoop(points, rng, { color = PALETTE.ink, width = 2.6, overshoot = 5, closed = true } = {}) {
+function sketchLoop(
+  points,
+  rng,
+  { color = PALETTE.ink, width = 2.6, overshoot = 5, closed = true } = {},
+) {
   const out = [];
   const count = closed ? points.length : points.length - 1;
   for (let i = 0; i < count; i += 1) {
@@ -131,22 +148,34 @@ function sketchLoop(points, rng, { color = PALETTE.ink, width = 2.6, overshoot =
     const d2 = sketchSegment(p1, p2, rng, 1.9);
     out.push(
       `<path d="${d1}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-opacity="0.92"/>`,
-      `<path d="${d2}" fill="none" stroke="${color}" stroke-width="${f1(width * 0.62)}" stroke-linecap="round" stroke-opacity="0.58"/>`
+      `<path d="${d2}" fill="none" stroke="${color}" stroke-width="${f1(width * 0.62)}" stroke-linecap="round" stroke-opacity="0.58"/>`,
     );
   }
-  return out.join('');
+  return out.join("");
 }
 
-function buildCrosshatchClip(clipId, clipShapeSvg, x, y, w, h, rng, { step = 9, color = PALETTE.graphite } = {}) {
+function buildCrosshatchClip(
+  clipId,
+  clipShapeSvg,
+  x,
+  y,
+  w,
+  h,
+  rng,
+  { step = 9, color = PALETTE.graphite } = {},
+) {
   const lines = [];
   for (let offset = -h; offset <= w + h; offset += step) {
     const x1 = x + offset;
     const y1 = y;
     const x2 = x + offset - h * 0.72;
     const y2 = y + h;
-    const dash = rng() > 0.45 ? ` stroke-dasharray="${f1(rnd(rng, 10, 24))} ${f1(rnd(rng, 3, 7))}"` : '';
+    const dash =
+      rng() > 0.45
+        ? ` stroke-dasharray="${f1(rnd(rng, 10, 24))} ${f1(rnd(rng, 3, 7))}"`
+        : "";
     lines.push(
-      `<path d="${sketchSegment([x1, y1], [x2, y2], rng, 1.4)}" stroke="${color}" stroke-width="${f1(rnd(rng, 1.0, 1.8))}" stroke-opacity="${f1(rnd(rng, 0.25, 0.55))}"${dash}/>`
+      `<path d="${sketchSegment([x1, y1], [x2, y2], rng, 1.4)}" stroke="${color}" stroke-width="${f1(rnd(rng, 1.0, 1.8))}" stroke-opacity="${f1(rnd(rng, 0.25, 0.55))}"${dash}/>`,
     );
   }
   for (let offset = -h; offset <= w + h; offset += step * 1.45) {
@@ -155,29 +184,41 @@ function buildCrosshatchClip(clipId, clipShapeSvg, x, y, w, h, rng, { step = 9, 
     const x2 = x + offset - h * 0.68;
     const y2 = y;
     lines.push(
-      `<path d="${sketchSegment([x1, y1], [x2, y2], rng, 1.3)}" stroke="${color}" stroke-width="1.1" stroke-opacity="0.22"/>`
+      `<path d="${sketchSegment([x1, y1], [x2, y2], rng, 1.3)}" stroke="${color}" stroke-width="1.1" stroke-opacity="0.22"/>`,
     );
   }
-  return `<defs><clipPath id="${clipId}">${clipShapeSvg}</clipPath></defs><g clip-path="url(#${clipId})" fill="none" stroke-linecap="round">${lines.join('')}</g>`;
+  return `<defs><clipPath id="${clipId}">${clipShapeSvg}</clipPath></defs><g clip-path="url(#${clipId})" fill="none" stroke-linecap="round">${lines.join("")}</g>`;
 }
 
-function waveRibbon(x1, y1, x2, y2, amp, cycles, color, width = 3.5, opacity = 0.9) {
+function waveRibbon(
+  x1,
+  y1,
+  x2,
+  y2,
+  amp,
+  cycles,
+  color,
+  width = 3.5,
+  opacity = 0.9,
+) {
   const steps = cycles * 8;
   const pts = [];
   for (let i = 0; i <= steps; i += 1) {
     const t = i / steps;
     const x = x1 + (x2 - x1) * t;
     const y = y1 + (y2 - y1) * t + Math.sin(t * Math.PI * 2 * cycles) * amp;
-    pts.push(`${i === 0 ? 'M' : 'L'}${f1(x)} ${f1(y)}`);
+    pts.push(`${i === 0 ? "M" : "L"}${f1(x)} ${f1(y)}`);
   }
-  return `<path d="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="${opacity}"/>`;
+  return `<path d="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="${opacity}"/>`;
 }
 
 function sparkArc(points, color, width = 4, outerInk = true) {
-  const d = points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${f1(x)} ${f1(y)}`).join(' ');
+  const d = points
+    .map(([x, y], i) => `${i === 0 ? "M" : "L"}${f1(x)} ${f1(y)}`)
+    .join(" ");
   const inkPass = outerInk
     ? `<path d="${d}" fill="none" stroke="${PALETTE.ink}" stroke-width="${width + 4}" stroke-linecap="round" stroke-linejoin="round"/>`
-    : '';
+    : "";
   return `${inkPass}<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 
@@ -201,22 +242,35 @@ function buildRoughPencilBackdrop({
   const backingShadow = `<g transform="translate(5 6)" fill="${PALETTE.ink}">${silhouetteSvg.replaceAll(/fill="[^"]*"/gu, `fill="${PALETTE.ink}"`)}</g>`;
   const paperCutout = `<g fill="${PALETTE.paper}" stroke="${PALETTE.ink}" stroke-width="5.5" stroke-linejoin="round">${silhouetteSvg}</g>`;
   const innerShade = `<g fill="${PALETTE.paperShade}" fill-opacity="0.58" transform="translate(8 6)">${silhouetteSvg}</g>`;
-  const crosshatch = buildCrosshatchClip(clipId, silhouetteSvg, 28, 28, w - 56, h - 56, rng, {
-    step: 10,
-    color: PALETTE.graphite,
-  });
+  const crosshatch = buildCrosshatchClip(
+    clipId,
+    silhouetteSvg,
+    28,
+    28,
+    w - 56,
+    h - 56,
+    rng,
+    {
+      step: 10,
+      color: PALETTE.graphite,
+    },
+  );
   const sketchContour = outlinePts.length
-    ? sketchLoop(outlinePts, rng, { color: PALETTE.ink, width: 2.8, overshoot: 6 })
-    : '';
+    ? sketchLoop(outlinePts, rng, {
+        color: PALETTE.ink,
+        width: 2.8,
+        overshoot: 6,
+      })
+    : "";
   const details = detailFn(rng, accentA, accentB);
   return `${backingShadow}${paperCutout}${innerShade}${crosshatch}${details}${sketchContour}`;
 }
 
 /** Draw modular 4-cell battery construct (CAN-0011 strictly non-humanoid capacitor ensemble). */
 function renderFourlah(variant, w, h, idPrefix) {
-  const isPencil = variant.startsWith('pencil');
-  const isRelay = variant.endsWith('relay');
-  const isAction = variant.endsWith('action');
+  const isPencil = variant.startsWith("pencil");
+  const isRelay = variant.endsWith("relay");
+  const isAction = variant.endsWith("action");
   const rng = createRng(hashSeed(`fourlah-${variant}`));
 
   if (isRelay) {
@@ -230,9 +284,9 @@ function renderFourlah(variant, w, h, idPrefix) {
     const cellSilhouettes = cells
       .map(
         (c) =>
-          `<rect x="${c.x}" y="${c.y}" width="104" height="136" rx="12"/><rect x="${c.x + 28}" y="${c.y - 16}" width="48" height="18" rx="4"/>`
+          `<rect x="${c.x}" y="${c.y}" width="104" height="136" rx="12"/><rect x="${c.x + 28}" y="${c.y - 16}" width="48" height="18" rx="4"/>`,
       )
-      .join('');
+      .join("");
     const busbars =
       `<path d="M 170 150 L 214 214 M 342 150 L 298 214 M 170 362 L 214 298 M 342 362 L 298 298" stroke="${PALETTE.copper}" stroke-width="18" stroke-linecap="round"/>` +
       `<path d="M 170 150 L 214 214 M 342 150 L 298 214 M 170 362 L 214 298 M 342 362 L 298 298" stroke="${PALETTE.ink}" stroke-width="6" stroke-dasharray="12 10" stroke-linecap="round"/>`;
@@ -246,7 +300,7 @@ function renderFourlah(variant, w, h, idPrefix) {
         silhouetteSvg: sil,
         accentA: PALETTE.yellow,
         accentB: PALETTE.cyan,
-        seed: hashSeed('fourlah-pencil-relay'),
+        seed: hashSeed("fourlah-pencil-relay"),
         outlinePts: [
           [196, 196],
           [316, 196],
@@ -257,9 +311,11 @@ function renderFourlah(variant, w, h, idPrefix) {
           const cellDrawings = cells
             .map((c, idx) => {
               const col = idx % 2 === 0 ? PALETTE.crimson : PALETTE.cyan;
-              const bars = Array.from({ length: c.bars }, (_, b) =>
-                `<rect x="${c.x + 18}" y="${c.y + 98 - b * 20}" width="68" height="12" rx="2" fill="${c.accent}" fill-opacity="0.72" stroke="${PALETTE.ink}" stroke-width="2"/>`
-              ).join('');
+              const bars = Array.from(
+                { length: c.bars },
+                (_, b) =>
+                  `<rect x="${c.x + 18}" y="${c.y + 98 - b * 20}" width="68" height="12" rx="2" fill="${c.accent}" fill-opacity="0.72" stroke="${PALETTE.ink}" stroke-width="2"/>`,
+              ).join("");
               return (
                 sketchLoop(
                   [
@@ -269,19 +325,37 @@ function renderFourlah(variant, w, h, idPrefix) {
                     [c.x, c.y + 136],
                   ],
                   r,
-                  { color: PALETTE.ink, width: 2.5, overshoot: 5 }
+                  { color: PALETTE.ink, width: 2.5, overshoot: 5 },
                 ) +
                 `<rect x="${c.x + 28}" y="${c.y - 16}" width="48" height="18" rx="4" fill="${PALETTE.copper}" fill-opacity="0.65" stroke="${PALETTE.ink}" stroke-width="2.5"/>` +
                 bars +
                 `<path d="${sketchSegment([c.x + 12, c.y + 16], [c.x + 92, c.y + 16], r, 1)}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`
               );
             })
-            .join('');
+            .join("");
           const core =
             `<circle cx="256" cy="256" r="42" fill="${PALETTE.paperBright}" stroke="${PALETTE.ink}" stroke-width="3.5"/>` +
             `<rect x="224" y="246" width="64" height="20" rx="8" fill="${PALETTE.cyan}" stroke="${PALETTE.ink}" stroke-width="3"/>` +
-            sparkArc([[160, 150], [218, 224], [294, 224], [352, 150]], PALETTE.crimson, 3.2) +
-            sparkArc([[160, 362], [218, 288], [294, 288], [352, 362]], PALETTE.yellow, 3.2);
+            sparkArc(
+              [
+                [160, 150],
+                [218, 224],
+                [294, 224],
+                [352, 150],
+              ],
+              PALETTE.crimson,
+              3.2,
+            ) +
+            sparkArc(
+              [
+                [160, 362],
+                [218, 288],
+                [294, 288],
+                [352, 362],
+              ],
+              PALETTE.yellow,
+              3.2,
+            );
           return `${busbars}${cellDrawings}${core}`;
         },
       });
@@ -289,9 +363,11 @@ function renderFourlah(variant, w, h, idPrefix) {
 
     const celCells = cells
       .map((c) => {
-        const bars = Array.from({ length: c.bars }, (_, b) =>
-          `<rect x="${c.x + 18}" y="${c.y + 98 - b * 20}" width="68" height="13" rx="2" fill="${c.accent}" stroke="${PALETTE.ink}" stroke-width="2.5"/>`
-        ).join('');
+        const bars = Array.from(
+          { length: c.bars },
+          (_, b) =>
+            `<rect x="${c.x + 18}" y="${c.y + 98 - b * 20}" width="68" height="13" rx="2" fill="${c.accent}" stroke="${PALETTE.ink}" stroke-width="2.5"/>`,
+        ).join("");
         return (
           `<rect x="${c.x + 28}" y="${c.y - 18}" width="48" height="22" rx="4" fill="${PALETTE.copper}" stroke="${PALETTE.ink}" stroke-width="5"/>` +
           `<rect x="${c.x}" y="${c.y}" width="104" height="136" rx="12" fill="${PALETTE.charcoal}" stroke="${PALETTE.ink}" stroke-width="6"/>` +
@@ -300,7 +376,7 @@ function renderFourlah(variant, w, h, idPrefix) {
           bars
         );
       })
-      .join('');
+      .join("");
     return (
       busbars +
       celCells +
@@ -308,8 +384,24 @@ function renderFourlah(variant, w, h, idPrefix) {
       `<rect x="200" y="200" width="112" height="44" rx="10" fill="${PALETTE.slate}"/>` +
       `<circle cx="256" cy="256" r="40" fill="${PALETTE.ink}" stroke="${PALETTE.yellow}" stroke-width="5"/>` +
       `<rect x="220" y="247" width="72" height="18" rx="9" fill="${PALETTE.cyan}" stroke="${PALETTE.paper}" stroke-width="2.5"/>` +
-      sparkArc([[150, 120], [186, 178], [220, 212]], PALETTE.cyan, 4) +
-      sparkArc([[362, 392], [326, 334], [292, 300]], PALETTE.yellow, 4) +
+      sparkArc(
+        [
+          [150, 120],
+          [186, 178],
+          [220, 212],
+        ],
+        PALETTE.cyan,
+        4,
+      ) +
+      sparkArc(
+        [
+          [362, 392],
+          [326, 334],
+          [292, 300],
+        ],
+        PALETTE.yellow,
+        4,
+      ) +
       `<path d="${starPath(256, 148, 18, 6, 4)}" fill="${PALETTE.yellow}" stroke="${PALETTE.ink}" stroke-width="3.5"/>`
     );
   }
@@ -332,7 +424,7 @@ function renderFourlah(variant, w, h, idPrefix) {
         silhouetteSvg: bodySil,
         accentA: PALETTE.yellow,
         accentB: PALETTE.cyan,
-        seed: hashSeed('fourlah-pencil-action'),
+        seed: hashSeed("fourlah-pencil-action"),
         outlinePts: [
           [150, 210],
           [362, 210],
@@ -346,10 +438,44 @@ function renderFourlah(variant, w, h, idPrefix) {
           `<circle cx="256" cy="332" r="26" fill="${PALETTE.yellow}" stroke="${PALETTE.ink}" stroke-width="3"/>` +
           `<path d="${sketchSegment([124, 150], [188, 224], r, 2)}" stroke="${PALETTE.crimson}" stroke-width="5" stroke-linecap="round"/>` +
           `<path d="${sketchSegment([388, 150], [324, 224], r, 2)}" stroke="${PALETTE.crimson}" stroke-width="5" stroke-linecap="round"/>` +
-          sparkArc([[76, 300], [110, 260], [150, 286]], PALETTE.cyan, 4) +
-          sparkArc([[436, 300], [402, 260], [362, 286]], PALETTE.yellow, 4) +
-          sketchLoop([[160, 560], [240, 560], [240, 696], [156, 696]], r, { width: 2.6 }) +
-          sketchLoop([[272, 560], [356, 560], [356, 696], [272, 696]], r, { width: 2.6 }),
+          sparkArc(
+            [
+              [76, 300],
+              [110, 260],
+              [150, 286],
+            ],
+            PALETTE.cyan,
+            4,
+          ) +
+          sparkArc(
+            [
+              [436, 300],
+              [402, 260],
+              [362, 286],
+            ],
+            PALETTE.yellow,
+            4,
+          ) +
+          sketchLoop(
+            [
+              [160, 560],
+              [240, 560],
+              [240, 696],
+              [156, 696],
+            ],
+            r,
+            { width: 2.6 },
+          ) +
+          sketchLoop(
+            [
+              [272, 560],
+              [356, 560],
+              [356, 696],
+              [272, 696],
+            ],
+            r,
+            { width: 2.6 },
+          ),
       });
     }
     return (
@@ -371,8 +497,24 @@ function renderFourlah(variant, w, h, idPrefix) {
       `<rect x="270" y="440" width="84" height="260" rx="14" fill="${PALETTE.charcoal}" stroke="${PALETTE.ink}" stroke-width="6"/>` +
       `<rect x="148" y="640" width="100" height="64" rx="10" fill="${PALETTE.crimson}" stroke="${PALETTE.ink}" stroke-width="6"/>` +
       `<rect x="264" y="640" width="100" height="64" rx="10" fill="${PALETTE.crimson}" stroke="${PALETTE.ink}" stroke-width="6"/>` +
-      sparkArc([[56, 200], [116, 180], [88, 250]], PALETTE.yellow, 5) +
-      sparkArc([[456, 200], [396, 180], [424, 250]], PALETTE.cyan, 5)
+      sparkArc(
+        [
+          [56, 200],
+          [116, 180],
+          [88, 250],
+        ],
+        PALETTE.yellow,
+        5,
+      ) +
+      sparkArc(
+        [
+          [456, 200],
+          [396, 180],
+          [424, 250],
+        ],
+        PALETTE.cyan,
+        5,
+      )
     );
   }
 
@@ -390,7 +532,7 @@ function renderFourlah(variant, w, h, idPrefix) {
       silhouetteSvg: portSil,
       accentA: PALETTE.yellow,
       accentB: PALETTE.cyan,
-      seed: hashSeed('fourlah-pencil-portrait'),
+      seed: hashSeed("fourlah-pencil-portrait"),
       outlinePts: [
         [168, 92],
         [344, 92],
@@ -405,12 +547,22 @@ function renderFourlah(variant, w, h, idPrefix) {
         `<rect x="198" y="148" width="116" height="14" rx="7" fill="${PALETTE.cyan}"/>` +
         `<circle cx="256" cy="316" r="64" fill="${PALETTE.paperBright}" stroke="${PALETTE.ink}" stroke-width="4"/>` +
         `<circle cx="256" cy="316" r="34" fill="${PALETTE.yellow}" fill-opacity="0.85" stroke="${PALETTE.ink}" stroke-width="3"/>` +
-        [0, 1, 2, 3].map((i) => {
-          const bx = 176 + i * 44;
-          return `<rect x="${bx}" y="394" width="28" height="28" rx="4" fill="${i % 2 === 0 ? PALETTE.yellow : PALETTE.cyan}" stroke="${PALETTE.ink}" stroke-width="2.5"/>`;
-        }).join('') +
+        [0, 1, 2, 3]
+          .map((i) => {
+            const bx = 176 + i * 44;
+            return `<rect x="${bx}" y="394" width="28" height="28" rx="4" fill="${i % 2 === 0 ? PALETTE.yellow : PALETTE.cyan}" stroke="${PALETTE.ink}" stroke-width="2.5"/>`;
+          })
+          .join("") +
         `<path d="${sketchSegment([84, 150], [150, 210], r, 2)}" stroke="${PALETTE.crimson}" stroke-width="4.5" stroke-linecap="round"/>` +
-        sparkArc([[42, 240], [88, 206], [70, 276]], PALETTE.cyan, 4),
+        sparkArc(
+          [
+            [42, 240],
+            [88, 206],
+            [70, 276],
+          ],
+          PALETTE.cyan,
+          4,
+        ),
     });
   }
   return (
@@ -428,20 +580,45 @@ function renderFourlah(variant, w, h, idPrefix) {
     `<circle cx="256" cy="314" r="64" fill="${PALETTE.ink}" stroke="${PALETTE.yellow}" stroke-width="6"/>` +
     `<circle cx="256" cy="314" r="38" fill="${PALETTE.yellow}" stroke="${PALETTE.ink}" stroke-width="4"/>` +
     `<circle cx="256" cy="314" r="18" fill="${PALETTE.cyan}"/>` +
-    [0, 1, 2, 3].map((i) => {
-      const bx = 176 + i * 44;
-      const fill = i === 0 ? PALETTE.yellow : i === 1 ? PALETTE.cyan : i === 2 ? PALETTE.crimson : PALETTE.yellow;
-      return `<rect x="${bx}" y="394" width="28" height="28" rx="4" fill="${fill}" stroke="${PALETTE.paper}" stroke-width="2.5"/>`;
-    }).join('') +
+    [0, 1, 2, 3]
+      .map((i) => {
+        const bx = 176 + i * 44;
+        const fill =
+          i === 0
+            ? PALETTE.yellow
+            : i === 1
+              ? PALETTE.cyan
+              : i === 2
+                ? PALETTE.crimson
+                : PALETTE.yellow;
+        return `<rect x="${bx}" y="394" width="28" height="28" rx="4" fill="${fill}" stroke="${PALETTE.paper}" stroke-width="2.5"/>`;
+      })
+      .join("") +
     halftoneDots(4, 3, 152, 224, 14, 2, PALETTE.yellow, 0.32) +
-    sparkArc([[40, 290], [82, 240], [118, 286]], PALETTE.cyan, 4.5) +
-    sparkArc([[472, 290], [430, 240], [394, 286]], PALETTE.crimson, 4.5)
+    sparkArc(
+      [
+        [40, 290],
+        [82, 240],
+        [118, 286],
+      ],
+      PALETTE.cyan,
+      4.5,
+    ) +
+    sparkArc(
+      [
+        [472, 290],
+        [430, 240],
+        [394, 286],
+      ],
+      PALETTE.crimson,
+      4.5,
+    )
   );
 }
 
 function renderTheShadow(variant, w, h, idPrefix) {
-  const isPencil = variant.startsWith('pencil');
-  const isAction = variant.endsWith('action');
+  const isPencil = variant.startsWith("pencil");
+  const isAction = variant.endsWith("action");
   if (isAction) {
     const sil =
       '<path d="M 256 64 C 216 64 190 96 190 144 L 182 194 L 116 244 L 78 552 L 154 512 L 170 698 L 236 654 L 266 716 L 324 644 L 382 694 L 368 486 L 434 522 L 392 244 L 330 194 L 322 144 C 322 96 296 64 256 64 Z"/>';
@@ -458,7 +635,7 @@ function renderTheShadow(variant, w, h, idPrefix) {
         silhouetteSvg: sil,
         accentA: PALETTE.violet,
         accentB: PALETTE.paper,
-        seed: hashSeed('shadow-pencil-action'),
+        seed: hashSeed("shadow-pencil-action"),
         outlinePts: [
           [256, 64],
           [322, 144],
@@ -500,7 +677,7 @@ function renderTheShadow(variant, w, h, idPrefix) {
       silhouetteSvg: sil,
       accentA: PALETTE.violet,
       accentB: PALETTE.paper,
-      seed: hashSeed('shadow-pencil-portrait'),
+      seed: hashSeed("shadow-pencil-portrait"),
       outlinePts: [
         [256, 58],
         [354, 182],
@@ -532,8 +709,8 @@ function renderTheShadow(variant, w, h, idPrefix) {
 }
 
 function renderBabyDoll(variant, w, h, idPrefix) {
-  const isPencil = variant.startsWith('pencil');
-  const isAction = variant.endsWith('action');
+  const isPencil = variant.startsWith("pencil");
+  const isAction = variant.endsWith("action");
   if (isAction) {
     const sil =
       '<circle cx="152" cy="144" r="56"/><circle cx="360" cy="144" r="56"/>' +
@@ -556,7 +733,7 @@ function renderBabyDoll(variant, w, h, idPrefix) {
         silhouetteSvg: sil,
         accentA: PALETTE.magenta,
         accentB: PALETTE.yellow,
-        seed: hashSeed('babydoll-pencil-action'),
+        seed: hashSeed("babydoll-pencil-action"),
         outlinePts: [
           [186, 256],
           [326, 256],
@@ -605,7 +782,7 @@ function renderBabyDoll(variant, w, h, idPrefix) {
       silhouetteSvg: sil,
       accentA: PALETTE.magenta,
       accentB: PALETTE.yellow,
-      seed: hashSeed('babydoll-pencil-portrait'),
+      seed: hashSeed("babydoll-pencil-portrait"),
       outlinePts: [
         [154, 186],
         [256, 84],
@@ -637,8 +814,8 @@ function renderBabyDoll(variant, w, h, idPrefix) {
 }
 
 function renderBlueWitch(variant, w, h, idPrefix) {
-  const isPencil = variant.startsWith('pencil');
-  const isAction = variant.endsWith('action');
+  const isPencil = variant.startsWith("pencil");
+  const isAction = variant.endsWith("action");
   if (isAction) {
     const sil =
       '<polygon points="256,42 152,188 188,218 88,684 256,646 424,684 324,218 360,188"/>';
@@ -653,7 +830,7 @@ function renderBlueWitch(variant, w, h, idPrefix) {
         silhouetteSvg: sil,
         accentA: PALETTE.cyan,
         accentB: PALETTE.cobalt,
-        seed: hashSeed('bluewitch-pencil-action'),
+        seed: hashSeed("bluewitch-pencil-action"),
         outlinePts: [
           [256, 42],
           [360, 188],
@@ -694,7 +871,7 @@ function renderBlueWitch(variant, w, h, idPrefix) {
       silhouetteSvg: sil,
       accentA: PALETTE.cyan,
       accentB: PALETTE.cobalt,
-      seed: hashSeed('bluewitch-pencil-portrait'),
+      seed: hashSeed("bluewitch-pencil-portrait"),
       outlinePts: [
         [256, 42],
         [380, 208],
@@ -724,8 +901,8 @@ function renderBlueWitch(variant, w, h, idPrefix) {
 }
 
 function renderDogsFromUniverse(variant, w, h, idPrefix) {
-  const isPencil = variant.startsWith('pencil');
-  const isAction = variant.endsWith('action');
+  const isPencil = variant.startsWith("pencil");
+  const isAction = variant.endsWith("action");
   if (isAction) {
     const sil =
       '<polygon points="108,286 154,194 184,244 216,184 226,254 344,274 422,238 388,334 428,464 366,464 328,386 244,412 192,522 132,522 174,404 102,424 68,360 116,324"/>' +
@@ -742,7 +919,7 @@ function renderDogsFromUniverse(variant, w, h, idPrefix) {
         silhouetteSvg: sil,
         accentA: PALETTE.cyan,
         accentB: PALETTE.yellow,
-        seed: hashSeed('dogs-pencil-action'),
+        seed: hashSeed("dogs-pencil-action"),
         outlinePts: [
           [108, 286],
           [154, 194],
@@ -759,8 +936,22 @@ function renderDogsFromUniverse(variant, w, h, idPrefix) {
           `<rect x="180" y="294" width="22" height="58" rx="6" transform="rotate(24 191 323)" fill="${PALETTE.yellow}" stroke="${PALETTE.ink}" stroke-width="3"/>` +
           pulseRings +
           `<rect x="236" y="316" width="84" height="52" rx="8" fill="${PALETTE.violet}" fill-opacity="0.72" stroke="${PALETTE.ink}" stroke-width="3.5"/>` +
-          sparkArc([[380, 292], [446, 272]], PALETTE.cyan, 4) +
-          sparkArc([[396, 356], [462, 342]], PALETTE.yellow, 4),
+          sparkArc(
+            [
+              [380, 292],
+              [446, 272],
+            ],
+            PALETTE.cyan,
+            4,
+          ) +
+          sparkArc(
+            [
+              [396, 356],
+              [462, 342],
+            ],
+            PALETTE.yellow,
+            4,
+          ),
       });
     }
     return (
@@ -771,8 +962,22 @@ function renderDogsFromUniverse(variant, w, h, idPrefix) {
       `<rect x="180" y="294" width="22" height="58" rx="6" transform="rotate(24 191 323)" fill="${PALETTE.yellow}" stroke="${PALETTE.ink}" stroke-width="4"/>` +
       `<rect x="234" y="316" width="88" height="54" rx="8" fill="${PALETTE.violetDark}" stroke="${PALETTE.cyan}" stroke-width="4"/>` +
       pulseRings +
-      sparkArc([[366, 286], [446, 266]], PALETTE.cyan, 4.5) +
-      sparkArc([[384, 344], [460, 328]], PALETTE.yellow, 4.5)
+      sparkArc(
+        [
+          [366, 286],
+          [446, 266],
+        ],
+        PALETTE.cyan,
+        4.5,
+      ) +
+      sparkArc(
+        [
+          [384, 344],
+          [460, 328],
+        ],
+        PALETTE.yellow,
+        4.5,
+      )
     );
   }
 
@@ -786,7 +991,7 @@ function renderDogsFromUniverse(variant, w, h, idPrefix) {
       silhouetteSvg: sil,
       accentA: PALETTE.cyan,
       accentB: PALETTE.yellow,
-      seed: hashSeed('dogs-pencil-portrait'),
+      seed: hashSeed("dogs-pencil-portrait"),
       outlinePts: [
         [148, 140],
         [184, 78],
@@ -825,8 +1030,8 @@ function renderDogsFromUniverse(variant, w, h, idPrefix) {
 }
 
 function renderDjDavid(variant, w, h, idPrefix) {
-  const isPencil = variant.startsWith('pencil');
-  const isAction = variant.endsWith('action');
+  const isPencil = variant.startsWith("pencil");
+  const isAction = variant.endsWith("action");
   const eqBars = (baseY) =>
     [0, 1, 2, 3, 4, 5, 6]
       .map((i) => {
@@ -835,7 +1040,7 @@ function renderDjDavid(variant, w, h, idPrefix) {
         const fill = i % 2 === 0 ? PALETTE.yellow : PALETTE.magenta;
         return `<rect x="${bx}" y="${baseY - bh}" width="24" height="${bh}" rx="4" fill="${fill}" stroke="${PALETTE.ink}" stroke-width="3.5"/>`;
       })
-      .join('');
+      .join("");
   if (isAction) {
     const sil =
       '<path d="M 192 92 C 232 42 332 44 338 118 L 324 196 L 378 242 L 414 358 L 368 416 L 396 520 L 116 520 L 144 416 L 98 358 L 134 242 L 188 196 Z"/>' +
@@ -855,7 +1060,7 @@ function renderDjDavid(variant, w, h, idPrefix) {
         silhouetteSvg: sil,
         accentA: PALETTE.yellow,
         accentB: PALETTE.magenta,
-        seed: hashSeed('djdavid-pencil-action'),
+        seed: hashSeed("djdavid-pencil-action"),
         outlinePts: [
           [192, 92],
           [338, 118],
@@ -897,7 +1102,7 @@ function renderDjDavid(variant, w, h, idPrefix) {
       silhouetteSvg: sil,
       accentA: PALETTE.yellow,
       accentB: PALETTE.magenta,
-      seed: hashSeed('djdavid-pencil-portrait'),
+      seed: hashSeed("djdavid-pencil-portrait"),
       outlinePts: [
         [172, 96],
         [352, 132],
@@ -928,8 +1133,8 @@ function renderDjDavid(variant, w, h, idPrefix) {
 }
 
 function renderElectricForest(variant, w, h, idPrefix) {
-  const isPencil = variant.startsWith('pencil');
-  const isAction = variant.endsWith('action');
+  const isPencil = variant.startsWith("pencil");
+  const isAction = variant.endsWith("action");
   const insulators = (cy) =>
     `<rect x="202" y="${cy}" width="108" height="22" rx="11" fill="${PALETTE.paper}" stroke="${PALETTE.ink}" stroke-width="4.5"/>` +
     `<rect x="210" y="${cy + 24}" width="92" height="20" rx="10" fill="${PALETTE.paperShade}" stroke="${PALETTE.ink}" stroke-width="4.5"/>`;
@@ -944,7 +1149,7 @@ function renderElectricForest(variant, w, h, idPrefix) {
         silhouetteSvg: sil,
         accentA: PALETTE.mercyGreen,
         accentB: PALETTE.cyan,
-        seed: hashSeed('forest-pencil-action'),
+        seed: hashSeed("forest-pencil-action"),
         outlinePts: [
           [186, 218],
           [106, 108],
@@ -961,8 +1166,24 @@ function renderElectricForest(variant, w, h, idPrefix) {
           `<circle cx="256" cy="224" r="30" fill="${PALETTE.cyan}" stroke="${PALETTE.ink}" stroke-width="4"/>` +
           insulators(286) +
           `<path d="M 184 374 Q 256 420 328 374" fill="none" stroke="${PALETTE.mercyGreen}" stroke-width="10" stroke-linecap="round"/>` +
-          sparkArc([[106, 108], [160, 210], [218, 224]], PALETTE.cyan, 4) +
-          sparkArc([[406, 108], [352, 210], [294, 224]], PALETTE.cyan, 4),
+          sparkArc(
+            [
+              [106, 108],
+              [160, 210],
+              [218, 224],
+            ],
+            PALETTE.cyan,
+            4,
+          ) +
+          sparkArc(
+            [
+              [406, 108],
+              [352, 210],
+              [294, 224],
+            ],
+            PALETTE.cyan,
+            4,
+          ),
       });
     }
     return (
@@ -973,8 +1194,24 @@ function renderElectricForest(variant, w, h, idPrefix) {
       insulators(286) +
       `<path d="M 180 390 C 216 440 296 440 332 390" fill="none" stroke="${PALETTE.mercyGreen}" stroke-width="12" stroke-linecap="round"/>` +
       `<path d="M 180 480 C 216 520 296 520 332 480" fill="none" stroke="${PALETTE.copper}" stroke-width="9" stroke-linecap="round"/>` +
-      sparkArc([[106, 108], [160, 210], [218, 224]], PALETTE.cyan, 4.5) +
-      sparkArc([[406, 108], [352, 210], [294, 224]], PALETTE.cyan, 4.5)
+      sparkArc(
+        [
+          [106, 108],
+          [160, 210],
+          [218, 224],
+        ],
+        PALETTE.cyan,
+        4.5,
+      ) +
+      sparkArc(
+        [
+          [406, 108],
+          [352, 210],
+          [294, 224],
+        ],
+        PALETTE.cyan,
+        4.5,
+      )
     );
   }
 
@@ -988,7 +1225,7 @@ function renderElectricForest(variant, w, h, idPrefix) {
       silhouetteSvg: sil,
       accentA: PALETTE.mercyGreen,
       accentB: PALETTE.cyan,
-      seed: hashSeed('forest-pencil-portrait'),
+      seed: hashSeed("forest-pencil-portrait"),
       outlinePts: [
         [164, 196],
         [78, 96],
@@ -1002,8 +1239,24 @@ function renderElectricForest(variant, w, h, idPrefix) {
         `<circle cx="256" cy="228" r="36" fill="${PALETTE.cyan}" stroke="${PALETTE.ink}" stroke-width="4.5"/>` +
         insulators(294) +
         `<path d="M 164 388 Q 256 424 348 388" fill="none" stroke="${PALETTE.mercyGreen}" stroke-width="12" stroke-linecap="round"/>` +
-        sparkArc([[88, 114], [156, 206], [216, 228]], PALETTE.cyan, 4) +
-        sparkArc([[424, 114], [356, 206], [296, 228]], PALETTE.cyan, 4),
+        sparkArc(
+          [
+            [88, 114],
+            [156, 206],
+            [216, 228],
+          ],
+          PALETTE.cyan,
+          4,
+        ) +
+        sparkArc(
+          [
+            [424, 114],
+            [356, 206],
+            [296, 228],
+          ],
+          PALETTE.cyan,
+          4,
+        ),
     });
   }
   return (
@@ -1015,16 +1268,37 @@ function renderElectricForest(variant, w, h, idPrefix) {
     `<path d="M 162 392 Q 256 428 350 392" fill="none" stroke="${PALETTE.mercyGreen}" stroke-width="14" stroke-linecap="round"/>` +
     `<circle cx="144" cy="116" r="16" fill="${PALETTE.copper}" stroke="${PALETTE.ink}" stroke-width="4"/>` +
     `<circle cx="368" cy="116" r="16" fill="${PALETTE.copper}" stroke="${PALETTE.ink}" stroke-width="4"/>` +
-    sparkArc([[88, 114], [156, 206], [216, 228]], PALETTE.cyan, 4.5) +
-    sparkArc([[424, 114], [356, 206], [296, 228]], PALETTE.cyan, 4.5)
+    sparkArc(
+      [
+        [88, 114],
+        [156, 206],
+        [216, 228],
+      ],
+      PALETTE.cyan,
+      4.5,
+    ) +
+    sparkArc(
+      [
+        [424, 114],
+        [356, 206],
+        [296, 228],
+      ],
+      PALETTE.cyan,
+      4.5,
+    )
   );
 }
 
 function renderIndestructible(variant, w, h, idPrefix) {
-  const isPencil = variant.startsWith('pencil');
-  const isAction = variant.endsWith('action');
+  const isPencil = variant.startsWith("pencil");
+  const isAction = variant.endsWith("action");
   const tallyMarks = (tx, ty) =>
-    [0, 1, 2, 3].map((i) => `<path d="M ${tx + i * 10} ${ty} L ${tx + i * 10} ${ty + 28}" stroke="${PALETTE.crimson}" stroke-width="4" stroke-linecap="round"/>`).join('') +
+    [0, 1, 2, 3]
+      .map(
+        (i) =>
+          `<path d="M ${tx + i * 10} ${ty} L ${tx + i * 10} ${ty + 28}" stroke="${PALETTE.crimson}" stroke-width="4" stroke-linecap="round"/>`,
+      )
+      .join("") +
     `<path d="M ${tx - 4} ${ty + 24} L ${tx + 36} ${ty + 4}" stroke="${PALETTE.crimson}" stroke-width="4" stroke-linecap="round"/>`;
 
   if (isAction) {
@@ -1039,7 +1313,7 @@ function renderIndestructible(variant, w, h, idPrefix) {
         silhouetteSvg: sil,
         accentA: PALETTE.crimson,
         accentB: PALETTE.yellow,
-        seed: hashSeed('indestructible-pencil-action'),
+        seed: hashSeed("indestructible-pencil-action"),
         outlinePts: [
           [74, 202],
           [200, 92],
@@ -1082,7 +1356,7 @@ function renderIndestructible(variant, w, h, idPrefix) {
       silhouetteSvg: sil,
       accentA: PALETTE.crimson,
       accentB: PALETTE.yellow,
-      seed: hashSeed('indestructible-pencil-portrait'),
+      seed: hashSeed("indestructible-pencil-portrait"),
       outlinePts: [
         [56, 220],
         [194, 76],
@@ -1112,8 +1386,8 @@ function renderIndestructible(variant, w, h, idPrefix) {
 }
 
 function renderTheListener(variant, w, h, idPrefix) {
-  const isPencil = variant.startsWith('pencil');
-  const isAction = variant.endsWith('action');
+  const isPencil = variant.startsWith("pencil");
+  const isAction = variant.endsWith("action");
   const dishes = (cy) =>
     `<path d="M 164 ${cy - 44} C 102 ${cy - 44} 96 ${cy + 44} 164 ${cy + 44} Z" fill="${PALETTE.graphite}" stroke="${PALETTE.cyan}" stroke-width="5"/>` +
     `<path d="M 348 ${cy - 44} C 410 ${cy - 44} 416 ${cy + 44} 348 ${cy + 44} Z" fill="${PALETTE.graphite}" stroke="${PALETTE.cyan}" stroke-width="5"/>` +
@@ -1133,7 +1407,7 @@ function renderTheListener(variant, w, h, idPrefix) {
         silhouetteSvg: sil,
         accentA: PALETTE.violet,
         accentB: PALETTE.cyan,
-        seed: hashSeed('listener-pencil-action'),
+        seed: hashSeed("listener-pencil-action"),
         outlinePts: [
           [256, 76],
           [338, 182],
@@ -1179,7 +1453,7 @@ function renderTheListener(variant, w, h, idPrefix) {
       silhouetteSvg: sil,
       accentA: PALETTE.violet,
       accentB: PALETTE.cyan,
-      seed: hashSeed('listener-pencil-portrait'),
+      seed: hashSeed("listener-pencil-portrait"),
       outlinePts: [
         [256, 74],
         [356, 206],
@@ -1210,310 +1484,595 @@ function renderTheListener(variant, w, h, idPrefix) {
 
 const RENDERERS = Object.freeze({
   fourlah: renderFourlah,
-  'the-shadow': renderTheShadow,
-  'baby-doll': renderBabyDoll,
-  'blue-witch': renderBlueWitch,
-  'dogs-from-universe': renderDogsFromUniverse,
-  'dj-david': renderDjDavid,
-  'electric-forest': renderElectricForest,
+  "the-shadow": renderTheShadow,
+  "baby-doll": renderBabyDoll,
+  "blue-witch": renderBlueWitch,
+  "dogs-from-universe": renderDogsFromUniverse,
+  "dj-david": renderDjDavid,
+  "electric-forest": renderElectricForest,
   indestructible: renderIndestructible,
-  'the-listener': renderTheListener,
+  "the-listener": renderTheListener,
 });
 
 function createGuard(visualRenderingMode, rationale, extraProhibited = []) {
   return {
-    canonLevel: 'lore',
+    canonLevel: "lore",
     autoMergeForbidden: true,
-    rules: ['CAN-0004', 'CAN-0005', 'CAN-0011'],
+    rules: ["CAN-0004", "CAN-0005", "CAN-0011"],
     visualRenderingMode,
     facelessOrStylizedOnly: true,
     photorealismForbidden: true,
     realPersonLikenessForbidden: true,
     sacredDepictionForbidden: true,
-    prohibitedVariants: ['sacred-figure', 'real-person-likeness', 'photorealistic-face', ...extraProhibited],
+    prohibitedVariants: [
+      "sacred-figure",
+      "real-person-likeness",
+      "photorealistic-face",
+      ...extraProhibited,
+    ],
     rationale,
   };
 }
 
 export const EXTENDED_LORE_CAST_SPECS = Object.freeze([
   {
-    slug: 'fourlah',
-    characterId: 'fourlah-batteries',
-    canonRecordId: 'char_a_lah',
-    dir: 'fourlah',
-    name: '4-LAH / THE BATTERIES',
-    displayName: '4-LAH / THE BATTERIES',
-    callsign: '4-LAH/THE BATTERIES',
-    aliases: ['4-LAH', 'A-LAH', 'THE BATTERIES', 'Circuit-Four'],
-    canonLevel: 'lore',
+    slug: "fourlah",
+    characterId: "fourlah-batteries",
+    canonRecordId: "char_a_lah",
+    dir: "fourlah",
+    name: "4-LAH / THE BATTERIES",
+    displayName: "4-LAH / THE BATTERIES",
+    callsign: "4-LAH/THE BATTERIES",
+    aliases: ["4-LAH", "A-LAH", "THE BATTERIES", "Circuit-Four"],
+    canonLevel: "lore",
     autoMergeForbidden: true,
-    depictionPolicy: 'stylized-faceless',
+    depictionPolicy: "stylized-faceless",
     silhouette:
-      'Faceless modular four-cell battery conduit construct with copper busbars, glowing capacitor visor slit, and braided voltage cables',
-    outfit: 'Insulated industrial capacitor shell plates marked with 01-04 charge gauges and hazard-yellow tape',
+      "Faceless modular four-cell battery conduit construct with copper busbars, glowing capacitor visor slit, and braided voltage cables",
+    outfit:
+      "Insulated industrial capacitor shell plates marked with 01-04 charge gauges and hazard-yellow tape",
     summary:
-      'Strictly fictional distributed power conduit ensemble within MoonWitness lore; CAN-0004 and CAN-0011 forbid any auto-merge or sacred association.',
-    prohibitedVariants: ['sacred-figure', 'real-person-likeness', 'recognizable-face', 'religious-figure-merge'],
+      "Strictly fictional distributed power conduit ensemble within MoonWitness lore; CAN-0004 and CAN-0011 forbid any auto-merge or sacred association.",
+    prohibitedVariants: [
+      "sacred-figure",
+      "real-person-likeness",
+      "recognizable-face",
+      "religious-figure-merge",
+    ],
     canonGuard: createGuard(
-      'faceless-stylized',
-      'Non-humanoid faceless battery construct; CAN-0004 strictly forbids alias auto-merge and CAN-0011 forbids any religious figure association.',
-      ['recognizable-face', 'religious-figure-merge']
+      "faceless-stylized",
+      "Non-humanoid faceless battery construct; CAN-0004 strictly forbids alias auto-merge and CAN-0011 forbids any religious figure association.",
+      ["recognizable-face", "religious-figure-merge"],
     ),
     variants: [
-      { id: 'cel-portrait', width: 512, height: 512, title: '4-LAH / THE BATTERIES cel portrait' },
-      { id: 'pencil-portrait', width: 512, height: 512, title: '4-LAH / THE BATTERIES rough-pencil portrait' },
-      { id: 'cel-action', width: 512, height: 768, title: '4-LAH / THE BATTERIES cel quad-cell action' },
-      { id: 'pencil-action', width: 512, height: 768, title: '4-LAH / THE BATTERIES rough-pencil quad-cell action' },
-      { id: 'cel-relay', width: 512, height: 512, title: '4-LAH / THE BATTERIES cel four-cell relay conduit' },
-      { id: 'pencil-relay', width: 512, height: 512, title: '4-LAH / THE BATTERIES rough-pencil four-cell relay' },
+      {
+        id: "cel-portrait",
+        width: 512,
+        height: 512,
+        title: "4-LAH / THE BATTERIES cel portrait",
+      },
+      {
+        id: "pencil-portrait",
+        width: 512,
+        height: 512,
+        title: "4-LAH / THE BATTERIES rough-pencil portrait",
+      },
+      {
+        id: "cel-action",
+        width: 512,
+        height: 768,
+        title: "4-LAH / THE BATTERIES cel quad-cell action",
+      },
+      {
+        id: "pencil-action",
+        width: 512,
+        height: 768,
+        title: "4-LAH / THE BATTERIES rough-pencil quad-cell action",
+      },
+      {
+        id: "cel-relay",
+        width: 512,
+        height: 512,
+        title: "4-LAH / THE BATTERIES cel four-cell relay conduit",
+      },
+      {
+        id: "pencil-relay",
+        width: 512,
+        height: 512,
+        title: "4-LAH / THE BATTERIES rough-pencil four-cell relay",
+      },
     ],
   },
   {
-    slug: 'the-shadow',
-    characterId: 'the-shadow',
-    canonRecordId: 'char_the_shadow',
-    dir: 'extended',
-    name: 'The Shadow',
-    displayName: 'The Shadow',
-    callsign: 'THE SHADOW',
-    aliases: ['The Shadow', 'Shadow Signal', 'Zero-Phase'],
-    canonLevel: 'lore',
+    slug: "the-shadow",
+    characterId: "the-shadow",
+    canonRecordId: "char_the_shadow",
+    dir: "extended",
+    name: "The Shadow",
+    displayName: "The Shadow",
+    callsign: "THE SHADOW",
+    aliases: ["The Shadow", "Shadow Signal", "Zero-Phase"],
+    canonLevel: "lore",
     autoMergeForbidden: true,
-    depictionPolicy: 'silhouette-only',
-    silhouette: 'Sharp ink-void cloaked silhouette with torn trench-coat hem, zero facial features, and glowing violet frequency slit',
-    outfit: 'Layered blackout cloak etched with white pencil crosshatching and cassette-tape bandolier',
-    summary: 'Operates in the blind spots of the RockSoul relay grid, cataloguing erased transmissions.',
-    prohibitedVariants: ['sacred-figure', 'real-person-likeness', 'recognizable-face'],
+    depictionPolicy: "silhouette-only",
+    silhouette:
+      "Sharp ink-void cloaked silhouette with torn trench-coat hem, zero facial features, and glowing violet frequency slit",
+    outfit:
+      "Layered blackout cloak etched with white pencil crosshatching and cassette-tape bandolier",
+    summary:
+      "Operates in the blind spots of the RockSoul relay grid, cataloguing erased transmissions.",
+    prohibitedVariants: [
+      "sacred-figure",
+      "real-person-likeness",
+      "recognizable-face",
+    ],
     canonGuard: createGuard(
-      'silhouette',
-      'Pure silhouette-only faceless observer; zero photorealistic features per CAN-0004 and CAN-0011.',
-      ['recognizable-face']
+      "silhouette",
+      "Pure silhouette-only faceless observer; zero photorealistic features per CAN-0004 and CAN-0011.",
+      ["recognizable-face"],
     ),
     variants: [
-      { id: 'cel-portrait', width: 512, height: 512, title: 'The Shadow cel portrait' },
-      { id: 'pencil-portrait', width: 512, height: 512, title: 'The Shadow rough-pencil portrait' },
-      { id: 'cel-action', width: 512, height: 768, title: 'The Shadow cel action cloak' },
-      { id: 'pencil-action', width: 512, height: 768, title: 'The Shadow rough-pencil action cloak' },
+      {
+        id: "cel-portrait",
+        width: 512,
+        height: 512,
+        title: "The Shadow cel portrait",
+      },
+      {
+        id: "pencil-portrait",
+        width: 512,
+        height: 512,
+        title: "The Shadow rough-pencil portrait",
+      },
+      {
+        id: "cel-action",
+        width: 512,
+        height: 768,
+        title: "The Shadow cel action cloak",
+      },
+      {
+        id: "pencil-action",
+        width: 512,
+        height: 768,
+        title: "The Shadow rough-pencil action cloak",
+      },
     ],
   },
   {
-    slug: 'baby-doll',
-    characterId: 'baby-doll',
-    canonRecordId: 'lore_baby_doll',
-    dir: 'extended',
-    name: 'Baby Doll',
-    displayName: 'Baby Doll',
-    callsign: 'BABY DOLL',
-    aliases: ['Baby Doll', 'Porcelain Static', 'Doll-Mask'],
-    canonLevel: 'lore',
+    slug: "baby-doll",
+    characterId: "baby-doll",
+    canonRecordId: "lore_baby_doll",
+    dir: "extended",
+    name: "Baby Doll",
+    displayName: "Baby Doll",
+    callsign: "BABY DOLL",
+    aliases: ["Baby Doll", "Porcelain Static", "Doll-Mask"],
+    canonLevel: "lore",
     autoMergeForbidden: true,
-    depictionPolicy: 'stylized-faceless',
-    silhouette: 'Stylized marionette sentinel wearing a blank cracked porcelain mask, oversized ribbon collar, and inked wind-up key on back',
-    outfit: 'Ruffled monochrome zine pinafore pinned with magenta safety tags and stitched fingerless sleeves',
-    summary: 'Stylized blank-mask sentinel patrolling underground stage alleys with kinetic wind-up chimes.',
-    prohibitedVariants: ['sacred-figure', 'real-person-likeness', 'recognizable-face'],
+    depictionPolicy: "stylized-faceless",
+    silhouette:
+      "Stylized marionette sentinel wearing a blank cracked porcelain mask, oversized ribbon collar, and inked wind-up key on back",
+    outfit:
+      "Ruffled monochrome zine pinafore pinned with magenta safety tags and stitched fingerless sleeves",
+    summary:
+      "Stylized blank-mask sentinel patrolling underground stage alleys with kinetic wind-up chimes.",
+    prohibitedVariants: [
+      "sacred-figure",
+      "real-person-likeness",
+      "recognizable-face",
+    ],
     canonGuard: createGuard(
-      'faceless-stylized',
-      'Blank porcelain-mask stylized puppet design; prohibits human likeness and sacred iconography.',
-      ['recognizable-face']
+      "faceless-stylized",
+      "Blank porcelain-mask stylized puppet design; prohibits human likeness and sacred iconography.",
+      ["recognizable-face"],
     ),
     variants: [
-      { id: 'cel-portrait', width: 512, height: 512, title: 'Baby Doll cel portrait' },
-      { id: 'pencil-portrait', width: 512, height: 512, title: 'Baby Doll rough-pencil portrait' },
-      { id: 'cel-action', width: 512, height: 768, title: 'Baby Doll cel wind-up action' },
-      { id: 'pencil-action', width: 512, height: 768, title: 'Baby Doll rough-pencil wind-up action' },
+      {
+        id: "cel-portrait",
+        width: 512,
+        height: 512,
+        title: "Baby Doll cel portrait",
+      },
+      {
+        id: "pencil-portrait",
+        width: 512,
+        height: 512,
+        title: "Baby Doll rough-pencil portrait",
+      },
+      {
+        id: "cel-action",
+        width: 512,
+        height: 768,
+        title: "Baby Doll cel wind-up action",
+      },
+      {
+        id: "pencil-action",
+        width: 512,
+        height: 768,
+        title: "Baby Doll rough-pencil wind-up action",
+      },
     ],
   },
   {
-    slug: 'blue-witch',
-    characterId: 'blue-witch',
-    canonRecordId: 'char_blue_witch',
-    dir: 'extended',
-    name: 'Blue Witch',
-    displayName: 'Blue Witch',
-    callsign: 'BLUE WITCH',
-    aliases: ['Blue Witch', 'Cobalt Weaver', 'Frequency Hex'],
-    canonLevel: 'lore',
+    slug: "blue-witch",
+    characterId: "blue-witch",
+    canonRecordId: "char_blue_witch",
+    dir: "extended",
+    name: "Blue Witch",
+    displayName: "Blue Witch",
+    callsign: "BLUE WITCH",
+    aliases: ["Blue Witch", "Cobalt Weaver", "Frequency Hex"],
+    canonLevel: "lore",
     autoMergeForbidden: true,
-    depictionPolicy: 'stylized-faceless',
-    silhouette: 'Tall angular mage silhouette under a sweeping cobalt crescent hood and hovering waveform sigil ring',
-    outfit: 'Ink-dipped cobalt cloak lined with cyan oscilloscope trim and sketched chalk talismans',
-    summary: 'Manipulates cobalt-band interference to shield hidden enclaves across the Blue Inversion era.',
-    prohibitedVariants: ['sacred-figure', 'real-person-likeness'],
+    depictionPolicy: "stylized-faceless",
+    silhouette:
+      "Tall angular mage silhouette under a sweeping cobalt crescent hood and hovering waveform sigil ring",
+    outfit:
+      "Ink-dipped cobalt cloak lined with cyan oscilloscope trim and sketched chalk talismans",
+    summary:
+      "Manipulates cobalt-band interference to shield hidden enclaves across the Blue Inversion era.",
+    prohibitedVariants: ["sacred-figure", "real-person-likeness"],
     canonGuard: createGuard(
-      'stylized',
-      'Stylized shadowed-hood spellcaster; CAN-0004 and CAN-0011 enforce pure fictional isolation.'
+      "stylized",
+      "Stylized shadowed-hood spellcaster; CAN-0004 and CAN-0011 enforce pure fictional isolation.",
     ),
     variants: [
-      { id: 'cel-portrait', width: 512, height: 512, title: 'Blue Witch cel portrait' },
-      { id: 'pencil-portrait', width: 512, height: 512, title: 'Blue Witch rough-pencil portrait' },
-      { id: 'cel-action', width: 512, height: 768, title: 'Blue Witch cel waveform action' },
-      { id: 'pencil-action', width: 512, height: 768, title: 'Blue Witch rough-pencil waveform action' },
+      {
+        id: "cel-portrait",
+        width: 512,
+        height: 512,
+        title: "Blue Witch cel portrait",
+      },
+      {
+        id: "pencil-portrait",
+        width: 512,
+        height: 512,
+        title: "Blue Witch rough-pencil portrait",
+      },
+      {
+        id: "cel-action",
+        width: 512,
+        height: 768,
+        title: "Blue Witch cel waveform action",
+      },
+      {
+        id: "pencil-action",
+        width: 512,
+        height: 768,
+        title: "Blue Witch rough-pencil waveform action",
+      },
     ],
   },
   {
-    slug: 'dogs-from-universe',
-    characterId: 'dogs-from-universe',
-    canonRecordId: 'char_dogs_from_universe',
-    dir: 'extended',
-    name: 'Dogs From Universe',
-    displayName: 'Dogs From Universe',
-    callsign: 'DOGS FROM UNIVERSE',
-    aliases: ['Dogs From Universe', 'Cosmic Pack', 'Orbital Hounds'],
-    canonLevel: 'lore',
+    slug: "dogs-from-universe",
+    characterId: "dogs-from-universe",
+    canonRecordId: "char_dogs_from_universe",
+    dir: "extended",
+    name: "Dogs From Universe",
+    displayName: "Dogs From Universe",
+    callsign: "DOGS FROM UNIVERSE",
+    aliases: ["Dogs From Universe", "Cosmic Pack", "Orbital Hounds"],
+    canonLevel: "lore",
     autoMergeForbidden: true,
-    depictionPolicy: 'stylized-faceless',
-    silhouette: 'Angular cosmic hound pack silhouettes sketched in starlight cyan chalk with glowing triple-pulse collars',
-    outfit: 'Zero-gravity orbital harnesses bearing phosphor-yellow telemetry tags and graphite speedlines',
-    summary: 'Interstellar scouts drawn to high-amplitude resonance anomalies across the RockSoul frontier.',
-    prohibitedVariants: ['sacred-figure', 'real-person-likeness'],
+    depictionPolicy: "stylized-faceless",
+    silhouette:
+      "Angular cosmic hound pack silhouettes sketched in starlight cyan chalk with glowing triple-pulse collars",
+    outfit:
+      "Zero-gravity orbital harnesses bearing phosphor-yellow telemetry tags and graphite speedlines",
+    summary:
+      "Interstellar scouts drawn to high-amplitude resonance anomalies across the RockSoul frontier.",
+    prohibitedVariants: ["sacred-figure", "real-person-likeness"],
     canonGuard: createGuard(
-      'stylized',
-      'Non-humanoid stylized cosmic hound pack; strictly fictional CAN-0004/CAN-0011 compliant.'
+      "stylized",
+      "Non-humanoid stylized cosmic hound pack; strictly fictional CAN-0004/CAN-0011 compliant.",
     ),
     variants: [
-      { id: 'cel-portrait', width: 512, height: 512, title: 'Dogs From Universe cel portrait' },
-      { id: 'pencil-portrait', width: 512, height: 512, title: 'Dogs From Universe rough-pencil portrait' },
-      { id: 'cel-action', width: 512, height: 768, title: 'Dogs From Universe cel pack run' },
-      { id: 'pencil-action', width: 512, height: 768, title: 'Dogs From Universe rough-pencil pack run' },
+      {
+        id: "cel-portrait",
+        width: 512,
+        height: 512,
+        title: "Dogs From Universe cel portrait",
+      },
+      {
+        id: "pencil-portrait",
+        width: 512,
+        height: 512,
+        title: "Dogs From Universe rough-pencil portrait",
+      },
+      {
+        id: "cel-action",
+        width: 512,
+        height: 768,
+        title: "Dogs From Universe cel pack run",
+      },
+      {
+        id: "pencil-action",
+        width: 512,
+        height: 768,
+        title: "Dogs From Universe rough-pencil pack run",
+      },
     ],
   },
   {
-    slug: 'dj-david',
-    characterId: 'dj-david',
-    canonRecordId: 'char_dj_david',
-    dir: 'extended',
-    name: 'DJ David',
-    displayName: 'DJ David',
-    callsign: 'DJ DAVID',
-    aliases: ['DJ David', 'Selector-D', 'Turntable Architect'],
-    canonLevel: 'lore',
+    slug: "dj-david",
+    characterId: "dj-david",
+    canonRecordId: "char_dj_david",
+    dir: "extended",
+    name: "DJ David",
+    displayName: "DJ David",
+    callsign: "DJ DAVID",
+    aliases: ["DJ David", "Selector-D", "Turntable Architect"],
+    canonLevel: "lore",
     autoMergeForbidden: true,
-    depictionPolicy: 'stylized-faceless',
-    silhouette: 'Stylized visor-shaded pirate DJ with boxy turntable flight-case, oversized cue headphones, and ink halftone equalizer aura',
-    outfit: 'Sleeveless boombox utility jacket covered in yellow cassette stickers and magenta crossfader patches',
-    summary: 'Fictional pirate-radio strategist orchestrating citywide tempo shifts; never auto-merged with historical or religious figures.',
-    prohibitedVariants: ['sacred-figure', 'real-person-likeness', 'historical-figure-merge'],
+    depictionPolicy: "stylized-faceless",
+    silhouette:
+      "Stylized visor-shaded pirate DJ with boxy turntable flight-case, oversized cue headphones, and ink halftone equalizer aura",
+    outfit:
+      "Sleeveless boombox utility jacket covered in yellow cassette stickers and magenta crossfader patches",
+    summary:
+      "Fictional pirate-radio strategist orchestrating citywide tempo shifts; never auto-merged with historical or religious figures.",
+    prohibitedVariants: [
+      "sacred-figure",
+      "real-person-likeness",
+      "historical-figure-merge",
+    ],
     canonGuard: createGuard(
-      'stylized',
-      'Stylized visor-shaded cartoon DJ; CAN-0004 forbids auto-merging with historical or religious figures and CAN-0011 forbids sacred imagery.',
-      ['historical-figure-merge']
+      "stylized",
+      "Stylized visor-shaded cartoon DJ; CAN-0004 forbids auto-merging with historical or religious figures and CAN-0011 forbids sacred imagery.",
+      ["historical-figure-merge"],
     ),
     variants: [
-      { id: 'cel-portrait', width: 512, height: 512, title: 'DJ David cel portrait' },
-      { id: 'pencil-portrait', width: 512, height: 512, title: 'DJ David rough-pencil portrait' },
-      { id: 'cel-action', width: 512, height: 768, title: 'DJ David cel turntable action' },
-      { id: 'pencil-action', width: 512, height: 768, title: 'DJ David rough-pencil turntable action' },
+      {
+        id: "cel-portrait",
+        width: 512,
+        height: 512,
+        title: "DJ David cel portrait",
+      },
+      {
+        id: "pencil-portrait",
+        width: 512,
+        height: 512,
+        title: "DJ David rough-pencil portrait",
+      },
+      {
+        id: "cel-action",
+        width: 512,
+        height: 768,
+        title: "DJ David cel turntable action",
+      },
+      {
+        id: "pencil-action",
+        width: 512,
+        height: 768,
+        title: "DJ David rough-pencil turntable action",
+      },
     ],
   },
   {
-    slug: 'electric-forest',
-    characterId: 'electric-forest',
-    canonRecordId: 'char_electric_forest',
-    dir: 'extended',
-    name: 'Electric Forest',
-    displayName: 'Electric Forest',
-    callsign: 'ELECTRIC FOREST',
-    aliases: ['Electric Forest', 'Volt Canopy', 'Static Woods'],
-    canonLevel: 'lore',
+    slug: "electric-forest",
+    characterId: "electric-forest",
+    canonRecordId: "char_electric_forest",
+    dir: "extended",
+    name: "Electric Forest",
+    displayName: "Electric Forest",
+    callsign: "ELECTRIC FOREST",
+    aliases: ["Electric Forest", "Volt Canopy", "Static Woods"],
+    canonLevel: "lore",
     autoMergeForbidden: true,
-    depictionPolicy: 'silhouette-only',
-    silhouette: 'Living canopy guardian formed of knotted graphite tree-trunks, glowing copper-leaf boughs, and arcing cyan static filaments',
-    outfit: 'Natural conductive bark armor braided with phosphor moss and porcelain insulator rings',
-    summary: 'Sentient conductive woodland acting as both sanctuary and natural amplifier across RockSoul districts.',
-    prohibitedVariants: ['sacred-figure', 'real-person-likeness'],
+    depictionPolicy: "silhouette-only",
+    silhouette:
+      "Living canopy guardian formed of knotted graphite tree-trunks, glowing copper-leaf boughs, and arcing cyan static filaments",
+    outfit:
+      "Natural conductive bark armor braided with phosphor moss and porcelain insulator rings",
+    summary:
+      "Sentient conductive woodland acting as both sanctuary and natural amplifier across RockSoul districts.",
+    prohibitedVariants: ["sacred-figure", "real-person-likeness"],
     canonGuard: createGuard(
-      'silhouette',
-      'Botanical electromagnetic biome silhouette; zero human or sacred figure depiction per CAN-0011.'
+      "silhouette",
+      "Botanical electromagnetic biome silhouette; zero human or sacred figure depiction per CAN-0011.",
     ),
     variants: [
-      { id: 'cel-portrait', width: 512, height: 512, title: 'Electric Forest cel portrait' },
-      { id: 'pencil-portrait', width: 512, height: 512, title: 'Electric Forest rough-pencil portrait' },
-      { id: 'cel-action', width: 512, height: 768, title: 'Electric Forest cel canopy surge' },
-      { id: 'pencil-action', width: 512, height: 768, title: 'Electric Forest rough-pencil canopy surge' },
+      {
+        id: "cel-portrait",
+        width: 512,
+        height: 512,
+        title: "Electric Forest cel portrait",
+      },
+      {
+        id: "pencil-portrait",
+        width: 512,
+        height: 512,
+        title: "Electric Forest rough-pencil portrait",
+      },
+      {
+        id: "cel-action",
+        width: 512,
+        height: 768,
+        title: "Electric Forest cel canopy surge",
+      },
+      {
+        id: "pencil-action",
+        width: 512,
+        height: 768,
+        title: "Electric Forest rough-pencil canopy surge",
+      },
     ],
   },
   {
-    slug: 'indestructible',
-    characterId: 'indestructible',
-    canonRecordId: 'char_indestructible',
-    dir: 'extended',
-    name: 'Indestructible',
-    displayName: 'Indestructible',
-    callsign: 'INDESTRUCTIBLE',
-    aliases: ['Indestructible', 'Iron-Hull', 'Unbroken'],
-    canonLevel: 'lore',
+    slug: "indestructible",
+    characterId: "indestructible",
+    canonRecordId: "char_indestructible",
+    dir: "extended",
+    name: "Indestructible",
+    displayName: "Indestructible",
+    callsign: "INDESTRUCTIBLE",
+    aliases: ["Indestructible", "Iron-Hull", "Unbroken"],
+    canonLevel: "lore",
     autoMergeForbidden: true,
-    depictionPolicy: 'stylized-faceless',
-    silhouette: 'Broad armored vanguard monolith with welded visor slit, notched graphite pauldrons, and crimson fracture tally marks',
-    outfit: 'Riveted storm-plate overcoat scarred by lightning welds and cautionary stencil bands',
-    summary: 'Frontline sentinel engineered to survive high-voltage convergence storms while bearing structural endurance costs.',
-    prohibitedVariants: ['sacred-figure', 'real-person-likeness', 'recognizable-face'],
+    depictionPolicy: "stylized-faceless",
+    silhouette:
+      "Broad armored vanguard monolith with welded visor slit, notched graphite pauldrons, and crimson fracture tally marks",
+    outfit:
+      "Riveted storm-plate overcoat scarred by lightning welds and cautionary stencil bands",
+    summary:
+      "Frontline sentinel engineered to survive high-voltage convergence storms while bearing structural endurance costs.",
+    prohibitedVariants: [
+      "sacred-figure",
+      "real-person-likeness",
+      "recognizable-face",
+    ],
     canonGuard: createGuard(
-      'faceless-stylized',
-      'Faceless helmeted vanguard construct; obeys CAN-0004, CAN-0011, and world rule wr_06.',
-      ['recognizable-face']
+      "faceless-stylized",
+      "Faceless helmeted vanguard construct; obeys CAN-0004, CAN-0011, and world rule wr_06.",
+      ["recognizable-face"],
     ),
     variants: [
-      { id: 'cel-portrait', width: 512, height: 512, title: 'Indestructible cel portrait' },
-      { id: 'pencil-portrait', width: 512, height: 512, title: 'Indestructible rough-pencil portrait' },
-      { id: 'cel-action', width: 512, height: 768, title: 'Indestructible cel bulwark stance' },
-      { id: 'pencil-action', width: 512, height: 768, title: 'Indestructible rough-pencil bulwark stance' },
+      {
+        id: "cel-portrait",
+        width: 512,
+        height: 512,
+        title: "Indestructible cel portrait",
+      },
+      {
+        id: "pencil-portrait",
+        width: 512,
+        height: 512,
+        title: "Indestructible rough-pencil portrait",
+      },
+      {
+        id: "cel-action",
+        width: 512,
+        height: 768,
+        title: "Indestructible cel bulwark stance",
+      },
+      {
+        id: "pencil-action",
+        width: 512,
+        height: 768,
+        title: "Indestructible rough-pencil bulwark stance",
+      },
     ],
   },
   {
-    slug: 'the-listener',
-    characterId: 'the-listener',
-    canonRecordId: 'lore_the_listener',
-    dir: 'extended',
-    name: 'The Listener',
-    displayName: 'The Listener',
-    callsign: 'THE LISTENER',
-    aliases: ['The Listener', 'Carrier Ear', 'Sub-Static Witness'],
-    canonLevel: 'lore',
+    slug: "the-listener",
+    characterId: "the-listener",
+    canonRecordId: "lore_the_listener",
+    dir: "extended",
+    name: "The Listener",
+    displayName: "The Listener",
+    callsign: "THE LISTENER",
+    aliases: ["The Listener", "Carrier Ear", "Sub-Static Witness"],
+    canonLevel: "lore",
     autoMergeForbidden: true,
-    depictionPolicy: 'silhouette-only',
-    silhouette: 'Hooded faceless acoustic archivist framed by twin parabolic ear-dishes and floating rough-pencil waveform ribbons',
-    outfit: 'Charcoal field-recording poncho draped over copper coil spools and chalk-numbered reel cases',
-    summary: 'Silent acoustic archivist monitoring the unattributed carrier wave humming beneath the RockSoul horizon.',
-    prohibitedVariants: ['sacred-figure', 'real-person-likeness', 'recognizable-face'],
+    depictionPolicy: "silhouette-only",
+    silhouette:
+      "Hooded faceless acoustic archivist framed by twin parabolic ear-dishes and floating rough-pencil waveform ribbons",
+    outfit:
+      "Charcoal field-recording poncho draped over copper coil spools and chalk-numbered reel cases",
+    summary:
+      "Silent acoustic archivist monitoring the unattributed carrier wave humming beneath the RockSoul horizon.",
+    prohibitedVariants: [
+      "sacred-figure",
+      "real-person-likeness",
+      "recognizable-face",
+    ],
     canonGuard: createGuard(
-      'faceless-stylized',
-      'Faceless hooded archivist figure; CAN-0004 and CAN-0011 prohibit identifiable or sacred depiction.',
-      ['recognizable-face']
+      "faceless-stylized",
+      "Faceless hooded archivist figure; CAN-0004 and CAN-0011 prohibit identifiable or sacred depiction.",
+      ["recognizable-face"],
     ),
     variants: [
-      { id: 'cel-portrait', width: 512, height: 512, title: 'The Listener cel portrait' },
-      { id: 'pencil-portrait', width: 512, height: 512, title: 'The Listener rough-pencil portrait' },
-      { id: 'cel-action', width: 512, height: 768, title: 'The Listener cel parabolic action' },
-      { id: 'pencil-action', width: 512, height: 768, title: 'The Listener rough-pencil parabolic action' },
+      {
+        id: "cel-portrait",
+        width: 512,
+        height: 512,
+        title: "The Listener cel portrait",
+      },
+      {
+        id: "pencil-portrait",
+        width: 512,
+        height: 512,
+        title: "The Listener rough-pencil portrait",
+      },
+      {
+        id: "cel-action",
+        width: 512,
+        height: 768,
+        title: "The Listener cel parabolic action",
+      },
+      {
+        id: "pencil-action",
+        width: 512,
+        height: 768,
+        title: "The Listener rough-pencil parabolic action",
+      },
     ],
   },
 ]);
 
 async function enforceCanonGuards() {
   for (const spec of EXTENDED_LORE_CAST_SPECS) {
-    for (const field of ['slug', 'characterId', 'name', 'displayName', 'callsign', 'silhouette', 'outfit', 'summary']) {
-      validateCan0011Text(spec[field], 'generate-extended-lore-cast.mjs', `${spec.slug}.${field}`);
+    for (const field of [
+      "slug",
+      "characterId",
+      "name",
+      "displayName",
+      "callsign",
+      "silhouette",
+      "outfit",
+      "summary",
+    ]) {
+      validateCan0011Text(
+        spec[field],
+        "generate-extended-lore-cast.mjs",
+        `${spec.slug}.${field}`,
+      );
     }
-    validateCan0011Text(spec.aliases, 'generate-extended-lore-cast.mjs', `${spec.slug}.aliases`);
-    validateCanonGuardMetadata(spec, 'generate-extended-lore-cast.mjs', spec.slug, { requireGuards: true });
-    const audit = assertCan0004NoAliasAutoMerge(spec.callsign, EXTENDED_LORE_CAST_SPECS);
-    if (audit.autoMergeAllowed !== false || !audit.matchedCharacterIds.includes(spec.characterId)) {
-      throw new Error(`CAN-0004 alias isolation check failed for ${spec.characterId}`);
+    validateCan0011Text(
+      spec.aliases,
+      "generate-extended-lore-cast.mjs",
+      `${spec.slug}.aliases`,
+    );
+    validateCanonGuardMetadata(
+      spec,
+      "generate-extended-lore-cast.mjs",
+      spec.slug,
+      { requireGuards: true },
+    );
+    const audit = assertCan0004NoAliasAutoMerge(
+      spec.callsign,
+      EXTENDED_LORE_CAST_SPECS,
+    );
+    if (
+      audit.autoMergeAllowed !== false ||
+      !audit.matchedCharacterIds.includes(spec.characterId)
+    ) {
+      throw new Error(
+        `CAN-0004 alias isolation check failed for ${spec.characterId}`,
+      );
     }
   }
 
-  const uiRegistryDist = resolve(packageRoot, '../ui/dist/lib/character-registry.js');
+  const uiRegistryDist = resolve(
+    packageRoot,
+    "../ui/dist/lib/character-registry.js",
+  );
   if (existsSync(uiRegistryDist)) {
     const registryMod = await import(pathToFileURL(uiRegistryDist).href);
     for (const spec of EXTENDED_LORE_CAST_SPECS) {
       const registered = registryMod.getLoreCharacterById?.(spec.characterId);
       if (!registered) {
-        throw new Error(`UI character-registry missing lore character ${spec.characterId}`);
+        throw new Error(
+          `UI character-registry missing lore character ${spec.characterId}`,
+        );
       }
-      if (registered.canonLevel !== 'lore' || registered.autoMergeForbidden !== true) {
-        throw new Error(`UI character-registry guard mismatch for ${spec.characterId}`);
+      if (
+        registered.canonLevel !== "lore" ||
+        registered.autoMergeForbidden !== true
+      ) {
+        throw new Error(
+          `UI character-registry guard mismatch for ${spec.characterId}`,
+        );
       }
     }
   }
@@ -1521,20 +2080,29 @@ async function enforceCanonGuards() {
 
 async function verifyPngBuffer(buf, relPath, expectedWidth, expectedHeight) {
   if (buf.length === 0 || buf.length > MAX_SPRITE_BYTES) {
-    throw new Error(`${relPath}: byte size ${buf.length} outside (0, ${MAX_SPRITE_BYTES}]`);
+    throw new Error(
+      `${relPath}: byte size ${buf.length} outside (0, ${MAX_SPRITE_BYTES}]`,
+    );
   }
-  const pngSig = '89504e470d0a1a0a';
-  if (buf.subarray(0, 8).toString('hex') !== pngSig) {
+  const pngSig = "89504e470d0a1a0a";
+  if (buf.subarray(0, 8).toString("hex") !== pngSig) {
     throw new Error(`${relPath}: invalid PNG signature`);
   }
   const ihdrColorType = buf[25];
   if (ihdrColorType !== 3) {
-    throw new Error(`${relPath}: expected PNG-8 indexed palette (colorType=3), got ${ihdrColorType}`);
+    throw new Error(
+      `${relPath}: expected PNG-8 indexed palette (colorType=3), got ${ihdrColorType}`,
+    );
   }
 
-  const { data, info } = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(buf)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
   if (info.width !== expectedWidth || info.height !== expectedHeight) {
-    throw new Error(`${relPath}: expected ${expectedWidth}x${expectedHeight}, got ${info.width}x${info.height}`);
+    throw new Error(
+      `${relPath}: expected ${expectedWidth}x${expectedHeight}, got ${info.width}x${info.height}`,
+    );
   }
 
   const corners = [
@@ -1550,7 +2118,9 @@ async function verifyPngBuffer(buf, relPath, expectedWidth, expectedHeight) {
   for (const [x, y] of corners) {
     const alpha = data[(y * info.width + x) * 4 + 3];
     if (alpha !== 0) {
-      throw new Error(`${relPath}: exterior pixel (${x},${y}) alpha=${alpha}, expected 0`);
+      throw new Error(
+        `${relPath}: exterior pixel (${x},${y}) alpha=${alpha}, expected 0`,
+      );
     }
   }
 
@@ -1558,20 +2128,27 @@ async function verifyPngBuffer(buf, relPath, expectedWidth, expectedHeight) {
   const cy = Math.floor(info.height / 2);
   const centerAlpha = data[(cy * info.width + cx) * 4 + 3];
   if (centerAlpha !== 255) {
-    throw new Error(`${relPath}: center pixel (${cx},${cy}) alpha=${centerAlpha}, expected 255`);
+    throw new Error(
+      `${relPath}: center pixel (${cx},${cy}) alpha=${centerAlpha}, expected 255`,
+    );
   }
 
   let opaqueCount = 0;
   for (let offset = 3; offset < data.length; offset += 4) {
     if (data[offset] === 255) opaqueCount += 1;
   }
-  if (opaqueCount < Math.floor((info.width * info.height) * 0.1)) {
-    throw new Error(`${relPath}: insufficient opaque silhouette coverage (${opaqueCount} px)`);
+  if (opaqueCount < Math.floor(info.width * info.height * 0.1)) {
+    throw new Error(
+      `${relPath}: insufficient opaque silhouette coverage (${opaqueCount} px)`,
+    );
   }
 }
 
 /** Generate or verify the 4-LAH / THE BATTERIES & extended lore PNG cast pack. */
-export async function generateExtendedLoreCast({ checkOnly = false, rootDir = packageRoot } = {}) {
+export async function generateExtendedLoreCast({
+  checkOnly = false,
+  rootDir = packageRoot,
+} = {}) {
   await enforceCanonGuards();
 
   const digests = new Map();
@@ -1590,18 +2167,31 @@ export async function generateExtendedLoreCast({ checkOnly = false, rootDir = pa
       const absPath = resolve(rootDir, relPath);
       const idPrefix = `mw-ext-${spec.slug}-${variant.id}`;
       const body = render(variant.id, variant.width, variant.height, idPrefix);
-      const svg = buildSvgDoc(variant.width, variant.height, variant.title, body);
+      const svg = buildSvgDoc(
+        variant.width,
+        variant.height,
+        variant.title,
+        body,
+      );
 
-      const pngBuf = await sharp(Buffer.from(svg, 'utf8'))
+      const pngBuf = await sharp(Buffer.from(svg, "utf8"))
         .resize(variant.width, variant.height)
-        .png({ compressionLevel: 9, palette: true, quality: 92, effort: 10, dither: 0 })
+        .png({
+          compressionLevel: 9,
+          palette: true,
+          quality: 92,
+          effort: 10,
+          dither: 0,
+        })
         .toBuffer();
 
       await verifyPngBuffer(pngBuf, relPath, variant.width, variant.height);
 
-      const sha256 = createHash('sha256').update(pngBuf).digest('hex');
+      const sha256 = createHash("sha256").update(pngBuf).digest("hex");
       if (digests.has(sha256)) {
-        throw new Error(`Duplicate generated PNG hash between ${digests.get(sha256)} and ${relPath}`);
+        throw new Error(
+          `Duplicate generated PNG hash between ${digests.get(sha256)} and ${relPath}`,
+        );
       }
       digests.set(sha256, relPath);
 
@@ -1611,12 +2201,16 @@ export async function generateExtendedLoreCast({ checkOnly = false, rootDir = pa
         }
         const diskStat = await stat(absPath);
         if (diskStat.size > MAX_SPRITE_BYTES) {
-          throw new Error(`${relPath}: on-disk size ${diskStat.size} exceeds ${MAX_SPRITE_BYTES}B`);
+          throw new Error(
+            `${relPath}: on-disk size ${diskStat.size} exceeds ${MAX_SPRITE_BYTES}B`,
+          );
         }
         const diskBuf = await readFile(absPath);
         await verifyPngBuffer(diskBuf, relPath, variant.width, variant.height);
         if (!diskBuf.equals(pngBuf)) {
-          throw new Error(`${relPath}: on-disk PNG differs from deterministic generator output`);
+          throw new Error(
+            `${relPath}: on-disk PNG differs from deterministic generator output`,
+          );
         }
       } else {
         await atomicWrite(absPath, pngBuf);
@@ -1624,17 +2218,17 @@ export async function generateExtendedLoreCast({ checkOnly = false, rootDir = pa
 
       entries.push({
         path: relPath,
-        kind: 'character-sprite',
+        kind: "character-sprite",
         variant: variant.id,
         subject: spec.characterId,
-        format: 'png',
+        format: "png",
         width: variant.width,
         height: variant.height,
-        pack: 'rocksoul-universe',
-        domain: 'visual-universe',
-        status: 'review',
-        license: 'ISC',
-        source: 'packages/assets/scripts/generate-extended-lore-cast.mjs',
+        pack: "rocksoul-universe",
+        domain: "visual-universe",
+        status: "review",
+        license: "ISC",
+        source: "packages/assets/scripts/generate-extended-lore-cast.mjs",
         bytes: pngBuf.length,
         sha256,
       });
@@ -1644,28 +2238,40 @@ export async function generateExtendedLoreCast({ checkOnly = false, rootDir = pa
   return entries;
 }
 
-const MANIFEST_PATH = resolve(packageRoot, 'manifest.json');
-const OWNED_PREFIXES = ['illustrations/rocksoul-universe/fourlah/', 'illustrations/rocksoul-universe/extended/'];
+const MANIFEST_PATH = resolve(packageRoot, "manifest.json");
+const OWNED_PREFIXES = [
+  "illustrations/rocksoul-universe/fourlah/",
+  "illustrations/rocksoul-universe/extended/",
+];
 
 /** Register generated extended lore sprites in manifest.json, replacing only paths this generator owns. */
 export async function registerExtendedLoreCast(entries) {
-  const manifest = JSON.parse(await readFile(MANIFEST_PATH, 'utf8'));
+  const manifest = JSON.parse(await readFile(MANIFEST_PATH, "utf8"));
   const ownedPaths = new Set([
-    ...manifest.assets.map(({ path }) => path).filter((p) => OWNED_PREFIXES.some((x) => p.startsWith(x))),
+    ...manifest.assets
+      .map(({ path }) => path)
+      .filter((p) => OWNED_PREFIXES.some((x) => p.startsWith(x))),
     ...entries.map(({ path }) => path),
   ]);
-  manifest.assets = replaceGeneratedAssets(manifest.assets, entries, ownedPaths);
-  await atomicWrite(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}
-`);
+  manifest.assets = replaceGeneratedAssets(
+    manifest.assets,
+    entries,
+    ownedPaths,
+  );
+  await atomicWrite(
+    MANIFEST_PATH,
+    `${JSON.stringify(manifest, null, 2)}
+`,
+  );
 }
 
 if (argv[1] && resolve(argv[1]) === fileURLToPath(import.meta.url)) {
-  const checkOnly = argv.includes('--check');
+  const checkOnly = argv.includes("--check");
   const entries = await generateExtendedLoreCast({ checkOnly });
   if (!checkOnly) {
     await registerExtendedLoreCast(entries);
   }
   stdout.write(
-    `${checkOnly ? 'Verified' : 'Generated'} ${entries.length} CAN-0004/CAN-0011 extended lore PNG-8 sprites across ${EXTENDED_LORE_CAST_SPECS.length} characters.\n`
+    `${checkOnly ? "Verified" : "Generated"} ${entries.length} CAN-0004/CAN-0011 extended lore PNG-8 sprites across ${EXTENDED_LORE_CAST_SPECS.length} characters.\n`,
   );
 }

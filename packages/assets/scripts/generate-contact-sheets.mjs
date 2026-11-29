@@ -1,45 +1,55 @@
-import { Buffer } from 'node:buffer';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import process, { argv, stdout } from 'node:process';
-import { fileURLToPath } from 'node:url';
-import sharp from 'sharp';
-import { PROOF_DIR, generateProofSheets, registerProofSheets } from './generate-proof-sheets.mjs';
-import { SOCIAL_FORMATS, SOCIAL_THEMES, listSocialFormats } from './social-formats.config.mjs';
+import { Buffer } from "node:buffer";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import process, { argv, stdout } from "node:process";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
+import {
+  PROOF_DIR,
+  generateProofSheets,
+  registerProofSheets,
+} from "./generate-proof-sheets.mjs";
+import {
+  SOCIAL_FORMATS,
+  SOCIAL_THEMES,
+  listSocialFormats,
+} from "./social-formats.config.mjs";
 
-const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const repositoryRoot = resolve(packageRoot, '../..');
-const defaultOutputDir = resolve(repositoryRoot, 'docs/design/assets');
+const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const repositoryRoot = resolve(packageRoot, "../..");
+const defaultOutputDir = resolve(repositoryRoot, "docs/design/assets");
 
-const VISUAL_FORMATS = new Set(['svg', 'png', 'webp', 'avif', 'jpg', 'jpeg']);
+const VISUAL_FORMATS = new Set(["svg", "png", "webp", "avif", "jpg", "jpeg"]);
 
 function escapeHtml(value) {
   return String(value)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 export function inferContactSheetGroup(asset) {
-  const normalized = asset.path.replaceAll('\\', '/');
-  if (asset.pack && typeof asset.pack === 'string') return asset.pack;
-  if (normalized.startsWith('animation/')) {
-    const parts = normalized.split('/');
-    return `animation:${parts[1] ?? 'default'}`;
+  const normalized = asset.path.replaceAll("\\", "/");
+  if (asset.pack && typeof asset.pack === "string") return asset.pack;
+  if (normalized.startsWith("animation/")) {
+    const parts = normalized.split("/");
+    return `animation:${parts[1] ?? "default"}`;
   }
-  if (normalized.startsWith('environments/')) return 'environments';
-  if (normalized.startsWith('source/world/characters/')) return 'world-characters';
-  if (normalized.startsWith('source/world/environments/')) return 'world-environments';
-  if (normalized.startsWith('source/artwork/')) return 'source-artwork';
-  if (normalized.startsWith('brand/')) return 'brand';
-  if (normalized.startsWith('icons/')) return 'icons';
-  if (normalized.startsWith('materials/')) return 'materials';
-  if (normalized.startsWith('illustrations/')) {
-    return asset.kind === 'artwork' ? 'artwork' : 'illustrations';
+  if (normalized.startsWith("environments/")) return "environments";
+  if (normalized.startsWith("source/world/characters/"))
+    return "world-characters";
+  if (normalized.startsWith("source/world/environments/"))
+    return "world-environments";
+  if (normalized.startsWith("source/artwork/")) return "source-artwork";
+  if (normalized.startsWith("brand/")) return "brand";
+  if (normalized.startsWith("icons/")) return "icons";
+  if (normalized.startsWith("materials/")) return "materials";
+  if (normalized.startsWith("illustrations/")) {
+    return asset.kind === "artwork" ? "artwork" : "illustrations";
   }
-  return asset.category || asset.kind || 'misc';
+  return asset.category || asset.kind || "misc";
 }
 
 export function buildContactSheetGroups(manifest) {
@@ -54,11 +64,11 @@ export function buildContactSheetGroups(manifest) {
       kind: asset.kind,
       category: asset.category ?? asset.kind,
       pack: asset.pack ?? groupKey,
-      variant: asset.variant ?? 'default',
+      variant: asset.variant ?? "default",
       format: asset.format,
       width: asset.width ?? null,
       height: asset.height ?? null,
-      status: asset.status ?? 'approved',
+      status: asset.status ?? "approved",
     });
     grouped.set(groupKey, list);
   }
@@ -67,29 +77,33 @@ export function buildContactSheetGroups(manifest) {
     .map(([name, items]) => ({
       name,
       slug: name
-        .replace(/[^a-z0-9]+/giu, '-')
-        .replace(/^-|-$/gu, '')
+        .replace(/[^a-z0-9]+/giu, "-")
+        .replace(/^-|-$/gu, "")
         .toLowerCase(),
       count: items.length,
       items: [...items].sort((left, right) => left.id.localeCompare(right.id)),
     }));
 }
 
-export async function toInlineDataUrl(assetPath, format, rootDir = packageRoot) {
+export async function toInlineDataUrl(
+  assetPath,
+  format,
+  rootDir = packageRoot,
+) {
   const raw = await readFile(resolve(rootDir, assetPath));
-  if (format === 'svg') {
-    const svg = raw.toString('utf8').replaceAll('currentColor', '#f3efe4');
-    return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+  if (format === "svg") {
+    const svg = raw.toString("utf8").replaceAll("currentColor", "#f3efe4");
+    return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
   }
   const mime =
-    format === 'png'
-      ? 'image/png'
-      : format === 'webp'
-        ? 'image/webp'
-        : format === 'avif'
-          ? 'image/avif'
-          : 'image/jpeg';
-  return `data:${mime};base64,${raw.toString('base64')}`;
+    format === "png"
+      ? "image/png"
+      : format === "webp"
+        ? "image/webp"
+        : format === "avif"
+          ? "image/avif"
+          : "image/jpeg";
+  return `data:${mime};base64,${raw.toString("base64")}`;
 }
 
 export function buildContactSheetHtml(group, previews) {
@@ -98,12 +112,12 @@ export function buildContactSheetHtml(group, previews) {
       ({ item, dataUrl }) => `<article data-asset-id="${escapeHtml(item.id)}">
         <div class="meta">
           <h2>${escapeHtml(item.id)}</h2>
-          <span>${escapeHtml(item.variant)} · ${escapeHtml(item.format)}${item.width && item.height ? ` · ${item.width}x${item.height}` : ''}</span>
+          <span>${escapeHtml(item.variant)} · ${escapeHtml(item.format)}${item.width && item.height ? ` · ${item.width}x${item.height}` : ""}</span>
         </div>
         <div class="stage"><img src="${dataUrl}" alt="${escapeHtml(item.id)}"></div>
-      </article>`
+      </article>`,
     )
-    .join('\n');
+    .join("\n");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
     *{box-sizing:border-box}
     body{margin:0;padding:24px;background:#121318;color:#f3efe4;font:13px ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -129,19 +143,23 @@ export async function generateContactSheets({
   rootDir = packageRoot,
   outputDir = defaultOutputDir,
   renderPng = true,
-  renderGroups = ['moon-city', 'world-characters', 'animation', 'environments'],
+  renderGroups = ["moon-city", "world-characters", "animation", "environments"],
 } = {}) {
-  const manifest = JSON.parse(await readFile(resolve(rootDir, 'manifest.json'), 'utf8'));
+  const manifest = JSON.parse(
+    await readFile(resolve(rootDir, "manifest.json"), "utf8"),
+  );
   const groups = buildContactSheetGroups(manifest);
   await mkdir(outputDir, { recursive: true });
 
   const sheetOutputs = [];
   const targetGroups = groups.filter((group) =>
-    renderGroups.some((prefix) => group.name === prefix || group.name.startsWith(`${prefix}:`))
+    renderGroups.some(
+      (prefix) => group.name === prefix || group.name.startsWith(`${prefix}:`),
+    ),
   );
 
   if (renderPng && targetGroups.length > 0) {
-    const { chromium } = await import('@playwright/test');
+    const { chromium } = await import("@playwright/test");
     const browser = await chromium.launch({ headless: true });
     try {
       for (const group of targetGroups) {
@@ -149,7 +167,7 @@ export async function generateContactSheets({
           group.items.map(async (item) => ({
             item,
             dataUrl: await toInlineDataUrl(item.path, item.format, rootDir),
-          }))
+          })),
         );
         const html = buildContactSheetHtml(group, previews);
         const page = await browser.newPage({
@@ -158,24 +176,28 @@ export async function generateContactSheets({
         });
         await page.setContent(html);
         await page
-          .locator('main img')
+          .locator("main img")
           .evaluateAll((images) =>
-            Promise.all(images.map((image) => image.decode().catch(() => {})))
+            Promise.all(images.map((image) => image.decode().catch(() => {}))),
           );
-        const states = await page.locator('main img').evaluateAll((images) =>
+        const states = await page.locator("main img").evaluateAll((images) =>
           images.map((image) => ({
             loaded: image.complete && image.naturalWidth > 0,
             alt: image.alt,
-          }))
+          })),
         );
         if (states.some((state) => !state.loaded)) {
           throw new Error(
-            `Contact sheet ${group.name} has unloaded assets: ${JSON.stringify(states)}`
+            `Contact sheet ${group.name} has unloaded assets: ${JSON.stringify(states)}`,
           );
         }
         const fileName = `pack-${group.slug}-contact-sheet.png`;
         const outPath = resolve(outputDir, fileName);
-        await page.screenshot({ path: outPath, fullPage: true, animations: 'disabled' });
+        await page.screenshot({
+          path: outPath,
+          fullPage: true,
+          animations: "disabled",
+        });
         await page.close();
         const metadata = await sharp(outPath).metadata();
         sheetOutputs.push({
@@ -198,23 +220,27 @@ export async function generateContactSheets({
     renderedSheets: sheetOutputs,
     groups,
   };
-  const indexPath = resolve(outputDir, 'contact-sheets-index.json');
-  await writeFile(indexPath, `${JSON.stringify(index, null, 2)}\n`, 'utf8');
+  const indexPath = resolve(outputDir, "contact-sheets-index.json");
+  await writeFile(indexPath, `${JSON.stringify(index, null, 2)}\n`, "utf8");
   return { index, indexPath, sheetOutputs };
 }
 
 export function buildSafeAreaOverlaySvg(spec) {
-  if (typeof spec === 'string') {
+  if (typeof spec === "string") {
     spec = SOCIAL_FORMATS[spec];
   }
-  if (!spec || typeof spec.width !== 'number' || typeof spec.height !== 'number') {
-    throw new Error('A valid social format specification is required.');
+  if (
+    !spec ||
+    typeof spec.width !== "number" ||
+    typeof spec.height !== "number"
+  ) {
+    throw new Error("A valid social format specification is required.");
   }
   const sa = spec.safeArea;
   if (!sa) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${spec.width} ${spec.height}" width="${spec.width}" height="${spec.height}" role="img" aria-label="Full canvas ${spec.id}" data-safe-area-type="full" data-safe-area-format="${spec.id}"><title>Full canvas ${spec.id}</title></svg>\n`;
   }
-  if (sa.type === 'circle') {
+  if (sa.type === "circle") {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${spec.width} ${spec.height}" width="${spec.width}" height="${spec.height}" role="img" aria-label="Safe area ${sa.label ?? spec.id}" data-safe-area-type="circle" data-safe-area-format="${spec.id}"><title>Safe area ${sa.label ?? spec.id}</title><circle cx="${sa.cx}" cy="${sa.cy}" r="${sa.r}" fill="none" stroke="#00b8f0" stroke-width="2" stroke-dasharray="6 4"/><rect x="${sa.cx - sa.r}" y="${sa.cy - sa.r}" width="${sa.r * 2}" height="${sa.r * 2}" fill="none" stroke="#ff2e88" stroke-width="1" stroke-dasharray="2 2"/><text x="${sa.cx}" y="${sa.cy + 4}" fill="#ff2e88" font-family="monospace" font-size="12" font-weight="700" text-anchor="middle">SAFE ${sa.label ?? spec.id}</text></svg>\n`;
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${spec.width} ${spec.height}" width="${spec.width}" height="${spec.height}" role="img" aria-label="Safe area ${sa.label ?? spec.id}" data-safe-area-type="rect" data-safe-area-format="${spec.id}"><title>Safe area ${sa.label ?? spec.id}</title><rect x="${sa.x}" y="${sa.y}" width="${sa.width}" height="${sa.height}" fill="#00b8f0" fill-opacity="0.46" stroke="#00b8f0" stroke-width="2" stroke-dasharray="6 4"/><rect x="${sa.x}" y="${sa.y}" width="${sa.width}" height="${sa.height}" fill="none" stroke="#ff2e88" stroke-width="1" stroke-dasharray="2 2"/><text x="${sa.x}" y="${sa.y + 20}" fill="#ff2e88" font-family="monospace" font-size="12" font-weight="700">SAFE ${sa.width}x${sa.height}</text></svg>\n`;
@@ -224,22 +250,32 @@ export function buildSocialFormatsContactSheetHtml(entries, { themes } = {}) {
   const requestedThemes = themes ?? SOCIAL_THEMES;
   const rows = entries
     .map(
-      ({ id, format, label, platform, width, height, aspectRatio, safeArea }) => {
+      ({
+        id,
+        format,
+        label,
+        platform,
+        width,
+        height,
+        aspectRatio,
+        safeArea,
+      }) => {
         const themeRows = requestedThemes
           .map(
-            (theme) => `<div class="theme-slot" data-theme="${theme}">${theme.toUpperCase()}</div>`
+            (theme) =>
+              `<div class="theme-slot" data-theme="${theme}">${theme.toUpperCase()}</div>`,
           )
-          .join('');
-        return `<article data-format-id="${id}" data-dimensions="${width}x${height}" data-platform="${platform}" data-safe-spec="${safeArea ? JSON.stringify(safeArea) : 'none'}">
+          .join("");
+        return `<article data-format-id="${id}" data-dimensions="${width}x${height}" data-platform="${platform}" data-safe-spec="${safeArea ? JSON.stringify(safeArea) : "none"}">
           <div class="meta"><h2>${escapeHtml(label)}</h2><span>${escapeHtml(platform)} · ${width}×${height}</span></div>
           <div class="aspect-frame" style="aspect-ratio: ${aspectRatio};"></div>
-          <div class="safe-overlay">${escapeHtml(safeArea ? `SAFE ${safeArea.label ?? `${safeArea.width}x${safeArea.height}`} ` : 'Full canvas')}</div>
+          <div class="safe-overlay">${escapeHtml(safeArea ? `SAFE ${safeArea.label ?? `${safeArea.width}x${safeArea.height}`} ` : "Full canvas")}</div>
           <div class="safe-area-toggle" role="button" aria-label="Toggle safe area overlay for ${id}"></div>
           ${themeRows}
         </article>`;
-      }
+      },
     )
-    .join('\n');
+    .join("\n");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
     *{box-sizing:border-box}body{margin:0;padding:24px;background:#121318;color:#f3efe4;font:13px ui-monospace,SFMono-Regular,Menlo,monospace}
     main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -256,7 +292,9 @@ export async function generateSocialFormatContactSheet({
   renderPng = false,
   rootDir = packageRoot,
 } = {}) {
-  const manifest = JSON.parse(await readFile(resolve(rootDir, 'manifest.json'), 'utf8'));
+  const manifest = JSON.parse(
+    await readFile(resolve(rootDir, "manifest.json"), "utf8"),
+  );
   const formats = listSocialFormats().map((spec) => ({
     id: spec.id,
     label: spec.label,
@@ -269,8 +307,11 @@ export async function generateSocialFormatContactSheet({
       ? { light: !!spec.sourceSvg.light, dark: !!spec.sourceSvg.dark }
       : { light: true, dark: true },
     sourceTypes: spec.sourceSvg
-      ? { light: spec.sourceSvg.light ? 'svg' : null, dark: spec.sourceSvg.dark ? 'svg' : null }
-      : { light: 'template', dark: 'template' },
+      ? {
+          light: spec.sourceSvg.light ? "svg" : null,
+          dark: spec.sourceSvg.dark ? "svg" : null,
+        }
+      : { light: "template", dark: "template" },
   }));
   const index = {
     schemaVersion: 1,
@@ -282,22 +323,26 @@ export async function generateSocialFormatContactSheet({
     sheets: { overview: null },
   };
   await mkdir(outputDir, { recursive: true });
-  const indexPath = resolve(outputDir, 'index.json');
-  await writeFile(indexPath, `${JSON.stringify(index, null, 2)}\n`, 'utf8');
+  const indexPath = resolve(outputDir, "index.json");
+  await writeFile(indexPath, `${JSON.stringify(index, null, 2)}\n`, "utf8");
   return { index, indexPath, sheetOutputs: [] };
 }
 
 if (argv[1] && resolve(argv[1]) === fileURLToPath(import.meta.url)) {
-  if (argv.includes('--proof-sheets')) {
+  if (argv.includes("--proof-sheets")) {
     const results = await generateProofSheets();
     await registerProofSheets(results);
-    stdout.write(`Generated ${results.length} proof contact sheets in ${PROOF_DIR}.\n`);
+    stdout.write(
+      `Generated ${results.length} proof contact sheets in ${PROOF_DIR}.\n`,
+    );
     process.exit(0);
   }
-  const renderPng = !argv.includes('--index-only');
-  const { index, indexPath, sheetOutputs } = await generateContactSheets({ renderPng });
+  const renderPng = !argv.includes("--index-only");
+  const { index, indexPath, sheetOutputs } = await generateContactSheets({
+    renderPng,
+  });
   stdout.write(
-    `Generated contact-sheet index (${index.totalGroups} groups, ${index.totalVisualAssets} visual assets, ${sheetOutputs.length} rendered PNG sheet(s)) at ${indexPath}.\n`
+    `Generated contact-sheet index (${index.totalGroups} groups, ${index.totalVisualAssets} visual assets, ${sheetOutputs.length} rendered PNG sheet(s)) at ${indexPath}.\n`,
   );
 }
 
@@ -306,4 +351,4 @@ export {
   proofLabel,
   registerProofSheets,
   selectProofAssets,
-} from './generate-proof-sheets.mjs';
+} from "./generate-proof-sheets.mjs";

@@ -1,22 +1,34 @@
-import { useRef, useState, type ReactNode } from 'react';
-import { ExampleCopyButton } from './ExampleCopyButton.js';
-import { BrandMark } from '@moonwitness/ui/components/brand-mark';
-import { Breadcrumbs } from '@moonwitness/ui/components/breadcrumbs';
-import { Button } from '@moonwitness/ui/components/button';
-import { ConfirmDialog } from '@moonwitness/ui/components/confirm-dialog';
-import { DatePicker, type DatePickerValue } from '@moonwitness/ui/components/date-picker';
-import { ErrorState } from '@moonwitness/ui/components/error-state';
-import { InboxPopover } from '@moonwitness/ui/components/inbox-popover';
-import { Input } from '@moonwitness/ui/components/input';
-import { Label } from '@moonwitness/ui/components/label';
-import { LogConsole, type LogConsoleEntry } from '@moonwitness/ui/components/log-console';
-import { ModePicker, type DesktopExperienceMode } from '@moonwitness/ui/components/mode-picker';
-import { NumberInput } from '@moonwitness/ui/components/number-input';
-import { SectionRibbon } from '@moonwitness/ui/components/section-ribbon';
-import { SmartButtonBox } from '@moonwitness/ui/components/smart-button-box';
-import { StatusBar } from '@moonwitness/ui/components/status-bar';
-import { TagInput } from '@moonwitness/ui/components/tag-input';
-import { UpdateBanner, type UpdateBannerStatus } from '@moonwitness/ui/components/update-banner';
+import { useRef, useState, type ReactNode } from "react";
+import { ExampleCopyButton } from "./ExampleCopyButton.js";
+import { BrandMark } from "@moonwitness/ui/components/brand-mark";
+import { Breadcrumbs } from "@moonwitness/ui/components/breadcrumbs";
+import { Button } from "@moonwitness/ui/components/button";
+import { ConfirmDialog } from "@moonwitness/ui/components/confirm-dialog";
+import {
+  DatePicker,
+  type DatePickerValue,
+} from "@moonwitness/ui/components/date-picker";
+import { ErrorState } from "@moonwitness/ui/components/error-state";
+import { InboxPopover } from "@moonwitness/ui/components/inbox-popover";
+import { Input } from "@moonwitness/ui/components/input";
+import { Label } from "@moonwitness/ui/components/label";
+import {
+  LogConsole,
+  type LogConsoleEntry,
+} from "@moonwitness/ui/components/log-console";
+import {
+  ModePicker,
+  type DesktopExperienceMode,
+} from "@moonwitness/ui/components/mode-picker";
+import { NumberInput } from "@moonwitness/ui/components/number-input";
+import { SectionRibbon } from "@moonwitness/ui/components/section-ribbon";
+import { SmartButtonBox } from "@moonwitness/ui/components/smart-button-box";
+import { StatusBar } from "@moonwitness/ui/components/status-bar";
+import { TagInput } from "@moonwitness/ui/components/tag-input";
+import {
+  UpdateBanner,
+  type UpdateBannerStatus,
+} from "@moonwitness/ui/components/update-banner";
 
 export {
   AiCoverageShowcase,
@@ -28,49 +40,54 @@ export {
   RequestCoverageShowcase,
   VisualUniverseShowcase,
   WorkbenchProofShowcase,
-} from './ShowcaseLab.js';
+} from "./ShowcaseLab.js";
 
 const initialLogEntries: readonly LogConsoleEntry[] = [
   {
-    id: 'log-1',
-    timestamp: '2026-11-24T10:15:00.000Z',
-    level: 'info',
-    source: 'webview',
-    message: 'Contoh desain: catalog stream connected.',
+    id: "log-1",
+    timestamp: "2026-11-24T10:15:00.000Z",
+    level: "info",
+    source: "webview",
+    message: "Contoh desain: catalog stream connected.",
   },
   {
-    id: 'log-2',
-    timestamp: '2026-11-24T10:16:12.000Z',
-    level: 'warn',
-    source: 'sidecar',
-    message: 'Contoh desain: sample retry queued.',
-    detail: 'Synthetic retry backoff 250ms',
+    id: "log-2",
+    timestamp: "2026-11-24T10:16:12.000Z",
+    level: "warn",
+    source: "sidecar",
+    message: "Contoh desain: sample retry queued.",
+    detail: "Synthetic retry backoff 250ms",
   },
   {
-    id: 'log-3',
-    timestamp: '2026-11-24T10:17:45.000Z',
-    level: 'error',
-    source: 'mcp',
-    message: 'Contoh desain: sample handshake timeout.',
-    detail: 'Illustrative error entry only',
+    id: "log-3",
+    timestamp: "2026-11-24T10:17:45.000Z",
+    level: "error",
+    source: "mcp",
+    message: "Contoh desain: sample handshake timeout.",
+    detail: "Illustrative error entry only",
   },
 ];
 
 export function ExtendedControlsLab() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [modePickerOpen, setModePickerOpen] = useState(false);
-  const [desktopMode, setDesktopMode] = useState<DesktopExperienceMode>('workspace');
+  const [desktopMode, setDesktopMode] =
+    useState<DesktopExperienceMode>("workspace");
   const [dateValue, setDateValue] = useState<DatePickerValue | null>({
-    date: '2026-11-24',
-    time: '09:30',
+    date: "2026-11-24",
+    time: "09:30",
   });
   const [quotaValue, setQuotaValue] = useState<number | null>(12);
-  const [tags, setTags] = useState<string[]>(['contoh-desain', 'editorial']);
-  const [updateStatus, setUpdateStatus] = useState<UpdateBannerStatus>('available');
+  const [tags, setTags] = useState<string[]>(["contoh-desain", "editorial"]);
+  const [updateStatus, setUpdateStatus] =
+    useState<UpdateBannerStatus>("available");
   const [retryCount, setRetryCount] = useState(0);
-  const [smartActionNote, setSmartActionNote] = useState('No sample action triggered');
-  const [logEntries, setLogEntries] = useState<readonly LogConsoleEntry[]>(initialLogEntries);
-  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied'>('idle');
+  const [smartActionNote, setSmartActionNote] = useState(
+    "No sample action triggered",
+  );
+  const [logEntries, setLogEntries] =
+    useState<readonly LogConsoleEntry[]>(initialLogEntries);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied">("idle");
 
   return (
     <div className="catalog-examples" data-testid="extended-controls-lab">
@@ -81,16 +98,29 @@ export function ExtendedControlsLab() {
         <Breadcrumbs
           aria-label="Contoh desain breadcrumb trail"
           items={[
-            { label: 'Contoh desain', href: '#extended-controls' },
-            { label: 'Library', href: '#foundations' },
-            { label: 'Extended controls', current: true },
+            { label: "Contoh desain", href: "#extended-controls" },
+            { label: "Library", href: "#foundations" },
+            { label: "Extended controls", current: true },
           ]}
         />
         <div className="catalog-inline">
-          <BrandMark variant="symbol" tone="dark" basePath={import.meta.env.BASE_URL} />
-          <BrandMark variant="lockup" tone="dark" basePath={import.meta.env.BASE_URL} />
+          <BrandMark
+            variant="symbol"
+            tone="dark"
+            basePath={import.meta.env.BASE_URL}
+          />
+          <BrandMark
+            variant="lockup"
+            tone="dark"
+            basePath={import.meta.env.BASE_URL}
+          />
         </div>
-        <SectionRibbon title="Contoh desain · Small ribbon" size="sm" number="01" accent="cyan" />
+        <SectionRibbon
+          title="Contoh desain · Small ribbon"
+          size="sm"
+          number="01"
+          accent="cyan"
+        />
         <SectionRibbon
           title="Contoh desain · Large ribbon"
           size="lg"
@@ -129,8 +159,13 @@ export function ExtendedControlsLab() {
             description="Press Enter or comma to add a sample tag."
           />
           <div className="catalog-field">
-            <Label htmlFor="extended-label-input">Contoh desain · Standalone label</Label>
-            <Input id="extended-label-input" defaultValue="Sample labeled field" />
+            <Label htmlFor="extended-label-input">
+              Contoh desain · Standalone label
+            </Label>
+            <Input
+              id="extended-label-input"
+              defaultValue="Sample labeled field"
+            />
           </div>
         </div>
       </ExtendedExample>
@@ -140,10 +175,18 @@ export function ExtendedControlsLab() {
         description="Contoh desain: interactive confirmation modals, header notification popovers, workspace mode picker, and split smart actions."
       >
         <div className="catalog-inline">
-          <Button variant="destructive" size="sm" onClick={() => setConfirmOpen(true)}>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => setConfirmOpen(true)}
+          >
             Open confirm dialog
           </Button>
-          <Button variant="outline" size="sm" onClick={() => setModePickerOpen(true)}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setModePickerOpen(true)}
+          >
             Open mode picker ({desktopMode})
           </Button>
           <InboxPopover
@@ -160,23 +203,23 @@ export function ExtendedControlsLab() {
           aria-label="Contoh desain smart actions"
           primaryActions={[
             {
-              id: 'run',
-              label: 'Run sample check',
+              id: "run",
+              label: "Run sample check",
               count: 2,
               primary: true,
-              onClick: () => setSmartActionNote('Triggered: Run sample check'),
+              onClick: () => setSmartActionNote("Triggered: Run sample check"),
             },
             {
-              id: 'export',
-              label: 'Export sample',
-              onClick: () => setSmartActionNote('Triggered: Export sample'),
+              id: "export",
+              label: "Export sample",
+              onClick: () => setSmartActionNote("Triggered: Export sample"),
             },
           ]}
           secondaryActions={[
             {
-              id: 'archive',
-              label: 'Archive sample',
-              onClick: () => setSmartActionNote('Triggered: Archive sample'),
+              id: "archive",
+              label: "Archive sample",
+              onClick: () => setSmartActionNote("Triggered: Archive sample"),
             },
           ]}
         />
@@ -211,18 +254,23 @@ export function ExtendedControlsLab() {
       >
         <StatusBar
           steps={[
-            { id: 'draft', label: 'Draft', state: 'done', count: 3 },
-            { id: 'review', label: 'In review', state: 'active', count: 1 },
-            { id: 'published', label: 'Published', state: 'disabled', count: 0 },
+            { id: "draft", label: "Draft", state: "done", count: 3 },
+            { id: "review", label: "In review", state: "active", count: 1 },
+            {
+              id: "published",
+              label: "Published",
+              state: "disabled",
+              count: 0,
+            },
           ]}
         />
         <UpdateBanner
           currentVersion="1.0.0-rc.1"
           availableVersion="1.0.0"
           status={updateStatus}
-          onCheck={() => setUpdateStatus('available')}
-          onInstall={() => setUpdateStatus('ready')}
-          onDismiss={() => setUpdateStatus('idle')}
+          onCheck={() => setUpdateStatus("available")}
+          onInstall={() => setUpdateStatus("ready")}
+          onDismiss={() => setUpdateStatus("idle")}
         />
         <ErrorState
           code="SAMPLE-503"
@@ -231,7 +279,7 @@ export function ExtendedControlsLab() {
           headingLevel={3}
           basePath={import.meta.env.BASE_URL}
           onRetry={() => setRetryCount((count) => count + 1)}
-          retryLabel={retryCount > 0 ? `Retry (${retryCount})` : 'Try again'}
+          retryLabel={retryCount > 0 ? `Retry (${retryCount})` : "Try again"}
         />
       </ExtendedExample>
 
@@ -247,7 +295,7 @@ export function ExtendedControlsLab() {
           copyStatus={copyStatus}
           onRefresh={() => setLogEntries([...initialLogEntries])}
           onClear={() => setLogEntries([])}
-          onCopyForAi={() => setCopyStatus('copied')}
+          onCopyForAi={() => setCopyStatus("copied")}
         />
       </ExtendedExample>
     </div>
@@ -267,7 +315,11 @@ function ExtendedExample({
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   return (
-    <article className={wide ? 'catalog-example catalog-example-wide' : 'catalog-example'}>
+    <article
+      className={
+        wide ? "catalog-example catalog-example-wide" : "catalog-example"
+      }
+    >
       <div className="catalog-example-copy">
         <h3>{title}</h3>
         <p>{description}</p>

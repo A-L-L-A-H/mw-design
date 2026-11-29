@@ -1,27 +1,24 @@
-import type { CartoonRigMood, CartoonRigPose, OnomatopoeiaTone } from '@moonwitness/ui/cartoon';
-import type { ProceduralSfxPreset, ScreenFXKind } from '@moonwitness/ui/motion';
+import type {
+  CartoonRigMood,
+  CartoonRigPose,
+  OnomatopoeiaTone,
+} from "@moonwitness/ui/cartoon";
+import type { ProceduralSfxPreset, ScreenFXKind } from "@moonwitness/ui/motion";
 
 export type ShakePattern =
-  | 'quake'
-  | 'horizontal'
-  | 'vertical'
-  | 'tremor'
-  | 'whiplash'
-  | 'rumble';
+  "quake" | "horizontal" | "vertical" | "tremor" | "whiplash" | "rumble";
 
-export type RumbleShakeCategory = 'all' | 'impact' | 'sustained' | 'cinematic';
+export type RumbleShakeCategory = "all" | "impact" | "sustained" | "cinematic";
 
-export type FlashFrameMode = 'impact-bw' | 'whiteout' | 'invert-negative' | 'chromatic-split';
+export type FlashFrameMode =
+  "impact-bw" | "whiteout" | "invert-negative" | "chromatic-split";
 
-export type ParticleBurstKind = 'sparks' | 'sakura' | 'volt' | 'stars' | 'ink';
+export type ParticleBurstKind = "sparks" | "sakura" | "volt" | "stars" | "ink";
 
-export type StageBackdropMode = 'arena-dark' | 'manga-halftone' | 'speedlines';
+export type StageBackdropMode = "arena-dark" | "manga-halftone" | "speedlines";
 
 export type AnimeFxComboId =
-  | 'heavy-finisher'
-  | 'parry-counter'
-  | 'electric-awakening'
-  | 'manga-slam';
+  "heavy-finisher" | "parry-counter" | "electric-awakening" | "manga-slam";
 
 export interface ShakeFrame {
   readonly x: number;
@@ -33,7 +30,7 @@ export interface RumbleShakePreset {
   readonly id: string;
   readonly name: string;
   readonly shortLabel: string;
-  readonly category: Exclude<RumbleShakeCategory, 'all'>;
+  readonly category: Exclude<RumbleShakeCategory, "all">;
   readonly pattern: ShakePattern;
   readonly intensityPx: number;
   readonly durationMs: number;
@@ -47,7 +44,7 @@ export interface RumbleShakePreset {
 export interface FlashPhase {
   readonly active: boolean;
   readonly frameIndex: number;
-  readonly polarity: 'dark' | 'light' | 'none';
+  readonly polarity: "dark" | "light" | "none";
 }
 
 export interface FxParticle {
@@ -107,140 +104,167 @@ export const SHAKE_PATTERN_OPTIONS: ReadonlyArray<{
   readonly label: string;
   readonly description: string;
 }> = [
-  { id: 'quake', label: 'Impact Quake', description: 'Omnidirectional shock with camera tilt' },
-  { id: 'horizontal', label: 'Side Punch', description: 'Lateral knockback recoil along X-axis' },
-  { id: 'vertical', label: 'Ground Slam', description: 'Heavy vertical drop and rebound bounce' },
-  { id: 'whiplash', label: 'Diagonal Whip', description: 'Angled slash kick with pronounced roll' },
-  { id: 'tremor', label: 'Power Tremor', description: 'High-frequency energy charge vibration' },
-  { id: 'rumble', label: 'Seismic Rumble', description: 'Deep multi-harmonic rolling earthquake' },
+  {
+    id: "quake",
+    label: "Impact Quake",
+    description: "Omnidirectional shock with camera tilt",
+  },
+  {
+    id: "horizontal",
+    label: "Side Punch",
+    description: "Lateral knockback recoil along X-axis",
+  },
+  {
+    id: "vertical",
+    label: "Ground Slam",
+    description: "Heavy vertical drop and rebound bounce",
+  },
+  {
+    id: "whiplash",
+    label: "Diagonal Whip",
+    description: "Angled slash kick with pronounced roll",
+  },
+  {
+    id: "tremor",
+    label: "Power Tremor",
+    description: "High-frequency energy charge vibration",
+  },
+  {
+    id: "rumble",
+    label: "Seismic Rumble",
+    description: "Deep multi-harmonic rolling earthquake",
+  },
 ];
 
 export const RUMBLE_SHAKE_CATEGORIES: ReadonlyArray<{
   readonly id: RumbleShakeCategory;
   readonly label: string;
 }> = [
-  { id: 'all', label: 'All Presets' },
-  { id: 'impact', label: 'Impact' },
-  { id: 'sustained', label: 'Sustained' },
-  { id: 'cinematic', label: 'Cinematic' },
+  { id: "all", label: "All Presets" },
+  { id: "impact", label: "Impact" },
+  { id: "sustained", label: "Sustained" },
+  { id: "cinematic", label: "Cinematic" },
 ];
 
 export const RUMBLE_SHAKE_PRESETS: readonly RumbleShakePreset[] = [
   {
-    id: 'subtle-footstep',
-    name: 'Subtle Footstep',
-    shortLabel: 'Footstep',
-    category: 'cinematic',
-    pattern: 'vertical',
+    id: "subtle-footstep",
+    name: "Subtle Footstep",
+    shortLabel: "Footstep",
+    category: "cinematic",
+    pattern: "vertical",
     intensityPx: 5,
     durationMs: 220,
     frequency: 0.9,
     hitstopMs: 0,
-    description: 'Light vertical micro-thud for landings, steps, or UI taps.',
-    sfx: 'click-soft',
+    description: "Light vertical micro-thud for landings, steps, or UI taps.",
+    sfx: "click-soft",
   },
   {
-    id: 'quick-jab',
-    name: 'Quick Jab',
-    shortLabel: 'Jab',
-    category: 'impact',
-    pattern: 'horizontal',
+    id: "quick-jab",
+    name: "Quick Jab",
+    shortLabel: "Jab",
+    category: "impact",
+    pattern: "horizontal",
     intensityPx: 10,
     durationMs: 240,
     frequency: 1.25,
     hitstopMs: 30,
-    description: 'Fast lateral hit recoil for combo starters and light punches.',
-    sfx: 'toggle-pop',
+    description:
+      "Fast lateral hit recoil for combo starters and light punches.",
+    sfx: "toggle-pop",
   },
   {
-    id: 'katana-whiplash',
-    name: 'Katana Whiplash',
-    shortLabel: 'Whiplash',
-    category: 'impact',
-    pattern: 'whiplash',
+    id: "katana-whiplash",
+    name: "Katana Whiplash",
+    shortLabel: "Whiplash",
+    category: "impact",
+    pattern: "whiplash",
     intensityPx: 16,
     durationMs: 340,
     frequency: 1.15,
     hitstopMs: 75,
-    description: 'Diagonal anime slash snap with sharp angular camera kick.',
-    sfx: 'hit-impact',
+    description: "Diagonal anime slash snap with sharp angular camera kick.",
+    sfx: "hit-impact",
   },
   {
-    id: 'seismic-slam',
-    name: 'Seismic Slam',
-    shortLabel: 'Slam',
-    category: 'impact',
-    pattern: 'vertical',
+    id: "seismic-slam",
+    name: "Seismic Slam",
+    shortLabel: "Slam",
+    category: "impact",
+    pattern: "vertical",
     intensityPx: 24,
     durationMs: 480,
     frequency: 1.0,
     hitstopMs: 120,
-    description: 'Heavy vertical crater slam with deep rebound decay.',
-    sfx: 'hit-impact',
+    description: "Heavy vertical crater slam with deep rebound decay.",
+    sfx: "hit-impact",
   },
   {
-    id: 'railgun-recoil',
-    name: 'Railgun Recoil',
-    shortLabel: 'Recoil',
-    category: 'cinematic',
-    pattern: 'horizontal',
+    id: "railgun-recoil",
+    name: "Railgun Recoil",
+    shortLabel: "Recoil",
+    category: "cinematic",
+    pattern: "horizontal",
     intensityPx: 22,
     durationMs: 420,
     frequency: 1.35,
     hitstopMs: 90,
-    description: 'Explosive beam kickback throwing the camera horizontally.',
-    sfx: 'hit-impact',
+    description: "Explosive beam kickback throwing the camera horizontally.",
+    sfx: "hit-impact",
   },
   {
-    id: 'power-charge',
-    name: 'Power-Up Rumble',
-    shortLabel: 'Charge',
-    category: 'sustained',
-    pattern: 'tremor',
+    id: "power-charge",
+    name: "Power-Up Rumble",
+    shortLabel: "Charge",
+    category: "sustained",
+    pattern: "tremor",
     intensityPx: 9,
     durationMs: 1100,
     frequency: 1.75,
     hitstopMs: 0,
     sustained: true,
-    description: 'High-frequency aura-charge vibration that can loop continuously.',
-    sfx: 'toggle-pop',
+    description:
+      "High-frequency aura-charge vibration that can loop continuously.",
+    sfx: "toggle-pop",
   },
   {
-    id: 'boss-roar',
-    name: 'Boss Roar Quake',
-    shortLabel: 'Roar',
-    category: 'cinematic',
-    pattern: 'quake',
+    id: "boss-roar",
+    name: "Boss Roar Quake",
+    shortLabel: "Roar",
+    category: "cinematic",
+    pattern: "quake",
     intensityPx: 20,
     durationMs: 720,
     frequency: 1.1,
     hitstopMs: 60,
-    description: 'Prolonged omnidirectional shockwave with heavy rotational roll.',
-    sfx: 'hit-impact',
+    description:
+      "Prolonged omnidirectional shockwave with heavy rotational roll.",
+    sfx: "hit-impact",
   },
   {
-    id: 'tectonic-rumble',
-    name: 'Tectonic Rumble',
-    shortLabel: 'Rumble',
-    category: 'sustained',
-    pattern: 'rumble',
+    id: "tectonic-rumble",
+    name: "Tectonic Rumble",
+    shortLabel: "Rumble",
+    category: "sustained",
+    pattern: "rumble",
     intensityPx: 14,
     durationMs: 1400,
     frequency: 0.85,
     hitstopMs: 0,
     sustained: true,
-    description: 'Low-frequency multi-harmonic tremor for collapsing arenas.',
-    sfx: 'hit-impact',
+    description: "Low-frequency multi-harmonic tremor for collapsing arenas.",
+    sfx: "hit-impact",
   },
 ];
 
 export const CAMERA_QUICK_PRESET_IDS = [
-  'quick-jab',
-  'katana-whiplash',
-  'seismic-slam',
-  'power-charge',
-  'boss-roar',
-  'tectonic-rumble',
+  "quick-jab",
+  "katana-whiplash",
+  "seismic-slam",
+  "power-charge",
+  "boss-roar",
+  "tectonic-rumble",
 ] as const;
 
 export const FLASH_MODE_OPTIONS: ReadonlyArray<{
@@ -248,10 +272,26 @@ export const FLASH_MODE_OPTIONS: ReadonlyArray<{
   readonly label: string;
   readonly description: string;
 }> = [
-  { id: 'impact-bw', label: 'B&W Impact Frame', description: '24fps alternating ink/paper flash' },
-  { id: 'whiteout', label: 'Whiteout Flash', description: 'Peak-energy exposure bloom' },
-  { id: 'invert-negative', label: 'Invert Negative', description: 'High-contrast silhouette inversion' },
-  { id: 'chromatic-split', label: 'Chromatic Split', description: 'Cyan/magenta lens aberration pulse' },
+  {
+    id: "impact-bw",
+    label: "B&W Impact Frame",
+    description: "24fps alternating ink/paper flash",
+  },
+  {
+    id: "whiteout",
+    label: "Whiteout Flash",
+    description: "Peak-energy exposure bloom",
+  },
+  {
+    id: "invert-negative",
+    label: "Invert Negative",
+    description: "High-contrast silhouette inversion",
+  },
+  {
+    id: "chromatic-split",
+    label: "Chromatic Split",
+    description: "Cyan/magenta lens aberration pulse",
+  },
 ];
 
 export const PARTICLE_BURST_OPTIONS: ReadonlyArray<{
@@ -259,100 +299,120 @@ export const PARTICLE_BURST_OPTIONS: ReadonlyArray<{
   readonly label: string;
   readonly description: string;
 }> = [
-  { id: 'sparks', label: 'Impact Sparks', description: 'High-velocity radial embers & streaks' },
-  { id: 'sakura', label: 'Sakura Petals', description: 'Drifting cel-shaded blossoms with sway' },
-  { id: 'volt', label: 'Volt Arcs', description: 'Sharp electric shards snapping outward' },
-  { id: 'stars', label: 'Starburst Shards', description: 'Spinning 4-point anime hit stars' },
-  { id: 'ink', label: 'Ink Splatter', description: 'Heavy manga droplets with gravity arc' },
+  {
+    id: "sparks",
+    label: "Impact Sparks",
+    description: "High-velocity radial embers & streaks",
+  },
+  {
+    id: "sakura",
+    label: "Sakura Petals",
+    description: "Drifting cel-shaded blossoms with sway",
+  },
+  {
+    id: "volt",
+    label: "Volt Arcs",
+    description: "Sharp electric shards snapping outward",
+  },
+  {
+    id: "stars",
+    label: "Starburst Shards",
+    description: "Spinning 4-point anime hit stars",
+  },
+  {
+    id: "ink",
+    label: "Ink Splatter",
+    description: "Heavy manga droplets with gravity arc",
+  },
 ];
 
 export const FX_COMBO_PRESETS: readonly AnimeFxComboPreset[] = [
   {
-    id: 'heavy-finisher',
-    label: 'Heavy Finisher',
-    subtitle: 'Quake shake + 4f B&W impact + radial sparks + 95ms hitstop',
-    shakePattern: 'quake',
+    id: "heavy-finisher",
+    label: "Heavy Finisher",
+    subtitle: "Quake shake + 4f B&W impact + radial sparks + 95ms hitstop",
+    shakePattern: "quake",
     shakeIntensity: 18,
     hitstopMs: 95,
-    flashMode: 'impact-bw',
+    flashMode: "impact-bw",
     flashFrames: 4,
-    burstKind: 'sparks',
+    burstKind: "sparks",
     burstCount: 28,
-    screenFx: 'speedlines-burst',
-    onomatopoeia: 'BOOM!!',
-    onomatopoeiaTone: 'impact',
-    pose: 'attack',
-    mood: 'determined',
-    sfx: 'hit-impact',
+    screenFx: "speedlines-burst",
+    onomatopoeia: "BOOM!!",
+    onomatopoeiaTone: "impact",
+    pose: "attack",
+    mood: "determined",
+    sfx: "hit-impact",
   },
   {
-    id: 'parry-counter',
-    label: 'Parry Counter',
-    subtitle: 'Side punch recoil + whiteout flash + spinning hit stars',
-    shakePattern: 'horizontal',
+    id: "parry-counter",
+    label: "Parry Counter",
+    subtitle: "Side punch recoil + whiteout flash + spinning hit stars",
+    shakePattern: "horizontal",
     shakeIntensity: 14,
     hitstopMs: 120,
-    flashMode: 'whiteout',
+    flashMode: "whiteout",
     flashFrames: 3,
-    burstKind: 'stars',
+    burstKind: "stars",
     burstCount: 22,
-    screenFx: 'flash',
-    onomatopoeia: 'CLANG!',
-    onomatopoeiaTone: 'speed',
-    pose: 'victory',
-    mood: 'happy',
-    sfx: 'success-chime',
+    screenFx: "flash",
+    onomatopoeia: "CLANG!",
+    onomatopoeiaTone: "speed",
+    pose: "victory",
+    mood: "happy",
+    sfx: "success-chime",
   },
   {
-    id: 'electric-awakening',
-    label: 'Volt Awakening',
-    subtitle: 'Power tremor + chromatic RGB split + jagged volt arcs',
-    shakePattern: 'tremor',
+    id: "electric-awakening",
+    label: "Volt Awakening",
+    subtitle: "Power tremor + chromatic RGB split + jagged volt arcs",
+    shakePattern: "tremor",
     shakeIntensity: 11,
     hitstopMs: 60,
-    flashMode: 'chromatic-split',
+    flashMode: "chromatic-split",
     flashFrames: 5,
-    burstKind: 'volt',
+    burstKind: "volt",
     burstCount: 26,
-    screenFx: 'chromatic-pulse',
-    onomatopoeia: 'BZZZT!',
-    onomatopoeiaTone: 'electric',
-    pose: 'attack',
-    mood: 'determined',
-    sfx: 'toggle-pop',
+    screenFx: "chromatic-pulse",
+    onomatopoeia: "BZZZT!",
+    onomatopoeiaTone: "electric",
+    pose: "attack",
+    mood: "determined",
+    sfx: "toggle-pop",
   },
   {
-    id: 'manga-slam',
-    label: 'Manga Ink Slam',
-    subtitle: 'Ground slam + negative invert frame + ink splatter burst',
-    shakePattern: 'vertical',
+    id: "manga-slam",
+    label: "Manga Ink Slam",
+    subtitle: "Ground slam + negative invert frame + ink splatter burst",
+    shakePattern: "vertical",
     shakeIntensity: 22,
     hitstopMs: 110,
-    flashMode: 'invert-negative',
+    flashMode: "invert-negative",
     flashFrames: 3,
-    burstKind: 'ink',
+    burstKind: "ink",
     burstCount: 24,
-    screenFx: 'speedlines-burst',
-    onomatopoeia: 'DOOM!',
-    onomatopoeiaTone: 'comic',
-    pose: 'hurt',
-    mood: 'surprised',
-    sfx: 'hit-impact',
+    screenFx: "speedlines-burst",
+    onomatopoeia: "DOOM!",
+    onomatopoeiaTone: "comic",
+    pose: "hurt",
+    mood: "surprised",
+    sfx: "hit-impact",
   },
 ];
 
 export const FX_LAB_CHARACTER_IDS = [
-  'kuro-signal',
-  'vesper-ink',
-  'akira-pulse',
-  'nova-x',
-  'lord-null',
+  "kuro-signal",
+  "vesper-ink",
+  "akira-pulse",
+  "nova-x",
+  "lord-null",
 ] as const;
 
 export const MAX_ACTIVE_PARTICLES = 72;
 
 function createSeededRng(seed: number): () => number {
-  let state = (Math.floor(seed) >>> 0) || 1;
+  let state = Math.floor(seed) >>> 0 || 1;
   return () => {
     state = (state * 1664525 + 1013904223) >>> 0;
     return state / 4294967296;
@@ -365,13 +425,15 @@ export function clampFxNumber(value: number, min: number, max: number): number {
 }
 
 export function filterRumbleShakePresets(
-  category: RumbleShakeCategory
+  category: RumbleShakeCategory,
 ): readonly RumbleShakePreset[] {
-  if (category === 'all') return RUMBLE_SHAKE_PRESETS;
+  if (category === "all") return RUMBLE_SHAKE_PRESETS;
   return RUMBLE_SHAKE_PRESETS.filter((preset) => preset.category === category);
 }
 
-export function getRumbleShakePresetById(id: string | null | undefined): RumbleShakePreset | null {
+export function getRumbleShakePresetById(
+  id: string | null | undefined,
+): RumbleShakePreset | null {
   if (!id) return null;
   return RUMBLE_SHAKE_PRESETS.find((preset) => preset.id === id) ?? null;
 }
@@ -381,7 +443,7 @@ export function computeShakeFrame(
   pattern: ShakePattern,
   intensityPx: number,
   seed = 1,
-  options?: { readonly frequency?: number; readonly continuous?: boolean }
+  options?: { readonly frequency?: number; readonly continuous?: boolean },
 ): ShakeFrame {
   const amp = clampFxNumber(intensityPx, 0, 36);
   const continuous = Boolean(options?.continuous);
@@ -393,24 +455,24 @@ export function computeShakeFrame(
   }
 
   const decay = continuous ? 1 : Math.pow(1 - t, 1.75);
-  const baseCycles = pattern === 'tremor' ? 24 : pattern === 'rumble' ? 10 : 12;
+  const baseCycles = pattern === "tremor" ? 24 : pattern === "rumble" ? 10 : 12;
   const phase = t * Math.PI * baseCycles * freq + seed * 1.37;
 
-  if (pattern === 'horizontal') {
+  if (pattern === "horizontal") {
     const x = Math.sin(phase) * amp * decay;
     const y = Math.cos(phase * 1.7) * amp * 0.16 * decay;
     const rotateDeg = Math.sin(phase) * (amp / 10) * decay;
     return { x, y, rotateDeg };
   }
 
-  if (pattern === 'vertical') {
+  if (pattern === "vertical") {
     const x = Math.cos(phase * 1.3) * amp * 0.14 * decay;
     const y = Math.sin(phase) * amp * decay;
     const rotateDeg = Math.sin(phase * 0.8) * (amp / 14) * decay;
     return { x, y, rotateDeg };
   }
 
-  if (pattern === 'whiplash') {
+  if (pattern === "whiplash") {
     const whipDecay = continuous ? 1 : Math.pow(1 - t, 2.1);
     const impulse = Math.sin(phase * 0.9) * amp * whipDecay;
     const x = impulse * 0.92;
@@ -419,7 +481,7 @@ export function computeShakeFrame(
     return { x, y, rotateDeg };
   }
 
-  if (pattern === 'tremor') {
+  if (pattern === "tremor") {
     const tremorDecay = continuous ? 1 : Math.pow(1 - t, 0.85);
     const x = Math.sin(phase * 1.55) * amp * 0.65 * tremorDecay;
     const y = Math.cos(phase * 1.95) * amp * 0.65 * tremorDecay;
@@ -427,7 +489,7 @@ export function computeShakeFrame(
     return { x, y, rotateDeg };
   }
 
-  if (pattern === 'rumble') {
+  if (pattern === "rumble") {
     const rumbleDecay = continuous ? 1 : Math.pow(1 - t, 0.65);
     const lowX = Math.sin(phase * 0.65) * 0.65 + Math.sin(phase * 1.9) * 0.35;
     const lowY = Math.cos(phase * 0.52) * 0.6 + Math.sin(phase * 2.25) * 0.4;
@@ -449,7 +511,7 @@ export function buildShakeWaveformPoints(
   intensityPx: number,
   frequency = 1,
   continuous = false,
-  steps = 28
+  steps = 28,
 ): string {
   const width = 120;
   const height = 28;
@@ -460,40 +522,43 @@ export function buildShakeWaveformPoints(
 
   for (let i = 0; i <= count; i += 1) {
     const t = i / count;
-    const frame = computeShakeFrame(t, pattern, intensityPx, 2, { frequency, continuous });
+    const frame = computeShakeFrame(t, pattern, intensityPx, 2, {
+      frequency,
+      continuous,
+    });
     const primary =
-      pattern === 'vertical'
+      pattern === "vertical"
         ? frame.y
-        : pattern === 'horizontal'
+        : pattern === "horizontal"
           ? frame.x
-          : (frame.x * 0.65 + frame.y * 0.65);
+          : frame.x * 0.65 + frame.y * 0.65;
     const normalized = clampFxNumber(primary / maxAmp, -1, 1);
     const px = (t * width).toFixed(1);
     const py = (midY - normalized * (height * 0.42)).toFixed(1);
     points.push(`${px},${py}`);
   }
 
-  return points.join(' ');
+  return points.join(" ");
 }
 
 export function computeFlashFramePhase(
   elapsedMs: number,
   frameCount: number,
-  frameDurationMs = 42
+  frameDurationMs = 42,
 ): FlashPhase {
   const totalFrames = Math.round(clampFxNumber(frameCount, 1, 8));
   const safeFrameMs = Math.max(16, frameDurationMs);
   if (elapsedMs < 0) {
-    return { active: false, frameIndex: -1, polarity: 'none' };
+    return { active: false, frameIndex: -1, polarity: "none" };
   }
   const frameIndex = Math.floor(elapsedMs / safeFrameMs);
   if (frameIndex >= totalFrames) {
-    return { active: false, frameIndex: -1, polarity: 'none' };
+    return { active: false, frameIndex: -1, polarity: "none" };
   }
   return {
     active: true,
     frameIndex,
-    polarity: frameIndex % 2 === 0 ? 'dark' : 'light',
+    polarity: frameIndex % 2 === 0 ? "dark" : "light",
   };
 }
 
@@ -515,11 +580,11 @@ export function generateParticleBurst(options: {
     const baseAngle = (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.42;
     const toneIndex = (i % 3) as 0 | 1 | 2;
 
-    if (options.kind === 'sakura') {
+    if (options.kind === "sakura") {
       const speed = (65 + rng() * 125) * spreadSpeed;
       particles.push({
         id: `p-${seed}-${i}`,
-        kind: 'sakura',
+        kind: "sakura",
         x: options.originX + (rng() - 0.5) * 24,
         y: options.originY + (rng() - 0.5) * 18,
         vx: Math.cos(baseAngle) * speed,
@@ -538,11 +603,11 @@ export function generateParticleBurst(options: {
       continue;
     }
 
-    if (options.kind === 'volt') {
+    if (options.kind === "volt") {
       const speed = (180 + rng() * 220) * spreadSpeed;
       particles.push({
         id: `p-${seed}-${i}`,
-        kind: 'volt',
+        kind: "volt",
         x: options.originX,
         y: options.originY,
         vx: Math.cos(baseAngle) * speed,
@@ -561,11 +626,11 @@ export function generateParticleBurst(options: {
       continue;
     }
 
-    if (options.kind === 'ink') {
+    if (options.kind === "ink") {
       const speed = (110 + rng() * 190) * spreadSpeed;
       particles.push({
         id: `p-${seed}-${i}`,
-        kind: 'ink',
+        kind: "ink",
         x: options.originX,
         y: options.originY,
         vx: Math.cos(baseAngle) * speed,
@@ -584,11 +649,11 @@ export function generateParticleBurst(options: {
       continue;
     }
 
-    if (options.kind === 'stars') {
+    if (options.kind === "stars") {
       const speed = (120 + rng() * 180) * spreadSpeed;
       particles.push({
         id: `p-${seed}-${i}`,
-        kind: 'stars',
+        kind: "stars",
         x: options.originX,
         y: options.originY,
         vx: Math.cos(baseAngle) * speed,
@@ -611,7 +676,7 @@ export function generateParticleBurst(options: {
     const speed = (170 + rng() * 240) * spreadSpeed;
     particles.push({
       id: `p-${seed}-${i}`,
-      kind: 'sparks',
+      kind: "sparks",
       x: options.originX,
       y: options.originY,
       vx: Math.cos(baseAngle) * speed,
@@ -635,9 +700,10 @@ export function generateParticleBurst(options: {
 export function stepParticles(
   particles: readonly FxParticle[],
   dtSec: number,
-  timeScale = 1
+  timeScale = 1,
 ): FxParticle[] {
-  const safeDt = clampFxNumber(dtSec, 0, 0.05) * clampFxNumber(timeScale, 0.1, 2);
+  const safeDt =
+    clampFxNumber(dtSec, 0, 0.05) * clampFxNumber(timeScale, 0.1, 2);
   if (safeDt <= 0 || particles.length === 0) return [...particles];
 
   const next: FxParticle[] = [];
@@ -657,7 +723,7 @@ export function stepParticles(
     const x = particle.x + vx * safeDt + swayOffset;
     const y = particle.y + vy * safeDt;
     const rotation =
-      particle.kind === 'sparks'
+      particle.kind === "sparks"
         ? (Math.atan2(vy, vx) * 180) / Math.PI
         : particle.rotation + particle.vr * safeDt;
 
@@ -677,15 +743,15 @@ export function stepParticles(
 
 export function buildFxSnippet(config: FxSnippetConfig): string {
   const screenFxMap: Record<FlashFrameMode, ScreenFXKind> = {
-    'impact-bw': 'speedlines-burst',
-    whiteout: 'flash',
-    'invert-negative': 'vignette',
-    'chromatic-split': 'chromatic-pulse',
+    "impact-bw": "speedlines-burst",
+    whiteout: "flash",
+    "invert-negative": "vignette",
+    "chromatic-split": "chromatic-pulse",
   };
   const effect = screenFxMap[config.flashMode];
   const presetComment = config.shakePresetId
     ? ` {/* Rumble & Shake preset: ${config.shakePresetId} (${config.shakeDurationMs ?? 380}ms) */}`
-    : '';
+    : "";
   return [
     `import { MotionStage, ScreenFXOverlay } from '@moonwitness/ui/motion';`,
     `import { CartoonRig, ImpactFlash, OnomatopoeiaSFX } from '@moonwitness/ui/cartoon';`,
@@ -702,5 +768,5 @@ export function buildFxSnippet(config: FxSnippetConfig): string {
     `  {/* Burst: ${config.burstKind} (${config.burstCount} particles) */}`,
     `  <OnomatopoeiaSFX text="BOOM!!" tone="impact" />`,
     `</MotionStage>`,
-  ].join('\n');
+  ].join("\n");
 }

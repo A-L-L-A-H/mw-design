@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import type { ReactNode } from 'react';
-import { InboxIcon } from '../icons/inbox.js';
-import { NotificationIcon } from '../icons/notification.js';
-import { cn } from '../lib/cn.js';
-import { Button } from './button.js';
-import { Popover, PopoverContent, PopoverTrigger } from './popover.js';
+import type { ReactNode } from "react";
+import { InboxIcon } from "../icons/inbox.js";
+import { NotificationIcon } from "../icons/notification.js";
+import { cn } from "../lib/cn.js";
+import { Button } from "./button.js";
+import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 
 export type InboxPopoverProps = {
   open?: boolean;
@@ -29,7 +29,7 @@ export type InboxPopoverProps = {
   isEmpty?: boolean;
   headerAction?: ReactNode;
   footer?: ReactNode;
-  align?: 'start' | 'center' | 'end';
+  align?: "start" | "center" | "end";
   className?: string;
   contentClassName?: string;
   children?: ReactNode;
@@ -48,17 +48,17 @@ export function InboxPopover({
   unreadCount,
   unavailable = false,
   loading = false,
-  loadingLabel = 'Loading…',
+  loadingLabel = "Loading…",
   error,
   onRetry,
-  retryLabel = 'Retry',
-  emptyTitle = 'You’re all caught up',
+  retryLabel = "Retry",
+  emptyTitle = "You’re all caught up",
   emptyDescription,
   emptyIcon,
   isEmpty = false,
   headerAction,
   footer,
-  align = 'end',
+  align = "end",
   className,
   contentClassName,
   children,
@@ -66,7 +66,7 @@ export function InboxPopover({
   const badgeText =
     unreadCount !== undefined && unreadCount > 0
       ? unreadCount > 9
-        ? '9+'
+        ? "9+"
         : String(unreadCount)
       : null;
 
@@ -78,11 +78,11 @@ export function InboxPopover({
           type="button"
           variant="outline"
           size="icon"
-          className={cn('mw-ui-inbox-trigger', className)}
+          className={cn("mw-ui-inbox-trigger", className)}
           aria-label={triggerLabel}
           title={triggerTitle ?? triggerLabel}
           data-slot="inbox-popover-trigger"
-          data-unavailable={unavailable ? 'true' : undefined}
+          data-unavailable={unavailable ? "true" : undefined}
         >
           {triggerIcon ?? <NotificationIcon size={16} aria-hidden="true" />}
           {badgeText ? (
@@ -95,14 +95,18 @@ export function InboxPopover({
       <PopoverContent
         align={align}
         data-slot="inbox-popover"
-        className={cn('mw-ui-inbox-popover', contentClassName)}
+        className={cn("mw-ui-inbox-popover", contentClassName)}
       >
         <div className="mw-ui-inbox-header">
           <div className="mw-ui-inbox-heading">
             <h2 className="mw-ui-inbox-title">{title}</h2>
-            {subtitle ? <p className="mw-ui-inbox-subtitle">{subtitle}</p> : null}
+            {subtitle ? (
+              <p className="mw-ui-inbox-subtitle">{subtitle}</p>
+            ) : null}
           </div>
-          {headerAction ? <div className="mw-ui-inbox-header-action">{headerAction}</div> : null}
+          {headerAction ? (
+            <div className="mw-ui-inbox-header-action">{headerAction}</div>
+          ) : null}
         </div>
         <div className="mw-ui-inbox-body">
           {loading && !children ? (
@@ -113,7 +117,12 @@ export function InboxPopover({
             <div role="alert" className="mw-ui-inbox-error">
               <p>{error}</p>
               {onRetry ? (
-                <Button type="button" size="xs" variant="outline" onClick={onRetry}>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="outline"
+                  onClick={onRetry}
+                >
                   {retryLabel}
                 </Button>
               ) : null}
@@ -125,7 +134,9 @@ export function InboxPopover({
               </span>
               <p className="mw-ui-inbox-empty-title">{emptyTitle}</p>
               {emptyDescription ? (
-                <p className="mw-ui-inbox-empty-description">{emptyDescription}</p>
+                <p className="mw-ui-inbox-empty-description">
+                  {emptyDescription}
+                </p>
               ) : null}
             </div>
           ) : (

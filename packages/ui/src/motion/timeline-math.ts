@@ -1,4 +1,4 @@
-import { clampUnit, evaluateEasing, type MotionEasingName } from './physics.js';
+import { clampUnit, evaluateEasing, type MotionEasingName } from "./physics.js";
 
 export interface MotionTimelineKeyframe {
   readonly id: string;
@@ -73,22 +73,35 @@ export interface MotionTimelineSvgGeometry {
   readonly areaPathD: string;
   readonly segmentPaths: readonly MotionTimelineSvgSegment[];
   readonly keyframeNodes: readonly MotionTimelineSvgNode[];
-  readonly playhead: { readonly x: number; readonly y: number; readonly value: number };
+  readonly playhead: {
+    readonly x: number;
+    readonly y: number;
+    readonly value: number;
+  };
 }
 
-export const DEFAULT_MOTION_TIMELINE_KEYFRAMES: readonly MotionTimelineKeyframe[] = Object.freeze([
-  { id: 'kf-start', label: 'Start', at: 0, value: 0, easing: 'anticipation' },
-  { id: 'kf-peak', label: 'Launch', at: 0.38, value: 0.88, easing: 'overshoot' },
-  { id: 'kf-settle', label: 'Hold', at: 0.72, value: 0.64, easing: 'bounce' },
-  { id: 'kf-end', label: 'Rest', at: 1, value: 1, easing: 'ease-out' },
-]);
+export const DEFAULT_MOTION_TIMELINE_KEYFRAMES: readonly MotionTimelineKeyframe[] =
+  Object.freeze([
+    { id: "kf-start", label: "Start", at: 0, value: 0, easing: "anticipation" },
+    {
+      id: "kf-peak",
+      label: "Launch",
+      at: 0.38,
+      value: 0.88,
+      easing: "overshoot",
+    },
+    { id: "kf-settle", label: "Hold", at: 0.72, value: 0.64, easing: "bounce" },
+    { id: "kf-end", label: "Rest", at: 1, value: 1, easing: "ease-out" },
+  ]);
 
 export function normalizeKeyframes(
   keyframes?: readonly MotionTimelineKeyframe[],
-  defaultEasing: MotionEasingName = 'ease-out'
+  defaultEasing: MotionEasingName = "ease-out",
 ): readonly NormalizedMotionKeyframe[] {
   const source =
-    keyframes && keyframes.length >= 2 ? keyframes : DEFAULT_MOTION_TIMELINE_KEYFRAMES;
+    keyframes && keyframes.length >= 2
+      ? keyframes
+      : DEFAULT_MOTION_TIMELINE_KEYFRAMES;
 
   const cleaned: NormalizedMotionKeyframe[] = source
     .map((kf, index) => ({
@@ -119,8 +132,8 @@ export function normalizeKeyframes(
 
   if (deduped[0].at > 0) {
     deduped.unshift({
-      id: 'kf-auto-start',
-      label: 'Start',
+      id: "kf-auto-start",
+      label: "Start",
       at: 0,
       value: deduped[0].value,
       easing: defaultEasing,
@@ -130,8 +143,8 @@ export function normalizeKeyframes(
   const last = deduped[deduped.length - 1];
   if (last.at < 1) {
     deduped.push({
-      id: 'kf-auto-end',
-      label: 'End',
+      id: "kf-auto-end",
+      label: "End",
       at: 1,
       value: last.value,
       easing: defaultEasing,
@@ -144,7 +157,7 @@ export function normalizeKeyframes(
 export function evaluateMotionTimeline(
   keyframes: readonly MotionTimelineKeyframe[] | undefined,
   progress: number,
-  defaultEasing: MotionEasingName = 'ease-out'
+  defaultEasing: MotionEasingName = "ease-out",
 ): MotionTimelineEvaluation {
   const normalized = normalizeKeyframes(keyframes, defaultEasing);
   const t = clampUnit(progress);
@@ -179,20 +192,25 @@ export function evaluateMotionTimeline(
 
 function roundCoord(n: number): string {
   const rounded = Math.round(n * 100) / 100;
-  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace(/0$/, '');
+  return Number.isInteger(rounded)
+    ? String(rounded)
+    : rounded.toFixed(2).replace(/0$/, "");
 }
 
 export function buildMotionTimelineSvgGeometry(
   keyframes: readonly MotionTimelineKeyframe[] | undefined,
   progress: number,
-  options: MotionTimelineSvgOptions = {}
+  options: MotionTimelineSvgOptions = {},
 ): MotionTimelineSvgGeometry {
   const width = options.width ?? 800;
   const height = options.height ?? 196;
   const padX = options.padX ?? 40;
   const padY = options.padY ?? 28;
-  const samplesPerSegment = Math.max(8, Math.floor(options.samplesPerSegment ?? 28));
-  const defaultEasing = options.defaultEasing ?? 'ease-out';
+  const samplesPerSegment = Math.max(
+    8,
+    Math.floor(options.samplesPerSegment ?? 28),
+  );
+  const defaultEasing = options.defaultEasing ?? "ease-out";
 
   const normalized = normalizeKeyframes(keyframes, defaultEasing);
   const clampedProgress = clampUnit(progress);
@@ -241,8 +259,11 @@ export function buildMotionTimelineSvgGeometry(
     }
 
     const segD = segCoords
-      .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${roundCoord(pt.x)} ${roundCoord(pt.y)}`)
-      .join(' ');
+      .map(
+        (pt, idx) =>
+          `${idx === 0 ? "M" : "L"} ${roundCoord(pt.x)} ${roundCoord(pt.y)}`,
+      )
+      .join(" ");
 
     const midPt = segCoords[Math.floor(segCoords.length / 2)] ?? segCoords[0];
 
@@ -260,10 +281,17 @@ export function buildMotionTimelineSvgGeometry(
   }
 
   const fullPathD = fullPoints
-    .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${roundCoord(pt.x)} ${roundCoord(pt.y)}`)
-    .join(' ');
+    .map(
+      (pt, idx) =>
+        `${idx === 0 ? "M" : "L"} ${roundCoord(pt.x)} ${roundCoord(pt.y)}`,
+    )
+    .join(" ");
 
-  const evalNow = evaluateMotionTimeline(normalized, clampedProgress, defaultEasing);
+  const evalNow = evaluateMotionTimeline(
+    normalized,
+    clampedProgress,
+    defaultEasing,
+  );
   const playhead = {
     x: toX(clampedProgress),
     y: toY(evalNow.value),
@@ -288,13 +316,16 @@ export function buildMotionTimelineSvgGeometry(
   }
 
   const elapsedPathD = elapsedPts
-    .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${roundCoord(pt.x)} ${roundCoord(pt.y)}`)
-    .join(' ');
+    .map(
+      (pt, idx) =>
+        `${idx === 0 ? "M" : "L"} ${roundCoord(pt.x)} ${roundCoord(pt.y)}`,
+    )
+    .join(" ");
 
   const areaPathD =
     elapsedPts.length >= 2
       ? `${elapsedPathD} L ${roundCoord(playhead.x)} ${roundCoord(zeroY)} L ${roundCoord(elapsedPts[0].x)} ${roundCoord(zeroY)} Z`
-      : '';
+      : "";
 
   const keyframeNodes: MotionTimelineSvgNode[] = normalized.map((kf) => ({
     id: kf.id,

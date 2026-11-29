@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   useCallback,
@@ -7,12 +7,14 @@ import {
   useState,
   type CSSProperties,
   type ReactNode,
-} from 'react';
-import { cn } from '../lib/cn.js';
-import { useReducedMotion } from '../lib/use-reduced-motion.js';
+} from "react";
+import { cn } from "../lib/cn.js";
+import { useReducedMotion } from "../lib/use-reduced-motion.js";
 
-export type ComicTransitionVariant = 'ink-wipe' | 'panel-reveal' | 'cut-impact' | 'soft';
-export type ComicTransitionState = 'idle' | 'entering' | 'entered' | 'cancelled';
+export type ComicTransitionVariant =
+  "ink-wipe" | "panel-reveal" | "cut-impact" | "soft";
+export type ComicTransitionState =
+  "idle" | "entering" | "entered" | "cancelled";
 
 export interface SceneTransitionProps {
   readonly variant?: ComicTransitionVariant;
@@ -26,7 +28,7 @@ export interface SceneTransitionProps {
 }
 
 export function ComicSceneTransition({
-  variant = 'panel-reveal',
+  variant = "panel-reveal",
   active = true,
   durationMs = 280,
   reducedMotion,
@@ -37,7 +39,7 @@ export function ComicSceneTransition({
 }: SceneTransitionProps) {
   const effectiveReducedMotion = useReducedMotion(reducedMotion);
   const [state, setState] = useState<ComicTransitionState>(
-    effectiveReducedMotion || !active ? 'entered' : 'entering'
+    effectiveReducedMotion || !active ? "entered" : "entering",
   );
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onCompleteRef = useRef(onComplete);
@@ -51,23 +53,23 @@ export function ComicSceneTransition({
       clearTimeout(timerRef.current);
       timerRef.current = null;
     }
-    setState('entered');
+    setState("entered");
   }, []);
 
   useEffect(() => {
     if (effectiveReducedMotion || !active || durationMs <= 0) {
-      setState('entered');
+      setState("entered");
       onCompleteRef.current?.();
       return;
     }
-    setState('entering');
+    setState("entering");
     timerRef.current = setTimeout(
       () => {
         timerRef.current = null;
-        setState('entered');
+        setState("entered");
         onCompleteRef.current?.();
       },
-      Math.min(durationMs, 1500)
+      Math.min(durationMs, 1500),
     );
     return () => {
       if (timerRef.current !== null) {
@@ -79,17 +81,17 @@ export function ComicSceneTransition({
 
   return (
     <div
-      className={cn('mw-ui-comic-transition', className)}
+      className={cn("mw-ui-comic-transition", className)}
       data-transition-variant={variant}
       data-transition-state={state}
-      data-reduced-motion={effectiveReducedMotion ? 'true' : 'false'}
-      onPointerDown={state === 'entering' ? cancel : undefined}
-      onKeyDown={state === 'entering' ? cancel : undefined}
+      data-reduced-motion={effectiveReducedMotion ? "true" : "false"}
+      onPointerDown={state === "entering" ? cancel : undefined}
+      onKeyDown={state === "entering" ? cancel : undefined}
       style={{
         opacity: 1,
-        visibility: 'visible',
+        visibility: "visible",
         transition: effectiveReducedMotion
-          ? 'none'
+          ? "none"
           : `transform ${Math.min(durationMs, 1500)}ms ease-out`,
         ...style,
       }}

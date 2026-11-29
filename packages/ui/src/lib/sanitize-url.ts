@@ -1,12 +1,14 @@
-const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:']);
+const SAFE_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
 
 /**
  * Validates a caller-supplied URL before binding it to an anchor `href`.
  * Blocks executable schemes such as `javascript:`, `data:`, and `vbscript:`
  * while preserving relative paths, fragment links, and standard web protocols.
  */
-export function sanitizeUrl(url: string | undefined | null): string | undefined {
-  if (typeof url !== 'string') return undefined;
+export function sanitizeUrl(
+  url: string | undefined | null,
+): string | undefined {
+  if (typeof url !== "string") return undefined;
   const trimmed = url.trim();
   if (!trimmed) return undefined;
 
@@ -17,11 +19,16 @@ export function sanitizeUrl(url: string | undefined | null): string | undefined 
   }
 
   // Allow fragment, query, and relative paths (but reject protocol-relative `//`)
-  if (trimmed.startsWith('#') || trimmed.startsWith('?') || trimmed.startsWith('./') || trimmed.startsWith('../')) {
+  if (
+    trimmed.startsWith("#") ||
+    trimmed.startsWith("?") ||
+    trimmed.startsWith("./") ||
+    trimmed.startsWith("../")
+  ) {
     return trimmed;
   }
-  if (trimmed.startsWith('/')) {
-    return trimmed.startsWith('//') ? undefined : trimmed;
+  if (trimmed.startsWith("/")) {
+    return trimmed.startsWith("//") ? undefined : trimmed;
   }
 
   // If the string has no scheme separator before the first path/query/hash delimiter, treat as relative path

@@ -1,13 +1,16 @@
-import { forwardRef, useId, type SVGProps } from 'react';
+import { forwardRef, useId, type SVGProps } from "react";
 
-export type AddonIconProps = Omit<SVGProps<SVGSVGElement>, 'children' | 'title'> & {
+export type AddonIconProps = Omit<
+  SVGProps<SVGSVGElement>,
+  "children" | "title"
+> & {
   title?: string;
   size?: number | string;
 };
 
 const AddonIcon = forwardRef<SVGSVGElement, AddonIconProps>(function AddonIcon(
   { size = 24, title, ...props },
-  ref
+  ref,
 ) {
   const titleId = useId();
   return (
@@ -16,7 +19,7 @@ const AddonIcon = forwardRef<SVGSVGElement, AddonIconProps>(function AddonIcon(
       aria-hidden={title ? undefined : true}
       aria-labelledby={title ? titleId : undefined}
       height={size}
-      role={title ? 'img' : undefined}
+      role={title ? "img" : undefined}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -32,6 +35,6 @@ const AddonIcon = forwardRef<SVGSVGElement, AddonIconProps>(function AddonIcon(
   );
 });
 
-AddonIcon.displayName = 'AddonIcon';
+AddonIcon.displayName = "AddonIcon";
 
 export { AddonIcon };

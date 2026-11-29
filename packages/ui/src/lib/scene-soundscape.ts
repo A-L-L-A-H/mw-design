@@ -1,5 +1,5 @@
 export type SceneAmbienceId =
-  'moon-city-night' | 'underground-hum' | 'archive-quiet' | 'street-rain';
+  "moon-city-night" | "underground-hum" | "archive-quiet" | "street-rain";
 
 export interface AmbienceAudioInstance {
   loop: boolean;
@@ -39,7 +39,7 @@ export interface SceneSoundscapeController {
  * - Never coupled to hover or scroll, and audio errors never propagate.
  */
 export function createSceneSoundscapeController(
-  options: SceneSoundscapeOptions = {}
+  options: SceneSoundscapeOptions = {},
 ): SceneSoundscapeController {
   const sources = { ...options.sources };
   const maxVolume = Math.max(0, Math.min(0.4, options.maxVolume ?? 0.18));

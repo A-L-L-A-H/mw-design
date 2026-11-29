@@ -1,12 +1,18 @@
-'use client';
+"use client";
 
-import type { ComponentProps, ReactNode } from 'react';
-import { getStateIllustration, type StateIllustrationSlug } from '../lib/asset-registry.js';
-import { cn } from '../lib/cn.js';
-import { Button } from './button.js';
-import { LoadingSpinner } from './effects.js';
+import type { ComponentProps, ReactNode } from "react";
+import {
+  getStateIllustration,
+  type StateIllustrationSlug,
+} from "../lib/asset-registry.js";
+import { cn } from "../lib/cn.js";
+import { Button } from "./button.js";
+import { LoadingSpinner } from "./effects.js";
 
-export type ErrorStateProps = Omit<ComponentProps<'section'>, 'children' | 'title'> & {
+export type ErrorStateProps = Omit<
+  ComponentProps<"section">,
+  "children" | "title"
+> & {
   code?: string | number;
   title: ReactNode;
   description?: ReactNode;
@@ -25,15 +31,15 @@ export function ErrorState({
   code,
   title,
   description,
-  stateSlug = 'error',
+  stateSlug = "error",
   onRetry,
-  retryLabel = 'Try again',
+  retryLabel = "Try again",
   retrying = false,
   primaryAction,
   secondaryAction,
-  basePath = '',
+  basePath = "",
   headingLevel = 1,
-  role = 'alert',
+  role = "alert",
   className,
   ...props
 }: ErrorStateProps) {
@@ -45,15 +51,19 @@ export function ErrorState({
       role={role}
       data-slot="error-state"
       data-state-slug={stateSlug}
-      className={cn('mw-ui-error-state', className)}
+      className={cn("mw-ui-error-state", className)}
       {...props}
     >
       <div className="mw-ui-error-state-illustration" aria-hidden="true">
         <img src={illustration.src} alt="" decoding="async" />
       </div>
-      {code !== undefined && code !== '' ? <p className="mw-ui-error-state-code">{code}</p> : null}
+      {code !== undefined && code !== "" ? (
+        <p className="mw-ui-error-state-code">{code}</p>
+      ) : null}
       <Heading className="mw-ui-error-state-title">{title}</Heading>
-      {description ? <p className="mw-ui-error-state-description">{description}</p> : null}
+      {description ? (
+        <p className="mw-ui-error-state-description">{description}</p>
+      ) : null}
       {primaryAction || onRetry || secondaryAction ? (
         <div className="mw-ui-error-state-actions">
           {primaryAction ??

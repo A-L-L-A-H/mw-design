@@ -1,5 +1,5 @@
-import { useRef, useState, type ReactNode } from 'react';
-import { ExampleCopyButton } from './ExampleCopyButton.js';
+import { useRef, useState, type ReactNode } from "react";
+import { ExampleCopyButton } from "./ExampleCopyButton.js";
 import {
   ActivityIcon,
   AddIcon,
@@ -10,58 +10,65 @@ import {
   SecurityIcon,
   SettingsIcon,
   UserIcon,
-} from '@moonwitness/ui/icons';
-import boardMasthead from '@moonwitness/assets/illustrations/board-masthead.webp';
-import authLoginDesktop from '@moonwitness/assets/illustrations/auth-login-desktop.webp';
-import symbolDark from '@moonwitness/assets/brand/moonwitness-symbol-dark.svg';
-import { Badge } from '@moonwitness/ui/components/badge';
-import { Button } from '@moonwitness/ui/components/button';
-import { BarChart, LineChart } from '@moonwitness/ui/components/chart';
-import { CharacterDisplay } from '@moonwitness/ui/components/character-stage';
-import { ComicPanel } from '@moonwitness/ui/components/comic-panel';
-import { Field } from '@moonwitness/ui/components/field';
-import { MetricTile } from '@moonwitness/ui/components/metric-tile';
-import { PageHeader } from '@moonwitness/ui/components/page-header';
-import { Panel } from '@moonwitness/ui/components/panel';
-import { AchievementBadge, QuestCard } from '@moonwitness/ui/components/quest-card';
-import { SectionRibbon } from '@moonwitness/ui/components/section-ribbon';
+} from "@moonwitness/ui/icons";
+import boardMasthead from "@moonwitness/assets/illustrations/board-masthead.webp";
+import authLoginDesktop from "@moonwitness/assets/illustrations/auth-login-desktop.webp";
+import symbolDark from "@moonwitness/assets/brand/moonwitness-symbol-dark.svg";
+import { Badge } from "@moonwitness/ui/components/badge";
+import { Button } from "@moonwitness/ui/components/button";
+import { BarChart, LineChart } from "@moonwitness/ui/components/chart";
+import { CharacterDisplay } from "@moonwitness/ui/components/character-stage";
+import { ComicPanel } from "@moonwitness/ui/components/comic-panel";
+import { Field } from "@moonwitness/ui/components/field";
+import { MetricTile } from "@moonwitness/ui/components/metric-tile";
+import { PageHeader } from "@moonwitness/ui/components/page-header";
+import { Panel } from "@moonwitness/ui/components/panel";
+import {
+  AchievementBadge,
+  QuestCard,
+} from "@moonwitness/ui/components/quest-card";
+import { SectionRibbon } from "@moonwitness/ui/components/section-ribbon";
 import {
   SpeechBubble as UniverseSpeechBubble,
   StickerBadge,
-} from '@moonwitness/ui/components/speech-bubble';
-import { Textarea } from '@moonwitness/ui/components/textarea';
+} from "@moonwitness/ui/components/speech-bubble";
+import { Textarea } from "@moonwitness/ui/components/textarea";
 
 const chartData = [
-  { label: 'Base', value: 42 },
-  { label: 'CRM', value: 28 },
-  { label: 'Inventory', value: 19 },
+  { label: "Base", value: 42 },
+  { label: "CRM", value: 28 },
+  { label: "Inventory", value: 19 },
 ];
 
 const zeroSeries = [
-  { label: 'Pending', value: 0 },
-  { label: 'Failed', value: 0 },
+  { label: "Pending", value: 0 },
+  { label: "Failed", value: 0 },
 ];
 
-const zeroLineSeries = zeroSeries.map(({ label }) => ({ label, values: [0, 0, 0] }));
+const zeroLineSeries = zeroSeries.map(({ label }) => ({
+  label,
+  values: [0, 0, 0],
+}));
 
 const initialWorkbenchPages = [
   {
-    id: 'page-1',
-    number: '01',
-    title: 'Opening scene',
-    draft: '  Line 01: Night market signal\n    Indented field note\n\tTabbed source cue',
+    id: "page-1",
+    number: "01",
+    title: "Opening scene",
+    draft:
+      "  Line 01: Night market signal\n    Indented field note\n\tTabbed source cue",
   },
   {
-    id: 'page-2',
-    number: '02',
-    title: 'Field interview',
-    draft: '  Line 02: Harbor witness record\n    Quoted context preserved',
+    id: "page-2",
+    number: "02",
+    title: "Field interview",
+    draft: "  Line 02: Harbor witness record\n    Quoted context preserved",
   },
   {
-    id: 'page-3',
-    number: '03',
-    title: 'Closing signal',
-    draft: '  Line 03: Shared moon epilogue\n    Final verification mark',
+    id: "page-3",
+    number: "03",
+    title: "Closing signal",
+    draft: "  Line 03: Shared moon epilogue\n    Final verification mark",
   },
 ];
 
@@ -78,7 +85,11 @@ function ShowcaseExample({
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   return (
-    <article className={wide ? 'catalog-example catalog-example-wide' : 'catalog-example'}>
+    <article
+      className={
+        wide ? "catalog-example catalog-example-wide" : "catalog-example"
+      }
+    >
       <div className="catalog-example-copy">
         <h3>{title}</h3>
         <p>{description}</p>
@@ -98,7 +109,10 @@ export function BoardProofShowcase() {
       description="Review the masthead, dense navigation, KPI rhythm, operational panels, and responsive collapse using shared package components."
     >
       <div className="catalog-board-proof">
-        <aside className="catalog-board-rail" aria-label="Sample dashboard navigation">
+        <aside
+          className="catalog-board-rail"
+          aria-label="Sample dashboard navigation"
+        >
           <div className="catalog-board-identity">
             <img src={symbolDark} alt="" />
             <span>
@@ -136,12 +150,16 @@ export function BoardProofShowcase() {
               <h3>
                 SHADOW <span>COMMAND CENTER</span>
               </h3>
-              <strong>Stories observed. People amplified. Worlds connected.</strong>
+              <strong>
+                Stories observed. People amplified. Worlds connected.
+              </strong>
             </div>
           </header>
           <div className="catalog-board-sample-label">
             <Badge variant="primary">Contoh desain</Badge>
-            <span>All values are illustrative and do not represent production data.</span>
+            <span>
+              All values are illustrative and do not represent production data.
+            </span>
           </div>
           <div className="catalog-board-metrics">
             <MetricTile
@@ -198,15 +216,18 @@ export function BoardProofShowcase() {
             >
               <ul className="catalog-board-activity-list">
                 <li>
-                  <span className="catalog-board-dot" /> <span>Review field notes</span>
+                  <span className="catalog-board-dot" />{" "}
+                  <span>Review field notes</span>
                   <Badge>Today</Badge>
                 </li>
                 <li>
-                  <span className="catalog-board-dot" /> <span>Prepare story outline</span>
+                  <span className="catalog-board-dot" />{" "}
+                  <span>Prepare story outline</span>
                   <Badge>Tomorrow</Badge>
                 </li>
                 <li>
-                  <span className="catalog-board-dot" /> <span>Check source references</span>
+                  <span className="catalog-board-dot" />{" "}
+                  <span>Check source references</span>
                   <Badge>Friday</Badge>
                 </li>
               </ul>
@@ -253,24 +274,27 @@ export function BoardProofShowcase() {
 
 export function WorkbenchProofShowcase() {
   const [workbenchPages, setWorkbenchPages] = useState(initialWorkbenchPages);
-  const [activeWorkbenchPageId, setActiveWorkbenchPageId] = useState('page-1');
+  const [activeWorkbenchPageId, setActiveWorkbenchPageId] = useState("page-1");
 
   const activeWorkbenchIndex = Math.max(
     0,
-    workbenchPages.findIndex((entry) => entry.id === activeWorkbenchPageId)
+    workbenchPages.findIndex((entry) => entry.id === activeWorkbenchPageId),
   );
-  const activeWorkbenchPage = workbenchPages[activeWorkbenchIndex] ?? workbenchPages[0];
+  const activeWorkbenchPage =
+    workbenchPages[activeWorkbenchIndex] ?? workbenchPages[0];
 
   function updateWorkbenchDraft(nextDraft: string) {
     setWorkbenchPages((current) =>
       current.map((entry) =>
-        entry.id === activeWorkbenchPage.id ? { ...entry, draft: nextDraft } : entry
-      )
+        entry.id === activeWorkbenchPage.id
+          ? { ...entry, draft: nextDraft }
+          : entry,
+      ),
     );
   }
 
   function addWorkbenchPage() {
-    const nextNumber = String(workbenchPages.length + 1).padStart(2, '0');
+    const nextNumber = String(workbenchPages.length + 1).padStart(2, "0");
     const nextId = `page-${workbenchPages.length + 1}`;
     setWorkbenchPages((current) => [
       ...current,
@@ -300,7 +324,10 @@ export function WorkbenchProofShowcase() {
       title="Story Workbench · Contoh desain"
       description="Three-column layout on desktop collapsing to a single column at 42rem and below with zero horizontal overflow."
     >
-      <div className="catalog-workbench-proof" data-testid="workbench-proof-grid">
+      <div
+        className="catalog-workbench-proof"
+        data-testid="workbench-proof-grid"
+      >
         <Panel
           className="catalog-workbench-nav"
           title="Page Navigator"
@@ -316,7 +343,9 @@ export function WorkbenchProofShowcase() {
                   variant="ghost"
                   size="sm"
                   className="catalog-workbench-page-btn"
-                  aria-current={entry.id === activeWorkbenchPage.id ? 'page' : undefined}
+                  aria-current={
+                    entry.id === activeWorkbenchPage.id ? "page" : undefined
+                  }
                   onClick={() => setActiveWorkbenchPageId(entry.id)}
                 >
                   {entry.number} · {entry.title}
@@ -347,7 +376,11 @@ export function WorkbenchProofShowcase() {
             description="Contoh desain · Story draft workspace"
             actions={<Badge variant="primary">INTERNAL</Badge>}
           />
-          <SectionRibbon title="Draft body" number={activeWorkbenchPage.number} accent="magenta" />
+          <SectionRibbon
+            title="Draft body"
+            number={activeWorkbenchPage.number}
+            accent="magenta"
+          />
           <Field
             htmlFor="workbench-draft-body"
             label="Draft content"
@@ -356,15 +389,21 @@ export function WorkbenchProofShowcase() {
             <Textarea
               rows={4}
               value={activeWorkbenchPage.draft}
-              onChange={(event) => updateWorkbenchDraft(event.currentTarget.value)}
+              onChange={(event) =>
+                updateWorkbenchDraft(event.currentTarget.value)
+              }
             />
           </Field>
           <div className="catalog-workbench-preview" aria-label="Page preview">
             <div className="catalog-inline">
               <Badge variant="primary">INTERNAL</Badge>
-              <small>Rendered preview · Page {activeWorkbenchPage.number}</small>
+              <small>
+                Rendered preview · Page {activeWorkbenchPage.number}
+              </small>
             </div>
-            <pre className="catalog-workbench-pre">{activeWorkbenchPage.draft}</pre>
+            <pre className="catalog-workbench-pre">
+              {activeWorkbenchPage.draft}
+            </pre>
           </div>
         </div>
 
@@ -410,13 +449,18 @@ export function ChartsShowcase() {
       description="Each chart has a labeled table alternative and locale formatting."
     >
       <div className="catalog-chart-grid">
-        <BarChart title="Installed addons" data={chartData} locale="en-US" valueLabel="Addons" />
+        <BarChart
+          title="Installed addons"
+          data={chartData}
+          locale="en-US"
+          valueLabel="Addons"
+        />
         <LineChart
           title="Weekly activity"
-          labels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']}
+          labels={["Mon", "Tue", "Wed", "Thu", "Fri"]}
           series={[
-            { label: 'Jobs', values: [12, 18, 16, 24, 31] },
-            { label: 'Users', values: [7, 9, 14, 12, 22] },
+            { label: "Jobs", values: [12, 18, 16, 24, 31] },
+            { label: "Users", values: [7, 9, 14, 12, 22] },
           ]}
           locale="en-US"
         />
@@ -428,20 +472,33 @@ export function ChartsShowcase() {
         />
         <LineChart
           title="Zero values line example"
-          labels={['Mon', 'Tue', 'Wed']}
+          labels={["Mon", "Tue", "Wed"]}
           series={zeroLineSeries}
           locale="en-US"
         />
         <BarChart title="Loading example" data={[]} loading />
-        <LineChart title="Line loading example" labels={[]} series={[]} loading />
-        <BarChart title="Error example" data={[]} error="Activity could not be loaded." />
+        <LineChart
+          title="Line loading example"
+          labels={[]}
+          series={[]}
+          loading
+        />
+        <BarChart
+          title="Error example"
+          data={[]}
+          error="Activity could not be loaded."
+        />
         <LineChart
           title="Line error example"
           labels={[]}
           series={[]}
           error="Timeline could not be loaded."
         />
-        <BarChart title="Empty example" data={[]} emptyMessage="No events yet." />
+        <BarChart
+          title="Empty example"
+          data={[]}
+          emptyMessage="No events yet."
+        />
         <LineChart
           title="Line empty example"
           labels={[]}
@@ -460,7 +517,10 @@ export function VisualUniverseShowcase() {
       title="Comic framing & character stage · Contoh desain"
       description="Contoh desain: ComicPanel, SpeechBubble, StickerBadge, CharacterDisplay, QuestCard, and AchievementBadge."
     >
-      <div className="catalog-raw-art-stack" data-testid="visual-universe-specimen">
+      <div
+        className="catalog-raw-art-stack"
+        data-testid="visual-universe-specimen"
+      >
         <ComicPanel
           panelNumber="01"
           kicker="CONTOH DESAIN"
@@ -485,8 +545,13 @@ export function VisualUniverseShowcase() {
               size="md"
               basePath={import.meta.env.BASE_URL}
             />
-            <UniverseSpeechBubble speaker="Kuro Signal" tail="left" variant="shout">
-              Contoh desain: 3/4 readiness gates locked. One preflight check remaining!
+            <UniverseSpeechBubble
+              speaker="Kuro Signal"
+              tail="left"
+              variant="shout"
+            >
+              Contoh desain: 3/4 readiness gates locked. One preflight check
+              remaining!
             </UniverseSpeechBubble>
           </div>
         </ComicPanel>
@@ -540,7 +605,9 @@ function CoverageShowcase({
     <div className="auth-coverage-grid" data-testid={testId}>
       {panels.map(({ title, description, facts, boundary, image }) => (
         <Panel key={title} title={title} description={description}>
-          {image ? <img className="auth-coverage-art" src={image} alt="" /> : null}
+          {image ? (
+            <img className="auth-coverage-art" src={image} alt="" />
+          ) : null}
           {facts ? (
             <dl className="auth-coverage-facts">
               {facts.map(([label, value]) => (
@@ -551,7 +618,9 @@ function CoverageShowcase({
               ))}
             </dl>
           ) : null}
-          {boundary ? <p className="auth-coverage-boundary">{boundary}</p> : null}
+          {boundary ? (
+            <p className="auth-coverage-boundary">{boundary}</p>
+          ) : null}
         </Panel>
       ))}
     </div>
@@ -564,20 +633,22 @@ export function AuthCoverageShowcase() {
       testId="auth-route-specimen"
       panels={[
         {
-          title: 'Registered access screens',
-          description: 'Existing routes own credential entry and API status states.',
+          title: "Registered access screens",
+          description:
+            "Existing routes own credential entry and API status states.",
           image: authLoginDesktop,
           facts: [
-            ['Sign in', <code>/login</code>],
-            ['Registration', <code>/register</code>],
-            ['States', 'Idle · submitting · returned error'],
+            ["Sign in", <code>/login</code>],
+            ["Registration", <code>/register</code>],
+            ["States", "Idle · submitting · returned error"],
           ],
         },
         {
-          title: 'Session list not exposed',
+          title: "Session list not exposed",
           description:
-            'Auth refresh-token internals stay inside the auth API with no session-management screen.',
-          boundary: 'Catalog boundary specimen · no session route or token fixture is represented.',
+            "Auth refresh-token internals stay inside the auth API with no session-management screen.",
+          boundary:
+            "Catalog boundary specimen · no session route or token fixture is represented.",
         },
       ]}
     />
@@ -590,31 +661,40 @@ export function IntegrationCoverageShowcase() {
       testId="integration-boundary-specimen"
       panels={[
         {
-          title: 'Webhook endpoint contract',
+          title: "Webhook endpoint contract",
           description:
-            'Model: integration.webhook_endpoint · create, read, update and delete are granted only to base.group_superadmin.',
+            "Model: integration.webhook_endpoint · create, read, update and delete are granted only to base.group_superadmin.",
           facts: [
-            ['Fields', 'name · company · url · event_types · enabled'],
-            ['Secret reference', 'Reference only; secret material stays outside the UI.'],
-            ['Empty', 'No endpoints returned by the authorized consumer.'],
-            ['Unavailable', 'Endpoint records could not be loaded.'],
+            ["Fields", "name · company · url · event_types · enabled"],
+            [
+              "Secret reference",
+              "Reference only; secret material stays outside the UI.",
+            ],
+            ["Empty", "No endpoints returned by the authorized consumer."],
+            ["Unavailable", "Endpoint records could not be loaded."],
           ],
         },
         {
-          title: 'Webhook delivery contract',
+          title: "Webhook delivery contract",
           description:
-            'Model: integration.webhook_delivery · no custom integration route or production Board screen is registered.',
+            "Model: integration.webhook_delivery · no custom integration route or production Board screen is registered.",
           facts: [
             [
-              'Fields',
-              'endpoint · company · event_type · status · attempts · response_status · delivered_at',
+              "Fields",
+              "endpoint · company · event_type · status · attempts · response_status · delivered_at",
             ],
-            ['Delivery states', 'delivered · retrying · dead'],
-            ['Error state', 'Delivery details unavailable; private error fields stay hidden.'],
-            ['Permission denied', 'Requires the existing superadmin model access grant.'],
+            ["Delivery states", "delivered · retrying · dead"],
+            [
+              "Error state",
+              "Delivery details unavailable; private error fields stay hidden.",
+            ],
+            [
+              "Permission denied",
+              "Requires the existing superadmin model access grant.",
+            ],
           ],
           boundary:
-            'Catalog boundary specimen · schema and permission states only; no endpoint, delivery, count, or route fixture is represented.',
+            "Catalog boundary specimen · schema and permission states only; no endpoint, delivery, count, or route fixture is represented.",
         },
       ]}
     />
@@ -627,27 +707,37 @@ export function RequestCoverageShowcase() {
       testId="request-workflow-specimen"
       panels={[
         {
-          title: 'Purchase request',
+          title: "Purchase request",
           description:
-            'Stores request details; approval status belongs to request.purchase_approval.',
+            "Stores request details; approval status belongs to request.purchase_approval.",
           facts: [
-            ['Fields', 'title · description · amount_minor · currency · company · vendor'],
-            ['User access', 'Read, create and update; delete is denied.'],
-            ['Empty', 'No requests available.'],
-            ['Unavailable', 'Request records could not be loaded.'],
+            [
+              "Fields",
+              "title · description · amount_minor · currency · company · vendor",
+            ],
+            ["User access", "Read, create and update; delete is denied."],
+            ["Empty", "No requests available."],
+            ["Unavailable", "Request records could not be loaded."],
           ],
         },
         {
-          title: 'Approval lifecycle',
-          description: 'Workflow state and permissions come from the registered workflow.',
+          title: "Approval lifecycle",
+          description:
+            "Workflow state and permissions come from the registered workflow.",
           facts: [
-            ['States', 'draft → submitted → approved or rejected'],
-            ['Submit', 'User, superadmin or system; draft to submitted.'],
-            ['Approve / reject', 'Superadmin or system; approval requires a distinct actor.'],
-            ['Permission denied', 'Actions unavailable outside registered roles.'],
+            ["States", "draft → submitted → approved or rejected"],
+            ["Submit", "User, superadmin or system; draft to submitted."],
+            [
+              "Approve / reject",
+              "Superadmin or system; approval requires a distinct actor.",
+            ],
+            [
+              "Permission denied",
+              "Actions unavailable outside registered roles.",
+            ],
           ],
           boundary:
-            'Catalog boundary specimen · schema and workflow states only; no request amounts, vendors, routes or records are shown.',
+            "Catalog boundary specimen · schema and workflow states only; no request amounts, vendors, routes or records are shown.",
         },
       ]}
     />
@@ -660,20 +750,24 @@ export function OrmStorageCoverageShowcase() {
       testId="orm-storage-specimen"
       panels={[
         {
-          title: 'Attachment storage provider',
-          description: 'LocalFileAttachmentStorage / S3AttachmentStorage (no domain models).',
+          title: "Attachment storage provider",
+          description:
+            "LocalFileAttachmentStorage / S3AttachmentStorage (no domain models).",
           facts: [
-            ['Providers', 'Local file · S3-compatible (Garage)'],
-            ['Lifecycle', 'Ready · uploading/downloading · unavailable · permission denied'],
+            ["Providers", "Local file · S3-compatible (Garage)"],
+            [
+              "Lifecycle",
+              "Ready · uploading/downloading · unavailable · permission denied",
+            ],
           ],
           boundary:
-            'Catalog boundary specimen · schema states only; no attachment fixture represented.',
+            "Catalog boundary specimen · schema states only; no attachment fixture represented.",
         },
         {
-          title: 'Orphan reconciliation',
+          title: "Orphan reconciliation",
           description:
-            'PruneOrphanResult / ReconcileResult report scanned, orphaned, deleted, and failed keys.',
-          facts: [['States', 'Ready · unavailable · scanning · truncated']],
+            "PruneOrphanResult / ReconcileResult report scanned, orphaned, deleted, and failed keys.",
+          facts: [["States", "Ready · unavailable · scanning · truncated"]],
         },
       ]}
     />
@@ -686,19 +780,20 @@ export function AiCoverageShowcase() {
       testId="ai-specimen"
       panels={[
         {
-          title: 'Agents & models',
-          description: 'Models: ai.agent, ai.provider_profile, ai.model_profile.',
+          title: "Agents & models",
+          description:
+            "Models: ai.agent, ai.provider_profile, ai.model_profile.",
           facts: [
-            ['Agent states', 'draft · active · retired · emergency stop'],
-            ['Profile states', 'active · retired (developmentOnly grant)'],
+            ["Agent states", "draft · active · retired · emergency stop"],
+            ["Profile states", "active · retired (developmentOnly grant)"],
           ],
         },
         {
-          title: 'Runs & obligations',
-          description: 'Models: ai.agent_run, ai.obligation, ai.work_contract.',
+          title: "Runs & obligations",
+          description: "Models: ai.agent_run, ai.obligation, ai.work_contract.",
           facts: [
-            ['Run states', 'queued · running · succeeded · failed · cancelled'],
-            ['Contract states', 'draft · active · completed · rejected'],
+            ["Run states", "queued · running · succeeded · failed · cancelled"],
+            ["Contract states", "draft · active · completed · rejected"],
           ],
         },
       ]}

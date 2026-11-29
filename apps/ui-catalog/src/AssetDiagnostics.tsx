@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { Button } from '@moonwitness/ui/components/button';
-import diagnosticReport from '../generated/asset-diagnostics.json';
+import { useState } from "react";
+import { Button } from "@moonwitness/ui/components/button";
+import diagnosticReport from "../generated/asset-diagnostics.json";
 
 type DiagnosticsReport = typeof diagnosticReport;
 
@@ -10,11 +10,11 @@ export function AssetDiagnostics() {
   function exportReport() {
     if (!report) return;
     const url = URL.createObjectURL(
-      new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' })
+      new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }),
     );
-    const anchor = document.createElement('a');
+    const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = 'moonwitness-asset-diagnostics.json';
+    anchor.download = "moonwitness-asset-diagnostics.json";
     anchor.click();
     URL.revokeObjectURL(url);
   }
@@ -24,10 +24,12 @@ export function AssetDiagnostics() {
       <p role="status" aria-live="polite">
         {report
           ? `Build diagnostics: ${report.assetQa.status}; scene validation: ${report.sceneValidation.status}.`
-          : 'Build-time diagnostics are ready to run.'}
+          : "Build-time diagnostics are ready to run."}
       </p>
       <div className="catalog-inline">
-        <Button onClick={() => setReport(diagnosticReport)}>Load build diagnostics</Button>
+        <Button onClick={() => setReport(diagnosticReport)}>
+          Load build diagnostics
+        </Button>
         <Button variant="outline" disabled={!report} onClick={exportReport}>
           Export report
         </Button>

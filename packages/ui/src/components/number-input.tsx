@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useId, useState } from 'react';
-import { cn } from '../lib/cn.js';
+import { useId, useState } from "react";
+import { cn } from "../lib/cn.js";
 
 export type NumberInputProps = {
   id?: string;
@@ -12,7 +12,7 @@ export type NumberInputProps = {
   currency?: string;
   min?: number;
   max?: number;
-  step?: number | 'any';
+  step?: number | "any";
   integer?: boolean;
   required?: boolean;
   disabled?: boolean;
@@ -23,12 +23,12 @@ export type NumberInputProps = {
 };
 
 function formatValue(value: number | null | undefined) {
-  return value === null || value === undefined ? '' : String(value);
+  return value === null || value === undefined ? "" : String(value);
 }
 
 export function parseNumber(rawValue: string, integer: boolean): number | null {
   if (!rawValue) return null;
-  const normalized = rawValue.replace(',', '.');
+  const normalized = rawValue.replace(",", ".");
   if (!/^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/u.test(normalized)) return null;
   const parsed = Number(normalized);
   if (!Number.isFinite(parsed)) return null;
@@ -58,9 +58,12 @@ export function NumberInput({
   const id = providedId ?? generatedId;
   const descriptionId = description ? `${id}-description` : undefined;
   const errorId = error ? `${id}-error` : undefined;
-  const describedBy = [descriptionId, errorId].filter(Boolean).join(' ') || undefined;
+  const describedBy =
+    [descriptionId, errorId].filter(Boolean).join(" ") || undefined;
   const invalidState = invalid || Boolean(error);
-  const [uncontrolledValue, setUncontrolledValue] = useState<number | null>(null);
+  const [uncontrolledValue, setUncontrolledValue] = useState<number | null>(
+    null,
+  );
   const isControlled = value !== undefined;
   const currentValue = isControlled ? value : uncontrolledValue;
 
@@ -70,7 +73,7 @@ export function NumberInput({
   };
 
   return (
-    <div className={cn('mw-ui-field', className)} data-slot="number-input">
+    <div className={cn("mw-ui-field", className)} data-slot="number-input">
       <label className="mw-ui-field-label" htmlFor={id}>
         {label}
         {required ? <span aria-hidden="true"> *</span> : null}
@@ -84,13 +87,15 @@ export function NumberInput({
         data-slot="number-input-field"
         disabled={disabled}
         id={id}
-        inputMode={integer ? 'numeric' : 'decimal'}
+        inputMode={integer ? "numeric" : "decimal"}
         max={max}
         min={min}
         name={name}
-        onChange={(event) => updateValue(parseNumber(event.target.value, integer))}
+        onChange={(event) =>
+          updateValue(parseNumber(event.target.value, integer))
+        }
         required={required}
-        step={step ?? (integer ? 1 : 'any')}
+        step={step ?? (integer ? 1 : "any")}
         type="number"
         value={formatValue(currentValue)}
       />

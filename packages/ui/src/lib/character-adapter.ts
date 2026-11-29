@@ -1,6 +1,7 @@
-export type CharacterClipFormat = 'sprite-sequence' | 'rig-optional' | (string & {});
+export type CharacterClipFormat =
+  "sprite-sequence" | "rig-optional" | (string & {});
 
-export type CharacterPlaybackMode = 'loop' | 'ping-pong' | 'one-shot';
+export type CharacterPlaybackMode = "loop" | "ping-pong" | "one-shot";
 
 export interface CharacterIdentity {
   readonly id: string;
@@ -59,7 +60,7 @@ export interface CharacterAdapter {
   resolveFrame(
     clip: CharacterClipDescriptor,
     timeMs: number,
-    options?: CharacterResolveOptions
+    options?: CharacterResolveOptions,
   ): CharacterResolvedFrame;
   dispose?(): void;
 }
@@ -71,7 +72,7 @@ export interface CharacterAdapterRegistry {
   resolveFrame(
     clip: CharacterClipDescriptor,
     timeMs: number,
-    options?: CharacterResolveOptions
+    options?: CharacterResolveOptions,
   ): CharacterResolvedFrame;
   listAdapters(): readonly string[];
   dispose(): void;
@@ -80,35 +81,45 @@ export interface CharacterAdapterRegistry {
 const DEFAULT_FPS = 12;
 
 function extractFrameAsset(frame: string | CharacterClipFrame): string {
-  return typeof frame === 'string' ? frame : frame.asset;
+  return typeof frame === "string" ? frame : frame.asset;
 }
 
-function resolvePlaybackMode(clip: CharacterClipDescriptor): CharacterPlaybackMode {
-  if (clip.mode === 'loop' || clip.mode === 'ping-pong' || clip.mode === 'one-shot') {
+function resolvePlaybackMode(
+  clip: CharacterClipDescriptor,
+): CharacterPlaybackMode {
+  if (
+    clip.mode === "loop" ||
+    clip.mode === "ping-pong" ||
+    clip.mode === "one-shot"
+  ) {
     return clip.mode;
   }
-  if (clip.pingPong) return 'ping-pong';
-  if (clip.loop === false) return 'one-shot';
-  return 'loop';
+  if (clip.pingPong) return "ping-pong";
+  if (clip.loop === false) return "one-shot";
+  return "loop";
 }
 
-function resolveFrameDurations(clip: CharacterClipDescriptor): readonly number[] {
+function resolveFrameDurations(
+  clip: CharacterClipDescriptor,
+): readonly number[] {
   const count = clip.frames.length;
   if (count === 0) return [];
 
   const fps =
-    typeof clip.fps === 'number' && Number.isFinite(clip.fps) && clip.fps > 0
+    typeof clip.fps === "number" && Number.isFinite(clip.fps) && clip.fps > 0
       ? clip.fps
       : DEFAULT_FPS;
   const defaultFrameDurationMs =
-    typeof clip.durationMs === 'number' && Number.isFinite(clip.durationMs) && clip.durationMs > 0
+    typeof clip.durationMs === "number" &&
+    Number.isFinite(clip.durationMs) &&
+    clip.durationMs > 0
       ? clip.durationMs / count
       : 1000 / fps;
 
   return clip.frames.map((frame) => {
     if (
-      typeof frame !== 'string' &&
-      typeof frame.durationMs === 'number' &&
+      typeof frame !== "string" &&
+      typeof frame.durationMs === "number" &&
       Number.isFinite(frame.durationMs) &&
       frame.durationMs > 0
     ) {
@@ -125,19 +136,22 @@ function clampFrameIndex(index: number, count: number): number {
 
 export function createSpriteSequenceAdapter(): CharacterAdapter {
   return {
-    kind: 'sprite-sequence',
+    kind: "sprite-sequence",
 
     supports(format: string): boolean {
-      return format === 'sprite-sequence';
+      return format === "sprite-sequence";
     },
 
     resolveFrame(
       clip: CharacterClipDescriptor,
       timeMs: number,
-      options?: CharacterResolveOptions
+      options?: CharacterResolveOptions,
     ): CharacterResolvedFrame {
       const frameCount = clip.frames.length;
-      const staticIndex = clampFrameIndex(clip.staticFrameIndex ?? 0, frameCount);
+      const staticIndex = clampFrameIndex(
+        clip.staticFrameIndex ?? 0,
+        frameCount,
+      );
 
       if (frameCount === 0 || options?.reducedMotion) {
         return {
@@ -145,28 +159,32 @@ export function createSpriteSequenceAdapter(): CharacterAdapter {
           asset: clip.fallbackAsset,
           isStaticFallback: true,
           completed: false,
-          adapterKind: 'sprite-sequence',
+          adapterKind: "sprite-sequence",
         };
       }
 
-      if (typeof options?.pinnedFrame === 'number' && Number.isFinite(options.pinnedFrame)) {
+      if (
+        typeof options?.pinnedFrame === "number" &&
+        Number.isFinite(options.pinnedFrame)
+      ) {
         const pinnedIndex = clampFrameIndex(options.pinnedFrame, frameCount);
         return {
           frameIndex: pinnedIndex,
           asset: extractFrameAsset(clip.frames[pinnedIndex]),
           isStaticFallback: false,
           completed: false,
-          adapterKind: 'sprite-sequence',
+          adapterKind: "sprite-sequence",
         };
       }
 
       const playbackRate =
-        typeof options?.playbackRate === 'number' &&
+        typeof options?.playbackRate === "number" &&
         Number.isFinite(options.playbackRate) &&
         options.playbackRate > 0
           ? options.playbackRate
           : 1;
-      const effectiveTimeMs = (Number.isFinite(timeMs) && timeMs > 0 ? timeMs : 0) * playbackRate;
+      const effectiveTimeMs =
+        (Number.isFinite(timeMs) && timeMs > 0 ? timeMs : 0) * playbackRate;
       const durations = resolveFrameDurations(clip);
       const mode = resolvePlaybackMode(clip);
 
@@ -176,12 +194,12 @@ export function createSpriteSequenceAdapter(): CharacterAdapter {
           frameIndex: 0,
           asset: extractFrameAsset(clip.frames[0]),
           isStaticFallback: false,
-          completed: mode === 'one-shot' && effectiveTimeMs >= singleDuration,
-          adapterKind: 'sprite-sequence',
+          completed: mode === "one-shot" && effectiveTimeMs >= singleDuration,
+          adapterKind: "sprite-sequence",
         };
       }
 
-      if (mode === 'one-shot') {
+      if (mode === "one-shot") {
         let elapsed = 0;
         for (let index = 0; index < frameCount; index += 1) {
           const nextElapsed = elapsed + durations[index];
@@ -191,7 +209,7 @@ export function createSpriteSequenceAdapter(): CharacterAdapter {
               asset: extractFrameAsset(clip.frames[index]),
               isStaticFallback: false,
               completed: false,
-              adapterKind: 'sprite-sequence',
+              adapterKind: "sprite-sequence",
             };
           }
           elapsed = nextElapsed;
@@ -201,11 +219,11 @@ export function createSpriteSequenceAdapter(): CharacterAdapter {
           asset: extractFrameAsset(clip.frames[frameCount - 1]),
           isStaticFallback: false,
           completed: true,
-          adapterKind: 'sprite-sequence',
+          adapterKind: "sprite-sequence",
         };
       }
 
-      if (mode === 'ping-pong') {
+      if (mode === "ping-pong") {
         const sequenceIndices: number[] = [];
         for (let index = 0; index < frameCount; index += 1) {
           sequenceIndices.push(index);
@@ -215,9 +233,10 @@ export function createSpriteSequenceAdapter(): CharacterAdapter {
         }
         const cycleDurationMs = sequenceIndices.reduce(
           (total, frameIdx) => total + durations[frameIdx],
-          0
+          0,
         );
-        const cycleTimeMs = cycleDurationMs > 0 ? effectiveTimeMs % cycleDurationMs : 0;
+        const cycleTimeMs =
+          cycleDurationMs > 0 ? effectiveTimeMs % cycleDurationMs : 0;
         let elapsed = 0;
         for (const frameIdx of sequenceIndices) {
           const nextElapsed = elapsed + durations[frameIdx];
@@ -227,7 +246,7 @@ export function createSpriteSequenceAdapter(): CharacterAdapter {
               asset: extractFrameAsset(clip.frames[frameIdx]),
               isStaticFallback: false,
               completed: false,
-              adapterKind: 'sprite-sequence',
+              adapterKind: "sprite-sequence",
             };
           }
           elapsed = nextElapsed;
@@ -238,12 +257,16 @@ export function createSpriteSequenceAdapter(): CharacterAdapter {
           asset: extractFrameAsset(clip.frames[lastIndex]),
           isStaticFallback: false,
           completed: false,
-          adapterKind: 'sprite-sequence',
+          adapterKind: "sprite-sequence",
         };
       }
 
-      const totalDurationMs = durations.reduce((total, value) => total + value, 0);
-      const wrappedTimeMs = totalDurationMs > 0 ? effectiveTimeMs % totalDurationMs : 0;
+      const totalDurationMs = durations.reduce(
+        (total, value) => total + value,
+        0,
+      );
+      const wrappedTimeMs =
+        totalDurationMs > 0 ? effectiveTimeMs % totalDurationMs : 0;
       let elapsed = 0;
       for (let index = 0; index < frameCount; index += 1) {
         const nextElapsed = elapsed + durations[index];
@@ -253,7 +276,7 @@ export function createSpriteSequenceAdapter(): CharacterAdapter {
             asset: extractFrameAsset(clip.frames[index]),
             isStaticFallback: false,
             completed: false,
-            adapterKind: 'sprite-sequence',
+            adapterKind: "sprite-sequence",
           };
         }
         elapsed = nextElapsed;
@@ -264,7 +287,7 @@ export function createSpriteSequenceAdapter(): CharacterAdapter {
         asset: extractFrameAsset(clip.frames[0]),
         isStaticFallback: false,
         completed: false,
-        adapterKind: 'sprite-sequence',
+        adapterKind: "sprite-sequence",
       };
     },
 
@@ -279,8 +302,12 @@ export function createCharacterAdapterRegistry(): CharacterAdapterRegistry {
 
   return {
     register(adapter: CharacterAdapter): void {
-      if (!adapter || typeof adapter.kind !== 'string' || adapter.kind.trim().length === 0) {
-        throw new Error('Character adapter requires a non-empty kind.');
+      if (
+        !adapter ||
+        typeof adapter.kind !== "string" ||
+        adapter.kind.trim().length === 0
+      ) {
+        throw new Error("Character adapter requires a non-empty kind.");
       }
       const previous = adapters.get(adapter.kind);
       if (previous && previous !== adapter) {
@@ -311,16 +338,19 @@ export function createCharacterAdapterRegistry(): CharacterAdapterRegistry {
     resolveFrame(
       clip: CharacterClipDescriptor,
       timeMs: number,
-      options?: CharacterResolveOptions
+      options?: CharacterResolveOptions,
     ): CharacterResolvedFrame {
       const adapter = this.resolveAdapter(clip.format);
       if (!adapter) {
         return {
-          frameIndex: clampFrameIndex(clip.staticFrameIndex ?? 0, clip.frames.length),
+          frameIndex: clampFrameIndex(
+            clip.staticFrameIndex ?? 0,
+            clip.frames.length,
+          ),
           asset: clip.fallbackAsset,
           isStaticFallback: true,
           completed: false,
-          adapterKind: 'static-fallback',
+          adapterKind: "static-fallback",
         };
       }
       return adapter.resolveFrame(clip, timeMs, options);

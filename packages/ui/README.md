@@ -7,13 +7,17 @@ This is the single design and implementation rulebook for `@moonwitness/ui`. `TO
 `@moonwitness/ui` ships standalone scoped CSS (`@layer components` under `.mw-ui-*`) — **no Tailwind CSS configuration or runtime is required**.
 
 ```tsx
-import '@moonwitness/ui/styles/tokens.css';
-import '@moonwitness/ui/components.css';
-import { Button, Card, CardContent, ThemeProvider } from '@moonwitness/ui';
+import "@moonwitness/ui/styles/tokens.css";
+import "@moonwitness/ui/components.css";
+import { Button, Card, CardContent, ThemeProvider } from "@moonwitness/ui";
 
 export function App() {
   return (
-    <ThemeProvider defaultMode="dark" defaultSkin="signal-riot" defaultDensity="comfortable">
+    <ThemeProvider
+      defaultMode="dark"
+      defaultSkin="signal-riot"
+      defaultDensity="comfortable"
+    >
       <Card variant="elevated">
         <CardContent>
           <Button variant="magenta">Launch dispatch</Button>

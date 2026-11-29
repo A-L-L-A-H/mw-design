@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Button, type ButtonSize, type ButtonVariant } from './button.js';
-import { Popover, PopoverContent, PopoverTrigger } from './popover.js';
-import { Switch } from './switch.js';
-import { useTheme } from '../themes/provider.js';
-import type { SkinDensity, ThemeMode } from '../themes/types.js';
+import { useState } from "react";
+import { Button, type ButtonSize, type ButtonVariant } from "./button.js";
+import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
+import { Switch } from "./switch.js";
+import { useTheme } from "../themes/provider.js";
+import type { SkinDensity, ThemeMode } from "../themes/types.js";
 
 export interface AppearanceToggleItem {
   readonly id: string;
@@ -22,7 +22,7 @@ export interface AppearanceMenuProps {
   readonly toggles?: readonly AppearanceToggleItem[];
   readonly buttonSize?: ButtonSize;
   readonly buttonVariant?: ButtonVariant;
-  readonly align?: 'start' | 'center' | 'end';
+  readonly align?: "start" | "center" | "end";
   readonly ariaLabel?: string;
 }
 
@@ -40,14 +40,14 @@ export function AppearanceMenu({
   density: controlledDensity,
   onDensityChange,
   toggles = [],
-  buttonSize = 'icon-sm',
-  buttonVariant = 'outline',
-  align = 'end',
-  ariaLabel = 'Display & theme preferences',
+  buttonSize = "icon-sm",
+  buttonVariant = "outline",
+  align = "end",
+  ariaLabel = "Display & theme preferences",
 }: AppearanceMenuProps) {
   const theme = useOptionalTheme();
-  const [localMode, setLocalMode] = useState<ThemeMode>('light');
-  const [localDensity, setLocalDensity] = useState<SkinDensity>('comfortable');
+  const [localMode, setLocalMode] = useState<ThemeMode>("light");
+  const [localDensity, setLocalDensity] = useState<SkinDensity>("comfortable");
 
   const activeMode = controlledMode ?? theme?.mode ?? localMode;
   const activeDensity = controlledDensity ?? theme?.density ?? localDensity;
@@ -57,10 +57,13 @@ export function AppearanceMenu({
     else if (theme) theme.setMode(next);
     else {
       setLocalMode(next);
-      if (typeof document !== 'undefined') {
+      if (typeof document !== "undefined") {
         document.documentElement.dataset.theme = next;
-        document.documentElement.classList.toggle('dark', next === 'dark');
-        document.documentElement.classList.toggle('high-contrast', next === 'high-contrast');
+        document.documentElement.classList.toggle("dark", next === "dark");
+        document.documentElement.classList.toggle(
+          "high-contrast",
+          next === "high-contrast",
+        );
       }
     }
   };
@@ -70,28 +73,42 @@ export function AppearanceMenu({
     else if (theme) theme.setDensity(next);
     else {
       setLocalDensity(next);
-      if (typeof document !== 'undefined') {
+      if (typeof document !== "undefined") {
         document.documentElement.dataset.density = next;
       }
     }
   };
 
   const modes: readonly { id: ThemeMode; label: string }[] = [
-    { id: 'light', label: 'Light' },
-    { id: 'dark', label: 'Dark' },
-    { id: 'high-contrast', label: 'Contrast' },
+    { id: "light", label: "Light" },
+    { id: "dark", label: "Dark" },
+    { id: "high-contrast", label: "Contrast" },
   ];
 
   const densities: readonly { id: SkinDensity; label: string }[] = [
-    { id: 'comfortable', label: 'Comfort' },
-    { id: 'compact', label: 'Compact' },
+    { id: "comfortable", label: "Comfort" },
+    { id: "compact", label: "Compact" },
   ];
 
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button type="button" size={buttonSize} variant={buttonVariant} aria-label={ariaLabel} title={ariaLabel}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <Button
+          type="button"
+          size={buttonSize}
+          variant={buttonVariant}
+          aria-label={ariaLabel}
+          title={ariaLabel}
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
             <line x1="4" y1="6" x2="20" y2="6" />
             <circle cx="9" cy="6" r="2" fill="currentColor" />
             <line x1="4" y1="12" x2="20" y2="12" />
@@ -110,7 +127,7 @@ export function AppearanceMenu({
                 key={m.id}
                 type="button"
                 size="xs"
-                variant={activeMode === m.id ? 'default' : 'outline'}
+                variant={activeMode === m.id ? "default" : "outline"}
                 onClick={() => handleMode(m.id)}
               >
                 {m.label}
@@ -127,7 +144,7 @@ export function AppearanceMenu({
                 key={d.id}
                 type="button"
                 size="xs"
-                variant={activeDensity === d.id ? 'default' : 'outline'}
+                variant={activeDensity === d.id ? "default" : "outline"}
                 onClick={() => handleDensity(d.id)}
               >
                 {d.label}

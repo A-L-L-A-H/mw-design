@@ -1,8 +1,14 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { getActiveSceneHarness } from './scene-test-harness.js';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
+import { getActiveSceneHarness } from "./scene-test-harness.js";
 
 export type ScenePlaybackState =
-  'idle' | 'playing' | 'paused' | 'static' | 'completed' | 'disposed';
+  "idle" | "playing" | "paused" | "static" | "completed" | "disposed";
 
 export interface ScenePlaybackScheduler {
   requestAnimationFrame?: (callback: (timestamp: number) => void) => number;
@@ -22,22 +28,28 @@ export interface SceneObserverIntersectionLike {
 
 export interface SceneObserverMediaQueryLike {
   readonly matches: boolean;
-  addEventListener?: (type: 'change', listener: (event: { matches: boolean }) => void) => void;
-  removeEventListener?: (type: 'change', listener: (event: { matches: boolean }) => void) => void;
+  addEventListener?: (
+    type: "change",
+    listener: (event: { matches: boolean }) => void,
+  ) => void;
+  removeEventListener?: (
+    type: "change",
+    listener: (event: { matches: boolean }) => void,
+  ) => void;
   addListener?: (listener: (event: { matches: boolean }) => void) => void;
   removeListener?: (listener: (event: { matches: boolean }) => void) => void;
 }
 
 export interface SceneObserverDocumentLike {
   readonly hidden?: boolean;
-  addEventListener(type: 'visibilitychange', listener: () => void): void;
-  removeEventListener(type: 'visibilitychange', listener: () => void): void;
+  addEventListener(type: "visibilitychange", listener: () => void): void;
+  removeEventListener(type: "visibilitychange", listener: () => void): void;
 }
 
 export interface SceneObserverWindow {
   IntersectionObserver?: new (
     callback: (entries: readonly SceneObserverIntersectionEntry[]) => void,
-    options?: { threshold?: number | number[] }
+    options?: { threshold?: number | number[] },
   ) => SceneObserverIntersectionLike;
   matchMedia?: (query: string) => SceneObserverMediaQueryLike;
   document?: SceneObserverDocumentLike;
@@ -83,7 +95,10 @@ export interface ScenePlaybackController {
   setDocumentHidden(hidden: boolean): void;
   subscribe(listener: ScenePlaybackListener): () => void;
   getSnapshot(): ScenePlaybackSnapshot;
-  attachObservers(element: Element | null, win?: SceneObserverWindow): () => void;
+  attachObservers(
+    element: Element | null,
+    win?: SceneObserverWindow,
+  ): () => void;
   dispose(): void;
 }
 
@@ -99,14 +114,21 @@ export interface UseScenePlaybackResult {
 }
 
 function normalizeDuration(durationMs: number | undefined): number | null {
-  if (typeof durationMs === 'number' && Number.isFinite(durationMs) && durationMs > 0) {
+  if (
+    typeof durationMs === "number" &&
+    Number.isFinite(durationMs) &&
+    durationMs > 0
+  ) {
     return durationMs;
   }
   return null;
 }
 
-function clampInitialTime(value: number | undefined, durationMs: number | null): number {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+function clampInitialTime(
+  value: number | undefined,
+  durationMs: number | null,
+): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
     return 0;
   }
   if (durationMs !== null) {
@@ -123,33 +145,36 @@ function getDefaultScheduler(): ScenePlaybackScheduler {
   };
   return {
     requestAnimationFrame:
-      typeof globalScope.requestAnimationFrame === 'function'
+      typeof globalScope.requestAnimationFrame === "function"
         ? globalScope.requestAnimationFrame.bind(globalScope)
         : undefined,
     cancelAnimationFrame:
-      typeof globalScope.cancelAnimationFrame === 'function'
+      typeof globalScope.cancelAnimationFrame === "function"
         ? globalScope.cancelAnimationFrame.bind(globalScope)
         : undefined,
     now:
-      typeof globalScope.performance?.now === 'function'
+      typeof globalScope.performance?.now === "function"
         ? () => globalScope.performance!.now!()
         : () => Date.now(),
   };
 }
 
 export function createScenePlaybackController(
-  options: ScenePlaybackOptions = {}
+  options: ScenePlaybackOptions = {},
 ): ScenePlaybackController {
   const durationMs = normalizeDuration(options.durationMs);
   const loop = options.loop ?? durationMs !== null;
   const playbackRate =
-    typeof options.playbackRate === 'number' &&
+    typeof options.playbackRate === "number" &&
     Number.isFinite(options.playbackRate) &&
     options.playbackRate > 0
       ? options.playbackRate
       : 1;
   const pauseOffscreen = options.pauseOffscreen !== false;
-  const staticFallbackTimeMs = clampInitialTime(options.staticFallbackTimeMs ?? 0, durationMs);
+  const staticFallbackTimeMs = clampInitialTime(
+    options.staticFallbackTimeMs ?? 0,
+    durationMs,
+  );
   const scheduler = options.scheduler ?? getDefaultScheduler();
 
   let reducedMotion = Boolean(options.reducedMotion);
@@ -169,16 +194,16 @@ export function createScenePlaybackController(
   const observerCleanups = new Set<() => void>();
 
   function computeEffectiveState(): ScenePlaybackState {
-    if (disposed) return 'disposed';
-    if (reducedMotion) return 'static';
-    if (completed) return 'completed';
+    if (disposed) return "disposed";
+    if (reducedMotion) return "static";
+    if (completed) return "completed";
     if (!requestedPlaying) {
-      return timeMs === 0 ? 'idle' : 'paused';
+      return timeMs === 0 ? "idle" : "paused";
     }
     if (pauseOffscreen && (!visible || documentHidden)) {
-      return 'paused';
+      return "paused";
     }
-    return 'playing';
+    return "playing";
   }
 
   function computeActiveHandleCount(): number {
@@ -230,10 +255,11 @@ export function createScenePlaybackController(
       timeMs = staticFallbackTimeMs;
       return;
     }
-    if (computeEffectiveState() !== 'playing') {
+    if (computeEffectiveState() !== "playing") {
       return;
     }
-    const safeDelta = Number.isFinite(deltaMs) && deltaMs > 0 ? deltaMs * playbackRate : 0;
+    const safeDelta =
+      Number.isFinite(deltaMs) && deltaMs > 0 ? deltaMs * playbackRate : 0;
     if (safeDelta === 0) return;
 
     const nextTime = timeMs + safeDelta;
@@ -255,7 +281,7 @@ export function createScenePlaybackController(
 
   function onAnimationFrame(timestamp: number): void {
     rafHandle = null;
-    if (disposed || computeEffectiveState() !== 'playing') {
+    if (disposed || computeEffectiveState() !== "playing") {
       lastFrameTimestamp = null;
       return;
     }
@@ -270,11 +296,14 @@ export function createScenePlaybackController(
   }
 
   function syncAnimationLoop(): void {
-    if (disposed || computeEffectiveState() !== 'playing') {
+    if (disposed || computeEffectiveState() !== "playing") {
       cancelScheduledFrame();
       return;
     }
-    if (rafHandle === null && typeof scheduler.requestAnimationFrame === 'function') {
+    if (
+      rafHandle === null &&
+      typeof scheduler.requestAnimationFrame === "function"
+    ) {
       lastFrameTimestamp = null;
       rafHandle = scheduler.requestAnimationFrame(onAnimationFrame);
     }
@@ -313,7 +342,8 @@ export function createScenePlaybackController(
         notify();
         return;
       }
-      const safeTarget = Number.isFinite(targetTimeMs) && targetTimeMs > 0 ? targetTimeMs : 0;
+      const safeTarget =
+        Number.isFinite(targetTimeMs) && targetTimeMs > 0 ? targetTimeMs : 0;
       if (durationMs !== null) {
         if (loop && safeTarget >= durationMs) {
           timeMs = safeTarget % durationMs;
@@ -393,11 +423,16 @@ export function createScenePlaybackController(
       return buildSnapshot();
     },
 
-    attachObservers(element: Element | null, win?: SceneObserverWindow): () => void {
+    attachObservers(
+      element: Element | null,
+      win?: SceneObserverWindow,
+    ): () => void {
       if (disposed) return () => {};
       const hostWindow: SceneObserverWindow | undefined =
         win ??
-        (typeof window !== 'undefined' ? (window as unknown as SceneObserverWindow) : undefined);
+        (typeof window !== "undefined"
+          ? (window as unknown as SceneObserverWindow)
+          : undefined);
       const localCleanups: Array<() => void> = [];
 
       const registerCleanup = (cleanup: () => void): void => {
@@ -414,8 +449,8 @@ export function createScenePlaybackController(
 
       const IntersectionCtor =
         hostWindow?.IntersectionObserver ??
-        (typeof IntersectionObserver !== 'undefined'
-          ? (IntersectionObserver as unknown as SceneObserverWindow['IntersectionObserver'])
+        (typeof IntersectionObserver !== "undefined"
+          ? (IntersectionObserver as unknown as SceneObserverWindow["IntersectionObserver"])
           : undefined);
 
       if (element && IntersectionCtor) {
@@ -425,10 +460,11 @@ export function createScenePlaybackController(
             if (!entry) return;
             const isIntersecting =
               entry.isIntersecting &&
-              (entry.intersectionRatio === undefined || entry.intersectionRatio > 0);
+              (entry.intersectionRatio === undefined ||
+                entry.intersectionRatio > 0);
             this.setVisible(isIntersecting);
           },
-          { threshold: 0 }
+          { threshold: 0 },
         );
         observer.observe(element);
         registerCleanup(() => observer.disconnect());
@@ -436,19 +472,26 @@ export function createScenePlaybackController(
 
       const doc = hostWindow?.document;
       if (doc) {
-        if (typeof doc.hidden === 'boolean') {
+        if (typeof doc.hidden === "boolean") {
           documentHidden = doc.hidden;
         }
         const onVisibilityChange = () => {
           this.setDocumentHidden(Boolean(doc.hidden));
         };
-        doc.addEventListener('visibilitychange', onVisibilityChange);
-        registerCleanup(() => doc.removeEventListener('visibilitychange', onVisibilityChange));
+        doc.addEventListener("visibilitychange", onVisibilityChange);
+        registerCleanup(() =>
+          doc.removeEventListener("visibilitychange", onVisibilityChange),
+        );
       }
 
-      if (typeof hostWindow?.matchMedia === 'function') {
-        const mediaQuery = hostWindow.matchMedia('(prefers-reduced-motion: reduce)');
-        if (typeof mediaQuery.matches === 'boolean' && options.reducedMotion === undefined) {
+      if (typeof hostWindow?.matchMedia === "function") {
+        const mediaQuery = hostWindow.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        );
+        if (
+          typeof mediaQuery.matches === "boolean" &&
+          options.reducedMotion === undefined
+        ) {
           reducedMotion = mediaQuery.matches;
           if (reducedMotion) {
             timeMs = staticFallbackTimeMs;
@@ -457,12 +500,12 @@ export function createScenePlaybackController(
         const onReducedMotionChange = (event: { matches: boolean }) => {
           this.setReducedMotion(Boolean(event.matches));
         };
-        if (typeof mediaQuery.addEventListener === 'function') {
-          mediaQuery.addEventListener('change', onReducedMotionChange);
+        if (typeof mediaQuery.addEventListener === "function") {
+          mediaQuery.addEventListener("change", onReducedMotionChange);
           registerCleanup(() => {
-            mediaQuery.removeEventListener?.('change', onReducedMotionChange);
+            mediaQuery.removeEventListener?.("change", onReducedMotionChange);
           });
-        } else if (typeof mediaQuery.addListener === 'function') {
+        } else if (typeof mediaQuery.addListener === "function") {
           mediaQuery.addListener(onReducedMotionChange);
           registerCleanup(() => {
             mediaQuery.removeListener?.(onReducedMotionChange);
@@ -495,10 +538,15 @@ export function createScenePlaybackController(
   };
 }
 
-export function useScenePlayback(options: UseScenePlaybackOptions = {}): UseScenePlaybackResult {
-  const harness = options.respectHarness === false ? null : getActiveSceneHarness();
-  const effectiveReducedMotion = options.reducedMotion ?? harness?.reducedMotion ?? false;
-  const effectiveInitialTimeMs = harness?.fixedTimeMs ?? options.initialTimeMs ?? 0;
+export function useScenePlayback(
+  options: UseScenePlaybackOptions = {},
+): UseScenePlaybackResult {
+  const harness =
+    options.respectHarness === false ? null : getActiveSceneHarness();
+  const effectiveReducedMotion =
+    options.reducedMotion ?? harness?.reducedMotion ?? false;
+  const effectiveInitialTimeMs =
+    harness?.fixedTimeMs ?? options.initialTimeMs ?? 0;
   const effectiveAutoPlay =
     harness?.paused === true || harness?.fixedTimeMs !== undefined
       ? false
@@ -523,7 +571,9 @@ export function useScenePlayback(options: UseScenePlaybackOptions = {}): UseScen
   }
 
   const controller = controllerRef.current;
-  const [snapshot, setSnapshot] = useState<ScenePlaybackSnapshot>(() => controller.getSnapshot());
+  const [snapshot, setSnapshot] = useState<ScenePlaybackSnapshot>(() =>
+    controller.getSnapshot(),
+  );
   const [observedElement, setObservedElement] = useState<Element | null>(null);
 
   const ref = useCallback((element: Element | null) => {

@@ -11,11 +11,7 @@
   "canonGuard": {
     "canonLevel": "lore",
     "autoMergeForbidden": true,
-    "rules": [
-      "CAN-0004",
-      "CAN-0005",
-      "CAN-0011"
-    ],
+    "rules": ["CAN-0004", "CAN-0005", "CAN-0011"],
     "visualRenderingMode": "faceless-stylized",
     "facelessOrStylizedOnly": true,
     "photorealismForbidden": true,
