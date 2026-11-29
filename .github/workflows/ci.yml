@@ -9,7 +9,7 @@ on:
 
 permissions:
   contents: read
-  packages: write
+  security-events: write
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -28,8 +28,51 @@ jobs:
       - name: Check conventional commit messages
         run: |
           git log --no-merges --format=%s origin/main..HEAD | while IFS= read -r msg; do
-            echo "$msg" | grep -qE '^(feat|fix|docs|chore|refactor|test|perf|build|ci|revert|security|deps|style|release)(\(.+\))?!?: .+' || { echo "Invalid: $msg"; exit 1; }
+            echo "$msg" | grep -qE '^(feat|fix|docs|chore|refactor|test|perf|build|ci|revert|security|deps|style|release)(\([^)]+\))?!?: .+' || { echo "Invalid: $msg"; exit 1; }
           done
+
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    env:
+      MW_UI_CATALOG_BASE_PATH: "/moonwitness-xiv/components/"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint design system governance
+        run: bun run lint
+
+      - name: Typecheck packages and catalog
+        run: bun run typecheck
+
+      - name: Run @moonwitness/ui and catalog unit tests
+        run: bun run test
+
+      - name: Verify modular exports, pack integrity & bundle budgets
+        run: bun run verify:pack
+
+      - name: Build production UI catalog
+        run: bun run build
+
+      - name: Install Playwright Chromium
+        run: bunx --workspace=@moonwitness/ui-catalog playwright install chromium --with-deps
+
+      - name: Run Playwright integration & accessibility suite
+        run: bun run test:e2e
 
   security:
     name: Security
@@ -67,70 +110,37 @@ jobs:
             --no-banner \
             --exit-code 1
 
-  quality:
-    name: Verify
+  status-check:
+    name: Status Check
     runs-on: ubuntu-latest
-    env:
-      MW_UI_CATALOG_BASE_PATH: '/moonwitness-xiv/components/'
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
-
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Lint design system governance
-        run: bun run lint
-
-      - name: Typecheck packages and catalog
-        run: bun run typecheck
-
-      - name: Run @moonwitness/ui and catalog unit tests
-        run: bun run test
-
-      - name: Verify modular exports, pack integrity & bundle budgets
-        run: bun run verify:pack
-
-      - name: Build production UI catalog
-        run: bun run build
-
-      - name: Install Playwright Chromium
-        run: bunx --workspace=@moonwitness/ui-catalog playwright install chromium --with-deps
-
-      - name: Run Playwright integration & accessibility suite
-        run: bun run test:e2e
-
-  docker:
-    needs: quality
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    needs: [commitlint, verify, security]
+    if: always() && github.event_name == 'pull_request'
     permissions:
-      contents: read
-      packages: write
+      statuses: write
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Log in to GHCR
-        uses: docker/login-action@v3
+      - name: Post commitlint status
+        uses: actions/github-script@v7
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v6
+          script: |
+            const conclusion = '${{ needs.commitlint.result }}' || 'failure';
+            await github.rest.repos.createCommitStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              sha: context.sha,
+              state: conclusion === 'success' ? 'success' : 'failure',
+              context: 'commitlint',
+              description: 'Commitlint check'
+            });
+      - name: Post verify status
+        uses: actions/github-script@v7
         with:
-          context: .
-          push: true
-          tags: ghcr.io/moonwitness/mw-design:latest
+          script: |
+            const conclusion = '${{ needs.verify.result }}' || 'failure';
+            await github.rest.repos.createCommitStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              sha: context.sha,
+              state: conclusion === 'success' ? 'success' : 'failure',
+              context: 'verify',
+              description: 'Verify check'
+            });

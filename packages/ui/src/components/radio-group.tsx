@@ -1,10 +1,12 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { RadioGroup as RadioGroupPrimitive } from 'radix-ui';
-import { cn } from '../lib/cn.js';
+import * as React from "react";
+import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
+import { cn } from "../lib/cn.js";
 
-export type RadioGroupProps = React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root>;
+export type RadioGroupProps = React.ComponentPropsWithoutRef<
+  typeof RadioGroupPrimitive.Root
+>;
 
 export const RadioGroup = React.forwardRef<
   React.ComponentRef<typeof RadioGroupPrimitive.Root>,
@@ -14,13 +16,15 @@ export const RadioGroup = React.forwardRef<
     <RadioGroupPrimitive.Root
       ref={ref}
       data-slot="radio-group"
-      className={cn('mw-ui-radio-group', className)}
+      className={cn("mw-ui-radio-group", className)}
       {...props}
     />
   );
 });
 
-export type RadioGroupItemProps = React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item>;
+export type RadioGroupItemProps = React.ComponentPropsWithoutRef<
+  typeof RadioGroupPrimitive.Item
+>;
 
 export const RadioGroupItem = React.forwardRef<
   React.ComponentRef<typeof RadioGroupPrimitive.Item>,
@@ -30,10 +34,13 @@ export const RadioGroupItem = React.forwardRef<
     <RadioGroupPrimitive.Item
       ref={ref}
       data-slot="radio-group-item"
-      className={cn('mw-ui-radio-item', className)}
+      className={cn("mw-ui-radio-item", className)}
       {...props}
     >
-      <RadioGroupPrimitive.Indicator data-slot="radio-group-indicator" className="mw-ui-radio-indicator" />
+      <RadioGroupPrimitive.Indicator
+        data-slot="radio-group-indicator"
+        className="mw-ui-radio-indicator"
+      />
     </RadioGroupPrimitive.Item>
   );
 });

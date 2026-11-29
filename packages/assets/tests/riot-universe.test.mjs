@@ -1,113 +1,129 @@
-import assert from 'node:assert/strict';
-import { readFile, stat } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import test from 'node:test';
-import { fileURLToPath } from 'node:url';
-import sharp from 'sharp';
-import { validateSceneBundle } from '../scripts/scene-schema.mjs';
-import { validateAssetManifest, validateSourceProvenance } from '../scripts/asset-schema.mjs';
-import { validateSvg } from '../scripts/validate.mjs';
+import assert from "node:assert/strict";
+import { readFile, readdir, stat } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
+import { validateSceneBundle } from "../scripts/scene-schema.mjs";
+import {
+  validateAssetManifest,
+  validateSourceProvenance,
+} from "../scripts/asset-schema.mjs";
+import { validateSvg } from "../scripts/validate.mjs";
 
-const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const manifest = JSON.parse(await readFile(resolve(packageRoot, 'manifest.json'), 'utf8'));
-const licenses = JSON.parse(await readFile(resolve(packageRoot, 'licenses.json'), 'utf8'));
+const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const manifest = JSON.parse(
+  await readFile(resolve(packageRoot, "manifest.json"), "utf8"),
+);
+const licenses = JSON.parse(
+  await readFile(resolve(packageRoot, "licenses.json"), "utf8"),
+);
 const byPath = new Map(manifest.assets.map((asset) => [asset.path, asset]));
 
 const EXPRESSIONS = [
-  'happy',
-  'excited',
-  'laughing',
-  'angry',
-  'confused',
-  'thinking',
-  'surprised',
-  'sad',
-  'crying',
-  'sleepy',
-  'curious',
-  'celebrating',
-  'embarrassed',
-  'determined',
-  'victory',
-  'disappointed',
+  "happy",
+  "excited",
+  "laughing",
+  "angry",
+  "confused",
+  "thinking",
+  "surprised",
+  "sad",
+  "crying",
+  "sleepy",
+  "curious",
+  "celebrating",
+  "embarrassed",
+  "determined",
+  "victory",
+  "disappointed",
 ];
 const POSES = [
-  'standing',
-  'sitting',
-  'walking',
-  'running',
-  'jumping',
-  'waving',
-  'pointing',
-  'reading',
-  'gaming',
-  'working',
-  'holding-objects',
-  'celebrating',
+  "standing",
+  "sitting",
+  "walking",
+  "running",
+  "jumping",
+  "waving",
+  "pointing",
+  "reading",
+  "gaming",
+  "working",
+  "holding-objects",
+  "celebrating",
 ];
 const STATES = [
-  'empty-dashboard',
-  'no-search-results',
-  'no-notifications',
-  'empty-collection',
-  'no-favorites',
-  'no-messages',
-  'no-activity',
-  'first-time',
-  'loading',
-  'success',
-  'error',
-  'offline',
-  'network-disconnected',
-  'maintenance',
-  'access-denied',
-  'not-found',
-  'unexpected-failure',
-  'welcome',
-  'onboarding',
-  'discover',
-  'explore',
-  'profile',
-  'achievement',
-  'completion',
-  'celebration',
+  "empty-dashboard",
+  "no-search-results",
+  "no-notifications",
+  "empty-collection",
+  "no-favorites",
+  "no-messages",
+  "no-activity",
+  "first-time",
+  "loading",
+  "success",
+  "error",
+  "offline",
+  "network-disconnected",
+  "maintenance",
+  "access-denied",
+  "not-found",
+  "unexpected-failure",
+  "welcome",
+  "onboarding",
+  "discover",
+  "explore",
+  "profile",
+  "achievement",
+  "completion",
+  "celebration",
 ];
 const BACKGROUNDS = [
-  'riot-street-alley',
-  'riot-arcade-workbench',
-  'halftone-paper-light',
-  'halftone-ink-dark',
+  "riot-street-alley",
+  "riot-arcade-workbench",
+  "halftone-paper-light",
+  "halftone-ink-dark",
 ];
 const STICKERS = [
-  'speech-bubble-shout',
-  'speech-bubble-thought',
-  'comic-boom',
-  'lightning-bolt',
-  'riot-star',
-  'street-flame',
-  'pixel-heart',
-  'hand-arrow',
-  'paint-splash',
-  'motion-burst',
-  'torn-tape-x',
-  'graffiti-crown',
+  "speech-bubble-shout",
+  "speech-bubble-thought",
+  "comic-boom",
+  "lightning-bolt",
+  "riot-star",
+  "street-flame",
+  "pixel-heart",
+  "hand-arrow",
+  "paint-splash",
+  "motion-burst",
+  "torn-tape-x",
+  "graffiti-crown",
 ];
 const GAME_ASSETS = [
-  'avatar-kuro',
-  'avatar-vesper',
-  'avatar-frame-riot',
-  'badge-signal-scout',
-  'badge-archive-keeper',
-  'badge-story-architect',
-  'badge-zero-drift',
-  'rank-rookie',
-  'rank-vanguard',
-  'rank-legend',
-  'quest-banner',
-  'reward-crate',
-  'level-up-burst',
+  "avatar-kuro",
+  "avatar-vesper",
+  "avatar-frame-riot",
+  "badge-signal-scout",
+  "badge-archive-keeper",
+  "badge-story-architect",
+  "badge-zero-drift",
+  "rank-rookie",
+  "rank-vanguard",
+  "rank-legend",
+  "quest-banner",
+  "reward-crate",
+  "level-up-burst",
 ];
-const CLIPS = ['idle', 'blink', 'wave', 'celebrate', 'think', 'loading', 'success', 'error'];
+const CLIPS = [
+  "idle",
+  "blink",
+  "wave",
+  "celebrate",
+  "think",
+  "loading",
+  "success",
+  "error",
+];
 
 async function assertAlphaCutout(relPath, expectedWidth, expectedHeight) {
   const fullPath = resolve(packageRoot, relPath);
@@ -132,51 +148,51 @@ async function assertAlphaCutout(relPath, expectedWidth, expectedHeight) {
   assert.equal(
     data[centerOffset + 3],
     255,
-    `${relPath} center interior pixel must stay opaque (255)`
+    `${relPath} center interior pixel must stay opaque (255)`,
   );
 }
 
-test('riot-universe manifest and source provenance validate cleanly', () => {
+test("riot-universe manifest and source provenance validate cleanly", () => {
   validateAssetManifest(manifest);
   validateSourceProvenance(manifest, licenses);
   const riotSources = manifest.assets.filter(
-    (a) => a.kind === 'source' && a.pack === 'riot-universe'
+    (a) => a.kind === "source" && a.pack === "riot-universe",
   );
   assert.equal(
     riotSources.length,
     25,
-    '23 direct AI masters (including new expressions, poses, cel Walter White, and error static scene) + 2 procedural halftone masters tracked'
+    "23 direct AI masters (including new expressions, poses, cel Walter White, and error static scene) + 2 procedural halftone masters tracked",
   );
   for (const src of riotSources) {
     const prov = licenses.sourceAssets.find((p) => p.path === src.path);
     assert.ok(prov, `missing source provenance for ${src.path}`);
-    assert.equal(prov.status, 'approved');
+    assert.equal(prov.status, "approved");
     assert.equal(prov.termsVerified, true);
   }
 });
 
-test('all 16 Kuro expressions, 12 poses, and Vesper portrait exist with flood-fill transparent alpha', async () => {
+test("all 16 Kuro expressions, 12 poses, and Vesper portrait exist with flood-fill transparent alpha", async () => {
   for (const expr of EXPRESSIONS) {
-    for (const ext of ['png', 'webp']) {
+    for (const ext of ["png", "webp"]) {
       const rel = `illustrations/riot-universe/characters/kuro-signal-expression-${expr}.${ext}`;
       assert.ok(byPath.has(rel), `${rel} registered`);
       await assertAlphaCutout(rel, 512, 512);
     }
   }
   for (const pose of POSES) {
-    for (const ext of ['png', 'webp']) {
+    for (const ext of ["png", "webp"]) {
       const rel = `illustrations/riot-universe/characters/kuro-signal-pose-${pose}.${ext}`;
       assert.ok(byPath.has(rel), `${rel} registered`);
       await assertAlphaCutout(rel, 512, 768);
     }
   }
-  for (const ext of ['png', 'webp']) {
+  for (const ext of ["png", "webp"]) {
     const rel = `illustrations/riot-universe/characters/vesper-ink-portrait.${ext}`;
     assert.ok(byPath.has(rel), `${rel} registered`);
     await assertAlphaCutout(rel, 512, 512);
   }
-  for (const expr of ['calm', 'sweeping', 'gloating', 'victorious']) {
-    for (const ext of ['png', 'webp']) {
+  for (const expr of ["calm", "sweeping", "gloating", "victorious"]) {
+    for (const ext of ["png", "webp"]) {
       const rel = `illustrations/riot-universe/characters/walter-white-expression-${expr}.${ext}`;
       assert.ok(byPath.has(rel), `${rel} registered`);
       await assertAlphaCutout(rel, 512, 512);
@@ -184,7 +200,7 @@ test('all 16 Kuro expressions, 12 poses, and Vesper portrait exist with flood-fi
   }
 });
 
-test('all 25 UI states, 4 backgrounds, 12 stickers, and 13 game badges exist and validate', async () => {
+test("all 25 UI states, 4 backgrounds, 12 stickers, and 13 game badges exist and validate", async () => {
   for (const slug of STATES) {
     const rel = `illustrations/riot-universe/states/state-${slug}.webp`;
     assert.ok(byPath.has(rel), `${rel} registered`);
@@ -202,27 +218,38 @@ test('all 25 UI states, 4 backgrounds, 12 stickers, and 13 game badges exist and
   for (const slug of STICKERS) {
     const svgRel = `illustrations/riot-universe/stickers/sticker-${slug}.svg`;
     const pngRel = `illustrations/riot-universe/stickers/sticker-${slug}.png`;
-    assert.ok(byPath.has(svgRel) && byPath.has(pngRel), `${slug} sticker pair registered`);
-    validateSvg(await readFile(resolve(packageRoot, svgRel), 'utf8'), svgRel);
+    assert.ok(
+      byPath.has(svgRel) && byPath.has(pngRel),
+      `${slug} sticker pair registered`,
+    );
+    validateSvg(await readFile(resolve(packageRoot, svgRel), "utf8"), svgRel);
     await assertAlphaCutout(pngRel, 256, 256);
   }
   for (const slug of GAME_ASSETS) {
     const svgRel = `illustrations/riot-universe/game/${slug}.svg`;
     const pngRel = `illustrations/riot-universe/game/${slug}.png`;
-    assert.ok(byPath.has(svgRel) && byPath.has(pngRel), `${slug} game asset pair registered`);
-    validateSvg(await readFile(resolve(packageRoot, svgRel), 'utf8'), svgRel);
+    assert.ok(
+      byPath.has(svgRel) && byPath.has(pngRel),
+      `${slug} game asset pair registered`,
+    );
+    validateSvg(await readFile(resolve(packageRoot, svgRel), "utf8"), svgRel);
     const info = await stat(resolve(packageRoot, pngRel));
     assert.ok(info.size > 0);
   }
 });
 
-test('all 8 Kuro animation clips include 4 transparent frames, 1024x1024 atlas, and valid spriteSheet metadata', async () => {
+test("all 8 Kuro animation clips include 4 transparent frames, 1024x1024 atlas, and valid spriteSheet metadata", async () => {
   for (const clipId of CLIPS) {
     const base = `animation/kuro-signal-${clipId}/kuro-signal-${clipId}`;
     const clipEntry = byPath.get(`${base}-clip.json`);
-    assert.ok(clipEntry?.spriteSheet, `${base}-clip.json has spriteSheet metadata`);
+    assert.ok(
+      clipEntry?.spriteSheet,
+      `${base}-clip.json has spriteSheet metadata`,
+    );
     assert.equal(clipEntry.spriteSheet.atlas, `${base}-sheet.png`);
-    const sheetMeta = await sharp(resolve(packageRoot, `${base}-sheet.png`)).metadata();
+    const sheetMeta = await sharp(
+      resolve(packageRoot, `${base}-sheet.png`),
+    ).metadata();
     assert.equal(sheetMeta.width, 1024);
     assert.equal(sheetMeta.height, 1024);
     assert.equal(sheetMeta.hasAlpha, true);
@@ -232,21 +259,66 @@ test('all 8 Kuro animation clips include 4 transparent frames, 1024x1024 atlas, 
   }
 });
 
-test('5-layer riot-alley-scene.json and SVG layers validate against scene-schema', async () => {
-  for (const layer of ['bg', 'mid', 'fg', 'decor']) {
+test("5-layer riot-alley-scene.json and SVG layers validate against scene-schema", async () => {
+  for (const layer of ["bg", "mid", "fg", "decor"]) {
     const svgRel = `environments/riot-alley-${layer}.svg`;
     assert.ok(byPath.has(svgRel), `${svgRel} registered`);
-    validateSvg(await readFile(resolve(packageRoot, svgRel), 'utf8'), svgRel);
+    validateSvg(await readFile(resolve(packageRoot, svgRel), "utf8"), svgRel);
   }
   const bundle = JSON.parse(
-    await readFile(resolve(packageRoot, 'scenes/riot-alley-scene.json'), 'utf8')
+    await readFile(
+      resolve(packageRoot, "scenes/riot-alley-scene.json"),
+      "utf8",
+    ),
   );
   const result = validateSceneBundle(
     bundle,
     manifest,
-    'packages/assets/scenes/riot-alley-scene.json'
+    "packages/assets/scenes/riot-alley-scene.json",
   );
   assert.equal(result.sceneCount, 1);
   assert.equal(result.clipCount, 2);
   assert.equal(bundle.scenes[0].layers.length, 5);
+});
+
+test("Kuro Signal expressions and clips keep the cyan-ringed black headset on a clean cutout", async () => {
+  const sprites = (
+    await readdir(
+      resolve(packageRoot, "illustrations/riot-universe/characters"),
+    )
+  )
+    .filter((name) => /^kuro-signal-expression-.+\.png$/u.test(name))
+    .map((name) => `illustrations/riot-universe/characters/${name}`);
+  const clips = (await readdir(resolve(packageRoot, "animation")))
+    .filter((name) => name.startsWith("kuro-signal-"))
+    .map((name) => `animation/${name}/${name}-frame-01.png`);
+  assert.equal(sprites.length, 16);
+  assert.equal(clips.length, 8);
+
+  for (const path of [...sprites, ...clips]) {
+    const { data, info } = await sharp(resolve(packageRoot, path))
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    let cyanRing = 0;
+    let hairGapWhite = 0;
+    for (let y = 0; y < info.height; y += 1) {
+      for (let x = 0; x < info.width; x += 1) {
+        const offset = (y * info.width + x) * 4;
+        if (data[offset + 3] < 200) continue;
+        const [r, g, b] = [data[offset], data[offset + 1], data[offset + 2]];
+        if (r < 90 && g > 170 && b > 190) cyanRing += 1;
+        if (y < info.height * 0.15 && r >= 250 && g >= 250 && b >= 250)
+          hairGapWhite += 1;
+      }
+    }
+    assert.ok(
+      cyanRing >= 60,
+      `${path}: cyan headset ring missing (${cyanRing} px)`,
+    );
+    assert.ok(
+      hairGapWhite <= 40,
+      `${path}: opaque white backdrop pocket above the hair (${hairGapWhite} px)`,
+    );
+  }
 });

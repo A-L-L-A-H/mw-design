@@ -1,22 +1,29 @@
-import { readFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { BRAND_PALETTES, SOCIAL_THEMES, getSocialFormat } from './social-formats.config.mjs';
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  BRAND_PALETTES,
+  SOCIAL_THEMES,
+  getSocialFormat,
+} from "./social-formats.config.mjs";
 
-const DEFAULT_PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const DEFAULT_PACKAGE_ROOT = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
 
 const FONT_DISPLAY = "Anton, Impact, 'Arial Narrow', sans-serif";
 const FONT_SANS = "'Space Grotesk', system-ui, sans-serif";
 const FONT_MONO = "'JetBrains Mono', monospace";
 
 export const DEFAULT_TEMPLATE_VARS = Object.freeze({
-  TITLE: 'ONE BOARD. EVERY MODEL.',
-  EPISODE_TITLE: 'ONE BOARD. EVERY MODEL.',
-  SUBTITLE: 'Composable business software with a programmatic addon core.',
-  EP: '01',
-  EPISODE: 'EP.01',
-  LANG: 'EN',
-  SKIN: 'light',
+  TITLE: "ONE BOARD. EVERY MODEL.",
+  EPISODE_TITLE: "ONE BOARD. EVERY MODEL.",
+  SUBTITLE: "Composable business software with a programmatic addon core.",
+  EP: "01",
+  EPISODE: "EP.01",
+  LANG: "EN",
+  SKIN: "light",
 });
 
 export function escapeXml(value) {
@@ -24,35 +31,37 @@ export function escapeXml(value) {
     /[&<>"']/gu,
     (character) =>
       ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&apos;',
-      })[character]
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&apos;",
+      })[character],
   );
 }
 
 function assetSlug(filePath) {
   return filePath
-    .replace(/\.svg$/u, '')
-    .replace(/[^a-zA-Z\d]+/gu, '-')
-    .replace(/^-|-$/gu, '');
+    .replace(/\.svg$/u, "")
+    .replace(/[^a-zA-Z\d]+/gu, "-")
+    .replace(/^-|-$/gu, "");
 }
 
-export function getTemplateVirtualPath(formatId, theme = 'light') {
+export function getTemplateVirtualPath(formatId, theme = "light") {
   return `brand/rendered/${formatId}.${theme}.svg`;
 }
 
 function assertTheme(theme) {
   if (!SOCIAL_THEMES.includes(theme)) {
-    throw new Error(`Unsupported social theme "${theme}". Expected one of: ${SOCIAL_THEMES.join(', ')}`);
+    throw new Error(
+      `Unsupported social theme "${theme}". Expected one of: ${SOCIAL_THEMES.join(", ")}`,
+    );
   }
   return theme;
 }
 
-function resolveTemplateVars(vars = {}, { theme = 'light' } = {}) {
-  const input = vars && typeof vars === 'object' ? vars : {};
+function resolveTemplateVars(vars = {}, { theme = "light" } = {}) {
+  const input = vars && typeof vars === "object" ? vars : {};
   const title =
     input.TITLE !== undefined
       ? String(input.TITLE)
@@ -62,7 +71,9 @@ function resolveTemplateVars(vars = {}, { theme = 'light' } = {}) {
   const episodeTitle =
     input.EPISODE_TITLE !== undefined ? String(input.EPISODE_TITLE) : title;
   const subtitle =
-    input.SUBTITLE !== undefined ? String(input.SUBTITLE) : DEFAULT_TEMPLATE_VARS.SUBTITLE;
+    input.SUBTITLE !== undefined
+      ? String(input.SUBTITLE)
+      : DEFAULT_TEMPLATE_VARS.SUBTITLE;
 
   const rawEp =
     input.EP !== undefined
@@ -70,10 +81,12 @@ function resolveTemplateVars(vars = {}, { theme = 'light' } = {}) {
       : input.EPISODE !== undefined
         ? String(input.EPISODE)
         : DEFAULT_TEMPLATE_VARS.EP;
-  const ep = rawEp.replace(/^EP\.\s*/iu, '') || DEFAULT_TEMPLATE_VARS.EP;
-  const episode = input.EPISODE !== undefined ? String(input.EPISODE) : `EP.${ep}`;
+  const ep = rawEp.replace(/^EP\.\s*/iu, "") || DEFAULT_TEMPLATE_VARS.EP;
+  const episode =
+    input.EPISODE !== undefined ? String(input.EPISODE) : `EP.${ep}`;
 
-  const lang = input.LANG !== undefined ? String(input.LANG) : DEFAULT_TEMPLATE_VARS.LANG;
+  const lang =
+    input.LANG !== undefined ? String(input.LANG) : DEFAULT_TEMPLATE_VARS.LANG;
   const skin = input.SKIN !== undefined ? String(input.SKIN) : String(theme);
 
   const resolved = {
@@ -87,7 +100,12 @@ function resolveTemplateVars(vars = {}, { theme = 'light' } = {}) {
   };
 
   for (const [key, value] of Object.entries(input)) {
-    if (key === 'preservePlaceholders' || key === 'theme' || value === undefined) continue;
+    if (
+      key === "preservePlaceholders" ||
+      key === "theme" ||
+      value === undefined
+    )
+      continue;
     if (/^[A-Z0-9_]+$/u.test(key) && !(key in resolved)) {
       resolved[key] = String(value);
     }
@@ -98,11 +116,11 @@ function resolveTemplateVars(vars = {}, { theme = 'light' } = {}) {
 
 export function injectTemplateVars(svg, vars = {}, options = {}) {
   const preservePlaceholders = Boolean(
-    options.preservePlaceholders ?? vars?.preservePlaceholders
+    options.preservePlaceholders ?? vars?.preservePlaceholders,
   );
   if (preservePlaceholders) return svg;
 
-  const theme = options.theme ?? vars?.SKIN ?? vars?.theme ?? 'light';
+  const theme = options.theme ?? vars?.SKIN ?? vars?.theme ?? "light";
   const resolved = resolveTemplateVars(vars, { theme });
 
   return svg.replace(/\{\{([A-Z0-9_]+)\}\}/gu, (fullMatch, key) => {
@@ -112,16 +130,21 @@ export function injectTemplateVars(svg, vars = {}, options = {}) {
 }
 
 function wrapLines(text, maxChars, maxLines) {
-  const normalized = String(text ?? '').trim().replace(/\s+/gu, ' ');
-  if (!normalized) return [''];
+  const normalized = String(text ?? "")
+    .trim()
+    .replace(/\s+/gu, " ");
+  if (!normalized) return [""];
 
-  const words = normalized.split(' ');
+  const words = normalized.split(" ");
   const lines = [];
-  let current = '';
+  let current = "";
 
   for (const word of words) {
     if (!current) {
-      current = word.length > maxChars ? `${word.slice(0, Math.max(1, maxChars - 1))}…` : word;
+      current =
+        word.length > maxChars
+          ? `${word.slice(0, Math.max(1, maxChars - 1))}…`
+          : word;
       continue;
     }
     const candidate = `${current} ${word}`;
@@ -137,7 +160,10 @@ function wrapLines(text, maxChars, maxLines) {
             : `${last}…`;
         return lines;
       }
-      current = word.length > maxChars ? `${word.slice(0, Math.max(1, maxChars - 1))}…` : word;
+      current =
+        word.length > maxChars
+          ? `${word.slice(0, Math.max(1, maxChars - 1))}…`
+          : word;
     }
   }
 
@@ -149,7 +175,16 @@ function renderCrown(x, y, scale, palette) {
   return `<g transform="translate(${x} ${y}) scale(${scale})" fill="${palette.yellow}" stroke="${palette.ink}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4.5 63 0 16.5 24 40.5 43.5 0 63 40.5 88.5 13.5 82.5 64.5C54 78 28.5 78 4.5 63Z"/><path d="M10.5 67.5 79.5 69 75 78 16.5 79.5ZM21 12 24 0 30 12M39 22.5 43.5 4.5 49.5 22.5M61.5 33 69 18 73.5 34.5"/></g>`;
 }
 
-function renderCornerBrackets(x, y, width, height, size, inset, color, strokeWidth = 4) {
+function renderCornerBrackets(
+  x,
+  y,
+  width,
+  height,
+  size,
+  inset,
+  color,
+  strokeWidth = 4,
+) {
   const x1 = Math.round(x + inset);
   const y1 = Math.round(y + inset);
   const x2 = Math.round(x + width - inset);
@@ -182,7 +217,7 @@ function renderPill({
     `<rect x="${Math.round(x + shadowOffset)}" y="${Math.round(y + shadowOffset)}" width="${Math.round(width)}" height="${Math.round(height)}" rx="${rxInt}" fill="${shadowColor}"/>`,
     `<rect x="${Math.round(x)}" y="${Math.round(y)}" width="${Math.round(width)}" height="${Math.round(height)}" rx="${rxInt}" fill="${fill}" stroke="${borderColor}" stroke-width="${strokeWidth}"/>`,
     `<text x="${tx}" y="${ty}" fill="${textColor}" font-family="${fontFamily}" font-size="${Math.round(fontSize)}" font-weight="${fontWeight}" letter-spacing="${letterSpacing}" text-anchor="middle">${escapeXml(text)}</text>`,
-  ].join('');
+  ].join("");
 }
 
 function renderHalftoneDefs(prefix, palette, tile = 40, dotRadius = 2) {
@@ -231,7 +266,7 @@ function buildCompactBannerBody(spec, palette, prefix, values) {
       width: 190,
       height: 40,
       fill: palette.signalBlue,
-      text: 'DEV · AI · OPS',
+      text: "DEV · AI · OPS",
       textColor: palette.onAccent,
       borderColor: palette.ink,
       shadowColor: palette.shadow,
@@ -253,7 +288,7 @@ function buildCompactBannerBody(spec, palette, prefix, values) {
       fontSize: 15,
       letterSpacing: 2,
     }),
-  ].join('');
+  ].join("");
 }
 
 function buildWideBannerBody(spec, palette, prefix, values) {
@@ -266,8 +301,13 @@ function buildWideBannerBody(spec, palette, prefix, values) {
   const cardH = sa.height - shadowOffset;
   const compact = cardW < 960;
 
-  const titleLines = wrapLines(values.TITLE.toUpperCase(), compact ? 22 : 28, 2);
-  const titleSize = titleLines.length === 1 ? (compact ? 48 : 60) : compact ? 38 : 46;
+  const titleLines = wrapLines(
+    values.TITLE.toUpperCase(),
+    compact ? 22 : 28,
+    2,
+  );
+  const titleSize =
+    titleLines.length === 1 ? (compact ? 48 : 60) : compact ? 38 : 46;
   const subtitleText = wrapLines(values.SUBTITLE, compact ? 52 : 68, 1)[0];
   const platformTag = spec.platform.toUpperCase();
   const metaLine = `OPEN-SOURCE · EXTENSIBLE · ${values.LANG.toUpperCase()} · ${values.SKIN.toUpperCase()}`;
@@ -285,7 +325,7 @@ function buildWideBannerBody(spec, palette, prefix, values) {
       const fill = index === 0 ? palette.onAccent : palette.ink;
       return `<text x="${cardX + padX + 12}" y="${y}" fill="${fill}" font-family="${FONT_DISPLAY}" font-size="${titleSize}" font-weight="900" letter-spacing="2">${escapeXml(line)}</text>`;
     })
-    .join('');
+    .join("");
 
   const ruleY = titleStartY + (titleLines.length - 1) * titleLineStep + 18;
   const subtitleY = ruleY + 34;
@@ -300,7 +340,16 @@ function buildWideBannerBody(spec, palette, prefix, values) {
     `<rect x="${cardX + shadowOffset}" y="${cardY + shadowOffset}" width="${cardW}" height="${cardH}" rx="6" fill="${palette.shadow}"/>`,
     `<rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="6" fill="${palette.raised}" stroke="${palette.ink}" stroke-width="4"/>`,
     `<rect x="${cardX}" y="${cardY}" width="${cardW}" height="18" rx="3" fill="${palette.yellow}" stroke="${palette.ink}" stroke-width="2"/>`,
-    renderCornerBrackets(cardX, cardY + 18, cardW, cardH - 18, 20, 14, palette.ink, 3),
+    renderCornerBrackets(
+      cardX,
+      cardY + 18,
+      cardW,
+      cardH - 18,
+      20,
+      14,
+      palette.ink,
+      3,
+    ),
     renderCrown(cardX + padX, cardY + 38, 0.58, palette),
     `<text x="${cardX + padX + 66}" y="${cardY + 74}" fill="${palette.ink}" font-family="${FONT_DISPLAY}" font-size="34" font-weight="900" letter-spacing="3">MOONWITNESS</text>`,
     renderPill({
@@ -344,7 +393,7 @@ function buildWideBannerBody(spec, palette, prefix, values) {
       width: 184,
       height: 36,
       fill: palette.magenta,
-      text: 'DEV · AI · OPS',
+      text: "DEV · AI · OPS",
       textColor: palette.onAccent,
       borderColor: palette.ink,
       shadowColor: palette.shadow,
@@ -352,13 +401,18 @@ function buildWideBannerBody(spec, palette, prefix, values) {
       fontSize: 15,
       letterSpacing: 2,
     }),
-  ].join('');
+  ].join("");
 }
 
 function buildLandscapeBody(spec, palette, prefix, values) {
   const { width: w, height: h, safeArea: sa } = spec;
   const s = sa.height / 512;
-  const halftone = renderHalftoneDefs(prefix, palette, Math.round(40 * s), Number((2 * s).toFixed(1)));
+  const halftone = renderHalftoneDefs(
+    prefix,
+    palette,
+    Math.round(40 * s),
+    Number((2 * s).toFixed(1)),
+  );
   const shadowOffset = Math.round(10 * s);
   const cardX = sa.x;
   const cardY = sa.y;
@@ -371,13 +425,15 @@ function buildLandscapeBody(spec, palette, prefix, values) {
   const titleLines = wrapLines(values.TITLE.toUpperCase(), 22, 2);
   const titleSize = Math.round((titleLines.length === 1 ? 68 : 54) * s);
   const titleLineStep = Math.round(titleSize * 1.14);
-  const titleStartY = cardY + Math.round((titleLines.length === 1 ? 248 : 220) * s);
+  const titleStartY =
+    cardY + Math.round((titleLines.length === 1 ? 248 : 220) * s);
   const highlightH = Math.round(titleSize * 1.24);
   const highlightY = titleStartY - Math.round(titleSize * 0.94);
 
   const subtitleLines = wrapLines(values.SUBTITLE, 48, 2);
   const subtitleSize = Math.round(24 * s);
-  const ruleY = titleStartY + (titleLines.length - 1) * titleLineStep + Math.round(22 * s);
+  const ruleY =
+    titleStartY + (titleLines.length - 1) * titleLineStep + Math.round(22 * s);
   const subtitleStartY = ruleY + Math.round(40 * s);
 
   const titleNodes = titleLines
@@ -386,14 +442,14 @@ function buildLandscapeBody(spec, palette, prefix, values) {
       const fill = index === 0 ? palette.onAccent : palette.ink;
       return `<text x="${cardX + padX + Math.round(14 * s)}" y="${y}" fill="${fill}" font-family="${FONT_DISPLAY}" font-size="${titleSize}" font-weight="900" letter-spacing="${Math.round(2 * s)}">${escapeXml(line)}</text>`;
     })
-    .join('');
+    .join("");
 
   const subtitleNodes = subtitleLines
     .map(
       (line, index) =>
-        `<text x="${cardX + padX}" y="${subtitleStartY + index * Math.round(32 * s)}" fill="${palette.inkMuted}" font-family="${FONT_SANS}" font-size="${subtitleSize}" font-weight="700">${escapeXml(line)}</text>`
+        `<text x="${cardX + padX}" y="${subtitleStartY + index * Math.round(32 * s)}" fill="${palette.inkMuted}" font-family="${FONT_SANS}" font-size="${subtitleSize}" font-weight="700">${escapeXml(line)}</text>`,
     )
-    .join('');
+    .join("");
 
   const badgeH = Math.round(46 * s);
   const epW = Math.round(138 * s);
@@ -420,9 +476,14 @@ function buildLandscapeBody(spec, palette, prefix, values) {
       Math.round(24 * s),
       Math.round(16 * s),
       palette.ink,
-      Math.round(4 * s)
+      Math.round(4 * s),
     ),
-    renderCrown(cardX + padX, cardY + Math.round(44 * s), Number((0.72 * s).toFixed(2)), palette),
+    renderCrown(
+      cardX + padX,
+      cardY + Math.round(44 * s),
+      Number((0.72 * s).toFixed(2)),
+      palette,
+    ),
     `<text x="${cardX + padX + Math.round(80 * s)}" y="${cardY + Math.round(88 * s)}" fill="${palette.ink}" font-family="${FONT_DISPLAY}" font-size="${Math.round(38 * s)}" font-weight="900" letter-spacing="${Math.round(3 * s)}">MOONWITNESS</text>`,
     renderPill({
       x: cardX + cardW - padX - epW - platW - Math.round(18 * s),
@@ -464,7 +525,7 @@ function buildLandscapeBody(spec, palette, prefix, values) {
       width: Math.round(252 * s),
       height: footerH,
       fill: palette.signalBlue,
-      text: 'WITNESS THE BUILD',
+      text: "WITNESS THE BUILD",
       textColor: palette.onAccent,
       borderColor: palette.ink,
       shadowColor: palette.shadow,
@@ -480,7 +541,7 @@ function buildLandscapeBody(spec, palette, prefix, values) {
       width: Math.round(196 * s),
       height: footerH,
       fill: palette.magenta,
-      text: 'DEV · AI · OPS',
+      text: "DEV · AI · OPS",
       textColor: palette.onAccent,
       borderColor: palette.ink,
       shadowColor: palette.shadow,
@@ -489,7 +550,7 @@ function buildLandscapeBody(spec, palette, prefix, values) {
       letterSpacing: 2,
     }),
     `<text x="${cardX + cardW - padX}" y="${footerY + Math.round(29 * s)}" fill="${palette.inkSubtle}" font-family="${FONT_MONO}" font-size="${Math.round(16 * s)}" font-weight="700" letter-spacing="2" text-anchor="end">${escapeXml(tagText)}</text>`,
-  ].join('');
+  ].join("");
 }
 
 function buildSquareBody(spec, palette, prefix, values) {
@@ -503,11 +564,14 @@ function buildSquareBody(spec, palette, prefix, values) {
   const padX = 48;
   const innerW = cardW - padX * 2;
 
-  const subTag = spec.id === 'linkedin-carousel' ? 'LINKEDIN CAROUSEL' : 'INSTAGRAM FEED';
+  const subTag =
+    spec.id === "linkedin-carousel" ? "LINKEDIN CAROUSEL" : "INSTAGRAM FEED";
   const titleLines = wrapLines(values.TITLE.toUpperCase(), 16, 3);
   const titleSize = titleLines.length <= 2 ? 76 : 64;
   const titleLineStep = Math.round(titleSize * 1.15);
-  const titleStartY = cardY + (titleLines.length === 1 ? 330 : titleLines.length === 2 ? 302 : 278);
+  const titleStartY =
+    cardY +
+    (titleLines.length === 1 ? 330 : titleLines.length === 2 ? 302 : 278);
   const highlightH = Math.round(titleSize * 1.24);
   const highlightY = titleStartY - Math.round(titleSize * 0.94);
 
@@ -517,21 +581,23 @@ function buildSquareBody(spec, palette, prefix, values) {
       const fill = index === 0 ? palette.onAccent : palette.ink;
       return `<text x="${cardX + padX + 16}" y="${y}" fill="${fill}" font-family="${FONT_DISPLAY}" font-size="${titleSize}" font-weight="900" letter-spacing="2">${escapeXml(line)}</text>`;
     })
-    .join('');
+    .join("");
 
   const subtitleLines = wrapLines(values.SUBTITLE, 34, 3);
   const subBoxY = cardY + 558;
   const subBoxH = 166;
   const subLineStep = 38;
   const subStartY =
-    subBoxY + Math.round((subBoxH - (subtitleLines.length - 1) * subLineStep) / 2) + 10;
+    subBoxY +
+    Math.round((subBoxH - (subtitleLines.length - 1) * subLineStep) / 2) +
+    10;
 
   const subtitleNodes = subtitleLines
     .map(
       (line, index) =>
-        `<text x="${cardX + padX + 28}" y="${subStartY + index * subLineStep}" fill="${palette.onAccent}" font-family="${FONT_SANS}" font-size="30" font-weight="700">${escapeXml(line)}</text>`
+        `<text x="${cardX + padX + 28}" y="${subStartY + index * subLineStep}" fill="${palette.onAccent}" font-family="${FONT_SANS}" font-size="30" font-weight="700">${escapeXml(line)}</text>`,
     )
-    .join('');
+    .join("");
 
   const metaChip = `${values.LANG.toUpperCase()} · ${values.SKIN.toUpperCase()} · MW`;
 
@@ -545,7 +611,16 @@ function buildSquareBody(spec, palette, prefix, values) {
     `<rect x="${cardX + shadowOffset}" y="${cardY + shadowOffset}" width="${cardW}" height="${cardH}" rx="8" fill="${palette.shadow}"/>`,
     `<rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="8" fill="${palette.raised}" stroke="${palette.ink}" stroke-width="4"/>`,
     `<rect x="${cardX}" y="${cardY}" width="${cardW}" height="24" rx="4" fill="${palette.yellow}" stroke="${palette.ink}" stroke-width="2"/>`,
-    renderCornerBrackets(cardX, cardY + 24, cardW, cardH - 24, 28, 18, palette.ink, 5),
+    renderCornerBrackets(
+      cardX,
+      cardY + 24,
+      cardW,
+      cardH - 24,
+      28,
+      18,
+      palette.ink,
+      5,
+    ),
     `<rect x="${cardX + padX + 6}" y="${cardY + 60}" width="104" height="96" rx="4" fill="${palette.shadow}"/>`,
     `<rect x="${cardX + padX}" y="${cardY + 54}" width="104" height="96" rx="4" fill="${palette.paper}" stroke="${palette.ink}" stroke-width="3"/>`,
     renderCrown(cardX + padX + 12, cardY + 66, 0.9, palette),
@@ -579,7 +654,7 @@ function buildSquareBody(spec, palette, prefix, values) {
       width: 280,
       height: 64,
       fill: palette.magenta,
-      text: 'DEV · AI · OPS',
+      text: "DEV · AI · OPS",
       textColor: palette.onAccent,
       borderColor: palette.ink,
       shadowColor: palette.shadow,
@@ -601,7 +676,7 @@ function buildSquareBody(spec, palette, prefix, values) {
       fontSize: 20,
       letterSpacing: 2,
     }),
-  ].join('');
+  ].join("");
 }
 
 function buildVerticalBody(spec, palette, prefix, values) {
@@ -614,10 +689,14 @@ function buildVerticalBody(spec, palette, prefix, values) {
   const cardH = sa.height - shadowOffset;
   const padX = 44;
   const innerW = cardW - padX * 2;
-  const isTikTok = spec.id === 'tiktok';
+  const isTikTok = spec.id === "tiktok";
 
-  const platformTag = isTikTok ? 'TIKTOK SHORTS' : 'INSTAGRAM REELS';
-  const titleLines = wrapLines(values.TITLE.toUpperCase(), isTikTok ? 14 : 16, 4);
+  const platformTag = isTikTok ? "TIKTOK SHORTS" : "INSTAGRAM REELS";
+  const titleLines = wrapLines(
+    values.TITLE.toUpperCase(),
+    isTikTok ? 14 : 16,
+    4,
+  );
   const titleSize = titleLines.length <= 2 ? 78 : 66;
   const titleLineStep = Math.round(titleSize * 1.15);
   const titleStartY = cardY + (titleLines.length <= 2 ? 430 : 390);
@@ -630,7 +709,7 @@ function buildVerticalBody(spec, palette, prefix, values) {
       const fill = index === 0 ? palette.onAccent : palette.ink;
       return `<text x="${cardX + padX + 16}" y="${y}" fill="${fill}" font-family="${FONT_DISPLAY}" font-size="${titleSize}" font-weight="900" letter-spacing="2">${escapeXml(line)}</text>`;
     })
-    .join('');
+    .join("");
 
   const ruleY = titleStartY + (titleLines.length - 1) * titleLineStep + 36;
   const subBoxY = Math.max(ruleY + 46, cardY + Math.round(cardH * 0.6));
@@ -638,14 +717,16 @@ function buildVerticalBody(spec, palette, prefix, values) {
   const subtitleLines = wrapLines(values.SUBTITLE, isTikTok ? 26 : 30, 3);
   const subLineStep = 44;
   const subStartY =
-    subBoxY + Math.round((subBoxH - (subtitleLines.length - 1) * subLineStep) / 2) + 12;
+    subBoxY +
+    Math.round((subBoxH - (subtitleLines.length - 1) * subLineStep) / 2) +
+    12;
 
   const subtitleNodes = subtitleLines
     .map(
       (line, index) =>
-        `<text x="${cardX + padX + 26}" y="${subStartY + index * subLineStep}" fill="${palette.onAccent}" font-family="${FONT_SANS}" font-size="32" font-weight="700">${escapeXml(line)}</text>`
+        `<text x="${cardX + padX + 26}" y="${subStartY + index * subLineStep}" fill="${palette.onAccent}" font-family="${FONT_SANS}" font-size="32" font-weight="700">${escapeXml(line)}</text>`,
     )
-    .join('');
+    .join("");
 
   const footerStripY = cardY + cardH - 168;
   const metaFooter = `DEV · AI · OPS · ${values.LANG.toUpperCase()} · ${values.SKIN.toUpperCase()}`;
@@ -661,7 +742,16 @@ function buildVerticalBody(spec, palette, prefix, values) {
     `<rect x="${cardX + shadowOffset}" y="${cardY + shadowOffset}" width="${cardW}" height="${cardH}" rx="10" fill="${palette.shadow}"/>`,
     `<rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="10" fill="${palette.raised}" stroke="${palette.ink}" stroke-width="5"/>`,
     `<rect x="${cardX}" y="${cardY}" width="${cardW}" height="28" rx="4" fill="${palette.yellow}" stroke="${palette.ink}" stroke-width="2"/>`,
-    renderCornerBrackets(cardX, cardY + 28, cardW, cardH - 28, 32, 20, palette.ink, 5),
+    renderCornerBrackets(
+      cardX,
+      cardY + 28,
+      cardW,
+      cardH - 28,
+      32,
+      20,
+      palette.ink,
+      5,
+    ),
     `<rect x="${cardX + padX + 6}" y="${cardY + 72}" width="118" height="108" rx="6" fill="${palette.shadow}"/>`,
     `<rect x="${cardX + padX}" y="${cardY + 66}" width="118" height="108" rx="6" fill="${palette.paper}" stroke="${palette.ink}" stroke-width="3"/>`,
     renderCrown(cardX + padX + 14, cardY + 80, 1.02, palette),
@@ -709,7 +799,7 @@ function buildVerticalBody(spec, palette, prefix, values) {
       width: innerW,
       height: 70,
       fill: palette.magenta,
-      text: 'WITNESS THE BUILD',
+      text: "WITNESS THE BUILD",
       textColor: palette.onAccent,
       borderColor: palette.ink,
       shadowColor: palette.shadow,
@@ -720,16 +810,21 @@ function buildVerticalBody(spec, palette, prefix, values) {
       letterSpacing: 4,
     }),
     `<text x="${Math.round(cardX + cardW / 2)}" y="${cardY + cardH - 46}" fill="${palette.inkSubtle}" font-family="${FONT_MONO}" font-size="20" font-weight="700" letter-spacing="3" text-anchor="middle">${escapeXml(metaFooter)}</text>`,
-  ].join('');
+  ].join("");
 }
 
 export function buildSocialTemplateSvg(
   formatSpec,
-  { theme = 'light', vars = {}, filePath, preservePlaceholders = false } = {}
+  { theme = "light", vars = {}, filePath, preservePlaceholders = false } = {},
 ) {
-  const spec = typeof formatSpec === 'string' ? getSocialFormat(formatSpec) : formatSpec;
-  if (!spec || typeof spec.width !== 'number' || typeof spec.height !== 'number') {
-    throw new Error('A valid social format specification is required.');
+  const spec =
+    typeof formatSpec === "string" ? getSocialFormat(formatSpec) : formatSpec;
+  if (
+    !spec ||
+    typeof spec.width !== "number" ||
+    typeof spec.height !== "number"
+  ) {
+    throw new Error("A valid social format specification is required.");
   }
   const activeTheme = assertTheme(theme);
   const palette = BRAND_PALETTES[activeTheme];
@@ -738,24 +833,24 @@ export function buildSocialTemplateSvg(
 
   const values = preservePlaceholders
     ? {
-        TITLE: '{{TITLE}}',
-        EPISODE_TITLE: '{{EPISODE_TITLE}}',
-        SUBTITLE: '{{SUBTITLE}}',
-        EP: '{{EP}}',
-        EPISODE: '{{EPISODE}}',
-        LANG: '{{LANG}}',
-        SKIN: '{{SKIN}}',
+        TITLE: "{{TITLE}}",
+        EPISODE_TITLE: "{{EPISODE_TITLE}}",
+        SUBTITLE: "{{SUBTITLE}}",
+        EP: "{{EP}}",
+        EPISODE: "{{EPISODE}}",
+        LANG: "{{LANG}}",
+        SKIN: "{{SKIN}}",
       }
     : resolveTemplateVars(vars, { theme: activeTheme });
 
   let body;
-  if (spec.id === 'linkedin-banner' || spec.height <= 240) {
+  if (spec.id === "linkedin-banner" || spec.height <= 240) {
     body = buildCompactBannerBody(spec, palette, prefix, values);
-  } else if (spec.layout === 'banner') {
+  } else if (spec.layout === "banner") {
     body = buildWideBannerBody(spec, palette, prefix, values);
-  } else if (spec.layout === 'square') {
+  } else if (spec.layout === "square") {
     body = buildSquareBody(spec, palette, prefix, values);
-  } else if (spec.layout === 'vertical') {
+  } else if (spec.layout === "vertical") {
     body = buildVerticalBody(spec, palette, prefix, values);
   } else {
     body = buildLandscapeBody(spec, palette, prefix, values);
@@ -766,25 +861,29 @@ export function buildSocialTemplateSvg(
 
   return preservePlaceholders
     ? svg
-    : injectTemplateVars(svg, vars, { theme: activeTheme, preservePlaceholders: false });
+    : injectTemplateVars(svg, vars, {
+        theme: activeTheme,
+        preservePlaceholders: false,
+      });
 }
 
 export async function loadOrBuildSocialSvg(
   formatSpec,
   {
     packageRoot = DEFAULT_PACKAGE_ROOT,
-    theme = 'light',
+    theme = "light",
     vars = {},
     preservePlaceholders = false,
     filePath,
-  } = {}
+  } = {},
 ) {
-  const spec = typeof formatSpec === 'string' ? getSocialFormat(formatSpec) : formatSpec;
+  const spec =
+    typeof formatSpec === "string" ? getSocialFormat(formatSpec) : formatSpec;
   const activeTheme = assertTheme(theme);
 
   if (spec.sourceSvg?.[activeTheme]) {
     const sourcePath = resolve(packageRoot, spec.sourceSvg[activeTheme]);
-    const rawSvg = await readFile(sourcePath, 'utf8');
+    const rawSvg = await readFile(sourcePath, "utf8");
     return injectTemplateVars(rawSvg, vars, {
       theme: activeTheme,
       preservePlaceholders,

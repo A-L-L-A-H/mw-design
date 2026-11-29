@@ -1,14 +1,14 @@
-import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
-import { afterEach, vi } from 'vitest';
+import "@testing-library/jest-dom/vitest";
+import { cleanup } from "@testing-library/react";
+import { afterEach, vi } from "vitest";
 
 afterEach(() => {
   cleanup();
 });
 
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   if (!window.matchMedia) {
-    Object.defineProperty(window, 'matchMedia', {
+    Object.defineProperty(window, "matchMedia", {
       writable: true,
       value: vi.fn().mockImplementation((query: string) => ({
         matches: false,
@@ -23,7 +23,7 @@ if (typeof window !== 'undefined') {
     });
   }
 
-  if (typeof window.ResizeObserver === 'undefined') {
+  if (typeof window.ResizeObserver === "undefined") {
     class ResizeObserverStub {
       observe() {}
       unobserve() {}

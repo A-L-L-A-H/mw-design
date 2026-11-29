@@ -134,7 +134,10 @@ function resolveCameraBounds(bounds?: Partial<CameraBounds>): CameraBounds {
   };
 }
 
-function clampCameraState(candidate: Partial<CameraState>, bounds: CameraBounds): CameraState {
+function clampCameraState(
+  candidate: Partial<CameraState>,
+  bounds: CameraBounds,
+): CameraState {
   const baseX = candidate.x ?? 0;
   const baseY = candidate.y ?? 0;
   const baseZoom = candidate.zoom ?? 1;
@@ -146,7 +149,9 @@ function clampCameraState(candidate: Partial<CameraState>, bounds: CameraBounds)
 }
 
 function isSameCamera(first: CameraState, second: CameraState): boolean {
-  return first.x === second.x && first.y === second.y && first.zoom === second.zoom;
+  return (
+    first.x === second.x && first.y === second.y && first.zoom === second.zoom
+  );
 }
 
 export function computeLayerParallax(
@@ -156,13 +161,13 @@ export function computeLayerParallax(
     readonly reducedMotion?: boolean;
     readonly operationalMode?: boolean;
     readonly maxShiftPx?: number;
-  }
+  },
 ): ParallaxOffset {
   if (options?.reducedMotion || options?.operationalMode) {
     return { translateX: 0, translateY: 0 };
   }
   const maxShiftPx =
-    typeof options?.maxShiftPx === 'number' &&
+    typeof options?.maxShiftPx === "number" &&
     Number.isFinite(options.maxShiftPx) &&
     options.maxShiftPx >= 0
       ? options.maxShiftPx
@@ -178,7 +183,7 @@ export function applyKeyboardCameraAction(
   state: CameraState,
   key: string,
   bounds?: Partial<CameraBounds>,
-  options?: KeyboardCameraActionOptions
+  options?: KeyboardCameraActionOptions,
 ): KeyboardCameraActionResult {
   if (options?.reducedMotion || options?.operationalMode) {
     return { handled: false, state: IDENTITY_CAMERA };
@@ -186,69 +191,71 @@ export function applyKeyboardCameraAction(
 
   const resolvedBounds = resolveCameraBounds(bounds);
   const panStep =
-    typeof options?.panStep === 'number' && Number.isFinite(options.panStep) && options.panStep > 0
+    typeof options?.panStep === "number" &&
+    Number.isFinite(options.panStep) &&
+    options.panStep > 0
       ? options.panStep
       : DEFAULT_PAN_STEP;
   const zoomStep =
-    typeof options?.zoomStep === 'number' &&
+    typeof options?.zoomStep === "number" &&
     Number.isFinite(options.zoomStep) &&
     options.zoomStep > 0
       ? options.zoomStep
       : DEFAULT_ZOOM_STEP;
 
   switch (key) {
-    case 'ArrowLeft':
+    case "ArrowLeft":
       return {
         handled: true,
         state: clampCameraState(
           { x: state.x - panStep, y: state.y, zoom: state.zoom },
-          resolvedBounds
+          resolvedBounds,
         ),
       };
-    case 'ArrowRight':
+    case "ArrowRight":
       return {
         handled: true,
         state: clampCameraState(
           { x: state.x + panStep, y: state.y, zoom: state.zoom },
-          resolvedBounds
+          resolvedBounds,
         ),
       };
-    case 'ArrowUp':
+    case "ArrowUp":
       return {
         handled: true,
         state: clampCameraState(
           { x: state.x, y: state.y - panStep, zoom: state.zoom },
-          resolvedBounds
+          resolvedBounds,
         ),
       };
-    case 'ArrowDown':
+    case "ArrowDown":
       return {
         handled: true,
         state: clampCameraState(
           { x: state.x, y: state.y + panStep, zoom: state.zoom },
-          resolvedBounds
+          resolvedBounds,
         ),
       };
-    case '+':
-    case '=':
+    case "+":
+    case "=":
       return {
         handled: true,
         state: clampCameraState(
           { x: state.x, y: state.y, zoom: state.zoom + zoomStep },
-          resolvedBounds
+          resolvedBounds,
         ),
       };
-    case '-':
-    case '_':
+    case "-":
+    case "_":
       return {
         handled: true,
         state: clampCameraState(
           { x: state.x, y: state.y, zoom: state.zoom - zoomStep },
-          resolvedBounds
+          resolvedBounds,
         ),
       };
-    case '0':
-    case 'Home':
+    case "0":
+    case "Home":
       return {
         handled: true,
         state: clampCameraState(IDENTITY_CAMERA, resolvedBounds),
@@ -262,17 +269,27 @@ export function applyKeyboardCameraAction(
 }
 
 export function createSceneCameraController(
-  options: SceneCameraOptions = {}
+  options: SceneCameraOptions = {},
 ): SceneCameraController {
   const bounds = resolveCameraBounds(options.bounds);
-  const pointerStrength = clampNumber(options.pointerStrength ?? DEFAULT_POINTER_STRENGTH, 0, 1);
-  const scrollStrength = clampNumber(options.scrollStrength ?? DEFAULT_SCROLL_STRENGTH, 0, 1);
+  const pointerStrength = clampNumber(
+    options.pointerStrength ?? DEFAULT_POINTER_STRENGTH,
+    0,
+    1,
+  );
+  const scrollStrength = clampNumber(
+    options.scrollStrength ?? DEFAULT_SCROLL_STRENGTH,
+    0,
+    1,
+  );
   const panStep =
-    typeof options.panStep === 'number' && Number.isFinite(options.panStep) && options.panStep > 0
+    typeof options.panStep === "number" &&
+    Number.isFinite(options.panStep) &&
+    options.panStep > 0
       ? options.panStep
       : DEFAULT_PAN_STEP;
   const zoomStep =
-    typeof options.zoomStep === 'number' &&
+    typeof options.zoomStep === "number" &&
     Number.isFinite(options.zoomStep) &&
     options.zoomStep > 0
       ? options.zoomStep
@@ -280,7 +297,10 @@ export function createSceneCameraController(
 
   let reducedMotion = Boolean(options.reducedMotion);
   let operationalMode = Boolean(options.operationalMode);
-  let manualState: CameraState = clampCameraState(options.initial ?? IDENTITY_CAMERA, bounds);
+  let manualState: CameraState = clampCameraState(
+    options.initial ?? IDENTITY_CAMERA,
+    bounds,
+  );
   let pointerOffsetX = 0;
   let pointerOffsetY = 0;
   let scrollOffsetY = 0;
@@ -294,7 +314,7 @@ export function createSceneCameraController(
         y: manualState.y + pointerOffsetY + scrollOffsetY,
         zoom: manualState.zoom,
       },
-      bounds
+      bounds,
     );
   }
 
@@ -341,7 +361,7 @@ export function createSceneCameraController(
           y: next.y ?? manualState.y,
           zoom: next.zoom ?? manualState.zoom,
         },
-        bounds
+        bounds,
       );
       return notifyIfChanged();
     },
@@ -356,7 +376,7 @@ export function createSceneCameraController(
           y: manualState.y + safeDeltaY,
           zoom: manualState.zoom,
         },
-        bounds
+        bounds,
       );
       return notifyIfChanged();
     },
@@ -370,7 +390,7 @@ export function createSceneCameraController(
           y: manualState.y,
           zoom: manualState.zoom + safeDelta,
         },
-        bounds
+        bounds,
       );
       return notifyIfChanged();
     },
@@ -416,7 +436,7 @@ export function createSceneCameraController(
       });
       if (result.handled) {
         event.preventDefault?.();
-        if (event.key === '0' || event.key === 'Home') {
+        if (event.key === "0" || event.key === "Home") {
           pointerOffsetX = 0;
           pointerOffsetY = 0;
           scrollOffsetY = 0;
@@ -436,7 +456,10 @@ export function createSceneCameraController(
       return notifyIfChanged();
     },
 
-    computeParallax(parallax: ParallaxInput, maxShiftPx?: number): ParallaxOffset {
+    computeParallax(
+      parallax: ParallaxInput,
+      maxShiftPx?: number,
+    ): ParallaxOffset {
       return computeLayerParallax(computeEffectiveState(), parallax, {
         reducedMotion,
         operationalMode,

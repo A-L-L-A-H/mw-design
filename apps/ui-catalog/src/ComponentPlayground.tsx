@@ -1,21 +1,42 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Button,
   type ButtonSize,
   type ButtonTreatment,
   type ButtonVariant,
-} from '@moonwitness/ui/components/button';
-import { Badge, type BadgeProps } from '@moonwitness/ui/components/badge';
-import { Alert, AlertDescription, AlertTitle, type AlertVariant } from '@moonwitness/ui/components/alert';
-import { Progress, type ProgressSize, type ProgressVariant } from '@moonwitness/ui/components/progress';
-import { Field } from '@moonwitness/ui/components/field';
-import { Input } from '@moonwitness/ui/components/input';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type CardPadding, type CardVariant } from '@moonwitness/ui/components/card';
-import { Switch } from '@moonwitness/ui/components/switch';
-import { Checkbox } from '@moonwitness/ui/components/checkbox';
-import { Spinner, type SpinnerSize } from '@moonwitness/ui/components/spinner';
-import { Panel, type PanelProps } from '@moonwitness/ui/components/panel';
-import { SectionRibbon, type SectionRibbonProps } from '@moonwitness/ui/components/section-ribbon';
+} from "@moonwitness/ui/components/button";
+import { Badge, type BadgeProps } from "@moonwitness/ui/components/badge";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  type AlertVariant,
+} from "@moonwitness/ui/components/alert";
+import {
+  Progress,
+  type ProgressSize,
+  type ProgressVariant,
+} from "@moonwitness/ui/components/progress";
+import { Field } from "@moonwitness/ui/components/field";
+import { Input } from "@moonwitness/ui/components/input";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  type CardPadding,
+  type CardVariant,
+} from "@moonwitness/ui/components/card";
+import { Switch } from "@moonwitness/ui/components/switch";
+import { Checkbox } from "@moonwitness/ui/components/checkbox";
+import { Spinner, type SpinnerSize } from "@moonwitness/ui/components/spinner";
+import { Panel, type PanelProps } from "@moonwitness/ui/components/panel";
+import {
+  SectionRibbon,
+  type SectionRibbonProps,
+} from "@moonwitness/ui/components/section-ribbon";
 import {
   Dialog,
   DialogContent,
@@ -24,17 +45,27 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@moonwitness/ui/components/dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@moonwitness/ui/components/tabs';
-import { SelectField } from '@moonwitness/ui/components/select-field';
+} from "@moonwitness/ui/components/dialog";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@moonwitness/ui/components/tabs";
+import { SelectField } from "@moonwitness/ui/components/select-field";
 import {
   CHARACTER_REGISTRY,
   DnaIcon,
   type DnaIconTone,
   type DnaIconTreatment,
-} from '@moonwitness/ui';
-import { KineticText, MotionTimeline } from '@moonwitness/ui/motion';
-import { BossHealthBar, LootRevealCard, StatGauge, type StatGaugeTone } from '@moonwitness/ui/game';
+} from "@moonwitness/ui";
+import { KineticText, MotionTimeline } from "@moonwitness/ui/motion";
+import {
+  BossHealthBar,
+  LootRevealCard,
+  StatGauge,
+  type StatGaugeTone,
+} from "@moonwitness/ui/game";
 import {
   AnimeCutIn,
   CartoonRig,
@@ -42,185 +73,247 @@ import {
   type AnimeEmoteKind,
   type CartoonRigMood,
   type OnomatopoeiaTone,
-} from '@moonwitness/ui/cartoon';
-import { AddIcon, KatanaIcon } from '@moonwitness/ui/icons';
-import { auditElementAccessibility, type A11yAuditReport } from './a11yAudit.js';
+} from "@moonwitness/ui/cartoon";
+import { AddIcon, KatanaIcon } from "@moonwitness/ui/icons";
+import {
+  auditElementAccessibility,
+  type A11yAuditReport,
+} from "./a11yAudit.js";
 
 type PlaygroundComponentId =
-  | 'button'
-  | 'badge'
-  | 'alert'
-  | 'progress'
-  | 'field'
-  | 'card'
-  | 'switch'
-  | 'checkbox'
-  | 'spinner'
-  | 'panel'
-  | 'ribbon'
-  | 'dialog'
-  | 'tabs'
-  | 'select'
-  | 'stat-gauge'
-  | 'kinetic-text'
-  | 'motion-timeline'
-  | 'onomatopoeia'
-  | 'character-rig'
-  | 'anime-cut-in'
-  | 'boss-health-bar'
-  | 'loot-card'
-  | 'dna-icon';
+  | "button"
+  | "badge"
+  | "alert"
+  | "progress"
+  | "field"
+  | "card"
+  | "switch"
+  | "checkbox"
+  | "spinner"
+  | "panel"
+  | "ribbon"
+  | "dialog"
+  | "tabs"
+  | "select"
+  | "stat-gauge"
+  | "kinetic-text"
+  | "motion-timeline"
+  | "onomatopoeia"
+  | "character-rig"
+  | "anime-cut-in"
+  | "boss-health-bar"
+  | "loot-card"
+  | "dna-icon";
 
-type BadgeVariant = NonNullable<BadgeProps['variant']>;
-type BadgeSize = NonNullable<BadgeProps['size']>;
-type PanelSurface = NonNullable<PanelProps['surface']>;
-type PanelFrame = NonNullable<PanelProps['frame']>;
-type PanelDensity = NonNullable<PanelProps['density']>;
-type RibbonAccent = NonNullable<SectionRibbonProps['accent']>;
-type RibbonSurface = NonNullable<SectionRibbonProps['surface']>;
-type RibbonFrame = NonNullable<SectionRibbonProps['frame']>;
-type RibbonSize = NonNullable<SectionRibbonProps['size']>;
-type RibbonTreatment = NonNullable<SectionRibbonProps['treatment']>;
-type SwitchSize = 'sm' | 'default';
-type BorderStyleScale = 'default' | 'hairline' | 'heavy' | 'dashed' | 'double';
-type ShadowDensityScale = 'none' | 'subtle' | 'default' | 'bold' | 'impact';
+type BadgeVariant = NonNullable<BadgeProps["variant"]>;
+type BadgeSize = NonNullable<BadgeProps["size"]>;
+type PanelSurface = NonNullable<PanelProps["surface"]>;
+type PanelFrame = NonNullable<PanelProps["frame"]>;
+type PanelDensity = NonNullable<PanelProps["density"]>;
+type RibbonAccent = NonNullable<SectionRibbonProps["accent"]>;
+type RibbonSurface = NonNullable<SectionRibbonProps["surface"]>;
+type RibbonFrame = NonNullable<SectionRibbonProps["frame"]>;
+type RibbonSize = NonNullable<SectionRibbonProps["size"]>;
+type RibbonTreatment = NonNullable<SectionRibbonProps["treatment"]>;
+type SwitchSize = "sm" | "default";
+type BorderStyleScale = "default" | "hairline" | "heavy" | "dashed" | "double";
+type ShadowDensityScale = "none" | "subtle" | "default" | "bold" | "impact";
 
 const PLAYGROUND_COMPONENTS: ReadonlyArray<{
   id: PlaygroundComponentId;
   label: string;
 }> = [
-  { id: 'button', label: 'Button' },
-  { id: 'badge', label: 'Badge' },
-  { id: 'alert', label: 'Alert' },
-  { id: 'progress', label: 'Progress' },
-  { id: 'field', label: 'Field & Input' },
-  { id: 'card', label: 'Card' },
-  { id: 'switch', label: 'Switch' },
-  { id: 'checkbox', label: 'Checkbox' },
-  { id: 'spinner', label: 'Spinner' },
-  { id: 'panel', label: 'Panel' },
-  { id: 'ribbon', label: 'SectionRibbon' },
-  { id: 'dialog', label: 'Dialog' },
-  { id: 'tabs', label: 'Tabs' },
-  { id: 'select', label: 'Select' },
-  { id: 'stat-gauge', label: 'StatGauge' },
-  { id: 'kinetic-text', label: 'KineticText' },
-  { id: 'motion-timeline', label: 'MotionTimeline' },
-  { id: 'onomatopoeia', label: 'Onomatopoeia' },
-  { id: 'character-rig', label: 'CartoonRig (30)' },
-  { id: 'anime-cut-in', label: 'AnimeCutIn' },
-  { id: 'boss-health-bar', label: 'BossHealthBar' },
-  { id: 'loot-card', label: 'LootRevealCard' },
-  { id: 'dna-icon', label: 'DnaIcon' },
+  { id: "button", label: "Button" },
+  { id: "badge", label: "Badge" },
+  { id: "alert", label: "Alert" },
+  { id: "progress", label: "Progress" },
+  { id: "field", label: "Field & Input" },
+  { id: "card", label: "Card" },
+  { id: "switch", label: "Switch" },
+  { id: "checkbox", label: "Checkbox" },
+  { id: "spinner", label: "Spinner" },
+  { id: "panel", label: "Panel" },
+  { id: "ribbon", label: "SectionRibbon" },
+  { id: "dialog", label: "Dialog" },
+  { id: "tabs", label: "Tabs" },
+  { id: "select", label: "Select" },
+  { id: "stat-gauge", label: "StatGauge" },
+  { id: "kinetic-text", label: "KineticText" },
+  { id: "motion-timeline", label: "MotionTimeline" },
+  { id: "onomatopoeia", label: "Onomatopoeia" },
+  { id: "character-rig", label: "CartoonRig (30)" },
+  { id: "anime-cut-in", label: "AnimeCutIn" },
+  { id: "boss-health-bar", label: "BossHealthBar" },
+  { id: "loot-card", label: "LootRevealCard" },
+  { id: "dna-icon", label: "DnaIcon" },
 ];
 
 const BUTTON_VARIANTS: readonly ButtonVariant[] = [
-  'default',
-  'magenta',
-  'destructive',
-  'outline',
-  'secondary',
-  'ghost',
-  'link',
+  "default",
+  "magenta",
+  "destructive",
+  "outline",
+  "secondary",
+  "ghost",
+  "link",
 ];
 
 const BUTTON_SIZES: readonly ButtonSize[] = [
-  'xs',
-  'sm',
-  'default',
-  'lg',
-  'icon-sm',
-  'icon',
-  'icon-lg',
+  "xs",
+  "sm",
+  "default",
+  "lg",
+  "icon-sm",
+  "icon",
+  "icon-lg",
 ];
 
-const BUTTON_TREATMENTS: readonly ButtonTreatment[] = ['solid', 'brush'];
+const BUTTON_TREATMENTS: readonly ButtonTreatment[] = ["solid", "brush"];
 
 const BADGE_VARIANTS: readonly BadgeVariant[] = [
-  'default',
-  'primary',
-  'magenta',
-  'cyan',
-  'success',
-  'warning',
-  'destructive',
+  "default",
+  "primary",
+  "magenta",
+  "cyan",
+  "success",
+  "warning",
+  "destructive",
 ];
 
-const BADGE_SIZES: readonly BadgeSize[] = ['sm', 'md'];
+const BADGE_SIZES: readonly BadgeSize[] = ["sm", "md"];
 
 const ALERT_VARIANTS: readonly AlertVariant[] = [
-  'default',
-  'info',
-  'success',
-  'warning',
-  'destructive',
+  "default",
+  "info",
+  "success",
+  "warning",
+  "destructive",
 ];
 
 const PROGRESS_VARIANTS: readonly ProgressVariant[] = [
-  'default',
-  'magenta',
-  'cyan',
-  'success',
-  'warning',
-  'destructive',
+  "default",
+  "magenta",
+  "cyan",
+  "success",
+  "warning",
+  "destructive",
 ];
 
-const PROGRESS_SIZES: readonly ProgressSize[] = ['sm', 'md', 'lg'];
+const PROGRESS_SIZES: readonly ProgressSize[] = ["sm", "md", "lg"];
 
-const PANEL_SURFACES: readonly PanelSurface[] = ['default', 'paper', 'ink'];
-const PANEL_FRAMES: readonly PanelFrame[] = ['line', 'torn', 'scuffed', 'grunge'];
-const PANEL_DENSITIES: readonly PanelDensity[] = ['micro', 'compact', 'comfortable', 'spacious'];
+const PANEL_SURFACES: readonly PanelSurface[] = ["default", "paper", "ink"];
+const PANEL_FRAMES: readonly PanelFrame[] = [
+  "line",
+  "torn",
+  "scuffed",
+  "grunge",
+];
+const PANEL_DENSITIES: readonly PanelDensity[] = [
+  "micro",
+  "compact",
+  "comfortable",
+  "spacious",
+];
 
-const RIBBON_ACCENTS: readonly RibbonAccent[] = ['magenta', 'cyan', 'yellow'];
-const RIBBON_SURFACES: readonly RibbonSurface[] = ['paper', 'ink'];
-const RIBBON_FRAMES: readonly RibbonFrame[] = ['line', 'torn', 'scuffed', 'grunge'];
-const RIBBON_SIZES: readonly RibbonSize[] = ['sm', 'md', 'lg'];
-const RIBBON_TREATMENTS: readonly RibbonTreatment[] = ['display', 'brush'];
+const RIBBON_ACCENTS: readonly RibbonAccent[] = ["magenta", "cyan", "yellow"];
+const RIBBON_SURFACES: readonly RibbonSurface[] = ["paper", "ink"];
+const RIBBON_FRAMES: readonly RibbonFrame[] = [
+  "line",
+  "torn",
+  "scuffed",
+  "grunge",
+];
+const RIBBON_SIZES: readonly RibbonSize[] = ["sm", "md", "lg"];
+const RIBBON_TREATMENTS: readonly RibbonTreatment[] = ["display", "brush"];
 
-const CARD_VARIANTS: readonly CardVariant[] = ['default', 'elevated', 'muted', 'interactive'];
-const CARD_PADDINGS: readonly CardPadding[] = ['none', 'sm', 'md', 'lg'];
-const SWITCH_SIZES: readonly SwitchSize[] = ['sm', 'default'];
-const SPINNER_SIZES: readonly SpinnerSize[] = ['sm', 'md', 'lg'];
-const GAUGE_TONES: readonly StatGaugeTone[] = ['hp', 'mp', 'xp', 'shield', 'stamina'];
-const KINETIC_SPLITS: readonly ('word' | 'char')[] = ['word', 'char'];
-const ONOMATOPOEIA_TONES: readonly OnomatopoeiaTone[] = ['impact', 'electric', 'speed', 'comic'];
-const RIG_MOODS: readonly CartoonRigMood[] = ['neutral', 'happy', 'surprised', 'determined', 'angry', 'ko'];
-const RIG_EMOTES: readonly (AnimeEmoteKind | 'none')[] = ['none', 'sparkle', 'sweatdrop', 'anger', 'shock', 'exclaim'];
-const DNA_ICON_TREATMENTS: readonly DnaIconTreatment[] = ['wireframe', 'cel-ink', 'duotone', 'sticker'];
-const DNA_ICON_TONES: readonly DnaIconTone[] = ['primary', 'magenta', 'cyan', 'violet', 'success', 'warning', 'error', 'neutral'];
+const CARD_VARIANTS: readonly CardVariant[] = [
+  "default",
+  "elevated",
+  "muted",
+  "interactive",
+];
+const CARD_PADDINGS: readonly CardPadding[] = ["none", "sm", "md", "lg"];
+const SWITCH_SIZES: readonly SwitchSize[] = ["sm", "default"];
+const SPINNER_SIZES: readonly SpinnerSize[] = ["sm", "md", "lg"];
+const GAUGE_TONES: readonly StatGaugeTone[] = [
+  "hp",
+  "mp",
+  "xp",
+  "shield",
+  "stamina",
+];
+const KINETIC_SPLITS: readonly ("word" | "char")[] = ["word", "char"];
+const ONOMATOPOEIA_TONES: readonly OnomatopoeiaTone[] = [
+  "impact",
+  "electric",
+  "speed",
+  "comic",
+];
+const RIG_MOODS: readonly CartoonRigMood[] = [
+  "neutral",
+  "happy",
+  "surprised",
+  "determined",
+  "angry",
+  "ko",
+];
+const RIG_EMOTES: readonly (AnimeEmoteKind | "none")[] = [
+  "none",
+  "sparkle",
+  "sweatdrop",
+  "anger",
+  "shock",
+  "exclaim",
+];
+const DNA_ICON_TREATMENTS: readonly DnaIconTreatment[] = [
+  "wireframe",
+  "cel-ink",
+  "duotone",
+  "sticker",
+];
+const DNA_ICON_TONES: readonly DnaIconTone[] = [
+  "primary",
+  "magenta",
+  "cyan",
+  "violet",
+  "success",
+  "warning",
+  "error",
+  "neutral",
+];
 
 const BORDER_STYLE_SCALES: readonly BorderStyleScale[] = [
-  'hairline',
-  'default',
-  'heavy',
-  'dashed',
-  'double',
+  "hairline",
+  "default",
+  "heavy",
+  "dashed",
+  "double",
 ];
 
 const SHADOW_DENSITY_SCALES: readonly ShadowDensityScale[] = [
-  'none',
-  'subtle',
-  'default',
-  'bold',
-  'impact',
+  "none",
+  "subtle",
+  "default",
+  "bold",
+  "impact",
 ];
 
 const BORDER_SCALE_TOKENS: Record<BorderStyleScale, string | null> = {
   default: null,
-  hairline: '--mw-frame-width: 1px; --mw-comic-border-width: 1px;',
-  heavy: '--mw-frame-width: 3px; --mw-comic-border-width: 3px;',
-  dashed: '--mw-frame-width: 2px; border-style: dashed;',
-  double: '--mw-frame-width: 4px; border-style: double;',
+  hairline: "--mw-frame-width: 1px; --mw-comic-border-width: 1px;",
+  heavy: "--mw-frame-width: 3px; --mw-comic-border-width: 3px;",
+  dashed: "--mw-frame-width: 2px; border-style: dashed;",
+  double: "--mw-frame-width: 4px; border-style: double;",
 };
 
 const SHADOW_SCALE_TOKENS: Record<ShadowDensityScale, string | null> = {
-  none: '--mw-shadow-ink: none; --mw-shadow-ink-lg: none; --mw-shadow-comic: none;',
+  none: "--mw-shadow-ink: none; --mw-shadow-ink-lg: none; --mw-shadow-comic: none;",
   subtle:
-    '--mw-shadow-ink: 2px 2px 0 0 var(--mw-ink); --mw-shadow-ink-lg: 3px 3px 0 0 var(--mw-ink);',
+    "--mw-shadow-ink: 2px 2px 0 0 var(--mw-ink); --mw-shadow-ink-lg: 3px 3px 0 0 var(--mw-ink);",
   default: null,
-  bold: '--mw-shadow-ink: 5px 5px 0 0 var(--mw-ink); --mw-shadow-ink-lg: 9px 9px 0 0 var(--mw-ink);',
+  bold: "--mw-shadow-ink: 5px 5px 0 0 var(--mw-ink); --mw-shadow-ink-lg: 9px 9px 0 0 var(--mw-ink);",
   impact:
-    '--mw-shadow-ink: 4px 4px 0 0 var(--mw-ink), 7px 7px 0 0 var(--mw-magenta); --mw-shadow-comic: 4px 4px 0 0 var(--mw-ink), 7px 7px 0 0 var(--mw-magenta);',
+    "--mw-shadow-ink: 4px 4px 0 0 var(--mw-ink), 7px 7px 0 0 var(--mw-magenta); --mw-shadow-comic: 4px 4px 0 0 var(--mw-ink), 7px 7px 0 0 var(--mw-magenta);",
 };
 
 function OptionSelector<T extends string>({
@@ -245,7 +338,7 @@ function OptionSelector<T extends string>({
               key={option}
               type="button"
               className="catalog-playground-option"
-              data-active={active ? 'true' : 'false'}
+              data-active={active ? "true" : "false"}
               aria-pressed={active}
               onClick={() => onChange(option)}
             >
@@ -259,7 +352,7 @@ function OptionSelector<T extends string>({
 }
 
 async function copySnippet(text: string): Promise<boolean> {
-  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
     try {
       await navigator.clipboard.writeText(text);
       return true;
@@ -267,17 +360,17 @@ async function copySnippet(text: string): Promise<boolean> {
       // Fallback below if Clipboard API is restricted.
     }
   }
-  if (typeof document === 'undefined') return false;
-  const textarea = document.createElement('textarea');
+  if (typeof document === "undefined") return false;
+  const textarea = document.createElement("textarea");
   textarea.value = text;
-  textarea.setAttribute('readonly', '');
-  textarea.style.position = 'fixed';
-  textarea.style.opacity = '0';
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
   document.body.appendChild(textarea);
   textarea.select();
   let ok = false;
   try {
-    ok = document.execCommand('copy');
+    ok = document.execCommand("copy");
   } catch {
     ok = false;
   } finally {
@@ -291,33 +384,45 @@ function readInitialPlaygroundParams(): {
   borderStyle: BorderStyleScale;
   shadowDensity: ShadowDensityScale;
 } {
-  if (typeof window === 'undefined') {
-    return { component: 'button', borderStyle: 'default', shadowDensity: 'default' };
+  if (typeof window === "undefined") {
+    return {
+      component: "button",
+      borderStyle: "default",
+      shadowDensity: "default",
+    };
   }
   try {
     const params = new URLSearchParams(window.location.search);
-    const pg = params.get('pg') as PlaygroundComponentId | null;
-    const bs = params.get('bs') as BorderStyleScale | null;
-    const sd = params.get('sd') as ShadowDensityScale | null;
+    const pg = params.get("pg") as PlaygroundComponentId | null;
+    const bs = params.get("bs") as BorderStyleScale | null;
+    const sd = params.get("sd") as ShadowDensityScale | null;
     return {
       component:
-        pg && PLAYGROUND_COMPONENTS.some((item) => item.id === pg) ? pg : 'button',
-      borderStyle:
-        bs && BORDER_STYLE_SCALES.includes(bs) ? bs : 'default',
-      shadowDensity:
-        sd && SHADOW_DENSITY_SCALES.includes(sd) ? sd : 'default',
+        pg && PLAYGROUND_COMPONENTS.some((item) => item.id === pg)
+          ? pg
+          : "button",
+      borderStyle: bs && BORDER_STYLE_SCALES.includes(bs) ? bs : "default",
+      shadowDensity: sd && SHADOW_DENSITY_SCALES.includes(sd) ? sd : "default",
     };
   } catch {
-    return { component: 'button', borderStyle: 'default', shadowDensity: 'default' };
+    return {
+      component: "button",
+      borderStyle: "default",
+      shadowDensity: "default",
+    };
   }
 }
 
 export function ComponentPlayground() {
   const initialParams = readInitialPlaygroundParams();
-  const [selected, setSelected] = useState<PlaygroundComponentId>(initialParams.component);
-  const [borderStyle, setBorderStyle] = useState<BorderStyleScale>(initialParams.borderStyle);
+  const [selected, setSelected] = useState<PlaygroundComponentId>(
+    initialParams.component,
+  );
+  const [borderStyle, setBorderStyle] = useState<BorderStyleScale>(
+    initialParams.borderStyle,
+  );
   const [shadowDensity, setShadowDensity] = useState<ShadowDensityScale>(
-    initialParams.shadowDensity
+    initialParams.shadowDensity,
   );
   const [copiedJsx, setCopiedJsx] = useState(false);
   const [copiedShareLink, setCopiedShareLink] = useState(false);
@@ -328,135 +433,143 @@ export function ComponentPlayground() {
   const [a11yReport, setA11yReport] = useState<A11yAuditReport | null>(null);
 
   // Button state
-  const [buttonVariant, setButtonVariant] = useState<ButtonVariant>('default');
-  const [buttonSize, setButtonSize] = useState<ButtonSize>('default');
-  const [buttonTreatment, setButtonTreatment] = useState<ButtonTreatment>('solid');
+  const [buttonVariant, setButtonVariant] = useState<ButtonVariant>("default");
+  const [buttonSize, setButtonSize] = useState<ButtonSize>("default");
+  const [buttonTreatment, setButtonTreatment] =
+    useState<ButtonTreatment>("solid");
   const [buttonDisabled, setButtonDisabled] = useState(false);
   const [buttonLoading, setButtonLoading] = useState(false);
-  const [buttonLabel, setButtonLabel] = useState('Launch action');
+  const [buttonLabel, setButtonLabel] = useState("Launch action");
   const [buttonClicks, setButtonClicks] = useState(0);
 
   // Badge state
-  const [badgeVariant, setBadgeVariant] = useState<BadgeVariant>('primary');
-  const [badgeSize, setBadgeSize] = useState<BadgeSize>('md');
-  const [badgeLabel, setBadgeLabel] = useState('Live signal');
+  const [badgeVariant, setBadgeVariant] = useState<BadgeVariant>("primary");
+  const [badgeSize, setBadgeSize] = useState<BadgeSize>("md");
+  const [badgeLabel, setBadgeLabel] = useState("Live signal");
 
   // Alert state
-  const [alertVariant, setAlertVariant] = useState<AlertVariant>('info');
-  const [alertTitle, setAlertTitle] = useState('Signal sync active');
+  const [alertVariant, setAlertVariant] = useState<AlertVariant>("info");
+  const [alertTitle, setAlertTitle] = useState("Signal sync active");
   const [alertDescription, setAlertDescription] = useState(
-    'Draft revisions are mirrored across MoonWitness workspaces in real time.'
+    "Draft revisions are mirrored across MoonWitness workspaces in real time.",
   );
   const [alertDismissible, setAlertDismissible] = useState(false);
   const [alertDismissed, setAlertDismissed] = useState(false);
 
   // Progress state
-  const [progressVariant, setProgressVariant] = useState<ProgressVariant>('default');
-  const [progressSize, setProgressSize] = useState<ProgressSize>('md');
+  const [progressVariant, setProgressVariant] =
+    useState<ProgressVariant>("default");
+  const [progressSize, setProgressSize] = useState<ProgressSize>("md");
   const [progressValue, setProgressValue] = useState(68);
   const [progressShowValue, setProgressShowValue] = useState(true);
   const [progressIndeterminate, setProgressIndeterminate] = useState(false);
 
   // Field & Input state
-  const [fieldLabel, setFieldLabel] = useState('Story slug');
-  const [fieldPlaceholder, setFieldPlaceholder] = useState('moon-city-01');
-  const [fieldValue, setFieldValue] = useState('');
-  const [fieldDescription, setFieldDescription] = useState('Lowercase letters, numbers, and hyphens.');
+  const [fieldLabel, setFieldLabel] = useState("Story slug");
+  const [fieldPlaceholder, setFieldPlaceholder] = useState("moon-city-01");
+  const [fieldValue, setFieldValue] = useState("");
+  const [fieldDescription, setFieldDescription] = useState(
+    "Lowercase letters, numbers, and hyphens.",
+  );
   const [fieldRequired, setFieldRequired] = useState(true);
   const [fieldInvalid, setFieldInvalid] = useState(false);
   const [fieldDisabled, setFieldDisabled] = useState(false);
 
   // Panel state
-  const [panelSurface, setPanelSurface] = useState<PanelSurface>('default');
-  const [panelFrame, setPanelFrame] = useState<PanelFrame>('line');
-  const [panelDensity, setPanelDensity] = useState<PanelDensity>('comfortable');
-  const [panelTitle, setPanelTitle] = useState('Signal dossier');
+  const [panelSurface, setPanelSurface] = useState<PanelSurface>("default");
+  const [panelFrame, setPanelFrame] = useState<PanelFrame>("line");
+  const [panelDensity, setPanelDensity] = useState<PanelDensity>("comfortable");
+  const [panelTitle, setPanelTitle] = useState("Signal dossier");
   const [panelDescription, setPanelDescription] = useState(
-    'Live preview of MoonWitness panel surfaces, frames, and spacing density.'
+    "Live preview of MoonWitness panel surfaces, frames, and spacing density.",
   );
   const [panelShowAction, setPanelShowAction] = useState(true);
 
   // SectionRibbon state
-  const [ribbonAccent, setRibbonAccent] = useState<RibbonAccent>('magenta');
-  const [ribbonSurface, setRibbonSurface] = useState<RibbonSurface>('paper');
-  const [ribbonFrame, setRibbonFrame] = useState<RibbonFrame>('line');
-  const [ribbonSize, setRibbonSize] = useState<RibbonSize>('md');
-  const [ribbonTreatment, setRibbonTreatment] = useState<RibbonTreatment>('display');
-  const [ribbonNumber, setRibbonNumber] = useState('01');
-  const [ribbonTitle, setRibbonTitle] = useState('Field transmission');
+  const [ribbonAccent, setRibbonAccent] = useState<RibbonAccent>("magenta");
+  const [ribbonSurface, setRibbonSurface] = useState<RibbonSurface>("paper");
+  const [ribbonFrame, setRibbonFrame] = useState<RibbonFrame>("line");
+  const [ribbonSize, setRibbonSize] = useState<RibbonSize>("md");
+  const [ribbonTreatment, setRibbonTreatment] =
+    useState<RibbonTreatment>("display");
+  const [ribbonNumber, setRibbonNumber] = useState("01");
+  const [ribbonTitle, setRibbonTitle] = useState("Field transmission");
   const [ribbonShowAction, setRibbonShowAction] = useState(true);
 
   // Card state
-  const [cardVariant, setCardVariant] = useState<CardVariant>('elevated');
-  const [cardPadding, setCardPadding] = useState<CardPadding>('md');
-  const [cardTitle, setCardTitle] = useState('Editorial brief');
+  const [cardVariant, setCardVariant] = useState<CardVariant>("elevated");
+  const [cardPadding, setCardPadding] = useState<CardPadding>("md");
+  const [cardTitle, setCardTitle] = useState("Editorial brief");
   const [cardDescription, setCardDescription] = useState(
-    'Composable Card surface supporting elevation, padding density, and footer actions.'
+    "Composable Card surface supporting elevation, padding density, and footer actions.",
   );
   const [cardShowFooter, setCardShowFooter] = useState(true);
 
   // Switch state
-  const [switchSize, setSwitchSize] = useState<SwitchSize>('default');
+  const [switchSize, setSwitchSize] = useState<SwitchSize>("default");
   const [switchChecked, setSwitchChecked] = useState(true);
   const [switchDisabled, setSwitchDisabled] = useState(false);
-  const [switchLabel, setSwitchLabel] = useState('Enable live telemetry');
+  const [switchLabel, setSwitchLabel] = useState("Enable live telemetry");
 
   // Checkbox state
   const [checkboxChecked, setCheckboxChecked] = useState(true);
   const [checkboxIndeterminate, setCheckboxIndeterminate] = useState(false);
   const [checkboxDisabled, setCheckboxDisabled] = useState(false);
-  const [checkboxLabel, setCheckboxLabel] = useState('Include print bleed marks');
+  const [checkboxLabel, setCheckboxLabel] = useState(
+    "Include print bleed marks",
+  );
 
   // Spinner state
-  const [spinnerSize, setSpinnerSize] = useState<SpinnerSize>('md');
+  const [spinnerSize, setSpinnerSize] = useState<SpinnerSize>("md");
   const [spinnerShowLabel, setSpinnerShowLabel] = useState(true);
-  const [spinnerLabel, setSpinnerLabel] = useState('Syncing tokens');
+  const [spinnerLabel, setSpinnerLabel] = useState("Syncing tokens");
 
   // Dialog state
-  const [dialogTitle, setDialogTitle] = useState('Publish release v1.0');
+  const [dialogTitle, setDialogTitle] = useState("Publish release v1.0");
   const [dialogDescription, setDialogDescription] = useState(
-    'Confirm token bundle and component exports before tagging npm.'
+    "Confirm token bundle and component exports before tagging npm.",
   );
 
   // Tabs state
-  const [tabsValue, setTabsValue] = useState('overview');
+  const [tabsValue, setTabsValue] = useState("overview");
 
   // Select state
-  const [selectValue, setSelectValue] = useState('cartoon-pop');
+  const [selectValue, setSelectValue] = useState("cartoon-pop");
 
   // StatGauge state
-  const [gaugeTone, setGaugeTone] = useState<StatGaugeTone>('hp');
+  const [gaugeTone, setGaugeTone] = useState<StatGaugeTone>("hp");
   const [gaugeValue, setGaugeValue] = useState(72);
   const [gaugeSegments, setGaugeSegments] = useState(10);
 
   // KineticText state
-  const [kineticText, setKineticText] = useState('Animate Every Frame');
-  const [kineticSplit, setKineticSplit] = useState<'word' | 'char'>('word');
+  const [kineticText, setKineticText] = useState("Animate Every Frame");
+  const [kineticSplit, setKineticSplit] = useState<"word" | "char">("word");
   const [kineticStagger, setKineticStagger] = useState(45);
   const [kineticKey, setKineticKey] = useState(0);
 
   // Onomatopoeia state
-  const [sfxWord, setSfxWord] = useState('KRA-KOOM!');
-  const [sfxTone, setSfxTone] = useState<OnomatopoeiaTone>('impact');
+  const [sfxWord, setSfxWord] = useState("KRA-KOOM!");
+  const [sfxTone, setSfxTone] = useState<OnomatopoeiaTone>("impact");
   const [sfxBurstKey, setSfxBurstKey] = useState(0);
 
   // MotionTimeline state
-  const [timelineTitle, setTimelineTitle] = useState('Keyframe Curve');
+  const [timelineTitle, setTimelineTitle] = useState("Keyframe Curve");
   const [timelineDuration, setTimelineDuration] = useState(1600);
   const [timelineLoop, setTimelineLoop] = useState(true);
   const [timelineShowPreview, setTimelineShowPreview] = useState(true);
   const [timelineShowPresets, setTimelineShowPresets] = useState(true);
 
   // Anime / Game / DNA state
-  const [pgCharId, setPgCharId] = useState('kuro-signal');
-  const [pgMood, setPgMood] = useState<CartoonRigMood>('determined');
-  const [pgEmote, setPgEmote] = useState<AnimeEmoteKind | 'none'>('sparkle');
+  const [pgCharId, setPgCharId] = useState("kuro-signal");
+  const [pgMood, setPgMood] = useState<CartoonRigMood>("determined");
+  const [pgEmote, setPgEmote] = useState<AnimeEmoteKind | "none">("sparkle");
   const [pgCutInActive, setPgCutInActive] = useState(true);
   const [pgBossHp, setPgBossHp] = useState(265);
   const [pgBossStagger, setPgBossStagger] = useState(64);
   const [pgLootRevealed, setPgLootRevealed] = useState(true);
-  const [pgDnaTreatment, setPgDnaTreatment] = useState<DnaIconTreatment>('cel-ink');
-  const [pgDnaTone, setPgDnaTone] = useState<DnaIconTone>('magenta');
+  const [pgDnaTreatment, setPgDnaTreatment] =
+    useState<DnaIconTreatment>("cel-ink");
+  const [pgDnaTone, setPgDnaTone] = useState<DnaIconTone>("magenta");
 
   useEffect(() => {
     if (checkboxPreviewRef.current) {
@@ -562,13 +675,13 @@ export function ComponentPlayground() {
   ]);
 
   useEffect(() => {
-    if (typeof MutationObserver === 'undefined') return;
+    if (typeof MutationObserver === "undefined") return;
     const observer = new MutationObserver(() => {
       window.requestAnimationFrame(() => runA11yAudit());
     });
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['data-theme', 'data-skin', 'data-density', 'class'],
+      attributeFilter: ["data-theme", "data-skin", "data-density", "class"],
     });
     return () => observer.disconnect();
   }, [runA11yAudit]);
@@ -585,285 +698,293 @@ export function ComponentPlayground() {
   }, []);
 
   function resetCurrentComponent() {
-    setBorderStyle('default');
-    setShadowDensity('default');
-    if (selected === 'button') {
-      setButtonVariant('default');
-      setButtonSize('default');
-      setButtonTreatment('solid');
+    setBorderStyle("default");
+    setShadowDensity("default");
+    if (selected === "button") {
+      setButtonVariant("default");
+      setButtonSize("default");
+      setButtonTreatment("solid");
       setButtonDisabled(false);
       setButtonLoading(false);
-      setButtonLabel('Launch action');
+      setButtonLabel("Launch action");
       setButtonClicks(0);
-    } else if (selected === 'badge') {
-      setBadgeVariant('primary');
-      setBadgeSize('md');
-      setBadgeLabel('Live signal');
-    } else if (selected === 'alert') {
-      setAlertVariant('info');
-      setAlertTitle('Signal sync active');
+    } else if (selected === "badge") {
+      setBadgeVariant("primary");
+      setBadgeSize("md");
+      setBadgeLabel("Live signal");
+    } else if (selected === "alert") {
+      setAlertVariant("info");
+      setAlertTitle("Signal sync active");
       setAlertDescription(
-        'Draft revisions are mirrored across MoonWitness workspaces in real time.'
+        "Draft revisions are mirrored across MoonWitness workspaces in real time.",
       );
       setAlertDismissible(false);
       setAlertDismissed(false);
-    } else if (selected === 'progress') {
-      setProgressVariant('default');
-      setProgressSize('md');
+    } else if (selected === "progress") {
+      setProgressVariant("default");
+      setProgressSize("md");
       setProgressValue(68);
       setProgressShowValue(true);
       setProgressIndeterminate(false);
-    } else if (selected === 'field') {
-      setFieldLabel('Story slug');
-      setFieldPlaceholder('moon-city-01');
-      setFieldValue('');
-      setFieldDescription('Lowercase letters, numbers, and hyphens.');
+    } else if (selected === "field") {
+      setFieldLabel("Story slug");
+      setFieldPlaceholder("moon-city-01");
+      setFieldValue("");
+      setFieldDescription("Lowercase letters, numbers, and hyphens.");
       setFieldRequired(true);
       setFieldInvalid(false);
       setFieldDisabled(false);
-    } else if (selected === 'panel') {
-      setPanelSurface('default');
-      setPanelFrame('line');
-      setPanelDensity('comfortable');
-      setPanelTitle('Signal dossier');
+    } else if (selected === "panel") {
+      setPanelSurface("default");
+      setPanelFrame("line");
+      setPanelDensity("comfortable");
+      setPanelTitle("Signal dossier");
       setPanelDescription(
-        'Live preview of MoonWitness panel surfaces, frames, and spacing density.'
+        "Live preview of MoonWitness panel surfaces, frames, and spacing density.",
       );
       setPanelShowAction(true);
-    } else if (selected === 'card') {
-      setCardVariant('elevated');
-      setCardPadding('md');
-      setCardTitle('Editorial brief');
+    } else if (selected === "card") {
+      setCardVariant("elevated");
+      setCardPadding("md");
+      setCardTitle("Editorial brief");
       setCardDescription(
-        'Composable Card surface supporting elevation, padding density, and footer actions.'
+        "Composable Card surface supporting elevation, padding density, and footer actions.",
       );
       setCardShowFooter(true);
-    } else if (selected === 'switch') {
-      setSwitchSize('default');
+    } else if (selected === "switch") {
+      setSwitchSize("default");
       setSwitchChecked(true);
       setSwitchDisabled(false);
-      setSwitchLabel('Enable live telemetry');
-    } else if (selected === 'checkbox') {
+      setSwitchLabel("Enable live telemetry");
+    } else if (selected === "checkbox") {
       setCheckboxChecked(true);
       setCheckboxIndeterminate(false);
       setCheckboxDisabled(false);
-      setCheckboxLabel('Include print bleed marks');
-    } else if (selected === 'spinner') {
-      setSpinnerSize('md');
+      setCheckboxLabel("Include print bleed marks");
+    } else if (selected === "spinner") {
+      setSpinnerSize("md");
       setSpinnerShowLabel(true);
-      setSpinnerLabel('Syncing tokens');
-    } else if (selected === 'dialog') {
-      setDialogTitle('Publish release v1.0');
-      setDialogDescription('Confirm token bundle and component exports before tagging npm.');
-    } else if (selected === 'tabs') {
-      setTabsValue('overview');
-    } else if (selected === 'select') {
-      setSelectValue('cartoon-pop');
-    } else if (selected === 'stat-gauge') {
-      setGaugeTone('hp');
+      setSpinnerLabel("Syncing tokens");
+    } else if (selected === "dialog") {
+      setDialogTitle("Publish release v1.0");
+      setDialogDescription(
+        "Confirm token bundle and component exports before tagging npm.",
+      );
+    } else if (selected === "tabs") {
+      setTabsValue("overview");
+    } else if (selected === "select") {
+      setSelectValue("cartoon-pop");
+    } else if (selected === "stat-gauge") {
+      setGaugeTone("hp");
       setGaugeValue(72);
       setGaugeSegments(10);
-    } else if (selected === 'kinetic-text') {
-      setKineticText('Animate Every Frame');
-      setKineticSplit('word');
+    } else if (selected === "kinetic-text") {
+      setKineticText("Animate Every Frame");
+      setKineticSplit("word");
       setKineticStagger(45);
       setKineticKey((k) => k + 1);
-    } else if (selected === 'onomatopoeia') {
-      setSfxWord('KRA-KOOM!');
-      setSfxTone('impact');
+    } else if (selected === "onomatopoeia") {
+      setSfxWord("KRA-KOOM!");
+      setSfxTone("impact");
       setSfxBurstKey((k) => k + 1);
-    } else if (selected === 'motion-timeline') {
-      setTimelineTitle('Keyframe Curve');
+    } else if (selected === "motion-timeline") {
+      setTimelineTitle("Keyframe Curve");
       setTimelineDuration(1600);
       setTimelineLoop(true);
       setTimelineShowPreview(true);
       setTimelineShowPresets(true);
-    } else if (selected === 'character-rig') {
-      setPgCharId('kuro-signal');
-      setPgMood('determined');
-      setPgEmote('sparkle');
-    } else if (selected === 'anime-cut-in') {
-      setPgCharId('kuro-signal');
+    } else if (selected === "character-rig") {
+      setPgCharId("kuro-signal");
+      setPgMood("determined");
+      setPgEmote("sparkle");
+    } else if (selected === "anime-cut-in") {
+      setPgCharId("kuro-signal");
       setPgCutInActive(true);
-    } else if (selected === 'boss-health-bar') {
+    } else if (selected === "boss-health-bar") {
       setPgBossHp(265);
       setPgBossStagger(64);
-    } else if (selected === 'loot-card') {
-      setPgCharId('aria-lumina');
+    } else if (selected === "loot-card") {
+      setPgCharId("aria-lumina");
       setPgLootRevealed(true);
-    } else if (selected === 'dna-icon') {
-      setPgDnaTreatment('cel-ink');
-      setPgDnaTone('magenta');
+    } else if (selected === "dna-icon") {
+      setPgDnaTreatment("cel-ink");
+      setPgDnaTone("magenta");
     } else {
-      setRibbonAccent('magenta');
-      setRibbonSurface('paper');
-      setRibbonFrame('line');
-      setRibbonSize('md');
-      setRibbonTreatment('display');
-      setRibbonNumber('01');
-      setRibbonTitle('Field transmission');
+      setRibbonAccent("magenta");
+      setRibbonSurface("paper");
+      setRibbonFrame("line");
+      setRibbonSize("md");
+      setRibbonTreatment("display");
+      setRibbonNumber("01");
+      setRibbonTitle("Field transmission");
       setRibbonShowAction(true);
     }
   }
 
-  const isIconButtonSize = buttonSize.startsWith('icon');
+  const isIconButtonSize = buttonSize.startsWith("icon");
 
   const generatedJsx = (() => {
-    if (selected === 'button') {
+    if (selected === "button") {
       const props = [
-        buttonVariant !== 'default' ? `variant="${buttonVariant}"` : null,
-        buttonSize !== 'default' ? `size="${buttonSize}"` : null,
-        buttonTreatment !== 'solid' ? `treatment="${buttonTreatment}"` : null,
-        buttonLoading ? 'loading' : null,
-        buttonDisabled ? 'disabled' : null,
-        isIconButtonSize ? `aria-label="${buttonLabel || 'Action'}"` : null,
+        buttonVariant !== "default" ? `variant="${buttonVariant}"` : null,
+        buttonSize !== "default" ? `size="${buttonSize}"` : null,
+        buttonTreatment !== "solid" ? `treatment="${buttonTreatment}"` : null,
+        buttonLoading ? "loading" : null,
+        buttonDisabled ? "disabled" : null,
+        isIconButtonSize ? `aria-label="${buttonLabel || "Action"}"` : null,
       ].filter(Boolean);
-      const propString = props.length > 0 ? ` ${props.join(' ')}` : '';
+      const propString = props.length > 0 ? ` ${props.join(" ")}` : "";
       return isIconButtonSize
         ? `<Button${propString}>\n  <AddIcon aria-hidden="true" />\n</Button>`
-        : `<Button${propString}>${buttonLabel || 'Button'}</Button>`;
+        : `<Button${propString}>${buttonLabel || "Button"}</Button>`;
     }
-    if (selected === 'badge') {
+    if (selected === "badge") {
       const props = [
-        badgeVariant !== 'default' ? `variant="${badgeVariant}"` : null,
-        badgeSize !== 'md' ? `size="${badgeSize}"` : null,
+        badgeVariant !== "default" ? `variant="${badgeVariant}"` : null,
+        badgeSize !== "md" ? `size="${badgeSize}"` : null,
       ].filter(Boolean);
-      const propString = props.length > 0 ? ` ${props.join(' ')}` : '';
-      return `<Badge${propString}>${badgeLabel || 'Badge'}</Badge>`;
+      const propString = props.length > 0 ? ` ${props.join(" ")}` : "";
+      return `<Badge${propString}>${badgeLabel || "Badge"}</Badge>`;
     }
-    if (selected === 'alert') {
+    if (selected === "alert") {
       const props = [
-        alertVariant !== 'default' ? `variant="${alertVariant}"` : null,
-        alertDismissible ? 'onDismiss={() => setDismissed(true)}' : null,
+        alertVariant !== "default" ? `variant="${alertVariant}"` : null,
+        alertDismissible ? "onDismiss={() => setDismissed(true)}" : null,
       ].filter(Boolean);
-      const propString = props.length > 0 ? ` ${props.join(' ')}` : '';
-      return `<Alert${propString}>\n  <AlertTitle>${alertTitle || 'Alert'}</AlertTitle>\n  <AlertDescription>${alertDescription}</AlertDescription>\n</Alert>`;
+      const propString = props.length > 0 ? ` ${props.join(" ")}` : "";
+      return `<Alert${propString}>\n  <AlertTitle>${alertTitle || "Alert"}</AlertTitle>\n  <AlertDescription>${alertDescription}</AlertDescription>\n</Alert>`;
     }
-    if (selected === 'progress') {
+    if (selected === "progress") {
       const props = [
         !progressIndeterminate ? `value={${progressValue}}` : null,
-        progressIndeterminate ? 'indeterminate' : null,
+        progressIndeterminate ? "indeterminate" : null,
         'label="Signal upload"',
-        progressVariant !== 'default' ? `variant="${progressVariant}"` : null,
-        progressSize !== 'md' ? `size="${progressSize}"` : null,
-        progressShowValue && !progressIndeterminate ? 'showValue' : null,
+        progressVariant !== "default" ? `variant="${progressVariant}"` : null,
+        progressSize !== "md" ? `size="${progressSize}"` : null,
+        progressShowValue && !progressIndeterminate ? "showValue" : null,
       ].filter(Boolean);
-      return `<Progress\n  ${props.join('\n  ')}\n/>`;
+      return `<Progress\n  ${props.join("\n  ")}\n/>`;
     }
-    if (selected === 'field') {
+    if (selected === "field") {
       const fieldProps = [
         `label="${fieldLabel}"`,
         'htmlFor="story-slug"',
         fieldDescription ? `description="${fieldDescription}"` : null,
-        fieldInvalid ? 'error="Use lowercase letters, numbers, and hyphens only."' : null,
-        fieldRequired ? 'required' : null,
+        fieldInvalid
+          ? 'error="Use lowercase letters, numbers, and hyphens only."'
+          : null,
+        fieldRequired ? "required" : null,
       ].filter(Boolean);
       const inputProps = [
         fieldPlaceholder ? `placeholder="${fieldPlaceholder}"` : null,
-        fieldDisabled ? 'disabled' : null,
+        fieldDisabled ? "disabled" : null,
       ].filter(Boolean);
-      return `<Field\n  ${fieldProps.join('\n  ')}\n>\n  <Input${inputProps.length ? ` ${inputProps.join(' ')}` : ''} />\n</Field>`;
+      return `<Field\n  ${fieldProps.join("\n  ")}\n>\n  <Input${inputProps.length ? ` ${inputProps.join(" ")}` : ""} />\n</Field>`;
     }
-    if (selected === 'panel') {
+    if (selected === "panel") {
       const props = [
         `title="${panelTitle}"`,
         panelDescription ? `description="${panelDescription}"` : null,
-        panelSurface !== 'default' ? `surface="${panelSurface}"` : null,
-        panelFrame !== 'line' ? `frame="${panelFrame}"` : null,
-        panelDensity !== 'comfortable' ? `density="${panelDensity}"` : null,
-        panelShowAction ? 'actions={<Button size="sm" variant="outline">Inspect</Button>}' : null,
+        panelSurface !== "default" ? `surface="${panelSurface}"` : null,
+        panelFrame !== "line" ? `frame="${panelFrame}"` : null,
+        panelDensity !== "comfortable" ? `density="${panelDensity}"` : null,
+        panelShowAction
+          ? 'actions={<Button size="sm" variant="outline">Inspect</Button>}'
+          : null,
       ].filter(Boolean);
-      return `<Panel\n  ${props.join('\n  ')}\n>\n  <p>Panel body content</p>\n</Panel>`;
+      return `<Panel\n  ${props.join("\n  ")}\n>\n  <p>Panel body content</p>\n</Panel>`;
     }
-    if (selected === 'card') {
+    if (selected === "card") {
       const props = [
-        cardVariant !== 'default' ? `variant="${cardVariant}"` : null,
-        cardPadding !== 'md' ? `padding="${cardPadding}"` : null,
+        cardVariant !== "default" ? `variant="${cardVariant}"` : null,
+        cardPadding !== "md" ? `padding="${cardPadding}"` : null,
       ].filter(Boolean);
-      const propString = props.length > 0 ? ` ${props.join(' ')}` : '';
+      const propString = props.length > 0 ? ` ${props.join(" ")}` : "";
       const footerBlock = cardShowFooter
         ? `\n  <CardFooter>\n    <Button size="sm" variant="outline">Review</Button>\n  </CardFooter>`
-        : '';
-      return `<Card${propString}>\n  <CardHeader>\n    <CardTitle>${cardTitle || 'Card'}</CardTitle>\n    <CardDescription>${cardDescription}</CardDescription>\n  </CardHeader>\n  <CardContent>Variant: ${cardVariant}</CardContent>${footerBlock}\n</Card>`;
+        : "";
+      return `<Card${propString}>\n  <CardHeader>\n    <CardTitle>${cardTitle || "Card"}</CardTitle>\n    <CardDescription>${cardDescription}</CardDescription>\n  </CardHeader>\n  <CardContent>Variant: ${cardVariant}</CardContent>${footerBlock}\n</Card>`;
     }
-    if (selected === 'switch') {
+    if (selected === "switch") {
       const props = [
-        switchSize !== 'default' ? `size="${switchSize}"` : null,
-        switchChecked ? 'checked' : 'checked={false}',
-        switchDisabled ? 'disabled' : null,
-        `aria-label="${switchLabel || 'Toggle option'}"`,
+        switchSize !== "default" ? `size="${switchSize}"` : null,
+        switchChecked ? "checked" : "checked={false}",
+        switchDisabled ? "disabled" : null,
+        `aria-label="${switchLabel || "Toggle option"}"`,
       ].filter(Boolean);
-      return `<Switch ${props.join(' ')} />`;
+      return `<Switch ${props.join(" ")} />`;
     }
-    if (selected === 'checkbox') {
+    if (selected === "checkbox") {
       const props = [
-        checkboxChecked ? 'checked' : 'checked={false}',
-        checkboxDisabled ? 'disabled' : null,
+        checkboxChecked ? "checked" : "checked={false}",
+        checkboxDisabled ? "disabled" : null,
       ].filter(Boolean);
-      return `<label className="mw-ui-radio-option">\n  <Checkbox ${props.join(' ')} />\n  <span>${checkboxLabel || 'Option'}</span>\n</label>`;
+      return `<label className="mw-ui-radio-option">\n  <Checkbox ${props.join(" ")} />\n  <span>${checkboxLabel || "Option"}</span>\n</label>`;
     }
-    if (selected === 'spinner') {
+    if (selected === "spinner") {
       const props = [
-        spinnerSize !== 'md' ? `size="${spinnerSize}"` : null,
-        `label="${spinnerLabel || 'Loading'}"`,
-        spinnerShowLabel ? 'showLabel' : null,
+        spinnerSize !== "md" ? `size="${spinnerSize}"` : null,
+        `label="${spinnerLabel || "Loading"}"`,
+        spinnerShowLabel ? "showLabel" : null,
       ].filter(Boolean);
-      return `<Spinner ${props.join(' ')} />`;
+      return `<Spinner ${props.join(" ")} />`;
     }
-    if (selected === 'dialog') {
+    if (selected === "dialog") {
       return `<Dialog>\n  <DialogTrigger asChild><Button>Open dialog</Button></DialogTrigger>\n  <DialogContent>\n    <DialogHeader>\n      <DialogTitle>${dialogTitle}</DialogTitle>\n      <DialogDescription>${dialogDescription}</DialogDescription>\n    </DialogHeader>\n  </DialogContent>\n</Dialog>`;
     }
-    if (selected === 'tabs') {
+    if (selected === "tabs") {
       return `<Tabs value="${tabsValue}" onValueChange={setTab}>\n  <TabsList>\n    <TabsTrigger value="overview">Overview</TabsTrigger>\n    <TabsTrigger value="motion">Motion</TabsTrigger>\n    <TabsTrigger value="tokens">Tokens</TabsTrigger>\n  </TabsList>\n  <TabsContent value="${tabsValue}">Active tab: ${tabsValue}</TabsContent>\n</Tabs>`;
     }
-    if (selected === 'select') {
+    if (selected === "select") {
       return `<SelectField\n  aria-label="Choose skin preset"\n  value="${selectValue}"\n  onChange={(e) => setValue(e.target.value)}\n>\n  <option value="cartoon-pop">Cartoon Pop</option>\n  <option value="arcade-neon">Arcade Neon</option>\n  <option value="clean-motion">Clean Motion</option>\n  <option value="cozy-rpg">Cozy RPG</option>\n</SelectField>`;
     }
-    if (selected === 'stat-gauge') {
+    if (selected === "stat-gauge") {
       return `<StatGauge\n  label="${gaugeTone.toUpperCase()}"\n  value={${gaugeValue}}\n  max={100}\n  tone="${gaugeTone}"\n  segments={${gaugeSegments}}\n/>`;
     }
-    if (selected === 'kinetic-text') {
+    if (selected === "kinetic-text") {
       return `<KineticText\n  text="${kineticText}"\n  splitBy="${kineticSplit}"\n  staggerMs={${kineticStagger}}\n/>`;
     }
-    if (selected === 'onomatopoeia') {
+    if (selected === "onomatopoeia") {
       return `<OnomatopoeiaSFX text="${sfxWord}" tone="${sfxTone}" />`;
     }
-    if (selected === 'motion-timeline') {
+    if (selected === "motion-timeline") {
       const props = [
-        `title="${timelineTitle || 'Keyframe Curve'}"`,
+        `title="${timelineTitle || "Keyframe Curve"}"`,
         timelineDuration !== 1600 ? `durationMs={${timelineDuration}}` : null,
-        !timelineLoop ? 'defaultLoop={false}' : null,
-        !timelineShowPreview ? 'showPreview={false}' : null,
-        timelineShowPresets ? 'showPresetLibrary' : null,
+        !timelineLoop ? "defaultLoop={false}" : null,
+        !timelineShowPreview ? "showPreview={false}" : null,
+        timelineShowPresets ? "showPresetLibrary" : null,
       ].filter(Boolean);
-      return `<MotionTimeline\n  ${props.join('\n  ')}\n/>`;
+      return `<MotionTimeline\n  ${props.join("\n  ")}\n/>`;
     }
-    if (selected === 'character-rig') {
-      return `<CartoonRig\n  characterId="${pgCharId}"\n  mood="${pgMood}"${pgEmote !== 'none' ? `\n  emote="${pgEmote}"` : ''}\n  size="lg"\n/>`;
+    if (selected === "character-rig") {
+      return `<CartoonRig\n  characterId="${pgCharId}"\n  mood="${pgMood}"${pgEmote !== "none" ? `\n  emote="${pgEmote}"` : ""}\n  size="lg"\n/>`;
     }
-    if (selected === 'anime-cut-in') {
+    if (selected === "anime-cut-in") {
       return `<AnimeCutIn\n  active={${pgCutInActive}}\n  characterId="${pgCharId}"\n/>`;
     }
-    if (selected === 'boss-health-bar') {
+    if (selected === "boss-health-bar") {
       return `<BossHealthBar\n  characterId="lord-null"\n  hp={${pgBossHp}}\n  maxHp={380}\n  phases={3}\n  stagger={${pgBossStagger}}\n/>`;
     }
-    if (selected === 'loot-card') {
+    if (selected === "loot-card") {
       return `<LootRevealCard\n  characterId="${pgCharId}"\n  revealed={${pgLootRevealed}}\n/>`;
     }
-    if (selected === 'dna-icon') {
+    if (selected === "dna-icon") {
       return `<DnaIcon treatment="${pgDnaTreatment}" tone="${pgDnaTone}" size="lg">\n  <KatanaIcon size={24} />\n</DnaIcon>`;
     }
     const props = [
       `title="${ribbonTitle}"`,
       ribbonNumber ? `number="${ribbonNumber}"` : null,
-      ribbonAccent !== 'magenta' ? `accent="${ribbonAccent}"` : null,
-      ribbonSurface !== 'paper' ? `surface="${ribbonSurface}"` : null,
-      ribbonFrame !== 'line' ? `frame="${ribbonFrame}"` : null,
-      ribbonSize !== 'md' ? `size="${ribbonSize}"` : null,
-      ribbonTreatment !== 'display' ? `treatment="${ribbonTreatment}"` : null,
-      ribbonShowAction ? 'action={<Badge variant="primary">Live</Badge>}' : null,
+      ribbonAccent !== "magenta" ? `accent="${ribbonAccent}"` : null,
+      ribbonSurface !== "paper" ? `surface="${ribbonSurface}"` : null,
+      ribbonFrame !== "line" ? `frame="${ribbonFrame}"` : null,
+      ribbonSize !== "md" ? `size="${ribbonSize}"` : null,
+      ribbonTreatment !== "display" ? `treatment="${ribbonTreatment}"` : null,
+      ribbonShowAction
+        ? 'action={<Badge variant="primary">Live</Badge>}'
+        : null,
     ].filter(Boolean);
-    return `<SectionRibbon\n  ${props.join('\n  ')}\n/>`;
+    return `<SectionRibbon\n  ${props.join("\n  ")}\n/>`;
   })();
 
   const generatedSnippet = (() => {
@@ -875,7 +996,9 @@ export function ComponentPlayground() {
         ? `/* shadow-density: ${shadowDensity} -> ${SHADOW_SCALE_TOKENS[shadowDensity]} */`
         : null,
     ].filter(Boolean);
-    return scaleLines.length > 0 ? `${scaleLines.join('\n')}\n${generatedJsx}` : generatedJsx;
+    return scaleLines.length > 0
+      ? `${scaleLines.join("\n")}\n${generatedJsx}`
+      : generatedJsx;
   })();
 
   async function handleCopyJsx() {
@@ -892,22 +1015,22 @@ export function ComponentPlayground() {
   }
 
   async function handleCopyShareLink() {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
-    url.searchParams.set('pg', selected);
-    if (borderStyle !== 'default') {
-      url.searchParams.set('bs', borderStyle);
+    url.searchParams.set("pg", selected);
+    if (borderStyle !== "default") {
+      url.searchParams.set("bs", borderStyle);
     } else {
-      url.searchParams.delete('bs');
+      url.searchParams.delete("bs");
     }
-    if (shadowDensity !== 'default') {
-      url.searchParams.set('sd', shadowDensity);
+    if (shadowDensity !== "default") {
+      url.searchParams.set("sd", shadowDensity);
     } else {
-      url.searchParams.delete('sd');
+      url.searchParams.delete("sd");
     }
-    url.hash = '#playground';
+    url.hash = "#playground";
     try {
-      window.history.replaceState(null, '', url.toString());
+      window.history.replaceState(null, "", url.toString());
     } catch {
       // Ignore history restriction in embedded contexts.
     }
@@ -937,7 +1060,7 @@ export function ComponentPlayground() {
               key={item.id}
               type="button"
               className="catalog-playground-tab"
-              data-active={active ? 'true' : 'false'}
+              data-active={active ? "true" : "false"}
               aria-pressed={active}
               onClick={() => setSelected(item.id)}
             >
@@ -951,7 +1074,8 @@ export function ComponentPlayground() {
         <div className="catalog-playground-stage-wrap">
           <div className="catalog-playground-stage-bar">
             <span className="catalog-playground-stage-label">
-              LIVE PREVIEW · {PLAYGROUND_COMPONENTS.find((c) => c.id === selected)?.label}
+              LIVE PREVIEW ·{" "}
+              {PLAYGROUND_COMPONENTS.find((c) => c.id === selected)?.label}
             </span>
             <div className="catalog-playground-stage-actions">
               <button
@@ -964,18 +1088,18 @@ export function ComponentPlayground() {
               <button
                 type="button"
                 className="catalog-copy-button"
-                data-copied={copiedShareLink ? 'true' : 'false'}
+                data-copied={copiedShareLink ? "true" : "false"}
                 onClick={handleCopyShareLink}
               >
-                {copiedShareLink ? 'Link copied' : 'Copy share link'}
+                {copiedShareLink ? "Link copied" : "Copy share link"}
               </button>
               <button
                 type="button"
                 className="catalog-copy-button"
-                data-copied={copiedJsx ? 'true' : 'false'}
+                data-copied={copiedJsx ? "true" : "false"}
                 onClick={handleCopyJsx}
               >
-                {copiedJsx ? 'Copied JSX' : 'Copy JSX'}
+                {copiedJsx ? "Copied JSX" : "Copy JSX"}
               </button>
             </div>
           </div>
@@ -987,7 +1111,7 @@ export function ComponentPlayground() {
             data-border-style={borderStyle}
             data-shadow-density={shadowDensity}
           >
-            {selected === 'button' ? (
+            {selected === "button" ? (
               <div className="catalog-playground-preview-stack">
                 <Button
                   variant={buttonVariant}
@@ -995,28 +1119,34 @@ export function ComponentPlayground() {
                   treatment={buttonTreatment}
                   loading={buttonLoading}
                   disabled={buttonDisabled}
-                  aria-label={isIconButtonSize ? buttonLabel || 'Action' : undefined}
+                  aria-label={
+                    isIconButtonSize ? buttonLabel || "Action" : undefined
+                  }
                   onClick={() => setButtonClicks((count) => count + 1)}
                 >
-                  {isIconButtonSize ? <AddIcon aria-hidden="true" /> : buttonLabel || 'Button'}
+                  {isIconButtonSize ? (
+                    <AddIcon aria-hidden="true" />
+                  ) : (
+                    buttonLabel || "Button"
+                  )}
                 </Button>
                 <span className="catalog-playground-status" role="status">
                   {buttonLoading
-                    ? 'State: loading (aria-busy, clicks blocked)'
+                    ? "State: loading (aria-busy, clicks blocked)"
                     : buttonDisabled
-                      ? 'State: disabled (clicks blocked)'
+                      ? "State: disabled (clicks blocked)"
                       : `Clicks: ${buttonClicks}`}
                 </span>
               </div>
             ) : null}
 
-            {selected === 'badge' ? (
+            {selected === "badge" ? (
               <Badge variant={badgeVariant} size={badgeSize}>
-                {badgeLabel || 'Badge'}
+                {badgeLabel || "Badge"}
               </Badge>
             ) : null}
 
-            {selected === 'alert' ? (
+            {selected === "alert" ? (
               <div className="catalog-playground-wide-box">
                 {alertDismissed ? (
                   <Button
@@ -1029,9 +1159,13 @@ export function ComponentPlayground() {
                 ) : (
                   <Alert
                     variant={alertVariant}
-                    onDismiss={alertDismissible ? () => setAlertDismissed(true) : undefined}
+                    onDismiss={
+                      alertDismissible
+                        ? () => setAlertDismissed(true)
+                        : undefined
+                    }
                   >
-                    <AlertTitle>{alertTitle || 'Alert'}</AlertTitle>
+                    <AlertTitle>{alertTitle || "Alert"}</AlertTitle>
                     {alertDescription ? (
                       <AlertDescription>{alertDescription}</AlertDescription>
                     ) : null}
@@ -1040,7 +1174,7 @@ export function ComponentPlayground() {
               </div>
             ) : null}
 
-            {selected === 'progress' ? (
+            {selected === "progress" ? (
               <div className="catalog-playground-wide-box">
                 <Progress
                   value={progressValue}
@@ -1053,15 +1187,15 @@ export function ComponentPlayground() {
               </div>
             ) : null}
 
-            {selected === 'field' ? (
+            {selected === "field" ? (
               <div className="catalog-playground-field-box">
                 <Field
-                  label={fieldLabel || 'Field label'}
+                  label={fieldLabel || "Field label"}
                   htmlFor="playground-field-input"
                   description={fieldDescription || undefined}
                   error={
                     fieldInvalid
-                      ? 'Use lowercase letters, numbers, and hyphens only.'
+                      ? "Use lowercase letters, numbers, and hyphens only."
                       : undefined
                   }
                   required={fieldRequired}
@@ -1076,10 +1210,10 @@ export function ComponentPlayground() {
               </div>
             ) : null}
 
-            {selected === 'panel' ? (
+            {selected === "panel" ? (
               <div className="catalog-playground-wide-box">
                 <Panel
-                  title={panelTitle || 'Signal dossier'}
+                  title={panelTitle || "Signal dossier"}
                   description={panelDescription || undefined}
                   surface={panelSurface}
                   frame={panelFrame}
@@ -1094,22 +1228,26 @@ export function ComponentPlayground() {
                   }
                 >
                   <p className="catalog-playground-panel-copy">
-                    Active props: surface={panelSurface}, frame={panelFrame}, density={panelDensity}.
+                    Active props: surface={panelSurface}, frame={panelFrame},
+                    density={panelDensity}.
                   </p>
                 </Panel>
               </div>
             ) : null}
 
-            {selected === 'card' ? (
+            {selected === "card" ? (
               <div className="catalog-playground-wide-box">
                 <Card variant={cardVariant} padding={cardPadding}>
                   <CardHeader>
-                    <CardTitle>{cardTitle || 'Editorial brief'}</CardTitle>
-                    {cardDescription ? <CardDescription>{cardDescription}</CardDescription> : null}
+                    <CardTitle>{cardTitle || "Editorial brief"}</CardTitle>
+                    {cardDescription ? (
+                      <CardDescription>{cardDescription}</CardDescription>
+                    ) : null}
                   </CardHeader>
                   <CardContent>
                     <p className="catalog-playground-panel-copy">
-                      Active props: variant={cardVariant}, padding={cardPadding}.
+                      Active props: variant={cardVariant}, padding={cardPadding}
+                      .
                     </p>
                   </CardContent>
                   {cardShowFooter ? (
@@ -1123,7 +1261,7 @@ export function ComponentPlayground() {
               </div>
             ) : null}
 
-            {selected === 'switch' ? (
+            {selected === "switch" ? (
               <div className="catalog-playground-preview-stack">
                 <label className="mw-ui-radio-option">
                   <Switch
@@ -1131,17 +1269,22 @@ export function ComponentPlayground() {
                     checked={switchChecked}
                     disabled={switchDisabled}
                     onCheckedChange={setSwitchChecked}
-                    aria-label={switchLabel || 'Toggle option'}
+                    aria-label={switchLabel || "Toggle option"}
                   />
-                  <span>{switchLabel || 'Toggle option'}</span>
+                  <span>{switchLabel || "Toggle option"}</span>
                 </label>
                 <span className="catalog-playground-status" role="status">
-                  State: {switchDisabled ? 'disabled' : switchChecked ? 'checked' : 'unchecked'}
+                  State:{" "}
+                  {switchDisabled
+                    ? "disabled"
+                    : switchChecked
+                      ? "checked"
+                      : "unchecked"}
                 </span>
               </div>
             ) : null}
 
-            {selected === 'checkbox' ? (
+            {selected === "checkbox" ? (
               <div className="catalog-playground-preview-stack">
                 <label className="mw-ui-radio-option">
                   <Checkbox
@@ -1153,33 +1296,33 @@ export function ComponentPlayground() {
                       setCheckboxChecked(event.target.checked);
                     }}
                   />
-                  <span>{checkboxLabel || 'Option'}</span>
+                  <span>{checkboxLabel || "Option"}</span>
                 </label>
                 <span className="catalog-playground-status" role="status">
-                  State:{' '}
+                  State:{" "}
                   {checkboxDisabled
-                    ? 'disabled'
+                    ? "disabled"
                     : checkboxIndeterminate
-                      ? 'indeterminate'
+                      ? "indeterminate"
                       : checkboxChecked
-                        ? 'checked'
-                        : 'unchecked'}
+                        ? "checked"
+                        : "unchecked"}
                 </span>
               </div>
             ) : null}
 
-            {selected === 'spinner' ? (
+            {selected === "spinner" ? (
               <Spinner
                 size={spinnerSize}
-                label={spinnerLabel || 'Loading'}
+                label={spinnerLabel || "Loading"}
                 showLabel={spinnerShowLabel}
               />
             ) : null}
 
-            {selected === 'ribbon' ? (
+            {selected === "ribbon" ? (
               <div className="catalog-playground-wide-box">
                 <SectionRibbon
-                  title={ribbonTitle || 'Field transmission'}
+                  title={ribbonTitle || "Field transmission"}
                   number={ribbonNumber || undefined}
                   accent={ribbonAccent}
                   surface={ribbonSurface}
@@ -1187,19 +1330,23 @@ export function ComponentPlayground() {
                   size={ribbonSize}
                   treatment={ribbonTreatment}
                   headingLevel={3}
-                  action={ribbonShowAction ? <Badge variant="primary">Live</Badge> : undefined}
+                  action={
+                    ribbonShowAction ? (
+                      <Badge variant="primary">Live</Badge>
+                    ) : undefined
+                  }
                 />
               </div>
             ) : null}
 
-            {selected === 'dialog' ? (
+            {selected === "dialog" ? (
               <Dialog>
                 <DialogTrigger asChild>
                   <Button variant="default">Open interactive dialog</Button>
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>{dialogTitle || 'Dialog title'}</DialogTitle>
+                    <DialogTitle>{dialogTitle || "Dialog title"}</DialogTitle>
                     <DialogDescription>{dialogDescription}</DialogDescription>
                   </DialogHeader>
                   <DialogFooter>
@@ -1211,7 +1358,7 @@ export function ComponentPlayground() {
               </Dialog>
             ) : null}
 
-            {selected === 'tabs' ? (
+            {selected === "tabs" ? (
               <div className="catalog-playground-wide-box">
                 <Tabs value={tabsValue} onValueChange={setTabsValue}>
                   <TabsList>
@@ -1232,9 +1379,12 @@ export function ComponentPlayground() {
               </div>
             ) : null}
 
-            {selected === 'select' ? (
+            {selected === "select" ? (
               <div className="catalog-playground-field-box">
-                <Field label="Target skin preset" htmlFor="playground-select-skin">
+                <Field
+                  label="Target skin preset"
+                  htmlFor="playground-select-skin"
+                >
                   <SelectField
                     id="playground-select-skin"
                     value={selectValue}
@@ -1249,7 +1399,7 @@ export function ComponentPlayground() {
               </div>
             ) : null}
 
-            {selected === 'stat-gauge' ? (
+            {selected === "stat-gauge" ? (
               <div className="catalog-playground-wide-box">
                 <StatGauge
                   label={gaugeTone.toUpperCase()}
@@ -1261,29 +1411,29 @@ export function ComponentPlayground() {
               </div>
             ) : null}
 
-            {selected === 'kinetic-text' ? (
+            {selected === "kinetic-text" ? (
               <div className="catalog-playground-preview-stack">
                 <KineticText
                   key={kineticKey}
-                  text={kineticText || 'Animate Every Frame'}
+                  text={kineticText || "Animate Every Frame"}
                   splitBy={kineticSplit}
                   staggerMs={kineticStagger}
                 />
               </div>
             ) : null}
 
-            {selected === 'onomatopoeia' ? (
+            {selected === "onomatopoeia" ? (
               <OnomatopoeiaSFX
                 key={sfxBurstKey}
-                text={sfxWord || 'POW!'}
+                text={sfxWord || "POW!"}
                 tone={sfxTone}
               />
             ) : null}
 
-            {selected === 'motion-timeline' ? (
+            {selected === "motion-timeline" ? (
               <div className="catalog-playground-wide-box">
                 <MotionTimeline
-                  title={timelineTitle || 'Keyframe Curve'}
+                  title={timelineTitle || "Keyframe Curve"}
                   durationMs={timelineDuration}
                   defaultLoop={timelineLoop}
                   showPreview={timelineShowPreview}
@@ -1293,16 +1443,16 @@ export function ComponentPlayground() {
               </div>
             ) : null}
 
-            {selected === 'character-rig' ? (
+            {selected === "character-rig" ? (
               <CartoonRig
                 characterId={pgCharId}
                 mood={pgMood}
-                emote={pgEmote === 'none' ? undefined : pgEmote}
+                emote={pgEmote === "none" ? undefined : pgEmote}
                 size="lg"
               />
             ) : null}
 
-            {selected === 'anime-cut-in' ? (
+            {selected === "anime-cut-in" ? (
               <div className="catalog-playground-wide-box">
                 <AnimeCutIn
                   active={pgCutInActive}
@@ -1310,14 +1460,18 @@ export function ComponentPlayground() {
                   onDismiss={() => setPgCutInActive(false)}
                 />
                 {!pgCutInActive ? (
-                  <Button size="sm" variant="default" onClick={() => setPgCutInActive(true)}>
+                  <Button
+                    size="sm"
+                    variant="default"
+                    onClick={() => setPgCutInActive(true)}
+                  >
                     Trigger Cut-In
                   </Button>
                 ) : null}
               </div>
             ) : null}
 
-            {selected === 'boss-health-bar' ? (
+            {selected === "boss-health-bar" ? (
               <div className="catalog-playground-wide-box">
                 <BossHealthBar
                   characterId="lord-null"
@@ -1330,7 +1484,7 @@ export function ComponentPlayground() {
               </div>
             ) : null}
 
-            {selected === 'loot-card' ? (
+            {selected === "loot-card" ? (
               <LootRevealCard
                 characterId={pgCharId}
                 revealed={pgLootRevealed}
@@ -1338,7 +1492,7 @@ export function ComponentPlayground() {
               />
             ) : null}
 
-            {selected === 'dna-icon' ? (
+            {selected === "dna-icon" ? (
               <DnaIcon
                 treatment={pgDnaTreatment}
                 tone={pgDnaTone}
@@ -1354,21 +1508,23 @@ export function ComponentPlayground() {
             className="catalog-a11y-panel"
             aria-label="Accessibility audit results"
             data-testid="playground-a11y-panel"
-            data-status={a11yReport?.status ?? 'pass'}
+            data-status={a11yReport?.status ?? "pass"}
           >
             <div className="catalog-a11y-header">
               <div className="catalog-a11y-heading">
-                <span className="catalog-a11y-title">Accessibility inspector</span>
+                <span className="catalog-a11y-title">
+                  Accessibility inspector
+                </span>
                 <span
                   className="catalog-a11y-pill"
-                  data-severity={a11yReport?.status ?? 'pass'}
+                  data-severity={a11yReport?.status ?? "pass"}
                   data-testid="playground-a11y-status"
                 >
-                  {a11yReport?.status === 'fail'
-                    ? `${a11yReport.counts.fail} issue${a11yReport.counts.fail === 1 ? '' : 's'}`
-                    : a11yReport?.status === 'warn'
-                      ? `${a11yReport.counts.warn} warning${a11yReport.counts.warn === 1 ? '' : 's'}`
-                      : 'Checks passed'}
+                  {a11yReport?.status === "fail"
+                    ? `${a11yReport.counts.fail} issue${a11yReport.counts.fail === 1 ? "" : "s"}`
+                    : a11yReport?.status === "warn"
+                      ? `${a11yReport.counts.warn} warning${a11yReport.counts.warn === 1 ? "" : "s"}`
+                      : "Checks passed"}
                 </span>
               </div>
               <button
@@ -1382,12 +1538,18 @@ export function ComponentPlayground() {
 
             {a11yReport ? (
               <div className="catalog-a11y-grid">
-                <div className="catalog-a11y-card" data-testid="a11y-aria-section">
+                <div
+                  className="catalog-a11y-card"
+                  data-testid="a11y-aria-section"
+                >
                   <h4>ARIA &amp; Labels ({a11yReport.ariaChecks.length})</h4>
                   <ul className="catalog-a11y-list">
                     {a11yReport.ariaChecks.map((item) => (
                       <li key={item.id} data-severity={item.status}>
-                        <span className="catalog-a11y-badge" data-severity={item.status}>
+                        <span
+                          className="catalog-a11y-badge"
+                          data-severity={item.status}
+                        >
                           {item.status.toUpperCase()}
                         </span>
                         <div className="catalog-a11y-item-copy">
@@ -1399,13 +1561,19 @@ export function ComponentPlayground() {
                   </ul>
                 </div>
 
-                <div className="catalog-a11y-card" data-testid="a11y-contrast-section">
+                <div
+                  className="catalog-a11y-card"
+                  data-testid="a11y-contrast-section"
+                >
                   <h4>Contrast Ratios ({a11yReport.contrastChecks.length})</h4>
                   {a11yReport.contrastChecks.length > 0 ? (
                     <ul className="catalog-a11y-list">
                       {a11yReport.contrastChecks.map((item) => (
                         <li key={item.id} data-severity={item.status}>
-                          <span className="catalog-a11y-badge" data-severity={item.status}>
+                          <span
+                            className="catalog-a11y-badge"
+                            data-severity={item.status}
+                          >
                             {item.level}
                           </span>
                           <div className="catalog-a11y-item-copy">
@@ -1423,7 +1591,8 @@ export function ComponentPlayground() {
                               </span>
                             </strong>
                             <span>
-                              {item.label} ({item.foreground} on {item.background})
+                              {item.label} ({item.foreground} on{" "}
+                              {item.background})
                             </span>
                           </div>
                         </li>
@@ -1436,9 +1605,14 @@ export function ComponentPlayground() {
                   )}
                 </div>
 
-                <div className="catalog-a11y-card" data-testid="a11y-focus-section">
+                <div
+                  className="catalog-a11y-card"
+                  data-testid="a11y-focus-section"
+                >
                   <h4>Focus Order ({a11yReport.focusOrder.length})</h4>
-                  <p className="catalog-a11y-focus-summary">{a11yReport.focusSummary}</p>
+                  <p className="catalog-a11y-focus-summary">
+                    {a11yReport.focusSummary}
+                  </p>
                   {a11yReport.focusOrder.length > 0 ? (
                     <ol className="catalog-a11y-focus-list">
                       {a11yReport.focusOrder.map((stop) => (
@@ -1449,14 +1623,19 @@ export function ComponentPlayground() {
                             onClick={() => stop.element.focus()}
                             title="Move keyboard focus to this element"
                           >
-                            <span className="catalog-a11y-focus-index">#{stop.order}</span>
+                            <span className="catalog-a11y-focus-index">
+                              #{stop.order}
+                            </span>
                             <span>
-                              {stop.elementLabel} &ldquo;{stop.accessibleName}&rdquo;
+                              {stop.elementLabel} &ldquo;{stop.accessibleName}
+                              &rdquo;
                             </span>
                             <small>tabIndex={stop.tabIndex}</small>
                           </button>
                           {stop.warning ? (
-                            <span className="catalog-a11y-focus-warn">{stop.warning}</span>
+                            <span className="catalog-a11y-focus-warn">
+                              {stop.warning}
+                            </span>
                           ) : null}
                         </li>
                       ))}
@@ -1467,15 +1646,21 @@ export function ComponentPlayground() {
             ) : null}
           </section>
 
-          <pre className="catalog-playground-code" data-testid="playground-jsx-output">
+          <pre
+            className="catalog-playground-code"
+            data-testid="playground-jsx-output"
+          >
             <code>{generatedSnippet}</code>
           </pre>
         </div>
 
-        <div className="catalog-playground-controls" aria-label="Component prop controls">
+        <div
+          className="catalog-playground-controls"
+          aria-label="Component prop controls"
+        >
           <h3 className="catalog-playground-controls-title">Prop controls</h3>
 
-          {selected === 'button' ? (
+          {selected === "button" ? (
             <>
               <OptionSelector
                 label="Variant"
@@ -1522,7 +1707,7 @@ export function ComponentPlayground() {
             </>
           ) : null}
 
-          {selected === 'badge' ? (
+          {selected === "badge" ? (
             <>
               <OptionSelector
                 label="Variant"
@@ -1547,7 +1732,7 @@ export function ComponentPlayground() {
             </>
           ) : null}
 
-          {selected === 'alert' ? (
+          {selected === "alert" ? (
             <>
               <OptionSelector
                 label="Variant"
@@ -1588,7 +1773,7 @@ export function ComponentPlayground() {
             </>
           ) : null}
 
-          {selected === 'progress' ? (
+          {selected === "progress" ? (
             <>
               <OptionSelector
                 label="Variant"
@@ -1610,14 +1795,18 @@ export function ComponentPlayground() {
                   max={100}
                   value={progressValue}
                   disabled={progressIndeterminate}
-                  onChange={(event) => setProgressValue(Number(event.target.value))}
+                  onChange={(event) =>
+                    setProgressValue(Number(event.target.value))
+                  }
                 />
               </label>
               <label className="catalog-playground-toggle">
                 <input
                   type="checkbox"
                   checked={progressShowValue}
-                  onChange={(event) => setProgressShowValue(event.target.checked)}
+                  onChange={(event) =>
+                    setProgressShowValue(event.target.checked)
+                  }
                 />
                 <span>Show percentage</span>
               </label>
@@ -1625,14 +1814,16 @@ export function ComponentPlayground() {
                 <input
                   type="checkbox"
                   checked={progressIndeterminate}
-                  onChange={(event) => setProgressIndeterminate(event.target.checked)}
+                  onChange={(event) =>
+                    setProgressIndeterminate(event.target.checked)
+                  }
                 />
                 <span>Indeterminate mode</span>
               </label>
             </>
           ) : null}
 
-          {selected === 'field' ? (
+          {selected === "field" ? (
             <>
               <label className="catalog-playground-input-field">
                 <span>Label</span>
@@ -1685,7 +1876,7 @@ export function ComponentPlayground() {
             </>
           ) : null}
 
-          {selected === 'panel' ? (
+          {selected === "panel" ? (
             <>
               <OptionSelector
                 label="Surface"
@@ -1724,7 +1915,7 @@ export function ComponentPlayground() {
             </>
           ) : null}
 
-          {selected === 'ribbon' ? (
+          {selected === "ribbon" ? (
             <>
               <OptionSelector
                 label="Accent"
@@ -1776,14 +1967,16 @@ export function ComponentPlayground() {
                 <input
                   type="checkbox"
                   checked={ribbonShowAction}
-                  onChange={(event) => setRibbonShowAction(event.target.checked)}
+                  onChange={(event) =>
+                    setRibbonShowAction(event.target.checked)
+                  }
                 />
                 <span>Show action badge</span>
               </label>
             </>
           ) : null}
 
-          {selected === 'card' ? (
+          {selected === "card" ? (
             <>
               <OptionSelector
                 label="Variant"
@@ -1824,7 +2017,7 @@ export function ComponentPlayground() {
             </>
           ) : null}
 
-          {selected === 'switch' ? (
+          {selected === "switch" ? (
             <>
               <OptionSelector
                 label="Size"
@@ -1859,7 +2052,7 @@ export function ComponentPlayground() {
             </>
           ) : null}
 
-          {selected === 'checkbox' ? (
+          {selected === "checkbox" ? (
             <>
               <label className="catalog-playground-input-field">
                 <span>Label</span>
@@ -1884,7 +2077,9 @@ export function ComponentPlayground() {
                 <input
                   type="checkbox"
                   checked={checkboxIndeterminate}
-                  onChange={(event) => setCheckboxIndeterminate(event.target.checked)}
+                  onChange={(event) =>
+                    setCheckboxIndeterminate(event.target.checked)
+                  }
                 />
                 <span>Indeterminate</span>
               </label>
@@ -1892,14 +2087,16 @@ export function ComponentPlayground() {
                 <input
                   type="checkbox"
                   checked={checkboxDisabled}
-                  onChange={(event) => setCheckboxDisabled(event.target.checked)}
+                  onChange={(event) =>
+                    setCheckboxDisabled(event.target.checked)
+                  }
                 />
                 <span>Disabled</span>
               </label>
             </>
           ) : null}
 
-          {selected === 'spinner' ? (
+          {selected === "spinner" ? (
             <>
               <OptionSelector
                 label="Size"
@@ -1919,14 +2116,16 @@ export function ComponentPlayground() {
                 <input
                   type="checkbox"
                   checked={spinnerShowLabel}
-                  onChange={(event) => setSpinnerShowLabel(event.target.checked)}
+                  onChange={(event) =>
+                    setSpinnerShowLabel(event.target.checked)
+                  }
                 />
                 <span>Show visible label</span>
               </label>
             </>
           ) : null}
 
-          {selected === 'dialog' ? (
+          {selected === "dialog" ? (
             <>
               <label className="catalog-playground-input-field">
                 <span>Dialog title</span>
@@ -1947,25 +2146,35 @@ export function ComponentPlayground() {
             </>
           ) : null}
 
-          {selected === 'tabs' ? (
+          {selected === "tabs" ? (
             <OptionSelector
               label="Active tab"
-              options={['overview', 'motion', 'tokens'] as const}
-              value={tabsValue as 'overview' | 'motion' | 'tokens'}
+              options={["overview", "motion", "tokens"] as const}
+              value={tabsValue as "overview" | "motion" | "tokens"}
               onChange={setTabsValue}
             />
           ) : null}
 
-          {selected === 'select' ? (
+          {selected === "select" ? (
             <OptionSelector
               label="Selected value"
-              options={['cartoon-pop', 'arcade-neon', 'clean-motion', 'cozy-rpg'] as const}
-              value={selectValue as 'cartoon-pop' | 'arcade-neon' | 'clean-motion' | 'cozy-rpg'}
+              options={
+                [
+                  "cartoon-pop",
+                  "arcade-neon",
+                  "clean-motion",
+                  "cozy-rpg",
+                ] as const
+              }
+              value={
+                selectValue as
+                  "cartoon-pop" | "arcade-neon" | "clean-motion" | "cozy-rpg"
+              }
               onChange={setSelectValue}
             />
           ) : null}
 
-          {selected === 'stat-gauge' ? (
+          {selected === "stat-gauge" ? (
             <>
               <OptionSelector
                 label="Gauge tone"
@@ -1980,7 +2189,9 @@ export function ComponentPlayground() {
                   min={0}
                   max={100}
                   value={gaugeValue}
-                  onChange={(event) => setGaugeValue(Number(event.target.value))}
+                  onChange={(event) =>
+                    setGaugeValue(Number(event.target.value))
+                  }
                 />
               </label>
               <label className="catalog-playground-input-field">
@@ -1990,13 +2201,15 @@ export function ComponentPlayground() {
                   min={1}
                   max={20}
                   value={gaugeSegments}
-                  onChange={(event) => setGaugeSegments(Number(event.target.value))}
+                  onChange={(event) =>
+                    setGaugeSegments(Number(event.target.value))
+                  }
                 />
               </label>
             </>
           ) : null}
 
-          {selected === 'kinetic-text' ? (
+          {selected === "kinetic-text" ? (
             <>
               <label className="catalog-playground-input-field">
                 <span>Headline text</span>
@@ -2023,16 +2236,22 @@ export function ComponentPlayground() {
                   max={120}
                   step={5}
                   value={kineticStagger}
-                  onChange={(event) => setKineticStagger(Number(event.target.value))}
+                  onChange={(event) =>
+                    setKineticStagger(Number(event.target.value))
+                  }
                 />
               </label>
-              <Button size="sm" variant="outline" onClick={() => setKineticKey((k) => k + 1)}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setKineticKey((k) => k + 1)}
+              >
                 Replay entrance
               </Button>
             </>
           ) : null}
 
-          {selected === 'onomatopoeia' ? (
+          {selected === "onomatopoeia" ? (
             <>
               <label className="catalog-playground-input-field">
                 <span>SFX text</span>
@@ -2051,13 +2270,17 @@ export function ComponentPlayground() {
                   setSfxBurstKey((k) => k + 1);
                 }}
               />
-              <Button size="sm" variant="outline" onClick={() => setSfxBurstKey((k) => k + 1)}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setSfxBurstKey((k) => k + 1)}
+              >
                 Pop burst
               </Button>
             </>
           ) : null}
 
-          {selected === 'motion-timeline' ? (
+          {selected === "motion-timeline" ? (
             <>
               <label className="catalog-playground-input-field">
                 <span>Timeline title</span>
@@ -2075,7 +2298,9 @@ export function ComponentPlayground() {
                   max={3200}
                   step={100}
                   value={timelineDuration}
-                  onChange={(event) => setTimelineDuration(Number(event.target.value))}
+                  onChange={(event) =>
+                    setTimelineDuration(Number(event.target.value))
+                  }
                 />
               </label>
               <label className="catalog-playground-checkbox">
@@ -2088,21 +2313,25 @@ export function ComponentPlayground() {
               <label className="catalog-playground-checkbox">
                 <Checkbox
                   checked={timelineShowPreview}
-                  onChange={(event) => setTimelineShowPreview(event.target.checked)}
+                  onChange={(event) =>
+                    setTimelineShowPreview(event.target.checked)
+                  }
                 />
                 <span>Show live keyframe preview track</span>
               </label>
               <label className="catalog-playground-checkbox">
                 <Checkbox
                   checked={timelineShowPresets}
-                  onChange={(event) => setTimelineShowPresets(event.target.checked)}
+                  onChange={(event) =>
+                    setTimelineShowPresets(event.target.checked)
+                  }
                 />
                 <span>Show easing curve preset library</span>
               </label>
             </>
           ) : null}
 
-          {selected === 'character-rig' ? (
+          {selected === "character-rig" ? (
             <>
               <label className="catalog-playground-input-field">
                 <span>Character (30 Registry)</span>
@@ -2118,12 +2347,22 @@ export function ComponentPlayground() {
                   ))}
                 </select>
               </label>
-              <OptionSelector label="Mood" options={RIG_MOODS} value={pgMood} onChange={setPgMood} />
-              <OptionSelector label="Anime Emote" options={RIG_EMOTES} value={pgEmote} onChange={setPgEmote} />
+              <OptionSelector
+                label="Mood"
+                options={RIG_MOODS}
+                value={pgMood}
+                onChange={setPgMood}
+              />
+              <OptionSelector
+                label="Anime Emote"
+                options={RIG_EMOTES}
+                value={pgEmote}
+                onChange={setPgEmote}
+              />
             </>
           ) : null}
 
-          {selected === 'anime-cut-in' ? (
+          {selected === "anime-cut-in" ? (
             <>
               <label className="catalog-playground-input-field">
                 <span>Character</span>
@@ -2139,13 +2378,17 @@ export function ComponentPlayground() {
                   ))}
                 </select>
               </label>
-              <Button size="sm" variant="default" onClick={() => setPgCutInActive((v) => !v)}>
-                {pgCutInActive ? 'Hide Cut-In' : 'Show Cut-In'}
+              <Button
+                size="sm"
+                variant="default"
+                onClick={() => setPgCutInActive((v) => !v)}
+              >
+                {pgCutInActive ? "Hide Cut-In" : "Show Cut-In"}
               </Button>
             </>
           ) : null}
 
-          {selected === 'boss-health-bar' ? (
+          {selected === "boss-health-bar" ? (
             <>
               <label className="catalog-playground-input-field">
                 <span>Boss HP: {pgBossHp} / 380</span>
@@ -2170,7 +2413,7 @@ export function ComponentPlayground() {
             </>
           ) : null}
 
-          {selected === 'loot-card' ? (
+          {selected === "loot-card" ? (
             <>
               <label className="catalog-playground-input-field">
                 <span>Summoned Character</span>
@@ -2186,13 +2429,17 @@ export function ComponentPlayground() {
                   ))}
                 </select>
               </label>
-              <Button size="sm" variant="outline" onClick={() => setPgLootRevealed((v) => !v)}>
-                {pgLootRevealed ? 'Reset Unrevealed' : 'Reveal Card'}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setPgLootRevealed((v) => !v)}
+              >
+                {pgLootRevealed ? "Reset Unrevealed" : "Reveal Card"}
               </Button>
             </>
           ) : null}
 
-          {selected === 'dna-icon' ? (
+          {selected === "dna-icon" ? (
             <>
               <OptionSelector
                 label="Treatment"
@@ -2210,7 +2457,9 @@ export function ComponentPlayground() {
           ) : null}
 
           <div className="catalog-playground-scale-group">
-            <h4 className="catalog-playground-scale-title">Design system scales</h4>
+            <h4 className="catalog-playground-scale-title">
+              Design system scales
+            </h4>
             <OptionSelector
               label="Border style"
               options={BORDER_STYLE_SCALES}

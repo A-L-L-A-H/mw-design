@@ -1,16 +1,18 @@
-export type ColorMode = 'light' | 'dark';
+export type ColorMode = "light" | "dark";
 
-export type SkinDensity = 'comfortable' | 'compact';
+export type ThemeMode = ColorMode | "high-contrast";
+
+export type SkinDensity = "comfortable" | "compact";
 
 export type BuiltinSkinId =
-  | 'moonwitness-ink'
-  | 'moonwitness-compact'
-  | 'moonwitness-high-contrast'
-  | 'moonwitness-riot'
-  | 'cartoon-pop'
-  | 'arcade-neon'
-  | 'clean-motion'
-  | 'cozy-rpg';
+  | "moonwitness-ink"
+  | "moonwitness-compact"
+  | "moonwitness-high-contrast"
+  | "moonwitness-riot"
+  | "cartoon-pop"
+  | "arcade-neon"
+  | "clean-motion"
+  | "cozy-rpg";
 
 export type SkinId = BuiltinSkinId | (string & {});
 
@@ -47,25 +49,36 @@ export interface ThemeRegistry {
   has(id: string): boolean;
   isModeSupported(skinId: string, mode: ColorMode): boolean;
   isDensitySupported(skinId: string, density: SkinDensity): boolean;
-  normalizePreferences(preferences?: Partial<UserThemePreferences> | null): UserThemePreferences;
+  normalizePreferences(
+    preferences?: Partial<UserThemePreferences> | null,
+  ): UserThemePreferences;
 }
 
 export function isColorMode(value: unknown): value is ColorMode {
-  return value === 'light' || value === 'dark';
+  return value === "light" || value === "dark";
+}
+
+export function isThemeMode(value: unknown): value is ThemeMode {
+  return isColorMode(value) || value === "high-contrast";
 }
 
 export function isSkinDensity(value: unknown): value is SkinDensity {
-  return value === 'comfortable' || value === 'compact';
+  return value === "comfortable" || value === "compact";
 }
 
 export const SKIN_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function isSkinMetadata(value: unknown): value is SkinMetadata {
-  if (typeof value !== 'object' || value === null) return false;
+  if (typeof value !== "object" || value === null) return false;
   const candidate = value as Record<string, unknown>;
-  if (typeof candidate.id !== 'string' || !SKIN_ID_PATTERN.test(candidate.id)) return false;
-  if (typeof candidate.label !== 'string' || candidate.label.trim().length === 0) return false;
-  if (typeof candidate.description !== 'string') return false;
+  if (typeof candidate.id !== "string" || !SKIN_ID_PATTERN.test(candidate.id))
+    return false;
+  if (
+    typeof candidate.label !== "string" ||
+    candidate.label.trim().length === 0
+  )
+    return false;
+  if (typeof candidate.description !== "string") return false;
   if (
     !Array.isArray(candidate.supportedModes) ||
     candidate.supportedModes.length === 0 ||
@@ -83,13 +96,15 @@ export function isSkinMetadata(value: unknown): value is SkinMetadata {
   if (!isColorMode(candidate.defaultMode)) return false;
   if (!isSkinDensity(candidate.defaultDensity)) return false;
   if (!candidate.supportedModes.includes(candidate.defaultMode)) return false;
-  if (!candidate.supportedDensities.includes(candidate.defaultDensity)) return false;
-  if (typeof candidate.swatch !== 'object' || candidate.swatch === null) return false;
+  if (!candidate.supportedDensities.includes(candidate.defaultDensity))
+    return false;
+  if (typeof candidate.swatch !== "object" || candidate.swatch === null)
+    return false;
   const swatch = candidate.swatch as Record<string, unknown>;
   return (
-    typeof swatch.background === 'string' &&
-    typeof swatch.surface === 'string' &&
-    typeof swatch.foreground === 'string' &&
-    typeof swatch.accent === 'string'
+    typeof swatch.background === "string" &&
+    typeof swatch.surface === "string" &&
+    typeof swatch.foreground === "string" &&
+    typeof swatch.accent === "string"
   );
 }

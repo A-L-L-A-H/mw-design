@@ -1,15 +1,19 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { Tooltip as Primitive } from 'radix-ui';
-import { cn } from '../lib/cn.js';
+import * as React from "react";
+import { Tooltip as Primitive } from "radix-ui";
+import { cn } from "../lib/cn.js";
 
 export function TooltipProvider({
   delayDuration = 0,
   ...props
 }: React.ComponentProps<typeof Primitive.Provider>) {
   return (
-    <Primitive.Provider data-slot="tooltip-provider" delayDuration={delayDuration} {...props} />
+    <Primitive.Provider
+      data-slot="tooltip-provider"
+      delayDuration={delayDuration}
+      {...props}
+    />
   );
 }
 
@@ -23,19 +27,22 @@ export const TooltipTrigger = React.forwardRef<
 >(function TooltipTrigger(props, ref) {
   return <Primitive.Trigger ref={ref} data-slot="tooltip-trigger" {...props} />;
 });
-TooltipTrigger.displayName = 'TooltipTrigger';
+TooltipTrigger.displayName = "TooltipTrigger";
 
 export const TooltipContent = React.forwardRef<
   React.ElementRef<typeof Primitive.Content>,
   React.ComponentPropsWithoutRef<typeof Primitive.Content>
->(function TooltipContent({ className, sideOffset = 4, children, ...props }, ref) {
+>(function TooltipContent(
+  { className, sideOffset = 4, children, ...props },
+  ref,
+) {
   return (
     <Primitive.Portal>
       <Primitive.Content
         ref={ref}
         data-slot="tooltip-content"
         sideOffset={sideOffset}
-        className={cn('mw-ui-tooltip-content', className)}
+        className={cn("mw-ui-tooltip-content", className)}
         {...props}
       >
         {children}
@@ -44,4 +51,4 @@ export const TooltipContent = React.forwardRef<
     </Primitive.Portal>
   );
 });
-TooltipContent.displayName = 'TooltipContent';
+TooltipContent.displayName = "TooltipContent";

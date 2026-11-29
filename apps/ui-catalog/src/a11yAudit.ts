@@ -1,4 +1,4 @@
-export type AuditSeverity = 'pass' | 'warn' | 'fail';
+export type AuditSeverity = "pass" | "warn" | "fail";
 
 export interface AriaCheckItem {
   id: string;
@@ -14,7 +14,7 @@ export interface ContrastCheckItem {
   foreground: string;
   background: string;
   ratio: number;
-  level: 'AAA' | 'AA' | 'FAIL';
+  level: "AAA" | "AA" | "FAIL";
   isLargeText: boolean;
   status: AuditSeverity;
 }
@@ -49,11 +49,11 @@ interface RgbaColor {
 }
 
 const INTERACTIVE_SELECTOR = [
-  'button',
-  'a[href]',
+  "button",
+  "a[href]",
   'input:not([type="hidden"])',
-  'select',
-  'textarea',
+  "select",
+  "textarea",
   '[role="button"]',
   '[role="link"]',
   '[role="checkbox"]',
@@ -62,27 +62,29 @@ const INTERACTIVE_SELECTOR = [
   '[role="progressbar"]',
   '[role="alert"]',
   '[role="status"]',
-].join(', ');
+].join(", ");
 
 const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not(:disabled)',
+  "a[href]",
+  "button:not(:disabled)",
   'input:not(:disabled):not([type="hidden"])',
-  'select:not(:disabled)',
-  'textarea:not(:disabled)',
+  "select:not(:disabled)",
+  "textarea:not(:disabled)",
   '[tabindex]:not([tabindex="-1"])',
-].join(', ');
+].join(", ");
 
-export function parseCssColor(raw: string | null | undefined): RgbaColor | null {
+export function parseCssColor(
+  raw: string | null | undefined,
+): RgbaColor | null {
   if (!raw) return null;
   const trimmed = raw.trim().toLowerCase();
-  if (!trimmed || trimmed === 'transparent') {
+  if (!trimmed || trimmed === "transparent") {
     return { r: 0, g: 0, b: 0, a: 0 };
   }
 
   // rgb(r, g, b) / rgba(r, g, b, a) / rgb(r g b / a)
   const rgbMatch = trimmed.match(
-    /^rgba?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/
+    /^rgba?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/,
   );
   if (rgbMatch) {
     const r = Math.min(255, Math.max(0, Number(rgbMatch[1])));
@@ -90,7 +92,7 @@ export function parseCssColor(raw: string | null | undefined): RgbaColor | null 
     const b = Math.min(255, Math.max(0, Number(rgbMatch[3])));
     let a = 1;
     if (rgbMatch[4] !== undefined) {
-      a = rgbMatch[4].endsWith('%')
+      a = rgbMatch[4].endsWith("%")
         ? Number(rgbMatch[4].slice(0, -1)) / 100
         : Number(rgbMatch[4]);
     }
@@ -99,7 +101,7 @@ export function parseCssColor(raw: string | null | undefined): RgbaColor | null 
 
   // color(srgb r g b / a)
   const srgbMatch = trimmed.match(
-    /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\)$/
+    /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\)$/,
   );
   if (srgbMatch) {
     const r = Math.round(Math.min(1, Math.max(0, Number(srgbMatch[1]))) * 255);
@@ -107,7 +109,7 @@ export function parseCssColor(raw: string | null | undefined): RgbaColor | null 
     const b = Math.round(Math.min(1, Math.max(0, Number(srgbMatch[3]))) * 255);
     let a = 1;
     if (srgbMatch[4] !== undefined) {
-      a = srgbMatch[4].endsWith('%')
+      a = srgbMatch[4].endsWith("%")
         ? Number(srgbMatch[4].slice(0, -1)) / 100
         : Number(srgbMatch[4]);
     }
@@ -119,7 +121,12 @@ export function parseCssColor(raw: string | null | undefined): RgbaColor | null 
   if (hexMatch) {
     const hex = hexMatch[1];
     const full =
-      hex.length === 3 ? hex.split('').map((ch) => ch + ch).join('') : hex;
+      hex.length === 3
+        ? hex
+            .split("")
+            .map((ch) => ch + ch)
+            .join("")
+        : hex;
     return {
       r: Number.parseInt(full.slice(0, 2), 16),
       g: Number.parseInt(full.slice(2, 4), 16),
@@ -160,32 +167,33 @@ export function computeContrastRatio(fg: RgbaColor, bg: RgbaColor): number {
 }
 
 function formatHex({ r, g, b }: RgbaColor): string {
-  const toHex = (value: number) => value.toString(16).padStart(2, '0');
+  const toHex = (value: number) => value.toString(16).padStart(2, "0");
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 
 function isHiddenFromA11y(el: HTMLElement): boolean {
   if (el.closest('[aria-hidden="true"]')) return true;
-  if (el.hasAttribute('hidden')) return true;
+  if (el.hasAttribute("hidden")) return true;
   const style = window.getComputedStyle(el);
-  return style.display === 'none' || style.visibility === 'hidden';
+  return style.display === "none" || style.visibility === "hidden";
 }
 
 export function getAccessibleName(el: HTMLElement, root: HTMLElement): string {
-  const ariaLabel = el.getAttribute('aria-label')?.trim();
+  const ariaLabel = el.getAttribute("aria-label")?.trim();
   if (ariaLabel) return ariaLabel;
 
-  const labelledBy = el.getAttribute('aria-labelledby')?.trim();
+  const labelledBy = el.getAttribute("aria-labelledby")?.trim();
   if (labelledBy) {
     const parts = labelledBy
       .split(/\s+/)
-      .map((id) => document.getElementById(id)?.textContent?.trim() ?? '')
+      .map((id) => document.getElementById(id)?.textContent?.trim() ?? "")
       .filter(Boolean);
-    if (parts.length > 0) return parts.join(' ');
+    if (parts.length > 0) return parts.join(" ");
   }
 
   if (el.id) {
-    const escapedId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(el.id) : el.id;
+    const escapedId =
+      typeof CSS !== "undefined" && CSS.escape ? CSS.escape(el.id) : el.id;
     const explicitLabel =
       root.querySelector<HTMLLabelElement>(`label[for="${escapedId}"]`) ??
       document.querySelector<HTMLLabelElement>(`label[for="${escapedId}"]`);
@@ -193,10 +201,12 @@ export function getAccessibleName(el: HTMLElement, root: HTMLElement): string {
     if (labelText) return labelText;
   }
 
-  const wrappingLabel = el.closest('label');
+  const wrappingLabel = el.closest("label");
   if (wrappingLabel && root.contains(wrappingLabel)) {
     const clone = wrappingLabel.cloneNode(true) as HTMLElement;
-    clone.querySelectorAll('input, select, textarea').forEach((node) => node.remove());
+    clone
+      .querySelectorAll("input, select, textarea")
+      .forEach((node) => node.remove());
     const text = clone.textContent?.trim();
     if (text) return text;
   }
@@ -206,14 +216,14 @@ export function getAccessibleName(el: HTMLElement, root: HTMLElement): string {
     if (placeholder) return placeholder;
   }
 
-  const title = el.getAttribute('title')?.trim();
+  const title = el.getAttribute("title")?.trim();
   if (title) return title;
 
-  return el.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+  return el.textContent?.replace(/\s+/g, " ").trim() ?? "";
 }
 
 function describeElement(el: HTMLElement): string {
-  const role = el.getAttribute('role');
+  const role = el.getAttribute("role");
   const tag = el.tagName.toLowerCase();
   return role ? `<${tag} role="${role}">` : `<${tag}>`;
 }
@@ -222,7 +232,9 @@ function resolveEffectiveBackground(el: HTMLElement): RgbaColor | null {
   const layers: RgbaColor[] = [];
   let current: HTMLElement | null = el;
   while (current) {
-    const parsed = parseCssColor(window.getComputedStyle(current).backgroundColor);
+    const parsed = parseCssColor(
+      window.getComputedStyle(current).backgroundColor,
+    );
     if (parsed && parsed.a > 0) {
       layers.push(parsed);
       if (parsed.a >= 0.999) break;
@@ -241,19 +253,23 @@ function resolveEffectiveBackground(el: HTMLElement): RgbaColor | null {
 
 function isLargeTextStyle(style: CSSStyleDeclaration): boolean {
   const sizePx = Number.parseFloat(style.fontSize);
-  const weight = Number.parseInt(style.fontWeight, 10) || (style.fontWeight === 'bold' ? 700 : 400);
+  const weight =
+    Number.parseInt(style.fontWeight, 10) ||
+    (style.fontWeight === "bold" ? 700 : 400);
   if (Number.isNaN(sizePx)) return false;
   return sizePx >= 24 || (sizePx >= 18.66 && weight >= 700);
 }
 
-export function auditElementAccessibility(container: HTMLElement | null): A11yAuditReport {
-  if (!container || typeof window === 'undefined') {
+export function auditElementAccessibility(
+  container: HTMLElement | null,
+): A11yAuditReport {
+  if (!container || typeof window === "undefined") {
     return {
-      status: 'pass',
+      status: "pass",
       ariaChecks: [],
       contrastChecks: [],
       focusOrder: [],
-      focusSummary: 'No preview mounted',
+      focusSummary: "No preview mounted",
       counts: { pass: 0, warn: 0, fail: 0 },
     };
   }
@@ -264,30 +280,36 @@ export function auditElementAccessibility(container: HTMLElement | null): A11yAu
 
   // 1. ARIA & Accessible Name Audit
   const interactiveElements = Array.from(
-    container.querySelectorAll<HTMLElement>(INTERACTIVE_SELECTOR)
-  ).filter((el) => !isHiddenFromA11y(el) && !el.classList.contains('catalog-playground-status'));
+    container.querySelectorAll<HTMLElement>(INTERACTIVE_SELECTOR),
+  ).filter(
+    (el) =>
+      !isHiddenFromA11y(el) &&
+      !el.classList.contains("catalog-playground-status"),
+  );
 
   interactiveElements.forEach((el, index) => {
     const tag = el.tagName.toLowerCase();
-    const role = el.getAttribute('role');
+    const role = el.getAttribute("role");
     const name = getAccessibleName(el, container);
     const label = describeElement(el);
     const id = `aria-${index}-${tag}`;
 
-    const isFormControl = tag === 'input' || tag === 'select' || tag === 'textarea';
+    const isFormControl =
+      tag === "input" || tag === "select" || tag === "textarea";
     const hasExplicitLabel =
-      Boolean(el.getAttribute('aria-label')?.trim()) ||
-      Boolean(el.getAttribute('aria-labelledby')?.trim()) ||
+      Boolean(el.getAttribute("aria-label")?.trim()) ||
+      Boolean(el.getAttribute("aria-labelledby")?.trim()) ||
       Boolean(el.id && document.querySelector(`label[for="${el.id}"]`)) ||
-      Boolean(el.closest('label'));
+      Boolean(el.closest("label"));
 
     if (!name) {
       ariaChecks.push({
         id,
         elementLabel: label,
-        accessibleName: '(missing)',
-        detail: 'Missing accessible name (add visible text, aria-label, or associated label).',
-        status: 'fail',
+        accessibleName: "(missing)",
+        detail:
+          "Missing accessible name (add visible text, aria-label, or associated label).",
+        status: "fail",
       });
       return;
     }
@@ -297,27 +319,28 @@ export function auditElementAccessibility(container: HTMLElement | null): A11yAu
         id,
         elementLabel: label,
         accessibleName: name,
-        detail: 'Relies only on placeholder/title — associate a <label> or aria-label.',
-        status: 'warn',
+        detail:
+          "Relies only on placeholder/title — associate a <label> or aria-label.",
+        status: "warn",
       });
       return;
     }
 
-    if (role === 'progressbar') {
+    if (role === "progressbar") {
       const hasAriaLabel =
-        Boolean(el.getAttribute('aria-label')?.trim()) ||
-        Boolean(el.getAttribute('aria-labelledby')?.trim());
+        Boolean(el.getAttribute("aria-label")?.trim()) ||
+        Boolean(el.getAttribute("aria-labelledby")?.trim());
       if (!hasAriaLabel) {
         ariaChecks.push({
           id,
           elementLabel: label,
           accessibleName: name,
-          detail: 'Progressbar should expose aria-label or aria-labelledby.',
-          status: 'fail',
+          detail: "Progressbar should expose aria-label or aria-labelledby.",
+          status: "fail",
         });
         return;
       }
-      const valueNow = el.getAttribute('aria-valuenow');
+      const valueNow = el.getAttribute("aria-valuenow");
       ariaChecks.push({
         id,
         elementLabel: label,
@@ -326,26 +349,33 @@ export function auditElementAccessibility(container: HTMLElement | null): A11yAu
           valueNow !== null
             ? `Named "${name}" (aria-valuenow=${valueNow}).`
             : `Named "${name}" (indeterminate).`,
-        status: 'pass',
+        status: "pass",
       });
       return;
     }
 
-    if (el.getAttribute('aria-invalid') === 'true' && !el.getAttribute('aria-describedby')) {
+    if (
+      el.getAttribute("aria-invalid") === "true" &&
+      !el.getAttribute("aria-describedby")
+    ) {
       ariaChecks.push({
         id,
         elementLabel: label,
         accessibleName: name,
-        detail: 'aria-invalid="true" without aria-describedby error message link.',
-        status: 'warn',
+        detail:
+          'aria-invalid="true" without aria-describedby error message link.',
+        status: "warn",
       });
       return;
     }
 
     const extraNotes: string[] = [];
-    if (el.getAttribute('aria-busy') === 'true') extraNotes.push('aria-busy');
-    if (el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true') {
-      extraNotes.push('disabled');
+    if (el.getAttribute("aria-busy") === "true") extraNotes.push("aria-busy");
+    if (
+      el.hasAttribute("disabled") ||
+      el.getAttribute("aria-disabled") === "true"
+    ) {
+      extraNotes.push("disabled");
     }
 
     ariaChecks.push({
@@ -354,31 +384,35 @@ export function auditElementAccessibility(container: HTMLElement | null): A11yAu
       accessibleName: name,
       detail:
         extraNotes.length > 0
-          ? `Named "${name}" (${extraNotes.join(', ')}).`
+          ? `Named "${name}" (${extraNotes.join(", ")}).`
           : `Named "${name}".`,
-      status: 'pass',
+      status: "pass",
     });
   });
 
   if (ariaChecks.length === 0) {
     ariaChecks.push({
-      id: 'aria-static',
-      elementLabel: 'Preview',
-      accessibleName: container.textContent?.trim().slice(0, 32) || 'Static specimen',
-      detail: 'Non-interactive decorative/display component — no missing control labels.',
-      status: 'pass',
+      id: "aria-static",
+      elementLabel: "Preview",
+      accessibleName:
+        container.textContent?.trim().slice(0, 32) || "Static specimen",
+      detail:
+        "Non-interactive decorative/display component — no missing control labels.",
+      status: "pass",
     });
   }
 
   // 2. Contrast Ratio Audit
   const seenPairs = new Set<string>();
-  const textCandidates = Array.from(container.querySelectorAll<HTMLElement>('*')).filter((el) => {
+  const textCandidates = Array.from(
+    container.querySelectorAll<HTMLElement>("*"),
+  ).filter((el) => {
     if (isHiddenFromA11y(el)) return false;
-    if (el.classList.contains('catalog-playground-status')) return false;
+    if (el.classList.contains("catalog-playground-status")) return false;
     const directText = Array.from(el.childNodes)
       .filter((node) => node.nodeType === Node.TEXT_NODE)
-      .map((node) => node.textContent?.trim() ?? '')
-      .join('');
+      .map((node) => node.textContent?.trim() ?? "")
+      .join("");
     return directText.length > 0;
   });
 
@@ -392,8 +426,7 @@ export function auditElementAccessibility(container: HTMLElement | null): A11yAu
     const bgHex = formatHex(bg);
     const isLarge = isLargeTextStyle(style);
     const sampleLabel =
-      el.getAttribute('data-slot') ||
-      el.tagName.toLowerCase();
+      el.getAttribute("data-slot") || el.tagName.toLowerCase();
     const dedupeKey = `${sampleLabel}:${fgHex}:${bgHex}:${isLarge}`;
     if (seenPairs.has(dedupeKey)) return;
     seenPairs.add(dedupeKey);
@@ -401,9 +434,9 @@ export function auditElementAccessibility(container: HTMLElement | null): A11yAu
     const ratio = computeContrastRatio(fg, bg);
     const aaMin = isLarge ? 3.0 : 4.5;
     const aaaMin = isLarge ? 4.5 : 7.0;
-    const level: ContrastCheckItem['level'] =
-      ratio >= aaaMin ? 'AAA' : ratio >= aaMin ? 'AA' : 'FAIL';
-    const status: AuditSeverity = level === 'FAIL' ? 'fail' : 'pass';
+    const level: ContrastCheckItem["level"] =
+      ratio >= aaaMin ? "AAA" : ratio >= aaMin ? "AA" : "FAIL";
+    const status: AuditSeverity = level === "FAIL" ? "fail" : "pass";
 
     contrastChecks.push({
       id: `contrast-${index}`,
@@ -419,12 +452,12 @@ export function auditElementAccessibility(container: HTMLElement | null): A11yAu
 
   // 3. Focus Order Audit
   const rawFocusable = Array.from(
-    container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+    container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
   ).filter((el) => !isHiddenFromA11y(el));
 
   const sortedFocusable = rawFocusable
     .map((el, domIndex) => {
-      const attr = el.getAttribute('tabindex');
+      const attr = el.getAttribute("tabindex");
       const tabIndex = attr !== null ? Number.parseInt(attr, 10) : 0;
       return { el, domIndex, tabIndex: Number.isNaN(tabIndex) ? 0 : tabIndex };
     })
@@ -440,7 +473,7 @@ export function auditElementAccessibility(container: HTMLElement | null): A11yAu
     });
 
   sortedFocusable.forEach(({ el, tabIndex }, idx) => {
-    const accessibleName = getAccessibleName(el, container) || '(unlabeled)';
+    const accessibleName = getAccessibleName(el, container) || "(unlabeled)";
     focusOrder.push({
       order: idx + 1,
       elementLabel: describeElement(el),
@@ -454,13 +487,14 @@ export function auditElementAccessibility(container: HTMLElement | null): A11yAu
     });
   });
 
-  const hasDisabledControls = container.querySelector(':disabled, [aria-disabled="true"]') !== null;
+  const hasDisabledControls =
+    container.querySelector(':disabled, [aria-disabled="true"]') !== null;
   const focusSummary =
     focusOrder.length > 0
-      ? `${focusOrder.length} keyboard tab ${focusOrder.length === 1 ? 'stop' : 'stops'} in order`
+      ? `${focusOrder.length} keyboard tab ${focusOrder.length === 1 ? "stop" : "stops"} in order`
       : hasDisabledControls
-        ? '0 active tab stops (control disabled)'
-        : '0 tab stops (static display component)';
+        ? "0 active tab stops (control disabled)"
+        : "0 tab stops (static display component)";
 
   // Aggregate counts
   let pass = 0;
@@ -468,13 +502,13 @@ export function auditElementAccessibility(container: HTMLElement | null): A11yAu
   let fail = 0;
 
   for (const item of ariaChecks) {
-    if (item.status === 'fail') fail += 1;
-    else if (item.status === 'warn') warn += 1;
+    if (item.status === "fail") fail += 1;
+    else if (item.status === "warn") warn += 1;
     else pass += 1;
   }
   for (const item of contrastChecks) {
-    if (item.status === 'fail') fail += 1;
-    else if (item.status === 'warn') warn += 1;
+    if (item.status === "fail") fail += 1;
+    else if (item.status === "warn") warn += 1;
     else pass += 1;
   }
   for (const stop of focusOrder) {
@@ -482,7 +516,7 @@ export function auditElementAccessibility(container: HTMLElement | null): A11yAu
     else pass += 1;
   }
 
-  const status: AuditSeverity = fail > 0 ? 'fail' : warn > 0 ? 'warn' : 'pass';
+  const status: AuditSeverity = fail > 0 ? "fail" : warn > 0 ? "warn" : "pass";
 
   return {
     status,

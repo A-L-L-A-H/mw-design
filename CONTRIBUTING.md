@@ -28,6 +28,7 @@ All changes must pass the repository's verification commands (see README.md Quic
 ## Reporting Issues
 
 Use the GitHub issue tracker. Include:
+
 - Steps to reproduce
 - Expected vs actual behavior
 - Environment details

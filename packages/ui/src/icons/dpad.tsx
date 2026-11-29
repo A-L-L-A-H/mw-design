@@ -1,13 +1,16 @@
-import { forwardRef, useId, type SVGProps } from 'react';
+import { forwardRef, useId, type SVGProps } from "react";
 
-export type DpadIconProps = Omit<SVGProps<SVGSVGElement>, 'children' | 'title'> & {
+export type DpadIconProps = Omit<
+  SVGProps<SVGSVGElement>,
+  "children" | "title"
+> & {
   title?: string;
   size?: number | string;
 };
 
 const DpadIcon = forwardRef<SVGSVGElement, DpadIconProps>(function DpadIcon(
   { size = 24, title, ...props },
-  ref
+  ref,
 ) {
   const titleId = useId();
   return (
@@ -16,7 +19,7 @@ const DpadIcon = forwardRef<SVGSVGElement, DpadIconProps>(function DpadIcon(
       aria-hidden={title ? undefined : true}
       aria-labelledby={title ? titleId : undefined}
       height={size}
-      role={title ? 'img' : undefined}
+      role={title ? "img" : undefined}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -33,6 +36,6 @@ const DpadIcon = forwardRef<SVGSVGElement, DpadIconProps>(function DpadIcon(
   );
 });
 
-DpadIcon.displayName = 'DpadIcon';
+DpadIcon.displayName = "DpadIcon";
 
 export { DpadIcon };

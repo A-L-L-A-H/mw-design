@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { Toaster as SonnerToaster, toast } from 'sonner';
-import { createPortal } from 'react-dom';
-import { useEffect, useState, type ComponentProps } from 'react';
+import { Toaster as SonnerToaster, toast } from "sonner";
+import { createPortal } from "react-dom";
+import { useEffect, useState, type ComponentProps } from "react";
 
 export { toast };
 
@@ -10,7 +10,7 @@ export type ToastHostProps = ComponentProps<typeof SonnerToaster>;
 
 /** Mount once near the application root so package toast calls are visible. */
 export function ToastHost({
-  position = 'bottom-right',
+  position = "bottom-right",
   closeButton = true,
   richColors = true,
   className,
@@ -19,13 +19,15 @@ export function ToastHost({
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (typeof document !== 'undefined') {
+    if (typeof document !== "undefined") {
       setPortalTarget(document.body);
     }
   }, []);
 
   if (!portalTarget) return null;
-  const hostClassName = ['mw-ui-toast-host', className].filter(Boolean).join(' ');
+  const hostClassName = ["mw-ui-toast-host", className]
+    .filter(Boolean)
+    .join(" ");
   return createPortal(
     <SonnerToaster
       position={position}
@@ -34,6 +36,6 @@ export function ToastHost({
       {...props}
       className={hostClassName}
     />,
-    portalTarget
+    portalTarget,
   );
 }

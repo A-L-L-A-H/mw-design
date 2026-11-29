@@ -1,8 +1,8 @@
-import { forwardRef, type ComponentProps } from 'react';
+import { forwardRef, type ComponentProps } from "react";
 
-export type AvatarSize = 'sm' | 'md' | 'lg';
+export type AvatarSize = "sm" | "md" | "lg";
 
-export type AvatarProps = Omit<ComponentProps<'img'>, 'alt'> & {
+export type AvatarProps = Omit<ComponentProps<"img">, "alt"> & {
   name: string;
   size?: AvatarSize;
 };
@@ -13,14 +13,14 @@ function initials(name: string) {
     .split(/\s+/u)
     .slice(0, 2)
     .map((part) => part.charAt(0).toLocaleUpperCase())
-    .join('');
+    .join("");
 }
 
 export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
-  { className, name, size = 'md', src, ...props },
-  ref
+  { className, name, size = "md", src, ...props },
+  ref,
 ) {
-  const classes = ['mw-ui-avatar', className].filter(Boolean).join(' ');
+  const classes = ["mw-ui-avatar", className].filter(Boolean).join(" ");
   return (
     <span
       ref={ref}

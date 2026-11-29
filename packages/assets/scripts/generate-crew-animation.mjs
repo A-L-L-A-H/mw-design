@@ -7,22 +7,22 @@
  * anonymous and back-facing per character-registry.json (no recognisable
  * face), but reads as an illustrated character rather than a geometric prop.
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { replaceGeneratedAssets } from './manifest-ownership.mjs';
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { replaceGeneratedAssets } from "./manifest-ownership.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const manifestPath = resolve(root, 'manifest.json');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const manifestPath = resolve(root, "manifest.json");
 
-const INK = '#0d0d0d';
-const HAIR = '#1a1f2e';
-const HAIR_LIGHT = '#2c3448';
-const MAGENTA = '#ff2e88';
-const MAGENTA_DEEP = '#b81f5d';
-const PAPER = '#f3efe4';
-const YELLOW = '#ffe031';
-const CYAN = '#00b8f0';
+const INK = "#0d0d0d";
+const HAIR = "#1a1f2e";
+const HAIR_LIGHT = "#2c3448";
+const MAGENTA = "#ff2e88";
+const MAGENTA_DEEP = "#b81f5d";
+const PAPER = "#f3efe4";
+const YELLOW = "#ffe031";
+const CYAN = "#00b8f0";
 
 const r = (value) => Math.round(value * 100) / 100;
 
@@ -33,7 +33,9 @@ function leg(hipX, kneeX, footX, footY, bob) {
   const fy = r(footY + bob);
   return `<g>
     <path d="M ${hipX - 36} ${hy} L ${hipX + 36} ${hy} L ${kneeX + 32} ${ky} L ${footX + 25} ${fy - 20} L ${footX - 25} ${fy - 20} L ${kneeX - 32} ${ky} Z" fill="#151923" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M ${hipX + 4} ${hy} L ${hipX + 36} ${hy} L ${kneeX + 32} ${ky} L ${footX + 25} ${fy - 20} L ${footX + 2} ${fy - 20} L ${kneeX + 4} ${ky} Z" fill="${INK}" opacity="0.34"/>
     <path d="M ${kneeX - 22} ${ky - 26} l 44 0" stroke="${HAIR_LIGHT}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M ${kneeX + 8} ${ky + 8} l 18 -14 M ${kneeX + 4} ${ky + 30} l 20 -16" stroke="${INK}" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round" fill="none"/>
     <path d="M ${footX - 30} ${fy - 24} L ${footX + 30} ${fy - 24} L ${footX + 34} ${fy + 8} Q ${footX} ${fy + 28} ${footX - 34} ${fy + 8} Z" fill="${INK}" stroke="${INK}" stroke-width="5"/>
     <path d="M ${footX - 26} ${fy + 6} h 52" stroke="${YELLOW}" stroke-width="7" stroke-linecap="round"/>
   </g>`;
@@ -87,6 +89,8 @@ function torso(bob, badge) {
     <path d="M 356 476 Q 512 434 668 476 L 690 662 Q 700 752 646 808 L 378 808 Q 324 752 334 662 Z" fill="${MAGENTA}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>
     <path d="M 356 476 Q 420 454 456 468 L 442 802 L 378 808 Q 324 752 334 662 Z" fill="${MAGENTA_DEEP}" stroke="${INK}" stroke-width="4"/>
     <path d="M 438 464 Q 512 524 586 464 L 602 506 Q 512 562 422 506 Z" fill="${INK}" opacity="0.62"/>
+    <path d="M 582 470 Q 640 466 668 476 L 690 662 Q 700 752 646 808 L 600 808 Q 636 734 626 640 Z" fill="${INK}" opacity="0.26"/>
+    <path d="M 604 720 l 28 -22 M 600 752 l 36 -28 M 606 784 l 34 -26" stroke="${INK}" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round" fill="none"/>
     <path d="M 512 520 L 512 800" stroke="${INK}" stroke-width="5"/>
     <path d="M 390 716 h 78 m 88 0 h 78" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
     <path d="M 468 482 Q 560 604 624 668" fill="none" stroke="${INK}" stroke-width="16" opacity="0.9"/>
@@ -103,10 +107,14 @@ function torso(bob, badge) {
 function buildFrame({ label, bob, sway, angle, legs, arms, badge }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="${label}">
   <title>${label}</title>
-  <rect width="1024" height="1024" fill="${PAPER}"/>
-  <circle cx="512" cy="500" r="372" fill="none" stroke="${INK}" stroke-opacity="0.06" stroke-width="2" stroke-dasharray="3 15"/>
   <path d="M 206 262 L 288 284 M 190 316 L 262 328 M 736 262 L 818 244 M 752 316 L 822 308" stroke="${MAGENTA}" stroke-width="4" stroke-linecap="round" opacity="0.28"/>
-  <ellipse cx="512" cy="956" rx="198" ry="22" fill="${INK}" opacity="0.1"/>
+  <g data-layer="cel-shadow">
+    <ellipse cx="520" cy="958" rx="214" ry="26" fill="${INK}" opacity="0.16"/>
+    <ellipse cx="528" cy="956" rx="158" ry="17" fill="${INK}" opacity="0.3"/>
+  </g>
+  <g data-layer="graphite-shadow" fill="none" stroke="${INK}" stroke-opacity="0.42" stroke-width="3" stroke-linecap="round">
+    <path d="M 340 944 l 26 22 M 380 940 l 26 26 M 420 938 l 26 28 M 460 938 l 26 28 M 500 938 l 26 28 M 540 938 l 26 28 M 580 940 l 26 26 M 620 944 l 26 22 M 660 948 l 22 18"/>
+  </g>
   ${leg(...legs[0], bob)}
   ${leg(...legs[1], bob)}
   ${arm(...arms[0], bob)}
@@ -121,7 +129,7 @@ function buildFrame({ label, bob, sway, angle, legs, arms, badge }) {
 const FRAMES = {
   idle: [
     {
-      label: 'crew-01 idle frame 1 - neutral stance',
+      label: "crew-01 idle frame 1 - neutral stance",
       bob: 0,
       sway: -3,
       angle: 0,
@@ -136,7 +144,7 @@ const FRAMES = {
       ],
     },
     {
-      label: 'crew-01 idle frame 2 - inhale',
+      label: "crew-01 idle frame 2 - inhale",
       bob: 6,
       sway: 9,
       angle: 0,
@@ -151,7 +159,7 @@ const FRAMES = {
       ],
     },
     {
-      label: 'crew-01 idle frame 3 - exhale',
+      label: "crew-01 idle frame 3 - exhale",
       bob: 2,
       sway: 14,
       angle: 1,
@@ -166,7 +174,7 @@ const FRAMES = {
       ],
     },
     {
-      label: 'crew-01 idle frame 4 - settle',
+      label: "crew-01 idle frame 4 - settle",
       bob: 0,
       sway: 2,
       angle: 0,
@@ -183,7 +191,7 @@ const FRAMES = {
   ],
   walk: [
     {
-      label: 'crew-01 walk frame 1 - left foot contact',
+      label: "crew-01 walk frame 1 - left foot contact",
       bob: 0,
       sway: 16,
       angle: -2,
@@ -198,7 +206,7 @@ const FRAMES = {
       ],
     },
     {
-      label: 'crew-01 walk frame 2 - passing pose',
+      label: "crew-01 walk frame 2 - passing pose",
       bob: 7,
       sway: 5,
       angle: -1,
@@ -213,7 +221,7 @@ const FRAMES = {
       ],
     },
     {
-      label: 'crew-01 walk frame 3 - right foot contact',
+      label: "crew-01 walk frame 3 - right foot contact",
       bob: 0,
       sway: -16,
       angle: 2,
@@ -228,7 +236,7 @@ const FRAMES = {
       ],
     },
     {
-      label: 'crew-01 walk frame 4 - passing pose',
+      label: "crew-01 walk frame 4 - passing pose",
       bob: 7,
       sway: -5,
       angle: 1,
@@ -245,7 +253,7 @@ const FRAMES = {
   ],
   turn: [
     {
-      label: 'crew-01 turn frame 1 - facing forward',
+      label: "crew-01 turn frame 1 - facing forward",
       bob: 0,
       sway: -3,
       angle: 0,
@@ -260,7 +268,7 @@ const FRAMES = {
       ],
     },
     {
-      label: 'crew-01 turn frame 2 - quarter turn',
+      label: "crew-01 turn frame 2 - quarter turn",
       bob: 2,
       sway: 10,
       angle: 9,
@@ -275,7 +283,7 @@ const FRAMES = {
       ],
     },
     {
-      label: 'crew-01 turn frame 3 - half profile',
+      label: "crew-01 turn frame 3 - half profile",
       bob: 4,
       sway: 20,
       angle: 18,
@@ -290,7 +298,7 @@ const FRAMES = {
       ],
     },
     {
-      label: 'crew-01 turn frame 4 - return',
+      label: "crew-01 turn frame 4 - return",
       bob: 1,
       sway: 4,
       angle: 6,
@@ -307,7 +315,7 @@ const FRAMES = {
   ],
   hair: [
     {
-      label: 'crew-01 hair frame 1 - neutral',
+      label: "crew-01 hair frame 1 - neutral",
       bob: 0,
       sway: -8,
       angle: 0,
@@ -322,7 +330,7 @@ const FRAMES = {
       ],
     },
     {
-      label: 'crew-01 hair frame 2 - wind from left',
+      label: "crew-01 hair frame 2 - wind from left",
       bob: 0,
       sway: 30,
       angle: 0,
@@ -337,7 +345,7 @@ const FRAMES = {
       ],
     },
     {
-      label: 'crew-01 hair frame 3 - settle right',
+      label: "crew-01 hair frame 3 - settle right",
       bob: 0,
       sway: -24,
       angle: 0,
@@ -352,7 +360,7 @@ const FRAMES = {
       ],
     },
     {
-      label: 'crew-01 hair frame 4 - calm',
+      label: "crew-01 hair frame 4 - calm",
       bob: 0,
       sway: 2,
       angle: 0,
@@ -371,48 +379,48 @@ const FRAMES = {
 
 const CLIP_META = {
   idle: {
-    id: 'crew-01-idle',
+    id: "crew-01-idle",
     description:
-      'Four-frame anime idle loop for anonymous back-facing crew-01: breathing bob, hood drift and hair sway. Each frame is a distinct drawing with its own silhouette; ping-pong playback keeps the loop seamless. Reduced-motion fallback uses frame 1.',
+      "Four-frame anime idle loop for anonymous back-facing crew-01: breathing bob, hood drift and hair sway. Each frame is a distinct drawing with its own silhouette; ping-pong playback keeps the loop seamless. Reduced-motion fallback uses frame 1.",
     durationMs: 720,
   },
   walk: {
-    id: 'crew-01-walk',
+    id: "crew-01-walk",
     description:
-      'Four-frame walk cycle for crew-01: left contact, passing, right contact and passing. Knees, boots, arms and hair change every frame with alternating foot contact points. No reused idle pose.',
+      "Four-frame walk cycle for crew-01: left contact, passing, right contact and passing. Knees, boots, arms and hair change every frame with alternating foot contact points. No reused idle pose.",
     durationMs: 480,
   },
   turn: {
-    id: 'crew-01-turn',
+    id: "crew-01-turn",
     description:
-      'Four-frame quarter turn for crew-01: hood and layered hair rotate across four distinct angles while boots stay planted. Reduced-motion fallback uses frame 1.',
+      "Four-frame quarter turn for crew-01: hood and layered hair rotate across four distinct angles while boots stay planted. Reduced-motion fallback uses frame 1.",
     durationMs: 560,
   },
   hair: {
-    id: 'crew-01-hair-move',
+    id: "crew-01-hair-move",
     description:
-      'Subtle four-frame hair sway for anonymous back-facing crew-01: neutral, wind from left, settle right and calm. Strand curvature and tips change per frame; ping-pong loop.',
+      "Subtle four-frame hair sway for anonymous back-facing crew-01: neutral, wind from left, settle right and calm. Strand curvature and tips change per frame; ping-pong loop.",
     durationMs: 520,
   },
 };
 
 const CLIP_DIR = {
-  idle: 'crew-01-idle',
-  walk: 'crew-01-walk',
-  turn: 'crew-01-turn',
-  hair: 'crew-01-hair',
+  idle: "crew-01-idle",
+  walk: "crew-01-walk",
+  turn: "crew-01-turn",
+  hair: "crew-01-hair",
 };
 const FRAME_FILE = {
-  idle: 'crew-01-idle-frame',
-  walk: 'crew-01-walk-frame',
-  turn: 'crew-01-turn-frame',
-  hair: 'crew-01-hair-move-frame',
+  idle: "crew-01-idle-frame",
+  walk: "crew-01-walk-frame",
+  turn: "crew-01-turn-frame",
+  hair: "crew-01-hair-move-frame",
 };
 const CLIP_FILE = {
-  idle: 'crew-01-idle-clip.json',
-  walk: 'crew-01-walk-clip.json',
-  turn: 'crew-01-turn-clip.json',
-  hair: 'crew-01-hair-move-clip.json',
+  idle: "crew-01-idle-clip.json",
+  walk: "crew-01-walk-clip.json",
+  turn: "crew-01-turn-clip.json",
+  hair: "crew-01-hair-move-clip.json",
 };
 
 const generated = [];
@@ -421,23 +429,23 @@ for (const [key, frames] of Object.entries(FRAMES)) {
   const dir = CLIP_DIR[key];
   const prefix = FRAME_FILE[key];
   for (let index = 0; index < frames.length; index += 1) {
-    const frameNumber = String(index + 1).padStart(2, '0');
+    const frameNumber = String(index + 1).padStart(2, "0");
     const relative = `animation/${dir}/${prefix}-${frameNumber}.svg`;
     const absolute = resolve(root, relative);
     await mkdir(dirname(absolute), { recursive: true });
-    await writeFile(absolute, buildFrame(frames[index]), 'utf8');
+    await writeFile(absolute, buildFrame(frames[index]), "utf8");
     generated.push({
       path: relative,
-      kind: 'source',
-      variant: 'canonical-animation-frame',
-      format: 'svg',
+      kind: "source",
+      variant: "canonical-animation-frame",
+      format: "svg",
       width: 1024,
       height: 1024,
-      pack: 'moon-city',
-      domain: 'visual-universe',
-      status: 'review',
-      license: 'ISC',
-      source: 'MoonWitness contributors',
+      pack: "moon-city",
+      domain: "visual-universe",
+      status: "review",
+      license: "ISC",
+      source: "MoonWitness contributors",
     });
     owned.add(relative);
   }
@@ -447,17 +455,17 @@ for (const [key, frames] of Object.entries(FRAMES)) {
   const clip = {
     schemaVersion: 1,
     clipId: meta.id,
-    characterId: 'crew-01',
-    pack: 'moon-city',
-    domain: 'visual-universe',
+    characterId: "crew-01",
+    pack: "moon-city",
+    domain: "visual-universe",
     description: meta.description,
     clip: {
       id: meta.id,
       loop: true,
-      direction: 'ping-pong',
+      direction: "ping-pong",
       pivot: { x: 0.5, y: 0.9 },
       frames: frames.map((_, index) => {
-        const frameNumber = String(index + 1).padStart(2, '0');
+        const frameNumber = String(index + 1).padStart(2, "0");
         return {
           asset: `animation/${dir}/${prefix}-${frameNumber}.svg`,
           durationMs: meta.durationMs,
@@ -465,49 +473,53 @@ for (const [key, frames] of Object.entries(FRAMES)) {
       }),
     },
     reducedMotionFallback: `animation/${dir}/${prefix}-01.svg`,
-    license: 'ISC',
-    status: 'review',
+    license: "ISC",
+    status: "review",
   };
-  await writeFile(resolve(root, clipRelative), `${JSON.stringify(clip, null, 2)}\n`, 'utf8');
+  await writeFile(
+    resolve(root, clipRelative),
+    `${JSON.stringify(clip, null, 2)}\n`,
+    "utf8",
+  );
   generated.push({
     path: clipRelative,
-    kind: 'source',
-    variant: 'canonical-animation-clip',
-    format: 'json',
-    pack: 'moon-city',
-    domain: 'visual-universe',
-    status: 'review',
-    license: 'ISC',
-    source: 'MoonWitness contributors',
+    kind: "source",
+    variant: "canonical-animation-clip",
+    format: "json",
+    pack: "moon-city",
+    domain: "visual-universe",
+    status: "review",
+    license: "ISC",
+    source: "MoonWitness contributors",
   });
   owned.add(clipRelative);
 }
 
-const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 manifest.assets = replaceGeneratedAssets(manifest.assets, generated, owned);
-await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 
 /* Keep source provenance in lockstep with the generated asset inventory. */
-const licensesPath = resolve(root, 'licenses.json');
-const licenses = JSON.parse(await readFile(licensesPath, 'utf8'));
+const licensesPath = resolve(root, "licenses.json");
+const licenses = JSON.parse(await readFile(licensesPath, "utf8"));
 const provenance = generated.map(({ path, variant }) => ({
   path,
-  creator: 'MoonWitness contributors',
-  source: variant.includes('clip')
-    ? 'Original manually authored JSON'
-    : 'Original manually authored SVG',
-  license: 'ISC',
+  creator: "MoonWitness contributors",
+  source: variant.includes("clip")
+    ? "Original manually authored JSON"
+    : "Original manually authored SVG",
+  license: "ISC",
   modifications:
-    'Redrawn four-frame anonymous back-facing crew-01 keyframe; distinct silhouette per frame, no recognisable face.',
-  status: 'review',
-  distribution: 'source-only pending visual acceptance',
+    "Redrawn four-frame anonymous back-facing crew-01 keyframe; distinct silhouette per frame, no recognisable face.",
+  status: "review",
+  distribution: "source-only pending visual acceptance",
 }));
 licenses.sourceAssets = [
   ...(licenses.sourceAssets ?? []).filter((entry) => !owned.has(entry.path)),
   ...provenance,
 ];
-await writeFile(licensesPath, `${JSON.stringify(licenses, null, 2)}\n`, 'utf8');
+await writeFile(licensesPath, `${JSON.stringify(licenses, null, 2)}\n`, "utf8");
 
 process.stdout.write(
-  `crew-01 sprite pack: ${generated.length} files (${Object.keys(FRAMES).length} clips x ${FRAMES.idle.length} frames)\n`
+  `crew-01 sprite pack: ${generated.length} files (${Object.keys(FRAMES).length} clips x ${FRAMES.idle.length} frames)\n`,
 );

@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { cn } from '../lib/cn.js';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { cn } from "../lib/cn.js";
 
 export type TagInputProps = {
   id?: string;
@@ -45,17 +45,19 @@ export function TagInput({
   const atLimit = maxTags !== undefined && value.length >= maxTags;
   const limitId = atLimit ? `${id}-limit` : undefined;
   const invalidState = invalid || Boolean(error);
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState("");
   const draftRef = useRef<HTMLInputElement>(null);
   const composingRef = useRef(false);
   const instructionsId = `${id}-instructions`;
-  const describedBy = [descriptionId, errorId, limitId, instructionsId].filter(Boolean).join(' ');
+  const describedBy = [descriptionId, errorId, limitId, instructionsId]
+    .filter(Boolean)
+    .join(" ");
 
   useEffect(() => {
     const draftInput = draftRef.current;
     if (!draftInput) return;
     draftInput.setCustomValidity(
-      error ?? (required && value.length === 0 ? 'Add at least one tag.' : '')
+      error ?? (required && value.length === 0 ? "Add at least one tag." : ""),
     );
   }, [error, required, value.length]);
 
@@ -63,24 +65,29 @@ export function TagInput({
     const rawValue = draft.trim();
     if (!rawValue || atLimit || value.includes(rawValue)) return;
     onValueChange([...value, rawValue]);
-    setDraft('');
+    setDraft("");
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (composingRef.current || event.nativeEvent.isComposing || event.keyCode === 229) return;
-    if (event.key === 'Enter' || event.key === ',') {
+    if (
+      composingRef.current ||
+      event.nativeEvent.isComposing ||
+      event.keyCode === 229
+    )
+      return;
+    if (event.key === "Enter" || event.key === ",") {
       event.preventDefault();
       commitDraft();
       return;
     }
-    if (event.key === 'Backspace' && draft === '' && value.length > 0) {
+    if (event.key === "Backspace" && draft === "" && value.length > 0) {
       event.preventDefault();
       onValueChange(removeTag(value, value.length - 1));
     }
   };
 
   return (
-    <div className={cn('mw-ui-field', className)} data-slot="tag-input">
+    <div className={cn("mw-ui-field", className)} data-slot="tag-input">
       <label className="mw-ui-field-label" htmlFor={id}>
         {label}
         {required ? <span aria-hidden="true"> *</span> : null}
@@ -129,7 +136,7 @@ export function TagInput({
             composingRef.current = true;
           }}
           onKeyDown={handleKeyDown}
-          placeholder={atLimit ? 'Maximum tags reached' : placeholder}
+          placeholder={atLimit ? "Maximum tags reached" : placeholder}
           readOnly={atLimit}
           ref={draftRef}
           type="text"
@@ -137,8 +144,8 @@ export function TagInput({
         />
       </div>
       <span className="mw-ui-visually-hidden" id={instructionsId}>
-        Press Enter or comma to add a tag. Text that has not been added as a tag will not be
-        submitted.
+        Press Enter or comma to add a tag. Text that has not been added as a tag
+        will not be submitted.
       </span>
       {atLimit ? (
         <span className="mw-ui-visually-hidden" id={limitId}>

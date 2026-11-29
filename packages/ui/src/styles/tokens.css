@@ -19,7 +19,11 @@
   --mw-night-raised: #17171a;
   --mw-night-blue: #092c49;
   --mw-night-magenta: #421027;
-  --mw-night-outline: color-mix(in srgb, var(--mw-paper-cream) 22%, transparent);
+  --mw-night-outline: color-mix(
+    in srgb,
+    var(--mw-paper-cream) 22%,
+    transparent
+  );
   --mw-paper-highlight: #e3dfd4;
   --mw-paper-muted: #cbc7bd;
   --mw-moon: #b6cad7;
@@ -78,12 +82,15 @@
   --mw-chart-5: #76519b;
 
   /* Typography: applications may self-host fonts and override these stacks. */
-  --mw-font-display: 'Anton', 'MoonWitness Grunge', Impact, 'Arial Narrow', sans-serif;
-  --mw-font-grunge: 'MoonWitness Grunge', 'Road Rage', Impact, 'Arial Narrow', sans-serif;
+  --mw-font-display:
+    "Anton", "MoonWitness Grunge", Impact, "Arial Narrow", sans-serif;
+  --mw-font-grunge:
+    "MoonWitness Grunge", "Road Rage", Impact, "Arial Narrow", sans-serif;
   --mw-font-condensed: var(--mw-font-grunge);
-  --mw-font-brush: 'Road Rage', 'MoonWitness Grunge', Impact, 'Arial Narrow', sans-serif;
-  --mw-font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
-  --mw-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --mw-font-brush:
+    "Road Rage", "MoonWitness Grunge", Impact, "Arial Narrow", sans-serif;
+  --mw-font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --mw-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --mw-font-size-2xs: 0.75rem;
   --mw-font-size-xs: 0.75rem;
   --mw-font-size-sm: 0.875rem;
@@ -125,6 +132,9 @@
   --mw-dna-border-heavy: 3px;
   --mw-dna-speedline-opacity: 0.22;
   --mw-dna-chromatic-x: 3px;
+  --mw-anime-skin: #fad7bf;
+  --mw-anime-skin-shade: #deb094;
+  --mw-anime-skin-highlight: #fff0e5;
   --mw-motion-pop: 180ms;
   --mw-motion-fast: 120ms;
   --mw-motion-normal: 160ms;
@@ -139,7 +149,8 @@
   --mw-motion-anime-slash: 360ms;
   --mw-motion-anime-burst: 480ms;
   --mw-motion-grunge-jitter: 900ms;
-  --mw-shadow-anime-impact: 4px 4px 0 0 var(--mw-ink), 7px 7px 0 0 var(--mw-magenta);
+  --mw-shadow-anime-impact:
+    4px 4px 0 0 var(--mw-ink), 7px 7px 0 0 var(--mw-magenta);
   --mw-grunge-grain-opacity: 0.14;
   --mw-grunge-clip-rough: polygon(
     0.5% 1.8%,
@@ -275,8 +286,10 @@
   --mw-layer-toast: 60;
 }
 
+[data-theme="dark"],
+:root[data-theme="dark"],
 .dark,
-[data-skin='moonwitness-riot'] {
+[data-skin="moonwitness-riot"] {
   --mw-color-ink-muted: var(--mw-ink-faint);
   --mw-background: var(--mw-paper);
   --mw-foreground: var(--mw-ink);
@@ -295,6 +308,8 @@
   --mw-input: var(--mw-ink);
 }
 
+[data-theme="dark"],
+:root[data-theme="dark"],
 .dark {
   color-scheme: dark;
   --mw-yellow-readable: var(--mw-yellow);
@@ -316,7 +331,7 @@
 }
 
 /* Skin: moonwitness-compact (dense operational) */
-[data-skin='moonwitness-compact'] {
+[data-skin="moonwitness-compact"] {
   --mw-paper: #f0eee9;
   --mw-paper-raised: #ffffff;
   --mw-ink: #111113;
@@ -332,7 +347,9 @@
   --mw-shadow-ink-lg: 4px 4px 0 0 var(--mw-ink);
 }
 
-[data-skin='moonwitness-compact'].dark {
+:root[data-theme="dark"] [data-skin="moonwitness-compact"],
+[data-skin="moonwitness-compact"][data-theme="dark"],
+[data-skin="moonwitness-compact"].dark {
   --mw-paper: #0c0d10;
   --mw-paper-raised: #15171c;
   --mw-ink: #f0f2f5;
@@ -342,7 +359,7 @@
 }
 
 /* Skin: moonwitness-high-contrast (WCAG AAA/AA accessibility) */
-[data-skin='moonwitness-high-contrast'] {
+[data-skin="moonwitness-high-contrast"] {
   --mw-paper: #ffffff;
   --mw-paper-raised: #ffffff;
   --mw-ink: #000000;
@@ -364,7 +381,9 @@
   --mw-frame-width: 3px;
 }
 
-[data-skin='moonwitness-high-contrast'].dark {
+:root[data-theme="dark"] [data-skin="moonwitness-high-contrast"],
+[data-skin="moonwitness-high-contrast"][data-theme="dark"],
+[data-skin="moonwitness-high-contrast"].dark {
   --mw-paper: #000000;
   --mw-paper-raised: #0a0a0a;
   --mw-ink: #ffffff;
@@ -382,7 +401,7 @@
 }
 
 /* Skin: moonwitness-riot (high-impact punk zine & comic) */
-[data-skin='moonwitness-riot'] {
+[data-skin="moonwitness-riot"] {
   color-scheme: light;
   --mw-paper: #f5efdf;
   --mw-paper-raised: #fff9eb;
@@ -416,7 +435,9 @@
   --mw-dna-chromatic-x: 4px;
 }
 
-[data-skin='moonwitness-riot'].dark {
+:root[data-theme="dark"] [data-skin="moonwitness-riot"],
+[data-skin="moonwitness-riot"][data-theme="dark"],
+[data-skin="moonwitness-riot"].dark {
   color-scheme: dark;
   --mw-paper: #09090b;
   --mw-paper-raised: #121216;
@@ -444,7 +465,9 @@
 }
 
 /* Theme mode: high-contrast (system high-contrast CSS variable overrides) */
-:root[data-theme='high-contrast'],
+[data-theme="high-contrast"],
+.high-contrast,
+:root[data-theme="high-contrast"],
 :root.high-contrast {
   color-scheme: dark;
   --mw-paper: #000000;
@@ -502,7 +525,7 @@
 }
 
 /* Skin: cartoon-pop (cel-shaded cartoon & playful game) */
-[data-skin='cartoon-pop'] {
+[data-skin="cartoon-pop"] {
   color-scheme: light;
   --mw-paper: #fff8e7;
   --mw-paper-raised: #ffffff;
@@ -534,7 +557,9 @@
   --mw-dna-border-heavy: 3px;
 }
 
-[data-skin='cartoon-pop'].dark {
+:root[data-theme="dark"] [data-skin="cartoon-pop"],
+[data-skin="cartoon-pop"][data-theme="dark"],
+[data-skin="cartoon-pop"].dark {
   color-scheme: dark;
   --mw-paper: #141326;
   --mw-paper-raised: #1e1c38;
@@ -556,7 +581,7 @@
 }
 
 /* Skin: arcade-neon (game HUD & cyber arcade) */
-[data-skin='arcade-neon'] {
+[data-skin="arcade-neon"] {
   color-scheme: light;
   --mw-paper: #eef4fb;
   --mw-paper-raised: #ffffff;
@@ -582,7 +607,9 @@
   --mw-shadow-ink-lg: 6px 6px 0 0 #0a1020;
 }
 
-[data-skin='arcade-neon'].dark {
+:root[data-theme="dark"] [data-skin="arcade-neon"],
+[data-skin="arcade-neon"][data-theme="dark"],
+[data-skin="arcade-neon"].dark {
   color-scheme: dark;
   --mw-paper: #080b14;
   --mw-paper-raised: #111728;
@@ -609,7 +636,7 @@
 }
 
 /* Skin: clean-motion (modern web & SaaS product motion) */
-[data-skin='clean-motion'] {
+[data-skin="clean-motion"] {
   color-scheme: light;
   --mw-paper: #f8fafc;
   --mw-paper-raised: #ffffff;
@@ -636,7 +663,9 @@
   --mw-shadow-comic: 0 4px 12px rgb(15 23 42 / 10%);
 }
 
-[data-skin='clean-motion'].dark {
+:root[data-theme="dark"] [data-skin="clean-motion"],
+[data-skin="clean-motion"][data-theme="dark"],
+[data-skin="clean-motion"].dark {
   color-scheme: dark;
   --mw-paper: #0b1120;
   --mw-paper-raised: #111827;
@@ -659,7 +688,7 @@
 }
 
 /* Skin: cozy-rpg (warm parchment & tabletop adventure) */
-[data-skin='cozy-rpg'] {
+[data-skin="cozy-rpg"] {
   color-scheme: light;
   --mw-paper: #f6eedc;
   --mw-paper-raised: #fdf9ef;
@@ -685,7 +714,9 @@
   --mw-shadow-ink-lg: 6px 6px 0 0 #3f2d1d;
 }
 
-[data-skin='cozy-rpg'].dark {
+:root[data-theme="dark"] [data-skin="cozy-rpg"],
+[data-skin="cozy-rpg"][data-theme="dark"],
+[data-skin="cozy-rpg"].dark {
   color-scheme: dark;
   --mw-paper: #1b1510;
   --mw-paper-raised: #261e17;
@@ -708,7 +739,7 @@
 }
 
 /* Density: compact */
-[data-density='compact'] {
+[data-density="compact"] {
   --mw-space-2: 0.375rem;
   --mw-space-3: 0.5rem;
   --mw-space-4: 0.75rem;
@@ -722,7 +753,7 @@
   --mw-motion-scale: 1;
 }
 
-[data-motion-profile='off'] {
+[data-motion-profile="off"] {
   --mw-motion-scale: 0;
   --mw-motion-fast: 0ms;
   --mw-motion-normal: 0ms;
@@ -736,47 +767,47 @@
   --mw-motion-grunge-jitter: 0ms;
 }
 
-[data-motion-profile='subtle'] {
+[data-motion-profile="subtle"] {
   --mw-motion-scale: 0.72;
 }
 
-[data-motion-profile='expressive'] {
+[data-motion-profile="expressive"] {
   --mw-motion-scale: 1;
 }
 
-[data-motion-profile='cartoon'] {
+[data-motion-profile="cartoon"] {
   --mw-motion-scale: 1.25;
 }
 
-[data-dna='signal-riot-zine'] {
+[data-dna="signal-riot-zine"] {
   --mw-dna-skew: -10deg;
   --mw-dna-halftone-opacity: 0.26;
   --mw-dna-speedline-opacity: 0.26;
   --mw-dna-chromatic-x: 4px;
 }
 
-[data-dna='shonen-anime'] {
+[data-dna="shonen-anime"] {
   --mw-dna-skew: -11deg;
   --mw-dna-halftone-opacity: 0.22;
   --mw-dna-speedline-opacity: 0.34;
   --mw-dna-chromatic-x: 3px;
 }
 
-[data-dna='arcade-fighter'] {
+[data-dna="arcade-fighter"] {
   --mw-dna-skew: -13deg;
   --mw-dna-halftone-opacity: 0.15;
   --mw-dna-speedline-opacity: 0.32;
   --mw-dna-chromatic-x: 5px;
 }
 
-[data-dna='cozy-jrpg'] {
+[data-dna="cozy-jrpg"] {
   --mw-dna-skew: -3deg;
   --mw-dna-halftone-opacity: 0.1;
   --mw-dna-speedline-opacity: 0.12;
   --mw-dna-chromatic-x: 1px;
 }
 
-[data-dna='saturday-cartoon'] {
+[data-dna="saturday-cartoon"] {
   --mw-dna-skew: -7deg;
   --mw-dna-halftone-opacity: 0.24;
   --mw-dna-speedline-opacity: 0.28;

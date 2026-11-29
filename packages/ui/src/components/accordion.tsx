@@ -1,10 +1,12 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { Accordion as AccordionPrimitive } from 'radix-ui';
-import { cn } from '../lib/cn.js';
+import * as React from "react";
+import { Accordion as AccordionPrimitive } from "radix-ui";
+import { cn } from "../lib/cn.js";
 
-export type AccordionProps = React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>;
+export type AccordionProps = React.ComponentPropsWithoutRef<
+  typeof AccordionPrimitive.Root
+>;
 
 export const Accordion = React.forwardRef<
   React.ComponentRef<typeof AccordionPrimitive.Root>,
@@ -14,7 +16,7 @@ export const Accordion = React.forwardRef<
     <AccordionPrimitive.Root
       ref={ref}
       data-slot="accordion"
-      className={cn('mw-ui-accordion', className)}
+      className={cn("mw-ui-accordion", className)}
       {...props}
     />
   );
@@ -28,7 +30,7 @@ export const AccordionItem = React.forwardRef<
     <AccordionPrimitive.Item
       ref={ref}
       data-slot="accordion-item"
-      className={cn('mw-ui-accordion-item', className)}
+      className={cn("mw-ui-accordion-item", className)}
       {...props}
     />
   );
@@ -43,7 +45,7 @@ export const AccordionTrigger = React.forwardRef<
       <AccordionPrimitive.Trigger
         ref={ref}
         data-slot="accordion-trigger"
-        className={cn('mw-ui-accordion-trigger', className)}
+        className={cn("mw-ui-accordion-trigger", className)}
         {...props}
       >
         <span className="mw-ui-accordion-trigger-label">{children}</span>
@@ -74,7 +76,7 @@ export const AccordionContent = React.forwardRef<
     <AccordionPrimitive.Content
       ref={ref}
       data-slot="accordion-content"
-      className={cn('mw-ui-accordion-content', className)}
+      className={cn("mw-ui-accordion-content", className)}
       {...props}
     >
       <div className="mw-ui-accordion-body">{children}</div>

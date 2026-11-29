@@ -4,19 +4,24 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
   type Ref,
-} from 'react';
-import { cn } from '../lib/cn.js';
+} from "react";
+import { cn } from "../lib/cn.js";
 
-export type ComicSurface = 'paper' | 'ink' | 'default';
-export type ComicFrame = 'comic' | 'torn' | 'scuffed';
-export type ComicAccent = 'yellow' | 'magenta' | 'cyan' | 'violet';
+export type ComicSurface = "paper" | "ink" | "default";
+export type ComicFrame = "comic" | "torn" | "scuffed" | "pencil-sketch";
+export type ComicTreatment = "none" | "funky-zine" | "cinematic-noir";
+export type ComicAccent = "yellow" | "magenta" | "cyan" | "violet";
 
-export type ComicPanelProps = Omit<ComponentPropsWithoutRef<'section'>, 'children' | 'title'> & {
+export type ComicPanelProps = Omit<
+  ComponentPropsWithoutRef<"section">,
+  "children" | "title"
+> & {
   panelNumber?: string | number;
   kicker?: ReactNode;
   title?: ReactNode;
   surface?: ComicSurface;
   frame?: ComicFrame;
+  treatment?: ComicTreatment;
   accent?: ComicAccent;
   halftone?: boolean;
   headingLevel?: 2 | 3 | 4;
@@ -24,12 +29,16 @@ export type ComicPanelProps = Omit<ComponentPropsWithoutRef<'section'>, 'childre
   children: ReactNode;
 };
 
-export type MangaFrameProps = Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'title'> & {
+export type MangaFrameProps = Omit<
+  ComponentPropsWithoutRef<"div">,
+  "children" | "title"
+> & {
   panelNumber?: string | number;
   kicker?: ReactNode;
   title?: ReactNode;
   surface?: ComicSurface;
   frame?: ComicFrame;
+  treatment?: ComicTreatment;
   accent?: ComicAccent;
   halftone?: boolean;
   headingLevel?: 2 | 3 | 4;
@@ -37,16 +46,17 @@ export type MangaFrameProps = Omit<ComponentPropsWithoutRef<'div'>, 'children' |
   children: ReactNode;
 };
 
-type PanelShellProps = Omit<ComicPanelProps, 'headingLevel'> & {
+type PanelShellProps = Omit<ComicPanelProps, "headingLevel"> & {
   headingLevel: 2 | 3 | 4;
   surface: ComicSurface;
   frame: ComicFrame;
+  treatment: ComicTreatment;
   accent: ComicAccent;
   halftone: boolean;
 };
 
 function renderComicShell(
-  tag: 'section' | 'div',
+  tag: "section" | "div",
   extraClass: string | undefined,
   {
     panelNumber,
@@ -54,6 +64,7 @@ function renderComicShell(
     title,
     surface,
     frame,
+    treatment,
     accent,
     halftone,
     headingLevel,
@@ -62,7 +73,7 @@ function renderComicShell(
     className,
     ...props
   }: PanelShellProps,
-  ref: Ref<HTMLElement>
+  ref: Ref<HTMLElement>,
 ) {
   const Heading = `h${headingLevel}` as const;
   const hasHeader =
@@ -75,11 +86,12 @@ function renderComicShell(
     tag,
     {
       ref,
-      className: cn('mw-ui-comic-panel', extraClass, 'mw-ui-panel', className),
-      'data-accent': accent,
-      'data-frame': frame,
-      'data-halftone': halftone ? 'true' : 'false',
-      'data-surface': surface,
+      className: cn("mw-ui-comic-panel", extraClass, "mw-ui-panel", className),
+      "data-accent": accent,
+      "data-frame": frame,
+      "data-halftone": halftone ? "true" : "false",
+      "data-surface": surface,
+      "data-treatment": treatment,
       ...props,
     },
     hasHeader ? (
@@ -88,66 +100,84 @@ function renderComicShell(
           {panelNumber !== undefined ? (
             <span className="mw-ui-comic-panel-num">{panelNumber}</span>
           ) : null}
-          {kicker ? <span className="mw-ui-comic-panel-kicker">{kicker}</span> : null}
+          {kicker ? (
+            <span className="mw-ui-comic-panel-kicker">{kicker}</span>
+          ) : null}
           {title ? (
-            <Heading className="mw-ui-panel-title mw-ui-comic-panel-title">{title}</Heading>
+            <Heading className="mw-ui-panel-title mw-ui-comic-panel-title">
+              {title}
+            </Heading>
           ) : null}
         </div>
         {actions ? (
-          <div className="mw-ui-panel-actions mw-ui-comic-panel-actions">{actions}</div>
+          <div className="mw-ui-panel-actions mw-ui-comic-panel-actions">
+            {actions}
+          </div>
         ) : null}
       </header>
     ) : null,
-    <div className="mw-ui-comic-panel-body">{children}</div>
+    <div className="mw-ui-comic-panel-body">{children}</div>,
   );
 }
 
 /** Editorial comic panel with gutter-safe framing, panel numbering, and halftone surface option. */
-export const ComicPanel = forwardRef<HTMLElement, ComicPanelProps>(function ComicPanel(
-  {
-    surface = 'default',
-    frame = 'comic',
-    accent = 'yellow',
-    halftone = true,
-    headingLevel = 3,
-    ...rest
+export const ComicPanel = forwardRef<HTMLElement, ComicPanelProps>(
+  function ComicPanel(
+    {
+      surface = "default",
+      frame = "comic",
+      treatment = "none",
+      accent = "yellow",
+      halftone = true,
+      headingLevel = 3,
+      ...rest
+    },
+    ref,
+  ) {
+    return renderComicShell(
+      "section",
+      undefined,
+      { surface, frame, treatment, accent, halftone, headingLevel, ...rest },
+      ref,
+    );
   },
-  ref
-) {
-  return renderComicShell(
-    'section',
-    undefined,
-    { surface, frame, accent, halftone, headingLevel, ...rest },
-    ref
-  );
-});
+);
 
 /** High-contrast manga frame container with ink-heavy accent offset and comic header slots. */
-export const MangaFrame = forwardRef<HTMLDivElement, MangaFrameProps>(function MangaFrame(
-  {
-    surface = 'ink',
-    frame = 'comic',
-    accent = 'magenta',
-    halftone = true,
-    headingLevel = 3,
-    ...rest
-  },
-  ref
-) {
-  return renderComicShell(
-    'div',
-    'mw-ui-manga-frame',
+export const MangaFrame = forwardRef<HTMLDivElement, MangaFrameProps>(
+  function MangaFrame(
     {
-      ...(rest as Omit<
-        PanelShellProps,
-        'surface' | 'frame' | 'accent' | 'halftone' | 'headingLevel'
-      >),
-      surface,
-      frame,
-      accent,
-      halftone,
-      headingLevel,
+      surface = "ink",
+      frame = "comic",
+      treatment = "none",
+      accent = "magenta",
+      halftone = true,
+      headingLevel = 3,
+      ...rest
     },
-    ref
-  );
-});
+    ref,
+  ) {
+    return renderComicShell(
+      "div",
+      "mw-ui-manga-frame",
+      {
+        ...(rest as Omit<
+          PanelShellProps,
+          | "surface"
+          | "frame"
+          | "treatment"
+          | "accent"
+          | "halftone"
+          | "headingLevel"
+        >),
+        surface,
+        frame,
+        treatment,
+        accent,
+        halftone,
+        headingLevel,
+      },
+      ref,
+    );
+  },
+);

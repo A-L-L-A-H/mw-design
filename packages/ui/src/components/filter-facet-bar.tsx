@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import type { ReactNode } from 'react';
-import { cn } from '../lib/cn.js';
+import type { ReactNode } from "react";
+import { cn } from "../lib/cn.js";
 
 export type FilterFacet = {
   id: string;
@@ -25,7 +25,10 @@ export function FilterFacetBar({
   if (facets.length === 0 && !children) return null;
 
   return (
-    <div className={cn('mw-ui-filter-facet-bar', className)} data-slot="filter-facet-bar">
+    <div
+      className={cn("mw-ui-filter-facet-bar", className)}
+      data-slot="filter-facet-bar"
+    >
       {facets.map((facet) => (
         <button
           aria-label={`Remove ${facet.label}: ${facet.value}`}

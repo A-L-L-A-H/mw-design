@@ -1,75 +1,84 @@
-import { mkdir, readFile } from 'node:fs/promises';
-import { dirname, relative, resolve, sep } from 'node:path';
-import { argv, stderr, stdout } from 'node:process';
-import { fileURLToPath } from 'node:url';
-import sharp from 'sharp';
-import { atomicWrite } from './atomic-write.mjs';
-import { buildEmbeddedFontCss } from './render-social.mjs';
-import { SOCIAL_FORMATS, SOCIAL_THEMES } from './social-formats.config.mjs';
-import { escapeXml } from './social-templates.mjs';
+import { mkdir, readFile } from "node:fs/promises";
+import { dirname, relative, resolve, sep } from "node:path";
+import { argv, stderr, stdout } from "node:process";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
+import { atomicWrite } from "./atomic-write.mjs";
+import { buildEmbeddedFontCss } from "./render-social.mjs";
+import { SOCIAL_FORMATS, SOCIAL_THEMES } from "./social-formats.config.mjs";
+import { escapeXml } from "./social-templates.mjs";
 
-const DEFAULT_PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const DEFAULT_REPOSITORY_ROOT = resolve(DEFAULT_PACKAGE_ROOT, '../..');
+const DEFAULT_PACKAGE_ROOT = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+const DEFAULT_REPOSITORY_ROOT = resolve(DEFAULT_PACKAGE_ROOT, "../..");
 
 export const DEFAULT_SOURCE_PATH = resolve(
   DEFAULT_REPOSITORY_ROOT,
-  'docs/operations/youtube-channel.md'
+  "docs/operations/youtube-channel.md",
 );
-export const DEFAULT_OUT_DIR = resolve(DEFAULT_PACKAGE_ROOT, 'brand/rendered/youtube-thumbnails');
+export const DEFAULT_OUT_DIR = resolve(
+  DEFAULT_PACKAGE_ROOT,
+  "brand/rendered/youtube-thumbnails",
+);
 
-const YOUTUBE_SPEC = SOCIAL_FORMATS['youtube-thumbnail'];
+const YOUTUBE_SPEC = SOCIAL_FORMATS["youtube-thumbnail"];
 export const YOUTUBE_THUMBNAIL_WIDTH = YOUTUBE_SPEC.width;
 export const YOUTUBE_THUMBNAIL_HEIGHT = YOUTUBE_SPEC.height;
 export const YOUTUBE_THUMBNAIL_MAX_BYTES = YOUTUBE_SPEC.maxBytes;
 
 function toPosix(filePath) {
-  return String(filePath).split(sep).join('/');
+  return String(filePath).split(sep).join("/");
 }
 
 function cleanMarkdownText(value) {
-  let text = String(value ?? '');
+  let text = String(value ?? "");
   // Unescape markdown-escaped pipes and backslashes
-  text = text.replace(/\\([|\\*_`[\]])/gu, '$1');
+  text = text.replace(/\\([|\\*_`[\]])/gu, "$1");
   // Convert markdown images ![alt](url) and links [label](url) to visible text
-  text = text.replace(/!\[([^\]]*)\]\([^)]*\)/gu, '$1');
-  text = text.replace(/\[([^\]]+)\]\([^)]*\)/gu, '$1');
+  text = text.replace(/!\[([^\]]*)\]\([^)]*\)/gu, "$1");
+  text = text.replace(/\[([^\]]+)\]\([^)]*\)/gu, "$1");
   // Strip inline code backticks
-  text = text.replace(/`+([^`]*)`+/gu, '$1');
+  text = text.replace(/`+([^`]*)`+/gu, "$1");
   // Strip simple inline HTML wrapper tags like <code>, <b>, <strong>, <em>, <i>
-  text = text.replace(/<\/?(?:code|b|strong|em|i|span)>/giu, '');
+  text = text.replace(/<\/?(?:code|b|strong|em|i|span)>/giu, "");
   // Strip bold, italic, and strikethrough markers
-  text = text.replace(/\*\*([^*\n]+?)\*\*/gu, '$1');
-  text = text.replace(/__([^_\n]+?)__/gu, '$1');
-  text = text.replace(/~~([^~\n]+?)~~/gu, '$1');
-  text = text.replace(/\*([^*\n]+?)\*/gu, '$1');
-  text = text.replace(/(^|[\s(["'])_([^_\n]+?)_(?=$|[\s)\].,!?;:"'])/gu, '$1$2');
-  return text.replace(/\s+/gu, ' ').trim();
+  text = text.replace(/\*\*([^*\n]+?)\*\*/gu, "$1");
+  text = text.replace(/__([^_\n]+?)__/gu, "$1");
+  text = text.replace(/~~([^~\n]+?)~~/gu, "$1");
+  text = text.replace(/\*([^*\n]+?)\*/gu, "$1");
+  text = text.replace(
+    /(^|[\s(["'])_([^_\n]+?)_(?=$|[\s)\].,!?;:"'])/gu,
+    "$1$2",
+  );
+  return text.replace(/\s+/gu, " ").trim();
 }
 
 function splitMarkdownRow(line) {
-  const trimmed = String(line ?? '').trim();
-  if (!trimmed.includes('|')) return null;
+  const trimmed = String(line ?? "").trim();
+  if (!trimmed.includes("|")) return null;
 
   const cells = [];
-  let current = '';
+  let current = "";
   for (let i = 0; i < trimmed.length; i += 1) {
     const ch = trimmed[i];
-    if (ch === '\\' && i + 1 < trimmed.length) {
+    if (ch === "\\" && i + 1 < trimmed.length) {
       current += ch + trimmed[i + 1];
       i += 1;
       continue;
     }
-    if (ch === '|') {
+    if (ch === "|") {
       cells.push(current.trim());
-      current = '';
+      current = "";
       continue;
     }
     current += ch;
   }
   cells.push(current.trim());
 
-  if (cells.length > 0 && cells[0] === '') cells.shift();
-  if (cells.length > 0 && cells[cells.length - 1] === '') cells.pop();
+  if (cells.length > 0 && cells[0] === "") cells.shift();
+  if (cells.length > 0 && cells[cells.length - 1] === "") cells.pop();
 
   return cells.length >= 2 ? cells : null;
 }
@@ -78,7 +87,7 @@ function isSeparatorRow(cells) {
   return (
     Array.isArray(cells) &&
     cells.length >= 2 &&
-    cells.every((cell) => /^:?-{2,}:?$/u.test(cell.replace(/\s+/gu, '')))
+    cells.every((cell) => /^:?-{2,}:?$/u.test(cell.replace(/\s+/gu, "")))
   );
 }
 
@@ -87,7 +96,7 @@ function parseEpisodeIdentity(rawEp) {
   if (!cleaned) return null;
 
   if (/trailer|\btr\b/iu.test(cleaned) || /^0+$/u.test(cleaned)) {
-    return { epNumber: 0, epCode: '00', rawEp: cleaned };
+    return { epNumber: 0, epCode: "00", rawEp: cleaned };
   }
 
   const digitMatch = cleaned.match(/(\d+)/u);
@@ -95,7 +104,7 @@ function parseEpisodeIdentity(rawEp) {
     const epNumber = Number.parseInt(digitMatch[1], 10);
     return {
       epNumber,
-      epCode: String(epNumber).padStart(2, '0'),
+      epCode: String(epNumber).padStart(2, "0"),
       rawEp: cleaned,
     };
   }
@@ -104,14 +113,14 @@ function parseEpisodeIdentity(rawEp) {
 }
 
 export function slugifyEpisode(epNumber, title) {
-  const identity = parseEpisodeIdentity(String(epNumber ?? '0'));
-  const epCode = identity ? identity.epCode : '00';
-  const cleanedTitle = cleanMarkdownText(title ?? '')
-    .normalize('NFKD')
-    .replace(/\p{Diacritic}/gu, '')
+  const identity = parseEpisodeIdentity(String(epNumber ?? "0"));
+  const epCode = identity ? identity.epCode : "00";
+  const cleanedTitle = cleanMarkdownText(title ?? "")
+    .normalize("NFKD")
+    .replace(/\p{Diacritic}/gu, "")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/gu, '-')
-    .replace(/^-+|-+$/gu, '');
+    .replace(/[^a-z0-9]+/gu, "-")
+    .replace(/^-+|-+$/gu, "");
 
   return cleanedTitle ? `ep-${epCode}-${cleanedTitle}` : `ep-${epCode}`;
 }
@@ -125,7 +134,9 @@ function classifyTableColumns(headers) {
   const codeIdx = findCol(/^(?:code|task(?:\s*id)?|id)$/u);
   const durationIdx = findCol(/^(?:duration|length|runtime)$/u);
   const formatIdx = findCol(/^(?:format|series|type)$/u);
-  const subtitleIdx = findCol(/^(?:subtitle|sub-title|tagline|description|summary)$/u);
+  const subtitleIdx = findCol(
+    /^(?:subtitle|sub-title|tagline|description|summary)$/u,
+  );
   const coreDemoIdx = findCol(/^(?:core\s*demo|demo|topic|focus)$/u);
   const thumbnailTextIdx = findCol(/^(?:thumbnail\s*text|thumb(?:nail)?)$/u);
   const audienceIdx = findCol(/^(?:target\s*audience|audience)$/u);
@@ -156,8 +167,8 @@ function classifyTableColumns(headers) {
 }
 
 export function parseEpisodeTable(markdown) {
-  if (typeof markdown !== 'string') {
-    throw new TypeError('Episode markdown source must be a string.');
+  if (typeof markdown !== "string") {
+    throw new TypeError("Episode markdown source must be a string.");
   }
 
   const lines = markdown.split(/\r?\n/u);
@@ -190,43 +201,72 @@ export function parseEpisodeTable(markdown) {
   }
 
   if (candidates.length === 0) {
-    throw new Error('No episode plan table found in markdown source.');
+    throw new Error("No episode plan table found in markdown source.");
   }
 
-  candidates.sort((a, b) => b.cols.score - a.cols.score || b.rows.length - a.rows.length);
+  candidates.sort(
+    (a, b) => b.cols.score - a.cols.score || b.rows.length - a.rows.length,
+  );
   const { cols, rows } = candidates[0];
 
   const episodes = [];
   for (const cells of rows) {
     if (cells.every((cell) => !cell.trim())) continue;
 
-    const identity = parseEpisodeIdentity(cells[cols.epIdx] ?? '');
+    const identity = parseEpisodeIdentity(cells[cols.epIdx] ?? "");
     if (!identity) continue;
 
-    const title = cleanMarkdownText(cells[cols.titleIdx] ?? '');
+    const title = cleanMarkdownText(cells[cols.titleIdx] ?? "");
     if (!title) continue;
 
-    const taskCodeRaw = cols.codeIdx >= 0 ? cleanMarkdownText(cells[cols.codeIdx] ?? '') : '';
+    const taskCodeRaw =
+      cols.codeIdx >= 0 ? cleanMarkdownText(cells[cols.codeIdx] ?? "") : "";
     const taskCode =
-      taskCodeRaw && taskCodeRaw !== '—' && taskCodeRaw !== '-' && taskCodeRaw !== '--'
+      taskCodeRaw &&
+      taskCodeRaw !== "—" &&
+      taskCodeRaw !== "-" &&
+      taskCodeRaw !== "--"
         ? taskCodeRaw
         : null;
 
-    const duration = cols.durationIdx >= 0 ? cleanMarkdownText(cells[cols.durationIdx] ?? '') : '';
-    const formatCell = cols.formatIdx >= 0 ? cleanMarkdownText(cells[cols.formatIdx] ?? '') : '';
+    const duration =
+      cols.durationIdx >= 0
+        ? cleanMarkdownText(cells[cols.durationIdx] ?? "")
+        : "";
+    const formatCell =
+      cols.formatIdx >= 0 ? cleanMarkdownText(cells[cols.formatIdx] ?? "") : "";
     const explicitSubtitle =
-      cols.subtitleIdx >= 0 ? cleanMarkdownText(cells[cols.subtitleIdx] ?? '') : '';
-    const coreDemo = cols.coreDemoIdx >= 0 ? cleanMarkdownText(cells[cols.coreDemoIdx] ?? '') : '';
-    const audience = cols.audienceIdx >= 0 ? cleanMarkdownText(cells[cols.audienceIdx] ?? '') : '';
-    const status = cols.statusIdx >= 0 ? cleanMarkdownText(cells[cols.statusIdx] ?? '') : '';
+      cols.subtitleIdx >= 0
+        ? cleanMarkdownText(cells[cols.subtitleIdx] ?? "")
+        : "";
+    const coreDemo =
+      cols.coreDemoIdx >= 0
+        ? cleanMarkdownText(cells[cols.coreDemoIdx] ?? "")
+        : "";
+    const audience =
+      cols.audienceIdx >= 0
+        ? cleanMarkdownText(cells[cols.audienceIdx] ?? "")
+        : "";
+    const status =
+      cols.statusIdx >= 0 ? cleanMarkdownText(cells[cols.statusIdx] ?? "") : "";
 
     const rawThumbText =
-      cols.thumbnailTextIdx >= 0 ? cleanMarkdownText(cells[cols.thumbnailTextIdx] ?? '') : '';
-    const thumbnailText = rawThumbText.replace(/^["“'](.*)["”']$/u, '$1').trim();
+      cols.thumbnailTextIdx >= 0
+        ? cleanMarkdownText(cells[cols.thumbnailTextIdx] ?? "")
+        : "";
+    const thumbnailText = rawThumbText
+      .replace(/^["“'](.*)["”']$/u, "$1")
+      .trim();
 
     const format = formatCell || duration;
     const subtitle =
-      explicitSubtitle || formatCell || coreDemo || audience || duration || thumbnailText || title;
+      explicitSubtitle ||
+      formatCell ||
+      coreDemo ||
+      audience ||
+      duration ||
+      thumbnailText ||
+      title;
     const slug = slugifyEpisode(identity.epNumber, title);
 
     episodes.push({
@@ -248,7 +288,7 @@ export function parseEpisodeTable(markdown) {
   }
 
   if (episodes.length === 0) {
-    throw new Error('Episode plan table contained no valid episode rows.');
+    throw new Error("Episode plan table contained no valid episode rows.");
   }
 
   return episodes;
@@ -267,8 +307,8 @@ function splitBalancedLines(text) {
   let bestDiff = Number.POSITIVE_INFINITY;
 
   for (let i = 1; i < words.length; i += 1) {
-    const left = words.slice(0, i).join(' ');
-    const right = words.slice(i).join(' ');
+    const left = words.slice(0, i).join(" ");
+    const right = words.slice(i).join(" ");
     const maxLen = Math.max(left.length, right.length);
     const diff = Math.abs(left.length - right.length);
     if (maxLen < bestMax || (maxLen === bestMax && diff < bestDiff)) {
@@ -278,12 +318,15 @@ function splitBalancedLines(text) {
     }
   }
 
-  return [words.slice(0, bestSplit).join(' '), words.slice(bestSplit).join(' ')];
+  return [
+    words.slice(0, bestSplit).join(" "),
+    words.slice(bestSplit).join(" "),
+  ];
 }
 
 function upsertSvgAttribute(attrs, name, value) {
   const escaped = escapeXml(String(value));
-  const pattern = new RegExp(`(\\s${name}=)(?:"[^"]*"|'[^']*')`, 'iu');
+  const pattern = new RegExp(`(\\s${name}=)(?:"[^"]*"|'[^']*')`, "iu");
   if (pattern.test(attrs)) {
     return attrs.replace(pattern, `$1"${escaped}"`);
   }
@@ -291,15 +334,15 @@ function upsertSvgAttribute(attrs, name, value) {
 }
 
 function readSvgAttribute(attrs, name) {
-  const pattern = new RegExp(`\\b${name}=(?:"([^"]*)"|'([^']*)')`, 'iu');
+  const pattern = new RegExp(`\\b${name}=(?:"([^"]*)"|'([^']*)')`, "iu");
   const match = attrs.match(pattern);
-  return match ? (match[1] ?? match[2] ?? '') : '';
+  return match ? (match[1] ?? match[2] ?? "") : "";
 }
 
-function computeTitleLayout(title, textX = '640') {
-  const normalized = String(title ?? '')
+function computeTitleLayout(title, textX = "640") {
+  const normalized = String(title ?? "")
     .trim()
-    .replace(/\s+/gu, ' ');
+    .replace(/\s+/gu, " ");
   if (normalized.length <= 22) {
     const fontSize = normalized.length <= 14 ? 84 : 68;
     return {
@@ -320,13 +363,16 @@ function computeTitleLayout(title, textX = '640') {
   } else if (normalized.length <= 55 && maxLineLen <= 30) {
     fontSize = 48;
   } else {
-    fontSize = Math.max(26, Math.min(44, Math.floor(960 / (maxLineLen * 0.56))));
+    fontSize = Math.max(
+      26,
+      Math.min(44, Math.floor(960 / (maxLineLen * 0.56))),
+    );
   }
 
   const letterSpacing = fontSize >= 50 ? 2 : 1.5;
   const lineStep = Math.round(fontSize * 1.15);
   const y = Math.round(265 - lineStep * 0.35);
-  const xAttr = escapeXml(String(textX || '640'));
+  const xAttr = escapeXml(String(textX || "640"));
 
   const innerXml = `<tspan x="${xAttr}" dy="0">${escapeXml(lines[0])}</tspan><tspan x="${xAttr}" dy="${lineStep}">${escapeXml(lines[1])}</tspan>`;
 
@@ -340,9 +386,9 @@ function computeTitleLayout(title, textX = '640') {
 }
 
 function computeSubtitleLayout(subtitle) {
-  const normalized = String(subtitle ?? '')
+  const normalized = String(subtitle ?? "")
     .trim()
-    .replace(/\s+/gu, ' ');
+    .replace(/\s+/gu, " ");
   const len = normalized.length;
 
   let fontSize;
@@ -374,48 +420,62 @@ function computeSubtitleLayout(subtitle) {
   };
 }
 
-export function fitThumbnailTitleSvg(svg, { epCode = '01', ep, title = '', subtitle = '' } = {}) {
-  if (typeof svg !== 'string' || !svg.trim()) {
-    throw new TypeError('SVG template must be a non-empty string.');
+export function fitThumbnailTitleSvg(
+  svg,
+  { epCode = "01", ep, title = "", subtitle = "" } = {},
+) {
+  if (typeof svg !== "string" || !svg.trim()) {
+    throw new TypeError("SVG template must be a non-empty string.");
   }
 
-  const rawEp = epCode ?? ep ?? '01';
+  const rawEp = epCode ?? ep ?? "01";
   const normalizedEp =
     String(rawEp)
       .trim()
-      .replace(/^EP\.\s*/iu, '') || '01';
-  const normalizedTitle = String(title ?? '')
+      .replace(/^EP\.\s*/iu, "") || "01";
+  const normalizedTitle = String(title ?? "")
     .trim()
-    .replace(/\s+/gu, ' ');
-  const normalizedSubtitle = String(subtitle ?? '')
+    .replace(/\s+/gu, " ");
+  const normalizedSubtitle = String(subtitle ?? "")
     .trim()
-    .replace(/\s+/gu, ' ');
+    .replace(/\s+/gu, " ");
 
   let output = svg;
 
   output = output.replace(
     /<text\b([^>]*)>([^<]*\{\{EPISODE_TITLE\}\}[^<]*)<\/text>/u,
     (fullMatch, attrs, inner) => {
-      const textX = readSvgAttribute(attrs, 'x') || '640';
+      const textX = readSvgAttribute(attrs, "x") || "640";
       const layout = computeTitleLayout(normalizedTitle, textX);
-      let nextAttrs = upsertSvgAttribute(attrs, 'font-size', layout.fontSize);
-      nextAttrs = upsertSvgAttribute(nextAttrs, 'y', layout.y);
-      nextAttrs = upsertSvgAttribute(nextAttrs, 'letter-spacing', layout.letterSpacing);
-      const nextInner = inner.replace(/\{\{EPISODE_TITLE\}\}/gu, layout.innerXml);
+      let nextAttrs = upsertSvgAttribute(attrs, "font-size", layout.fontSize);
+      nextAttrs = upsertSvgAttribute(nextAttrs, "y", layout.y);
+      nextAttrs = upsertSvgAttribute(
+        nextAttrs,
+        "letter-spacing",
+        layout.letterSpacing,
+      );
+      const nextInner = inner.replace(
+        /\{\{EPISODE_TITLE\}\}/gu,
+        layout.innerXml,
+      );
       return `<text${nextAttrs}>${nextInner}</text>`;
-    }
+    },
   );
 
   output = output.replace(
     /<text\b([^>]*)>([^<]*\{\{SUBTITLE\}\}[^<]*)<\/text>/u,
     (fullMatch, attrs, inner) => {
       const layout = computeSubtitleLayout(normalizedSubtitle);
-      let nextAttrs = upsertSvgAttribute(attrs, 'font-size', layout.fontSize);
-      nextAttrs = upsertSvgAttribute(nextAttrs, 'y', layout.y);
-      nextAttrs = upsertSvgAttribute(nextAttrs, 'letter-spacing', layout.letterSpacing);
+      let nextAttrs = upsertSvgAttribute(attrs, "font-size", layout.fontSize);
+      nextAttrs = upsertSvgAttribute(nextAttrs, "y", layout.y);
+      nextAttrs = upsertSvgAttribute(
+        nextAttrs,
+        "letter-spacing",
+        layout.letterSpacing,
+      );
       const nextInner = inner.replace(/\{\{SUBTITLE\}\}/gu, layout.innerXml);
       return `<text${nextAttrs}>${nextInner}</text>`;
-    }
+    },
   );
 
   const escapedEp = escapeXml(normalizedEp);
@@ -433,22 +493,28 @@ export function fitThumbnailTitleSvg(svg, { epCode = '01', ep, title = '', subti
 }
 
 function normalizeThemeChoice(value) {
-  const normalized = String(value ?? 'both')
+  const normalized = String(value ?? "both")
     .trim()
     .toLowerCase();
-  if (normalized === 'both' || normalized === 'light' || normalized === 'dark') {
+  if (
+    normalized === "both" ||
+    normalized === "light" ||
+    normalized === "dark"
+  ) {
     return normalized;
   }
-  throw new Error(`Unsupported theme "${value}". Expected one of: light, dark, both.`);
+  throw new Error(
+    `Unsupported theme "${value}". Expected one of: light, dark, both.`,
+  );
 }
 
 function resolveThemes(themeChoice) {
   const normalized = normalizeThemeChoice(themeChoice);
-  return normalized === 'both' ? [...SOCIAL_THEMES] : [normalized];
+  return normalized === "both" ? [...SOCIAL_THEMES] : [normalized];
 }
 
 function matchesEpisodeFilter(episode, filterValue) {
-  const raw = String(filterValue ?? '')
+  const raw = String(filterValue ?? "")
     .trim()
     .toLowerCase();
   if (!raw) return true;
@@ -459,12 +525,14 @@ function matchesEpisodeFilter(episode, filterValue) {
   if (episode.slug.toLowerCase() === raw) return true;
   if (episode.taskCode && episode.taskCode.toLowerCase() === raw) return true;
 
-  const normalizedQuery = raw.replace(/^ep\.?[-_\s]*/iu, '').replace(/^0+(?=\d)/u, '');
+  const normalizedQuery = raw
+    .replace(/^ep\.?[-_\s]*/iu, "")
+    .replace(/^0+(?=\d)/u, "");
   if (normalizedQuery === String(episode.epNumber)) return true;
 
   if (
     episode.epNumber === 0 &&
-    (raw === 'tr' || raw === 'trailer' || normalizedQuery === 'trailer')
+    (raw === "tr" || raw === "trailer" || normalizedQuery === "trailer")
   ) {
     return true;
   }
@@ -473,9 +541,11 @@ function matchesEpisodeFilter(episode, filterValue) {
 }
 
 export function getThumbnailFilename(slug, theme) {
-  if (theme === 'light') return `${slug}.png`;
-  if (theme === 'dark') return `${slug}.dark.png`;
-  throw new Error(`Unsupported theme "${theme}". Expected one of: light, dark.`);
+  if (theme === "light") return `${slug}.png`;
+  if (theme === "dark") return `${slug}.dark.png`;
+  throw new Error(
+    `Unsupported theme "${theme}". Expected one of: light, dark.`,
+  );
 }
 
 function buildRenderHtml(svgText, fontCss) {
@@ -507,24 +577,29 @@ body > svg {
 
 async function renderSvgToPng(browser, svgText, fontCss) {
   const page = await browser.newPage({
-    viewport: { width: YOUTUBE_THUMBNAIL_WIDTH, height: YOUTUBE_THUMBNAIL_HEIGHT },
+    viewport: {
+      width: YOUTUBE_THUMBNAIL_WIDTH,
+      height: YOUTUBE_THUMBNAIL_HEIGHT,
+    },
     deviceScaleFactor: 1,
   });
 
   try {
-    await page.setContent(buildRenderHtml(svgText, fontCss), { waitUntil: 'load' });
+    await page.setContent(buildRenderHtml(svgText, fontCss), {
+      waitUntil: "load",
+    });
     await page.evaluate(async () => {
       const doc = globalThis.document;
       await doc.fonts.ready;
-      const svg = doc.querySelector('body > svg');
+      const svg = doc.querySelector("body > svg");
       if (!svg) {
-        throw new Error('Rendered thumbnail SVG root element is missing.');
+        throw new Error("Rendered thumbnail SVG root element is missing.");
       }
     });
 
     const rawBuffer = await page.screenshot({
-      type: 'png',
-      animations: 'disabled',
+      type: "png",
+      animations: "disabled",
     });
     const compressed = await sharp(rawBuffer)
       .png({ compressionLevel: 9, palette: false })
@@ -536,13 +611,13 @@ async function renderSvgToPng(browser, svgText, fontCss) {
       metadata.height !== YOUTUBE_THUMBNAIL_HEIGHT
     ) {
       throw new Error(
-        `Rendered thumbnail dimensions ${metadata.width}x${metadata.height} do not match ${YOUTUBE_THUMBNAIL_WIDTH}x${YOUTUBE_THUMBNAIL_HEIGHT}.`
+        `Rendered thumbnail dimensions ${metadata.width}x${metadata.height} do not match ${YOUTUBE_THUMBNAIL_WIDTH}x${YOUTUBE_THUMBNAIL_HEIGHT}.`,
       );
     }
 
     if (compressed.length > YOUTUBE_THUMBNAIL_MAX_BYTES) {
       throw new Error(
-        `Rendered thumbnail exceeds YouTube 2MB limit (${compressed.length} bytes > ${YOUTUBE_THUMBNAIL_MAX_BYTES} bytes).`
+        `Rendered thumbnail exceeds YouTube 2MB limit (${compressed.length} bytes > ${YOUTUBE_THUMBNAIL_MAX_BYTES} bytes).`,
       );
     }
 
@@ -555,7 +630,7 @@ async function renderSvgToPng(browser, svgText, fontCss) {
 export async function renderYoutubeThumbnails({
   sourcePath = DEFAULT_SOURCE_PATH,
   outDir = DEFAULT_OUT_DIR,
-  theme = 'both',
+  theme = "both",
   episodeFilter,
   dryRun = false,
   packageRoot = DEFAULT_PACKAGE_ROOT,
@@ -564,23 +639,32 @@ export async function renderYoutubeThumbnails({
   const resolvedOutDir = resolve(outDir);
   const activeThemes = resolveThemes(theme);
 
-  const markdown = await readFile(resolvedSourcePath, 'utf8');
+  const markdown = await readFile(resolvedSourcePath, "utf8");
   const allEpisodes = parseEpisodeTable(markdown);
 
   const episodes =
-    episodeFilter !== undefined && episodeFilter !== null && String(episodeFilter).trim() !== ''
+    episodeFilter !== undefined &&
+    episodeFilter !== null &&
+    String(episodeFilter).trim() !== ""
       ? allEpisodes.filter((ep) => matchesEpisodeFilter(ep, episodeFilter))
       : allEpisodes;
 
   if (episodes.length === 0) {
-    const available = allEpisodes.map((ep) => `${ep.epCode} (${ep.title})`).join(', ');
-    throw new Error(`No episode matched filter "${episodeFilter}". Available: ${available}`);
+    const available = allEpisodes
+      .map((ep) => `${ep.epCode} (${ep.title})`)
+      .join(", ");
+    throw new Error(
+      `No episode matched filter "${episodeFilter}". Available: ${available}`,
+    );
   }
 
   const templateSvgs = {};
   for (const activeTheme of activeThemes) {
     const templateRel = YOUTUBE_SPEC.sourceSvg[activeTheme];
-    templateSvgs[activeTheme] = await readFile(resolve(packageRoot, templateRel), 'utf8');
+    templateSvgs[activeTheme] = await readFile(
+      resolve(packageRoot, templateRel),
+      "utf8",
+    );
   }
 
   const jobs = [];
@@ -603,7 +687,7 @@ export async function renderYoutubeThumbnails({
     }
   }
 
-  const manifestPath = resolve(resolvedOutDir, 'thumbnails-manifest.json');
+  const manifestPath = resolve(resolvedOutDir, "thumbnails-manifest.json");
 
   if (dryRun) {
     const dryFiles = jobs.map((job) => ({
@@ -655,7 +739,7 @@ export async function renderYoutubeThumbnails({
   await mkdir(resolvedOutDir, { recursive: true });
 
   const renderedFiles = [];
-  const { chromium } = await import('@playwright/test');
+  const { chromium } = await import("@playwright/test");
   const browser = await chromium.launch({ headless: true });
 
   try {
@@ -724,13 +808,13 @@ export function parseThumbnailArgs(
     cwd = process.cwd(),
     defaultSourcePath = DEFAULT_SOURCE_PATH,
     defaultOutDir = DEFAULT_OUT_DIR,
-  } = {}
+  } = {},
 ) {
   const tokens = Array.isArray(args) ? args.map((item) => String(item)) : [];
 
   let sourcePath = defaultSourcePath;
   let outDir = defaultOutDir;
-  let theme = 'both';
+  let theme = "both";
   let episodeFilter = null;
   let dryRun = false;
   let list = false;
@@ -739,68 +823,71 @@ export function parseThumbnailArgs(
   for (let i = 0; i < tokens.length; i += 1) {
     const token = tokens[i];
 
-    if (token === '--list') {
+    if (token === "--list") {
       list = true;
       continue;
     }
-    if (token === '--dry-run') {
+    if (token === "--dry-run") {
       dryRun = true;
       continue;
     }
-    if (token === '--help' || token === '-h') {
+    if (token === "--help" || token === "-h") {
       help = true;
       continue;
     }
-    if (token === '--dark') {
-      theme = 'dark';
+    if (token === "--dark") {
+      theme = "dark";
       continue;
     }
 
-    if (token === '--source' || token.startsWith('--source=')) {
+    if (token === "--source" || token.startsWith("--source=")) {
       const value =
-        token === '--source'
-          ? readFlagValue(tokens, i++, '--source')
-          : token.slice('--source='.length);
+        token === "--source"
+          ? readFlagValue(tokens, i++, "--source")
+          : token.slice("--source=".length);
       if (!value.trim()) {
-        throw new Error('Flag --source requires a non-empty file path.');
+        throw new Error("Flag --source requires a non-empty file path.");
       }
       sourcePath = resolve(cwd, value);
       continue;
     }
 
-    if (token === '--out-dir' || token.startsWith('--out-dir=')) {
+    if (token === "--out-dir" || token.startsWith("--out-dir=")) {
       const value =
-        token === '--out-dir'
-          ? readFlagValue(tokens, i++, '--out-dir')
-          : token.slice('--out-dir='.length);
+        token === "--out-dir"
+          ? readFlagValue(tokens, i++, "--out-dir")
+          : token.slice("--out-dir=".length);
       if (!value.trim()) {
-        throw new Error('Flag --out-dir requires a non-empty directory path.');
+        throw new Error("Flag --out-dir requires a non-empty directory path.");
       }
       outDir = resolve(cwd, value);
       continue;
     }
 
-    if (token === '--theme' || token.startsWith('--theme=')) {
+    if (token === "--theme" || token.startsWith("--theme=")) {
       const value =
-        token === '--theme'
-          ? readFlagValue(tokens, i++, '--theme')
-          : token.slice('--theme='.length);
+        token === "--theme"
+          ? readFlagValue(tokens, i++, "--theme")
+          : token.slice("--theme=".length);
       theme = normalizeThemeChoice(value);
       continue;
     }
 
     if (
-      token === '--episode' ||
-      token.startsWith('--episode=') ||
-      token === '--ep' ||
-      token.startsWith('--ep=')
+      token === "--episode" ||
+      token.startsWith("--episode=") ||
+      token === "--ep" ||
+      token.startsWith("--ep=")
     ) {
-      const prefix = token.startsWith('--ep=') || token === '--ep' ? '--ep' : '--episode';
-      const value = token.includes('=')
+      const prefix =
+        token.startsWith("--ep=") || token === "--ep" ? "--ep" : "--episode";
+      const value = token.includes("=")
         ? token.slice(`${prefix}=`.length)
         : readFlagValue(tokens, i++, prefix);
       if (!value.trim()) {
-        throw new Error(`Flag ${prefix} requires a non-empty episode code or number.`);
+        throw new Error(
+          `Flag ${prefix} requires a non-empty episode code or number.`,
+        );
       }
       episodeFilter = value.trim();
       continue;
@@ -824,27 +911,27 @@ export function parseThumbnailArgs(
 export function formatEpisodesList(episodes) {
   const lines = [`Parsed YouTube episodes (${episodes.length}):`];
   for (const ep of episodes) {
-    const code = ep.taskCode ? `[${ep.taskCode}]` : '[--]';
+    const code = ep.taskCode ? `[${ep.taskCode}]` : "[--]";
     lines.push(
-      `  EP.${ep.epCode} ${code.padEnd(8)} ${ep.slug.padEnd(42)} ${ep.title} — ${ep.subtitle}`
+      `  EP.${ep.epCode} ${code.padEnd(8)} ${ep.slug.padEnd(42)} ${ep.title} — ${ep.subtitle}`,
     );
   }
-  return lines.join('\n');
+  return lines.join("\n");
 }
 
 function formatHelpText() {
   return [
-    'Usage: node packages/assets/scripts/render-youtube-thumbnails.mjs [options]',
-    '',
-    'Options:',
-    '  --source <path>             Markdown source with episode table (default: docs/operations/youtube-channel.md)',
-    '  --out-dir <path>            Output directory (default: packages/assets/brand/rendered/youtube-thumbnails)',
-    '  --theme <light|dark|both>   Theme variant(s) to render (default: both)',
-    '  --episode <code|number>     Render only a specific episode (e.g. 00, 01, trailer, YT-004)',
-    '  --dry-run                   Plan renders and fit SVGs without launching Chromium or writing PNGs',
-    '  --list                      List parsed episodes without launching Chromium',
-    '  -h, --help                  Show this help message',
-  ].join('\n');
+    "Usage: node packages/assets/scripts/render-youtube-thumbnails.mjs [options]",
+    "",
+    "Options:",
+    "  --source <path>             Markdown source with episode table (default: docs/operations/youtube-channel.md)",
+    "  --out-dir <path>            Output directory (default: packages/assets/brand/rendered/youtube-thumbnails)",
+    "  --theme <light|dark|both>   Theme variant(s) to render (default: both)",
+    "  --episode <code|number>     Render only a specific episode (e.g. 00, 01, trailer, YT-004)",
+    "  --dry-run                   Plan renders and fit SVGs without launching Chromium or writing PNGs",
+    "  --list                      List parsed episodes without launching Chromium",
+    "  -h, --help                  Show this help message",
+  ].join("\n");
 }
 
 async function runCli(cliArgs = argv.slice(2)) {
@@ -856,7 +943,7 @@ async function runCli(cliArgs = argv.slice(2)) {
   }
 
   if (parsed.list) {
-    const markdown = await readFile(parsed.sourcePath, 'utf8');
+    const markdown = await readFile(parsed.sourcePath, "utf8");
     const episodes = parseEpisodeTable(markdown);
     const filtered = parsed.episodeFilter
       ? episodes.filter((ep) => matchesEpisodeFilter(ep, parsed.episodeFilter))
@@ -875,7 +962,7 @@ async function runCli(cliArgs = argv.slice(2)) {
 
   if (result.dryRun) {
     stdout.write(
-      `[dry-run] Planned ${result.files.length} YouTube thumbnail(s) across ${result.episodes.length} episode(s) -> ${result.outDir}\n`
+      `[dry-run] Planned ${result.files.length} YouTube thumbnail(s) across ${result.episodes.length} episode(s) -> ${result.outDir}\n`,
     );
     for (const file of result.files) {
       stdout.write(`  EP.${file.epCode} [${file.theme}] -> ${file.filename}\n`);
@@ -884,11 +971,14 @@ async function runCli(cliArgs = argv.slice(2)) {
   }
 
   stdout.write(
-    `Rendered ${result.files.length} YouTube thumbnail PNG(s) to ${result.outDir} (manifest: ${result.manifestPath}).\n`
+    `Rendered ${result.files.length} YouTube thumbnail PNG(s) to ${result.outDir} (manifest: ${result.manifestPath}).\n`,
   );
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
   runCli().catch((error) => {
     stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
     process.exitCode = 1;

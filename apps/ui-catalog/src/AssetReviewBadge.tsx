@@ -1,9 +1,9 @@
-import { type AssetReviewStatus } from './asset-review-status';
+import { type AssetReviewStatus } from "./asset-review-status";
 
 export interface AssetReviewBadgeProps {
   status: AssetReviewStatus;
   className?: string;
-  'data-testid'?: string;
+  "data-testid"?: string;
 }
 
 /**
@@ -18,27 +18,34 @@ export interface AssetReviewBadgeProps {
  * Uses explicit text labels alongside icons so status is understandable
  * without relying on color alone (WCAG 2.1 AA 1.4.1).
  */
-export function AssetReviewBadge({ status, className = '', 'data-testid': testId }: AssetReviewBadgeProps) {
-  const statusConfig: Record<AssetReviewStatus, { label: string; icon: string; className: string }> = {
+export function AssetReviewBadge({
+  status,
+  className = "",
+  "data-testid": testId,
+}: AssetReviewBadgeProps) {
+  const statusConfig: Record<
+    AssetReviewStatus,
+    { label: string; icon: string; className: string }
+  > = {
     approved: {
-      label: 'Approved',
-      icon: '✓',
-      className: 'asset-review-badge--approved',
+      label: "Approved",
+      icon: "✓",
+      className: "asset-review-badge--approved",
     },
     review: {
-      label: 'Review',
-      icon: '◷',
-      className: 'asset-review-badge--review',
+      label: "Review",
+      icon: "◷",
+      className: "asset-review-badge--review",
     },
     blocked: {
-      label: 'Blocked',
-      icon: '✕',
-      className: 'asset-review-badge--blocked',
+      label: "Blocked",
+      icon: "✕",
+      className: "asset-review-badge--blocked",
     },
     unverified: {
-      label: 'Unverified',
-      icon: '⚠',
-      className: 'asset-review-badge--unverified',
+      label: "Unverified",
+      icon: "⚠",
+      className: "asset-review-badge--unverified",
     },
   };
 

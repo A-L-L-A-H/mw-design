@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   useCallback,
@@ -10,8 +10,8 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
-} from 'react';
-import { cn } from '../lib/cn.js';
+} from "react";
+import { cn } from "../lib/cn.js";
 import {
   computeLayerParallax,
   createSceneCameraController,
@@ -19,12 +19,12 @@ import {
   type CameraState,
   type ParallaxInput,
   type SceneCameraController,
-} from '../lib/scene-camera.js';
-import { useScenePlayback } from '../lib/scene-playback.js';
-import { getActiveSceneHarness } from '../lib/scene-test-harness.js';
-import { useReducedMotion } from '../lib/use-reduced-motion.js';
+} from "../lib/scene-camera.js";
+import { useScenePlayback } from "../lib/scene-playback.js";
+import { getActiveSceneHarness } from "../lib/scene-test-harness.js";
+import { useReducedMotion } from "../lib/use-reduced-motion.js";
 
-export type SceneLayerMediaKind = 'image' | 'vector' | 'video-frame';
+export type SceneLayerMediaKind = "image" | "vector" | "video-frame";
 
 export interface SceneLayerTransform {
   readonly x?: number;
@@ -47,7 +47,7 @@ export interface SceneLayerDescriptor {
   readonly zOrder: number;
   readonly opacity?: number;
   readonly transform?: SceneLayerTransform;
-  readonly blendMode?: CSSProperties['mixBlendMode'];
+  readonly blendMode?: CSSProperties["mixBlendMode"];
   readonly clipPath?: string;
   readonly parallax?: ParallaxInput;
   readonly pivot?: SceneLayerPivot;
@@ -58,7 +58,7 @@ export interface SceneLayerOverride {
   readonly layerId: string;
   readonly opacity?: number;
   readonly transform?: SceneLayerTransform;
-  readonly blendMode?: CSSProperties['mixBlendMode'];
+  readonly blendMode?: CSSProperties["mixBlendMode"];
   readonly clipPath?: string;
   readonly parallax?: ParallaxInput;
   readonly pivot?: SceneLayerPivot;
@@ -97,23 +97,53 @@ export interface LayeredSceneProps {
 }
 
 const DEFAULT_VIEWPORT_WIDTH = 1280;
+const MOTION_OFF_SELECTOR = "[data-motion-profile='off']";
+
+/** True when the element, or any ancestor, carries data-motion-profile="off". */
+export function isMotionProfileOff(
+  element: Pick<Element, "closest"> | null,
+): boolean {
+  return element !== null && element.closest(MOTION_OFF_SELECTOR) !== null;
+}
+
+export function useMotionProfileOff(element: HTMLElement | null): boolean {
+  const [off, setOff] = useState(false);
+  useEffect(() => {
+    if (!element) return undefined;
+    const read = () => setOff(isMotionProfileOff(element));
+    read();
+    if (typeof MutationObserver === "undefined") return undefined;
+    const observer = new MutationObserver(read);
+    observer.observe(element.ownerDocument.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-motion-profile"],
+      subtree: true,
+    });
+    return () => observer.disconnect();
+  }, [element]);
+  return off;
+}
 
 function clampOpacity(opacity: number | undefined): number {
-  if (typeof opacity !== 'number' || !Number.isFinite(opacity)) return 1;
+  if (typeof opacity !== "number" || !Number.isFinite(opacity)) return 1;
   return Math.min(1, Math.max(0, opacity));
 }
 
 function formatPivotOrigin(pivot: SceneLayerPivot | undefined): string {
-  if (!pivot) return '50% 50%';
-  const normalizedX = Number.isFinite(pivot.x) ? Math.min(1, Math.max(0, pivot.x)) : 0.5;
-  const normalizedY = Number.isFinite(pivot.y) ? Math.min(1, Math.max(0, pivot.y)) : 0.5;
+  if (!pivot) return "50% 50%";
+  const normalizedX = Number.isFinite(pivot.x)
+    ? Math.min(1, Math.max(0, pivot.x))
+    : 0.5;
+  const normalizedY = Number.isFinite(pivot.y)
+    ? Math.min(1, Math.max(0, pivot.y))
+    : 0.5;
   return `${Math.round(normalizedX * 100)}% ${Math.round(normalizedY * 100)}%`;
 }
 
 function buildLayerTransformCss(
   transform: SceneLayerTransform | undefined,
   parallaxX: number,
-  parallaxY: number
+  parallaxY: number,
 ): string | undefined {
   const parts: string[] = [];
   const offsetX = (transform?.x ?? 0) + parallaxX;
@@ -122,47 +152,52 @@ function buildLayerTransformCss(
     parts.push(`translate3d(${offsetX}px, ${offsetY}px, 0)`);
   }
   if (
-    typeof transform?.scale === 'number' &&
+    typeof transform?.scale === "number" &&
     Number.isFinite(transform.scale) &&
     transform.scale !== 1
   ) {
     parts.push(`scale(${transform.scale})`);
   }
   if (
-    typeof transform?.rotateDeg === 'number' &&
+    typeof transform?.rotateDeg === "number" &&
     Number.isFinite(transform.rotateDeg) &&
     transform.rotateDeg !== 0
   ) {
     parts.push(`rotate(${transform.rotateDeg}deg)`);
   }
-  return parts.length > 0 ? parts.join(' ') : undefined;
+  return parts.length > 0 ? parts.join(" ") : undefined;
 }
 
 function isValidRenderableLayer(layer: SceneLayerDescriptor): boolean {
-  if (!layer || typeof layer.id !== 'string' || layer.id.trim().length === 0) {
+  if (!layer || typeof layer.id !== "string" || layer.id.trim().length === 0) {
     return false;
   }
   if (!Number.isFinite(layer.zOrder)) {
     return false;
   }
-  if (layer.mediaKind === 'vector') {
-    return Boolean(layer.svgContent || (typeof layer.src === 'string' && layer.src.length > 0));
+  if (layer.mediaKind === "vector") {
+    return Boolean(
+      layer.svgContent ||
+      (typeof layer.src === "string" && layer.src.length > 0),
+    );
   }
-  return typeof layer.src === 'string' && layer.src.length > 0;
+  return typeof layer.src === "string" && layer.src.length > 0;
 }
 
 export function resolveSceneLayersForWidth(
   layers: readonly SceneLayerDescriptor[],
   breakpoints: readonly SceneBreakpointDescriptor[] | undefined,
-  width: number
+  width: number,
 ): readonly SceneLayerDescriptor[] {
-  const safeWidth = Number.isFinite(width) && width > 0 ? width : DEFAULT_VIEWPORT_WIDTH;
+  const safeWidth =
+    Number.isFinite(width) && width > 0 ? width : DEFAULT_VIEWPORT_WIDTH;
   const overridesByLayerId = new Map<string, SceneLayerOverride[]>();
 
   if (Array.isArray(breakpoints)) {
     for (const breakpoint of breakpoints) {
       const matchesMin = safeWidth >= breakpoint.minWidth;
-      const matchesMax = breakpoint.maxWidth === undefined || safeWidth <= breakpoint.maxWidth;
+      const matchesMax =
+        breakpoint.maxWidth === undefined || safeWidth <= breakpoint.maxWidth;
       if (!matchesMin || !matchesMax || !breakpoint.layerOverrides) {
         continue;
       }
@@ -221,7 +256,7 @@ export function LayeredScene({
   accessibilityFallback,
   breakpoints,
   viewportWidth,
-  aspectRatio = '16 / 9',
+  aspectRatio = "16 / 9",
   reducedMotion,
   operationalMode = false,
   forceStatic = false,
@@ -236,7 +271,10 @@ export function LayeredScene({
   style,
 }: LayeredSceneProps) {
   const harness = getActiveSceneHarness();
-  const effectiveReducedMotion = useReducedMotion(reducedMotion);
+  const [rootElement, setRootElement] = useState<HTMLDivElement | null>(null);
+  const motionProfileOff = useMotionProfileOff(rootElement);
+  const effectiveReducedMotion =
+    useReducedMotion(reducedMotion) || motionProfileOff;
   const playback = useScenePlayback({
     autoPlay: forceStatic || effectiveReducedMotion ? false : autoPlay,
     durationMs,
@@ -244,7 +282,7 @@ export function LayeredScene({
   });
 
   const [measuredWidth, setMeasuredWidth] = useState<number>(
-    viewportWidth ?? DEFAULT_VIEWPORT_WIDTH
+    viewportWidth ?? DEFAULT_VIEWPORT_WIDTH,
   );
   const effectiveWidth = viewportWidth ?? measuredWidth;
 
@@ -258,24 +296,34 @@ export function LayeredScene({
     });
   }
   const cameraController = cameraControllerRef.current;
-  const [cameraState, setCameraState] = useState<CameraState>(() => cameraController.getState());
+  const [cameraState, setCameraState] = useState<CameraState>(() =>
+    cameraController.getState(),
+  );
 
   const rootElementRef = useRef<HTMLDivElement | null>(null);
   const setCombinedRef = useCallback(
     (element: HTMLDivElement | null) => {
       rootElementRef.current = element;
+      setRootElement(element);
       playback.ref(element);
     },
-    [playback.ref]
+    [playback.ref],
   );
 
   useEffect(() => {
-    cameraController.setReducedMotion(effectiveReducedMotion || playback.snapshot.reducedMotion);
+    cameraController.setReducedMotion(
+      effectiveReducedMotion || playback.snapshot.reducedMotion,
+    );
     cameraController.setOperationalMode(operationalMode);
-  }, [cameraController, effectiveReducedMotion, operationalMode, playback.snapshot.reducedMotion]);
+  }, [
+    cameraController,
+    effectiveReducedMotion,
+    operationalMode,
+    playback.snapshot.reducedMotion,
+  ]);
 
   useEffect(() => {
-    if (typeof scrollProgress === 'number' && Number.isFinite(scrollProgress)) {
+    if (typeof scrollProgress === "number" && Number.isFinite(scrollProgress)) {
       cameraController.setScrollProgress(scrollProgress);
     }
   }, [cameraController, scrollProgress]);
@@ -303,7 +351,7 @@ export function LayeredScene({
       }
     };
     updateWidth();
-    if (typeof ResizeObserver !== 'undefined') {
+    if (typeof ResizeObserver !== "undefined") {
       const resizeObserver = new ResizeObserver(updateWidth);
       resizeObserver.observe(element);
       return () => resizeObserver.disconnect();
@@ -320,10 +368,15 @@ export function LayeredScene({
   }, [layers, breakpoints, effectiveWidth]);
 
   const isReduced = effectiveReducedMotion || playback.snapshot.reducedMotion;
-  const isStaticFallback = forceStatic || isReduced || resolvedLayers.length === 0;
-  const sceneState = isStaticFallback ? 'static' : playback.snapshot.effectiveState;
+  const isStaticFallback =
+    forceStatic || isReduced || resolvedLayers.length === 0;
+  const sceneState = isStaticFallback
+    ? "static"
+    : playback.snapshot.effectiveState;
   const accessibleLabel = accessibilityFallback ?? label;
-  const transitionsDisabled = Boolean(harness?.disableTransitions || isReduced || operationalMode);
+  const transitionsDisabled = Boolean(
+    harness?.disableTransitions || isReduced || operationalMode,
+  );
 
   const effectiveCamera: CameraState =
     isStaticFallback || operationalMode ? { x: 0, y: 0, zoom: 1 } : cameraState;
@@ -333,7 +386,7 @@ export function LayeredScene({
       if (!enableKeyboardCamera || isStaticFallback || operationalMode) return;
       cameraController.handleKeyDown(event);
     },
-    [cameraController, enableKeyboardCamera, isStaticFallback, operationalMode]
+    [cameraController, enableKeyboardCamera, isStaticFallback, operationalMode],
   );
 
   const handlePointerMove = useCallback(
@@ -345,36 +398,52 @@ export function LayeredScene({
       const normalizedY = ((event.clientY - rect.top) / rect.height) * 2 - 1;
       cameraController.setPointer(normalizedX, normalizedY);
     },
-    [cameraController, enablePointerParallax, isStaticFallback, operationalMode]
+    [
+      cameraController,
+      enablePointerParallax,
+      isStaticFallback,
+      operationalMode,
+    ],
   );
 
   const handlePointerLeave = useCallback(() => {
     if (!enablePointerParallax || isStaticFallback || operationalMode) return;
     cameraController.setPointer(0, 0);
-  }, [cameraController, enablePointerParallax, isStaticFallback, operationalMode]);
+  }, [
+    cameraController,
+    enablePointerParallax,
+    isStaticFallback,
+    operationalMode,
+  ]);
 
   const stageTransform =
-    effectiveCamera.zoom !== 1 || effectiveCamera.x !== 0 || effectiveCamera.y !== 0
+    effectiveCamera.zoom !== 1 ||
+    effectiveCamera.x !== 0 ||
+    effectiveCamera.y !== 0
       ? `scale(${effectiveCamera.zoom})`
       : undefined;
 
   return (
     <div
       ref={setCombinedRef}
-      className={cn('mw-ui-layered-scene', className)}
+      className={cn("mw-ui-layered-scene", className)}
       role="img"
       aria-label={accessibleLabel}
-      tabIndex={enableKeyboardCamera && !isStaticFallback && !operationalMode ? 0 : undefined}
+      tabIndex={
+        enableKeyboardCamera && !isStaticFallback && !operationalMode
+          ? 0
+          : undefined
+      }
       data-scene-id={sceneId}
       data-scene-state={sceneState}
       data-scene-time={String(Math.round(playback.snapshot.timeMs))}
-      data-reduced-motion={isReduced ? 'true' : 'false'}
+      data-reduced-motion={isReduced ? "true" : "false"}
       onKeyDown={enableKeyboardCamera ? handleKeyDown : undefined}
       onPointerMove={enablePointerParallax ? handlePointerMove : undefined}
       onPointerLeave={enablePointerParallax ? handlePointerLeave : undefined}
       style={{
-        position: 'relative',
-        overflow: 'hidden',
+        position: "relative",
+        overflow: "hidden",
         aspectRatio,
         ...style,
       }}
@@ -387,21 +456,23 @@ export function LayeredScene({
           data-scene-fallback="true"
           decoding="async"
           style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            display: 'block',
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            display: "block",
           }}
         />
       ) : (
         <div
           className="mw-ui-layered-scene-stage"
           style={{
-            position: 'absolute',
+            position: "absolute",
             inset: 0,
             transform: stageTransform,
-            transformOrigin: '50% 50%',
-            transition: transitionsDisabled ? 'none' : 'transform 160ms ease-out',
+            transformOrigin: "50% 50%",
+            transition: transitionsDisabled
+              ? "none"
+              : "transform 160ms ease-out",
           }}
         >
           {resolvedLayers.map((layer) => {
@@ -416,11 +487,11 @@ export function LayeredScene({
             const transformCss = buildLayerTransformCss(
               layer.transform,
               parallaxOffset.translateX,
-              parallaxOffset.translateY
+              parallaxOffset.translateY,
             );
 
             const layerStyle: CSSProperties = {
-              position: 'absolute',
+              position: "absolute",
               inset: 0,
               zIndex: layer.zOrder,
               opacity: clampOpacity(layer.opacity),
@@ -429,9 +500,9 @@ export function LayeredScene({
               transform: transformCss,
               transformOrigin: formatPivotOrigin(layer.pivot),
               transition: transitionsDisabled
-                ? 'none'
-                : 'transform 160ms ease-out, opacity 160ms ease-out',
-              pointerEvents: 'none',
+                ? "none"
+                : "transform 160ms ease-out, opacity 160ms ease-out",
+              pointerEvents: "none",
             };
 
             return (
@@ -444,19 +515,21 @@ export function LayeredScene({
                 aria-hidden="true"
                 style={layerStyle}
               >
-                {layer.mediaKind === 'vector' && layer.svgContent ? (
+                {layer.mediaKind === "vector" && layer.svgContent ? (
                   layer.svgContent
                 ) : (
                   <img
                     src={layer.src}
                     alt=""
                     decoding="async"
-                    data-video-frame={layer.mediaKind === 'video-frame' ? 'true' : undefined}
+                    data-video-frame={
+                      layer.mediaKind === "video-frame" ? "true" : undefined
+                    }
                     style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      display: 'block',
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      display: "block",
                     }}
                   />
                 )}

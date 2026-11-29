@@ -11,25 +11,22 @@
  * Deterministic SVG -> PNG compilation with pure-TS PNG encoder fallback (zero credit-card SaaS dependencies).
  */
 
-import { createHash } from 'node:crypto';
-import { deflateSync } from 'node:zlib';
+import { createHash } from "node:crypto";
+import { deflateSync } from "node:zlib";
 
-export type BrandTheme = 'light' | 'dark';
-export type CanonRuleId = 'CAN-0011' | 'CAN-0012' | 'CAN-0013' | 'CAN-0014';
+export type BrandTheme = "light" | "dark";
+export type CanonRuleId = "CAN-0011" | "CAN-0012" | "CAN-0013" | "CAN-0014";
 
 export type AssetOriginActor =
-  | 'editorial'
-  | 'user_original'
-  | 'ai_assistant'
-  | 'scripture_source';
+  "editorial" | "user_original" | "ai_assistant" | "scripture_source";
 
 export type AssetEpistemicLayer =
-  | 'editorial_brand'
-  | 'commercial_invoice'
-  | 'creative_metaphor'
-  | 'personal_reflection'
-  | 'ai_hypothesis'
-  | 'translation';
+  | "editorial_brand"
+  | "commercial_invoice"
+  | "creative_metaphor"
+  | "personal_reflection"
+  | "ai_hypothesis"
+  | "translation";
 
 export interface CanonProvenanceMetadata {
   readonly originActor: AssetOriginActor;
@@ -44,7 +41,7 @@ export interface CanonProvenanceMetadata {
 
 export interface CanonCheckReport {
   readonly passed: boolean;
-  readonly checks: Readonly<Record<CanonRuleId, 'pass' | 'fail'>>;
+  readonly checks: Readonly<Record<CanonRuleId, "pass" | "fail">>;
   readonly violations: readonly {
     readonly rule: CanonRuleId;
     readonly field: string;
@@ -56,9 +53,11 @@ export class CanonGovernanceError extends Error {
   readonly report: CanonCheckReport;
 
   constructor(report: CanonCheckReport) {
-    const summary = report.violations.map((v) => `[${v.rule}] ${v.field}: ${v.message}`).join('; ');
+    const summary = report.violations
+      .map((v) => `[${v.rule}] ${v.field}: ${v.message}`)
+      .join("; ");
     super(`Canon governance violation: ${summary}`);
-    this.name = 'CanonGovernanceError';
+    this.name = "CanonGovernanceError";
     this.report = report;
   }
 }
@@ -68,7 +67,7 @@ export interface OgSocialCardSpec {
   readonly subtitle: string;
   readonly badge?: string;
   readonly episode?: string;
-  readonly lang?: 'EN' | 'ID';
+  readonly lang?: "EN" | "ID";
   readonly theme?: BrandTheme;
   readonly width?: number;
   readonly height?: number;
@@ -80,10 +79,10 @@ export interface PdfInvoiceHeaderSpec {
   readonly issuedDate: string;
   readonly customerName: string;
   readonly totalAmountFormatted: string;
-  readonly currency?: 'IDR' | 'USD';
+  readonly currency?: "IDR" | "USD";
   readonly issuerName?: string;
   readonly issuerTagline?: string;
-  readonly statusBadge?: 'LUNAS' | 'PAID' | 'PENDING' | 'SHARIA MIZAN VERIFIED';
+  readonly statusBadge?: "LUNAS" | "PAID" | "PENDING" | "SHARIA MIZAN VERIFIED";
   readonly theme?: BrandTheme;
   readonly width?: number;
   readonly height?: number;
@@ -91,7 +90,7 @@ export interface PdfInvoiceHeaderSpec {
 }
 
 export interface CompiledGraphicResult {
-  readonly kind: 'og-social-card' | 'pdf-invoice-header';
+  readonly kind: "og-social-card" | "pdf-invoice-header";
   readonly theme: BrandTheme;
   readonly width: number;
   readonly height: number;
@@ -115,32 +114,33 @@ export interface BrandPalette {
   readonly shadow: string;
 }
 
-export const MOONWITNESS_PALETTES: Readonly<Record<BrandTheme, BrandPalette>> = Object.freeze({
-  light: Object.freeze({
-    paper: '#f3efe4',
-    raised: '#fffdf6',
-    ink: '#0d0d0d',
-    yellow: '#ffe031',
-    signalBlue: '#00b8f0',
-    magenta: '#ff2e88',
-    inkMuted: '#3a3a36',
-    inkSubtle: '#6b695f',
-    onAccent: '#0d0d0d',
-    shadow: '#0d0d0d',
-  }),
-  dark: Object.freeze({
-    paper: '#0e0e10',
-    raised: '#17171a',
-    ink: '#f3efe4',
-    yellow: '#ffe031',
-    signalBlue: '#00b8f0',
-    magenta: '#ff2e88',
-    inkMuted: '#c4c0b4',
-    inkSubtle: '#9c988c',
-    onAccent: '#0d0d0d',
-    shadow: '#ffe031',
-  }),
-});
+export const MOONWITNESS_PALETTES: Readonly<Record<BrandTheme, BrandPalette>> =
+  Object.freeze({
+    light: Object.freeze({
+      paper: "#f3efe4",
+      raised: "#fffdf6",
+      ink: "#0d0d0d",
+      yellow: "#ffe031",
+      signalBlue: "#00b8f0",
+      magenta: "#ff2e88",
+      inkMuted: "#3a3a36",
+      inkSubtle: "#6b695f",
+      onAccent: "#0d0d0d",
+      shadow: "#0d0d0d",
+    }),
+    dark: Object.freeze({
+      paper: "#0e0e10",
+      raised: "#17171a",
+      ink: "#f3efe4",
+      yellow: "#ffe031",
+      signalBlue: "#00b8f0",
+      magenta: "#ff2e88",
+      inkMuted: "#c4c0b4",
+      inkSubtle: "#9c988c",
+      onAccent: "#0d0d0d",
+      shadow: "#ffe031",
+    }),
+  });
 
 const FONT_DISPLAY = "Anton, Impact, 'Arial Narrow', sans-serif";
 const FONT_SANS = "'Space Grotesk', system-ui, sans-serif";
@@ -155,16 +155,16 @@ const VISUAL_DEPICTION_RE =
 export function escapeXml(value: string): string {
   return String(value).replace(/[&<>"']/gu, (ch) => {
     switch (ch) {
-      case '&':
-        return '&amp;';
-      case '<':
-        return '&lt;';
-      case '>':
-        return '&gt;';
+      case "&":
+        return "&amp;";
+      case "<":
+        return "&lt;";
+      case ">":
+        return "&gt;";
       case '"':
-        return '&quot;';
+        return "&quot;";
       case "'":
-        return '&apos;';
+        return "&apos;";
       default:
         return ch;
     }
@@ -173,25 +173,30 @@ export function escapeXml(value: string): string {
 
 export function validateCanon0011To0014(
   textFields: Record<string, string | undefined>,
-  provenance: Partial<CanonProvenanceMetadata> = {}
+  provenance: Partial<CanonProvenanceMetadata> = {},
 ): CanonCheckReport {
-  const violations: { rule: CanonRuleId; field: string; message: string }[] = [];
+  const violations: { rule: CanonRuleId; field: string; message: string }[] =
+    [];
 
   // CAN-0011: Aniconic sacred visual boundary
-  if (provenance.visualPrompt && SACRED_FIGURES_RE.test(provenance.visualPrompt)) {
+  if (
+    provenance.visualPrompt &&
+    SACRED_FIGURES_RE.test(provenance.visualPrompt)
+  ) {
     violations.push({
-      rule: 'CAN-0011',
-      field: 'provenance.visualPrompt',
-      message: 'Visual depiction of Allah, Prophet Muhammad, or Isa/Yesus is strictly prohibited.',
+      rule: "CAN-0011",
+      field: "provenance.visualPrompt",
+      message:
+        "Visual depiction of Allah, Prophet Muhammad, or Isa/Yesus is strictly prohibited.",
     });
   }
   for (const [field, raw] of Object.entries(textFields)) {
     if (!raw) continue;
     if (SACRED_FIGURES_RE.test(raw) && VISUAL_DEPICTION_RE.test(raw)) {
       violations.push({
-        rule: 'CAN-0011',
+        rule: "CAN-0011",
         field,
-        message: 'Text requests prohibited visual depiction of sacred figures.',
+        message: "Text requests prohibited visual depiction of sacred figures.",
       });
     }
   }
@@ -199,9 +204,10 @@ export function validateCanon0011To0014(
   // CAN-0012: Preserve historical versions & original wording; forbid silent overwrites
   if (provenance.silentOverwrite === true) {
     violations.push({
-      rule: 'CAN-0012',
-      field: 'provenance.silentOverwrite',
-      message: 'Silent overwrites of canon or historical versions are forbidden.',
+      rule: "CAN-0012",
+      field: "provenance.silentOverwrite",
+      message:
+        "Silent overwrites of canon or historical versions are forbidden.",
     });
   }
   if (
@@ -209,25 +215,27 @@ export function validateCanon0011To0014(
     !/^[a-f0-9]{64}$/iu.test(provenance.previousVersionSha256)
   ) {
     violations.push({
-      rule: 'CAN-0012',
-      field: 'provenance.previousVersionSha256',
-      message: 'previousVersionSha256 must be a valid 64-character SHA-256 hex digest.',
+      rule: "CAN-0012",
+      field: "provenance.previousVersionSha256",
+      message:
+        "previousVersionSha256 must be a valid 64-character SHA-256 hex digest.",
     });
   }
 
   // CAN-0013: Explicit originActor separating user ideas from AI drafts
-  const originActor = provenance.originActor ?? 'editorial';
-  if (provenance.aiGenerated === true && originActor !== 'ai_assistant') {
+  const originActor = provenance.originActor ?? "editorial";
+  if (provenance.aiGenerated === true && originActor !== "ai_assistant") {
     violations.push({
-      rule: 'CAN-0013',
-      field: 'provenance.originActor',
-      message: 'aiGenerated=true requires originActor="ai_assistant" to preserve provenance separation.',
+      rule: "CAN-0013",
+      field: "provenance.originActor",
+      message:
+        'aiGenerated=true requires originActor="ai_assistant" to preserve provenance separation.',
     });
   }
-  if (originActor === 'ai_assistant' && provenance.aiGenerated === false) {
+  if (originActor === "ai_assistant" && provenance.aiGenerated === false) {
     violations.push({
-      rule: 'CAN-0013',
-      field: 'provenance.aiGenerated',
+      rule: "CAN-0013",
+      field: "provenance.aiGenerated",
       message: 'originActor="ai_assistant" cannot declare aiGenerated=false.',
     });
   }
@@ -235,18 +243,19 @@ export function validateCanon0011To0014(
   // CAN-0014: Epistemic layer stratification (prevent non-scripture graphic templates from claiming scripture/tafsir)
   if (provenance.claimsScriptureStatus === true) {
     violations.push({
-      rule: 'CAN-0014',
-      field: 'provenance.claimsScriptureStatus',
-      message: 'Parametric social/invoice graphics cannot claim primary scripture or tafsir status.',
+      rule: "CAN-0014",
+      field: "provenance.claimsScriptureStatus",
+      message:
+        "Parametric social/invoice graphics cannot claim primary scripture or tafsir status.",
     });
   }
 
   const failed = new Set(violations.map((v) => v.rule));
-  const checks: Record<CanonRuleId, 'pass' | 'fail'> = {
-    'CAN-0011': failed.has('CAN-0011') ? 'fail' : 'pass',
-    'CAN-0012': failed.has('CAN-0012') ? 'fail' : 'pass',
-    'CAN-0013': failed.has('CAN-0013') ? 'fail' : 'pass',
-    'CAN-0014': failed.has('CAN-0014') ? 'fail' : 'pass',
+  const checks: Record<CanonRuleId, "pass" | "fail"> = {
+    "CAN-0011": failed.has("CAN-0011") ? "fail" : "pass",
+    "CAN-0012": failed.has("CAN-0012") ? "fail" : "pass",
+    "CAN-0013": failed.has("CAN-0013") ? "fail" : "pass",
+    "CAN-0014": failed.has("CAN-0014") ? "fail" : "pass",
   };
 
   return {
@@ -257,11 +266,11 @@ export function validateCanon0011To0014(
 }
 
 function sha256Hex(data: string | Uint8Array): string {
-  return createHash('sha256').update(data).digest('hex');
+  return createHash("sha256").update(data).digest("hex");
 }
 
 function parseHexRgb(hex: string): readonly [number, number, number] {
-  const clean = hex.replace(/^#/u, '');
+  const clean = hex.replace(/^#/u, "");
   const r = Number.parseInt(clean.slice(0, 2), 16) || 0;
   const g = Number.parseInt(clean.slice(2, 4), 16) || 0;
   const b = Number.parseInt(clean.slice(4, 6), 16) || 0;
@@ -289,7 +298,7 @@ function crc32(bytes: Uint8Array): number {
 }
 
 function makePngChunk(type: string, data: Uint8Array): Uint8Array {
-  const typeBytes = Buffer.from(type, 'ascii');
+  const typeBytes = Buffer.from(type, "ascii");
   const chunk = new Uint8Array(4 + 4 + data.length + 4);
   const view = new DataView(chunk.buffer);
   view.setUint32(0, data.length, false);
@@ -310,7 +319,7 @@ export function rasterizeBrandPng(
   width: number,
   height: number,
   palette: BrandPalette,
-  accentStripeHeight = 16
+  accentStripeHeight = 16,
 ): Uint8Array {
   const [bgR, bgG, bgB] = parseHexRgb(palette.paper);
   const [accR, accG, accB] = parseHexRgb(palette.yellow);
@@ -345,7 +354,9 @@ export function rasterizeBrandPng(
     }
   }
 
-  const signature = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const signature = new Uint8Array([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+  ]);
   const ihdr = new Uint8Array(13);
   const ihdrView = new DataView(ihdr.buffer);
   ihdrView.setUint32(0, width, false);
@@ -357,12 +368,12 @@ export function rasterizeBrandPng(
   ihdr[12] = 0; // interlace
 
   const compressed = deflateSync(raw, { level: 6 });
-  const ihdrChunk = makePngChunk('IHDR', ihdr);
-  const idatChunk = makePngChunk('IDAT', new Uint8Array(compressed));
-  const iendChunk = makePngChunk('IEND', new Uint8Array(0));
+  const ihdrChunk = makePngChunk("IHDR", ihdr);
+  const idatChunk = makePngChunk("IDAT", new Uint8Array(compressed));
+  const iendChunk = makePngChunk("IEND", new Uint8Array(0));
 
   const out = new Uint8Array(
-    signature.length + ihdrChunk.length + idatChunk.length + iendChunk.length
+    signature.length + ihdrChunk.length + idatChunk.length + iendChunk.length,
   );
   let offset = 0;
   out.set(signature, offset);
@@ -375,22 +386,24 @@ export function rasterizeBrandPng(
   return out;
 }
 
-export function compileOgSocialCard(spec: OgSocialCardSpec): CompiledGraphicResult {
+export function compileOgSocialCard(
+  spec: OgSocialCardSpec,
+): CompiledGraphicResult {
   const title = spec.title.trim();
   const subtitle = spec.subtitle.trim();
-  if (!title) throw new Error('OG social card title is required.');
-  if (!subtitle) throw new Error('OG social card subtitle is required.');
+  if (!title) throw new Error("OG social card title is required.");
+  if (!subtitle) throw new Error("OG social card subtitle is required.");
 
-  const theme: BrandTheme = spec.theme === 'dark' ? 'dark' : 'light';
+  const theme: BrandTheme = spec.theme === "dark" ? "dark" : "light";
   const width = spec.width ?? 1200;
   const height = spec.height ?? 630;
   if (width < 320 || height < 200) {
-    throw new Error('OG social card dimensions must be at least 320x200.');
+    throw new Error("OG social card dimensions must be at least 320x200.");
   }
 
   const provenance: Partial<CanonProvenanceMetadata> = {
-    originActor: 'editorial',
-    epistemicLayer: 'editorial_brand',
+    originActor: "editorial",
+    epistemicLayer: "editorial_brand",
     ...spec.provenance,
   };
   const canonReport = validateCanon0011To0014(
@@ -400,16 +413,16 @@ export function compileOgSocialCard(spec: OgSocialCardSpec): CompiledGraphicResu
       badge: spec.badge,
       episode: spec.episode,
     },
-    provenance
+    provenance,
   );
   if (!canonReport.passed) {
     throw new CanonGovernanceError(canonReport);
   }
 
   const palette = MOONWITNESS_PALETTES[theme];
-  const badge = (spec.badge ?? 'SOVEREIGN EMPIRE').trim().toUpperCase();
-  const episode = (spec.episode ?? 'V64').trim().toUpperCase();
-  const lang = spec.lang ?? 'EN';
+  const badge = (spec.badge ?? "SOVEREIGN EMPIRE").trim().toUpperCase();
+  const episode = (spec.episode ?? "V64").trim().toUpperCase();
+  const lang = spec.lang ?? "EN";
   const label = `MoonWitness OG Social Card - ${title}`;
 
   const svg = [
@@ -433,11 +446,11 @@ export function compileOgSocialCard(spec: OgSocialCardSpec): CompiledGraphicResu
     `<text x="96" y="366" fill="${palette.inkMuted}" font-family="${FONT_SANS}" font-size="26" font-weight="700">${escapeXml(subtitle)}</text>`,
     `<text x="96" y="${height - 92}" fill="${palette.inkSubtle}" font-family="${FONT_MONO}" font-size="16" font-weight="700" letter-spacing="2">CAN-0011..0014 VERIFIED · ${lang} · ${theme.toUpperCase()}</text>`,
     `</svg>\n`,
-  ].join('');
+  ].join("");
 
   const png = rasterizeBrandPng(width, height, palette, 22);
   return {
-    kind: 'og-social-card',
+    kind: "og-social-card",
     theme,
     width,
     height,
@@ -449,33 +462,36 @@ export function compileOgSocialCard(spec: OgSocialCardSpec): CompiledGraphicResu
   };
 }
 
-export function compilePdfInvoiceHeader(spec: PdfInvoiceHeaderSpec): CompiledGraphicResult {
+export function compilePdfInvoiceHeader(
+  spec: PdfInvoiceHeaderSpec,
+): CompiledGraphicResult {
   const invoiceNumber = spec.invoiceNumber.trim();
   const issuedDate = spec.issuedDate.trim();
   const customerName = spec.customerName.trim();
   const totalAmountFormatted = spec.totalAmountFormatted.trim();
-  if (!invoiceNumber) throw new Error('Invoice number is required.');
-  if (!issuedDate) throw new Error('Issued date is required.');
-  if (!customerName) throw new Error('Customer name is required.');
-  if (!totalAmountFormatted) throw new Error('Total amount is required.');
+  if (!invoiceNumber) throw new Error("Invoice number is required.");
+  if (!issuedDate) throw new Error("Issued date is required.");
+  if (!customerName) throw new Error("Customer name is required.");
+  if (!totalAmountFormatted) throw new Error("Total amount is required.");
 
-  const theme: BrandTheme = spec.theme === 'dark' ? 'dark' : 'light';
+  const theme: BrandTheme = spec.theme === "dark" ? "dark" : "light";
   const width = spec.width ?? 1200;
   const height = spec.height ?? 280;
   if (width < 480 || height < 160) {
-    throw new Error('PDF invoice header dimensions must be at least 480x160.');
+    throw new Error("PDF invoice header dimensions must be at least 480x160.");
   }
 
-  const issuerName = (spec.issuerName ?? 'MOONWITNESS SOVEREIGN STUDIO').trim();
+  const issuerName = (spec.issuerName ?? "MOONWITNESS SOVEREIGN STUDIO").trim();
   const issuerTagline = (
-    spec.issuerTagline ?? 'SHARIA MIZAN LEDGER · PPH FINAL 0.5% & ZAKAT TRANSPARENT'
+    spec.issuerTagline ??
+    "SHARIA MIZAN LEDGER · PPH FINAL 0.5% & ZAKAT TRANSPARENT"
   ).trim();
-  const statusBadge = spec.statusBadge ?? 'LUNAS';
-  const currency = spec.currency ?? 'IDR';
+  const statusBadge = spec.statusBadge ?? "LUNAS";
+  const currency = spec.currency ?? "IDR";
 
   const provenance: Partial<CanonProvenanceMetadata> = {
-    originActor: 'editorial',
-    epistemicLayer: 'commercial_invoice',
+    originActor: "editorial",
+    epistemicLayer: "commercial_invoice",
     ...spec.provenance,
   };
   const canonReport = validateCanon0011To0014(
@@ -486,7 +502,7 @@ export function compilePdfInvoiceHeader(spec: PdfInvoiceHeaderSpec): CompiledGra
       issuerTagline,
       totalAmountFormatted,
     },
-    provenance
+    provenance,
   );
   if (!canonReport.passed) {
     throw new CanonGovernanceError(canonReport);
@@ -514,11 +530,11 @@ export function compilePdfInvoiceHeader(spec: PdfInvoiceHeaderSpec): CompiledGra
     `<text x="${width - 182}" y="174" fill="${palette.onAccent}" font-family="${FONT_MONO}" font-size="13" font-weight="700" text-anchor="middle">TOTAL SETTLED</text>`,
     `<text x="${width - 182}" y="206" fill="${palette.onAccent}" font-family="${FONT_DISPLAY}" font-size="28" font-weight="900" text-anchor="middle">${escapeXml(totalAmountFormatted)}</text>`,
     `</svg>\n`,
-  ].join('');
+  ].join("");
 
   const png = rasterizeBrandPng(width, height, palette, 16);
   return {
-    kind: 'pdf-invoice-header',
+    kind: "pdf-invoice-header",
     theme,
     width,
     height,
@@ -537,54 +553,59 @@ export function compilePdfInvoiceHeader(spec: PdfInvoiceHeaderSpec): CompiledGra
  *   POST /api/compile/og
  *   POST /api/compile/invoice-header
  */
-export async function handleDesignCompilerRequest(request: Request): Promise<Response> {
+export async function handleDesignCompilerRequest(
+  request: Request,
+): Promise<Response> {
   const url = new URL(request.url);
-  if (request.method === 'GET' && url.pathname === '/health') {
+  if (request.method === "GET" && url.pathname === "/health") {
     return Response.json({
-      status: 'ok',
-      service: 'mw-design-compiler',
-      canon: ['CAN-0011', 'CAN-0012', 'CAN-0013', 'CAN-0014'],
+      status: "ok",
+      service: "mw-design-compiler",
+      canon: ["CAN-0011", "CAN-0012", "CAN-0013", "CAN-0014"],
     });
   }
 
-  if (request.method !== 'POST') {
-    return Response.json({ error: 'Method not allowed' }, { status: 405 });
+  if (request.method !== "POST") {
+    return Response.json({ error: "Method not allowed" }, { status: 405 });
   }
 
   let body: Record<string, unknown>;
   try {
     const parsed = await request.json();
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return Response.json({ error: 'JSON body must be an object' }, { status: 400 });
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return Response.json(
+        { error: "JSON body must be an object" },
+        { status: 400 },
+      );
     }
     body = parsed as Record<string, unknown>;
   } catch {
-    return Response.json({ error: 'Invalid JSON body' }, { status: 400 });
+    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
   try {
-    const format = url.searchParams.get('format') ?? 'json';
+    const format = url.searchParams.get("format") ?? "json";
     const compiled =
-      url.pathname === '/api/compile/og'
+      url.pathname === "/api/compile/og"
         ? compileOgSocialCard(body as unknown as OgSocialCardSpec)
-        : url.pathname === '/api/compile/invoice-header'
+        : url.pathname === "/api/compile/invoice-header"
           ? compilePdfInvoiceHeader(body as unknown as PdfInvoiceHeaderSpec)
           : null;
 
     if (!compiled) {
-      return Response.json({ error: 'Not found' }, { status: 404 });
+      return Response.json({ error: "Not found" }, { status: 404 });
     }
 
-    if (format === 'svg') {
+    if (format === "svg") {
       return new Response(compiled.svg, {
         status: 200,
-        headers: { 'Content-Type': 'image/svg+xml; charset=utf-8' },
+        headers: { "Content-Type": "image/svg+xml; charset=utf-8" },
       });
     }
-    if (format === 'png') {
+    if (format === "png") {
       return new Response(Buffer.from(compiled.png), {
         status: 200,
-        headers: { 'Content-Type': 'image/png' },
+        headers: { "Content-Type": "image/png" },
       });
     }
 
@@ -603,12 +624,12 @@ export async function handleDesignCompilerRequest(request: Request): Promise<Res
     if (error instanceof CanonGovernanceError) {
       return Response.json(
         { error: error.message, canonReport: error.report },
-        { status: 422 }
+        { status: 422 },
       );
     }
     return Response.json(
       { error: error instanceof Error ? error.message : String(error) },
-      { status: 400 }
+      { status: 400 },
     );
   }
 }

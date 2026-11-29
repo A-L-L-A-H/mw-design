@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useId, useState } from 'react';
-import { cn } from '../lib/cn.js';
+import { useId, useState } from "react";
+import { cn } from "../lib/cn.js";
 
 export type DatePickerValue = {
   date: string;
@@ -49,9 +49,11 @@ export function DatePicker({
   const id = providedId ?? generatedId;
   const descriptionId = description ? `${id}-description` : undefined;
   const errorId = error ? `${id}-error` : undefined;
-  const describedBy = [descriptionId, errorId].filter(Boolean).join(' ') || undefined;
+  const describedBy =
+    [descriptionId, errorId].filter(Boolean).join(" ") || undefined;
   const invalidState = invalid || Boolean(error);
-  const [uncontrolledValue, setUncontrolledValue] = useState<DatePickerValue | null>(null);
+  const [uncontrolledValue, setUncontrolledValue] =
+    useState<DatePickerValue | null>(null);
   const isControlled = value !== undefined;
   const currentValue = isControlled ? value : uncontrolledValue;
 
@@ -61,7 +63,7 @@ export function DatePicker({
   };
 
   return (
-    <div className={cn('mw-ui-field', className)} data-slot="date-picker">
+    <div className={cn("mw-ui-field", className)} data-slot="date-picker">
       <label className="mw-ui-field-label" htmlFor={id}>
         {label}
         {required ? <span aria-hidden="true"> *</span> : null}
@@ -79,11 +81,15 @@ export function DatePicker({
           min={min}
           name={name ? `${name}-date` : undefined}
           onChange={(event) =>
-            updateValue(event.target.value ? { ...currentValue, date: event.target.value } : null)
+            updateValue(
+              event.target.value
+                ? { ...currentValue, date: event.target.value }
+                : null,
+            )
           }
           required={required}
           type="date"
-          value={currentValue?.date ?? ''}
+          value={currentValue?.date ?? ""}
         />
         {includeTime ? (
           <input
@@ -100,12 +106,12 @@ export function DatePicker({
               updateValue(
                 currentValue?.date
                   ? { ...currentValue, time: event.target.value || undefined }
-                  : null
+                  : null,
               )
             }
             required={required}
             type="time"
-            value={currentValue?.time ?? ''}
+            value={currentValue?.time ?? ""}
           />
         ) : null}
       </div>

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   createContext,
@@ -8,12 +8,12 @@ import {
   useMemo,
   useState,
   type ReactNode,
-} from 'react';
-import type { SkinDensity, SkinId } from './types.js';
+} from "react";
+import type { SkinDensity, SkinId } from "./types.js";
 
-export const DEFAULT_THEME_STORAGE_KEY = 'mw-ui-theme';
+export const DEFAULT_THEME_STORAGE_KEY = "mw-ui-theme";
 
-export type ThemeMode = 'light' | 'dark' | 'high-contrast';
+export type ThemeMode = "light" | "dark" | "high-contrast";
 
 export interface ThemeState {
   mode: ThemeMode;
@@ -38,40 +38,50 @@ export interface ThemeProviderProps {
 }
 
 const DEFAULT_THEME_STATE: ThemeState = {
-  mode: 'light',
-  skin: 'moonwitness-ink',
-  density: 'comfortable',
+  mode: "light",
+  skin: "moonwitness-ink",
+  density: "comfortable",
 };
 
 export function applyThemeState(
   state: ThemeState,
-  root: HTMLElement | null = typeof document !== 'undefined' ? document.documentElement : null
+  root: HTMLElement | null = typeof document !== "undefined"
+    ? document.documentElement
+    : null,
 ): void {
   if (!root) return;
   root.dataset.theme = state.mode;
   root.dataset.skin = state.skin;
   root.dataset.density = state.density;
-  root.classList.toggle('dark', state.mode === 'dark');
-  root.classList.toggle('high-contrast', state.mode === 'high-contrast');
+  root.classList.toggle("dark", state.mode === "dark");
+  root.classList.toggle("high-contrast", state.mode === "high-contrast");
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-function readStoredTheme(storageKey: string | undefined, fallback: ThemeState): ThemeState {
-  if (!storageKey || typeof window === 'undefined') return fallback;
+function readStoredTheme(
+  storageKey: string | undefined,
+  fallback: ThemeState,
+): ThemeState {
+  if (!storageKey || typeof window === "undefined") return fallback;
   try {
     const raw = window.localStorage.getItem(storageKey);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<ThemeState>;
     const mode: ThemeMode =
-      parsed.mode === 'light' || parsed.mode === 'dark' || parsed.mode === 'high-contrast'
+      parsed.mode === "light" ||
+      parsed.mode === "dark" ||
+      parsed.mode === "high-contrast"
         ? parsed.mode
         : fallback.mode;
     const density: SkinDensity =
-      parsed.density === 'compact' || parsed.density === 'comfortable'
+      parsed.density === "compact" || parsed.density === "comfortable"
         ? parsed.density
         : fallback.density;
-    const skin: SkinId = typeof parsed.skin === 'string' && parsed.skin ? parsed.skin : fallback.skin;
+    const skin: SkinId =
+      typeof parsed.skin === "string" && parsed.skin
+        ? parsed.skin
+        : fallback.skin;
     return { mode, skin, density };
   } catch {
     return fallback;
@@ -91,13 +101,15 @@ export function ThemeProvider({
       mode: defaultMode,
       skin: defaultSkin,
       density: defaultDensity,
-    })
+    }),
   );
 
   useEffect(() => {
-    const root = targetElement ?? (typeof document !== 'undefined' ? document.documentElement : null);
+    const root =
+      targetElement ??
+      (typeof document !== "undefined" ? document.documentElement : null);
     applyThemeState(state, root);
-    if (storageKey && typeof window !== 'undefined') {
+    if (storageKey && typeof window !== "undefined") {
       try {
         window.localStorage.setItem(storageKey, JSON.stringify(state));
       } catch {
@@ -119,7 +131,10 @@ export function ThemeProvider({
   }, []);
 
   const toggleDark = useCallback(() => {
-    setState((current) => ({ ...current, mode: current.mode === 'dark' ? 'light' : 'dark' }));
+    setState((current) => ({
+      ...current,
+      mode: current.mode === "dark" ? "light" : "dark",
+    }));
   }, []);
 
   const value = useMemo<ThemeContextValue>(
@@ -130,16 +145,18 @@ export function ThemeProvider({
       setDensity,
       toggleDark,
     }),
-    [state, setMode, setSkin, setDensity, toggleDark]
+    [state, setMode, setSkin, setDensity, toggleDark],
   );
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  );
 }
 
 export function useTheme(): ThemeContextValue {
   const context = useContext(ThemeContext);
   if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider.');
+    throw new Error("useTheme must be used within a ThemeProvider.");
   }
   return context;
 }

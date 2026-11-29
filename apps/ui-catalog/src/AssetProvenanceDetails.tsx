@@ -1,9 +1,9 @@
-import { type AssetProvenanceEntry } from './asset-review-status';
+import { type AssetProvenanceEntry } from "./asset-review-status";
 
 export interface AssetProvenanceDetailsProps {
   provenance?: AssetProvenanceEntry;
   className?: string;
-  'data-testid'?: string;
+  "data-testid"?: string;
 }
 
 /**
@@ -16,16 +16,16 @@ export interface AssetProvenanceDetailsProps {
  */
 export function AssetProvenanceDetails({
   provenance,
-  className = '',
-  'data-testid': testId,
+  className = "",
+  "data-testid": testId,
 }: AssetProvenanceDetailsProps) {
   const formatDate = (dateStr: unknown) => {
-    if (!dateStr || typeof dateStr !== 'string') return 'Unknown';
+    if (!dateStr || typeof dateStr !== "string") return "Unknown";
     try {
-      return new Date(dateStr).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
+      return new Date(dateStr).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
       });
     } catch {
       return String(dateStr);
@@ -33,28 +33,40 @@ export function AssetProvenanceDetails({
   };
 
   const formatLicense = (license: unknown) => {
-    if (!license || typeof license !== 'string' || license.trim() === '') return 'Unknown';
+    if (!license || typeof license !== "string" || license.trim() === "")
+      return "Unknown";
     return license.toUpperCase();
   };
 
   const formatDistribution = (distribution: unknown) => {
-    if (!distribution || typeof distribution !== 'string' || distribution.trim() === '') return 'Unknown';
+    if (
+      !distribution ||
+      typeof distribution !== "string" ||
+      distribution.trim() === ""
+    )
+      return "Unknown";
     return distribution;
   };
 
   const fields = [
-    { label: 'Creator', value: provenance?.creator ?? 'Unknown' },
-    { label: 'Source', value: provenance?.source ?? 'Unknown' },
-    { label: 'License', value: formatLicense(provenance?.license) },
-    { label: 'Terms Verified', value: provenance?.termsVerified === true ? 'Yes' : 'No' },
-    { label: 'Generated', value: formatDate(provenance?.generatedOn) },
-    { label: 'Distribution', value: formatDistribution(provenance?.distribution) },
+    { label: "Creator", value: provenance?.creator ?? "Unknown" },
+    { label: "Source", value: provenance?.source ?? "Unknown" },
+    { label: "License", value: formatLicense(provenance?.license) },
+    {
+      label: "Terms Verified",
+      value: provenance?.termsVerified === true ? "Yes" : "No",
+    },
+    { label: "Generated", value: formatDate(provenance?.generatedOn) },
+    {
+      label: "Distribution",
+      value: formatDistribution(provenance?.distribution),
+    },
   ].map((f) => ({ ...f, value: String(f.value) }));
 
   return (
     <div
       className={`asset-provenance-details ${className}`}
-      data-testid={testId ?? 'asset-provenance-details'}
+      data-testid={testId ?? "asset-provenance-details"}
     >
       <h4 className="asset-provenance-details__heading">Asset Provenance</h4>
       <dl className="asset-provenance-details__list">
@@ -62,8 +74,10 @@ export function AssetProvenanceDetails({
           <div key={index} className="asset-provenance-details__item">
             <dt className="asset-provenance-details__label">{field.label}</dt>
             <dd className="asset-provenance-details__value">
-              {field.value === 'Unknown' ? (
-                <span className="asset-provenance-details__unknown">{field.value}</span>
+              {field.value === "Unknown" ? (
+                <span className="asset-provenance-details__unknown">
+                  {field.value}
+                </span>
               ) : (
                 field.value
               )}

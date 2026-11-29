@@ -7,13 +7,13 @@ import {
   type ComponentType,
   type ReactNode,
   type SVGProps,
-} from 'react';
+} from "react";
 import {
   DEFAULT_SKIN_ID,
   themeRegistry,
   type SkinDensity,
   type SkinId,
-} from '@moonwitness/ui/themes';
+} from "@moonwitness/ui/themes";
 import {
   ActivityIcon,
   AddIcon,
@@ -38,93 +38,114 @@ import {
   SendIcon,
   SignalOffIcon,
   SmartphoneIcon,
-} from '@moonwitness/ui/icons';
-import { Avatar } from '@moonwitness/ui/components/avatar';
-import { Badge } from '@moonwitness/ui/components/badge';
-import { Checkbox } from '@moonwitness/ui/components/checkbox';
-import { Button } from '@moonwitness/ui/components/button';
-import { ArtworkFrame } from '@moonwitness/ui/components/artwork-frame';
-import homeHeroDesktop from '@moonwitness/assets/illustrations/home-hero-desktop.webp';
-import homeHeroMobile from '@moonwitness/assets/illustrations/home-hero-mobile.webp';
-import lockupDark from '@moonwitness/assets/brand/moonwitness-lockup-dark.svg';
-import lockupLight from '@moonwitness/assets/brand/moonwitness-lockup-light.svg';
-import symbolDark from '@moonwitness/assets/brand/moonwitness-symbol-dark.svg';
-import tornEdgeTopUrl from '@moonwitness/assets/materials/torn-edge-top.svg';
-import tornCornerTlUrl from '@moonwitness/assets/materials/torn-corner-tl.svg';
-import brushStripShortUrl from '@moonwitness/assets/materials/brush-strip-short.svg';
-import paperNoteUrl from '@moonwitness/assets/materials/paper-note.svg';
-import tapeStripUrl from '@moonwitness/assets/materials/tape-strip.svg';
-import foldedCornerUrl from '@moonwitness/assets/materials/folded-corner.svg';
-import stampOutlineUrl from '@moonwitness/assets/materials/stamp-outline.svg';
-import inkSplatterSmUrl from '@moonwitness/assets/materials/ink-splatter-sm.svg';
-import tileHalftoneUrl from '@moonwitness/assets/materials/tile-halftone.svg';
-import scuffedBorderUrl from '@moonwitness/assets/materials/scuffed-border.svg';
-import { MetricTile } from '@moonwitness/ui/components/metric-tile';
-import { CharacterPreview } from '@moonwitness/ui/components/character-preview';
-import { ExampleCopyButton } from './ExampleCopyButton.js';
-import { ComponentPlayground } from './ComponentPlayground.js';
-import {
-  applyGenreDnaAttribute,
-  type GenreDnaPreset,
-} from '@moonwitness/ui';
-import { AnimatedStudioShowcase } from './AnimatedStudioShowcase.js';
-import { AnimeFxLab } from './AnimeFxLab.js';
-import { CorePrimitivesShowcase } from './CorePrimitivesShowcase.js';
-import { TokenExportPanel } from './TokenExportPanel.js';
+} from "@moonwitness/ui/icons";
+import { Avatar } from "@moonwitness/ui/components/avatar";
+import { Badge } from "@moonwitness/ui/components/badge";
+import { Checkbox } from "@moonwitness/ui/components/checkbox";
+import { Button } from "@moonwitness/ui/components/button";
+import { ArtworkFrame } from "@moonwitness/ui/components/artwork-frame";
+import homeHeroDesktop from "@moonwitness/assets/illustrations/home-hero-desktop.webp";
+import homeHeroMobile from "@moonwitness/assets/illustrations/home-hero-mobile.webp";
+import lockupDark from "@moonwitness/assets/brand/moonwitness-lockup-dark.svg";
+import lockupLight from "@moonwitness/assets/brand/moonwitness-lockup-light.svg";
+import symbolDark from "@moonwitness/assets/brand/moonwitness-symbol-dark.svg";
+import tornEdgeTopUrl from "@moonwitness/assets/materials/torn-edge-top.svg";
+import tornCornerTlUrl from "@moonwitness/assets/materials/torn-corner-tl.svg";
+import brushStripShortUrl from "@moonwitness/assets/materials/brush-strip-short.svg";
+import paperNoteUrl from "@moonwitness/assets/materials/paper-note.svg";
+import tapeStripUrl from "@moonwitness/assets/materials/tape-strip.svg";
+import foldedCornerUrl from "@moonwitness/assets/materials/folded-corner.svg";
+import stampOutlineUrl from "@moonwitness/assets/materials/stamp-outline.svg";
+import inkSplatterSmUrl from "@moonwitness/assets/materials/ink-splatter-sm.svg";
+import tileHalftoneUrl from "@moonwitness/assets/materials/tile-halftone.svg";
+import scuffedBorderUrl from "@moonwitness/assets/materials/scuffed-border.svg";
+import { MetricTile } from "@moonwitness/ui/components/metric-tile";
+import { CharacterPreview } from "@moonwitness/ui/components/character-preview";
+import { ExampleCopyButton } from "./ExampleCopyButton.js";
+import { ComponentPlayground } from "./ComponentPlayground.js";
+import { applyGenreDnaAttribute, type GenreDnaPreset } from "@moonwitness/ui";
+import { AnimatedStudioShowcase } from "./AnimatedStudioShowcase.js";
+import { VisualUniverseStudio } from "./VisualUniverseStudio.js";
+import { AnimeFxLab } from "./AnimeFxLab.js";
+import { CorePrimitivesShowcase } from "./CorePrimitivesShowcase.js";
+import { TokenExportPanel } from "./TokenExportPanel.js";
 import {
   clearSectionViews,
   getMostViewedSections,
   readSectionViews,
   recordSectionView,
   type SectionViewCounts,
-} from './viewTracker.js';
-import idleFrameOne from '@moonwitness/assets/animation/crew-01-idle/crew-01-idle-frame-01.svg';
-import idleFrameTwo from '@moonwitness/assets/animation/crew-01-idle/crew-01-idle-frame-02.svg';
-import hairFrameOne from '@moonwitness/assets/animation/crew-01-hair/crew-01-hair-move-frame-01.svg';
-import hairFrameTwo from '@moonwitness/assets/animation/crew-01-hair/crew-01-hair-move-frame-02.svg';
-import walkFrameOne from '@moonwitness/assets/animation/crew-01-walk/crew-01-walk-frame-01.svg';
-import walkFrameTwo from '@moonwitness/assets/animation/crew-01-walk/crew-01-walk-frame-02.svg';
-const SceneLab = lazy(() => import('./SceneLab.js').then((mod) => ({ default: mod.SceneLab })));
-const ComicLab = lazy(() => import('./ComicLab.js').then((mod) => ({ default: mod.ComicLab })));
-const FXLab = lazy(() => import('./FXLab.js').then((mod) => ({ default: mod.FXLab })));
+} from "./viewTracker.js";
+import idleFrameOne from "@moonwitness/assets/animation/crew-01-idle/crew-01-idle-frame-01.svg";
+import idleFrameTwo from "@moonwitness/assets/animation/crew-01-idle/crew-01-idle-frame-02.svg";
+import hairFrameOne from "@moonwitness/assets/animation/crew-01-hair/crew-01-hair-move-frame-01.svg";
+import hairFrameTwo from "@moonwitness/assets/animation/crew-01-hair/crew-01-hair-move-frame-02.svg";
+import walkFrameOne from "@moonwitness/assets/animation/crew-01-walk/crew-01-walk-frame-01.svg";
+import walkFrameTwo from "@moonwitness/assets/animation/crew-01-walk/crew-01-walk-frame-02.svg";
+const SceneLab = lazy(() =>
+  import("./SceneLab.js").then((mod) => ({ default: mod.SceneLab })),
+);
+const ComicLab = lazy(() =>
+  import("./ComicLab.js").then((mod) => ({ default: mod.ComicLab })),
+);
+const FXLab = lazy(() =>
+  import("./FXLab.js").then((mod) => ({ default: mod.FXLab })),
+);
 const AssetBrowser = lazy(() =>
-  import('./AssetBrowser.js').then((mod) => ({ default: mod.AssetBrowser }))
+  import("./AssetBrowser.js").then((mod) => ({ default: mod.AssetBrowser })),
 );
 const AssetDiagnostics = lazy(() =>
-  import('./AssetDiagnostics.js').then((mod) => ({ default: mod.AssetDiagnostics }))
+  import("./AssetDiagnostics.js").then((mod) => ({
+    default: mod.AssetDiagnostics,
+  })),
 );
 const ExtendedControlsLab = lazy(() =>
-  import('./ExtendedControlsLab.js').then((mod) => ({ default: mod.ExtendedControlsLab }))
+  import("./ExtendedControlsLab.js").then((mod) => ({
+    default: mod.ExtendedControlsLab,
+  })),
 );
 const ChartsShowcase = lazy(() =>
-  import('./ExtendedControlsLab.js').then((mod) => ({ default: mod.ChartsShowcase }))
-);
-const VisualUniverseShowcase = lazy(() =>
-  import('./ExtendedControlsLab.js').then((mod) => ({ default: mod.VisualUniverseShowcase }))
+  import("./ExtendedControlsLab.js").then((mod) => ({
+    default: mod.ChartsShowcase,
+  })),
 );
 const BoardProofShowcase = lazy(() =>
-  import('./ExtendedControlsLab.js').then((mod) => ({ default: mod.BoardProofShowcase }))
+  import("./ExtendedControlsLab.js").then((mod) => ({
+    default: mod.BoardProofShowcase,
+  })),
 );
 const WorkbenchProofShowcase = lazy(() =>
-  import('./ExtendedControlsLab.js').then((mod) => ({ default: mod.WorkbenchProofShowcase }))
+  import("./ExtendedControlsLab.js").then((mod) => ({
+    default: mod.WorkbenchProofShowcase,
+  })),
 );
 const AuthCoverageShowcase = lazy(() =>
-  import('./ExtendedControlsLab.js').then((mod) => ({ default: mod.AuthCoverageShowcase }))
+  import("./ExtendedControlsLab.js").then((mod) => ({
+    default: mod.AuthCoverageShowcase,
+  })),
 );
 const IntegrationCoverageShowcase = lazy(() =>
-  import('./ExtendedControlsLab.js').then((mod) => ({ default: mod.IntegrationCoverageShowcase }))
+  import("./ExtendedControlsLab.js").then((mod) => ({
+    default: mod.IntegrationCoverageShowcase,
+  })),
 );
 const RequestCoverageShowcase = lazy(() =>
-  import('./ExtendedControlsLab.js').then((mod) => ({ default: mod.RequestCoverageShowcase }))
+  import("./ExtendedControlsLab.js").then((mod) => ({
+    default: mod.RequestCoverageShowcase,
+  })),
 );
 const OrmStorageCoverageShowcase = lazy(() =>
-  import('./ExtendedControlsLab.js').then((mod) => ({ default: mod.OrmStorageCoverageShowcase }))
+  import("./ExtendedControlsLab.js").then((mod) => ({
+    default: mod.OrmStorageCoverageShowcase,
+  })),
 );
 const AiCoverageShowcase = lazy(() =>
-  import('./ExtendedControlsLab.js').then((mod) => ({ default: mod.AiCoverageShowcase }))
+  import("./ExtendedControlsLab.js").then((mod) => ({
+    default: mod.AiCoverageShowcase,
+  })),
 );
-import { PaperNote } from '@moonwitness/ui/components/paper-note';
-import { SectionRibbon } from '@moonwitness/ui/components/section-ribbon';
+import { PaperNote } from "@moonwitness/ui/components/paper-note";
+import { SectionRibbon } from "@moonwitness/ui/components/section-ribbon";
 import {
   Dialog,
   DialogContent,
@@ -134,7 +155,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@moonwitness/ui/components/dialog';
+} from "@moonwitness/ui/components/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -142,23 +163,29 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@moonwitness/ui/components/dropdown-menu';
-import { EmptyState } from '@moonwitness/ui/components/empty-state';
-import { Field } from '@moonwitness/ui/components/field';
-import { Input } from '@moonwitness/ui/components/input';
-import { KanbanBoard, type KanbanColumn } from '@moonwitness/ui/components/kanban-board';
-import { FilterFacetBar, type FilterFacet } from '@moonwitness/ui/components/filter-facet-bar';
-import { PageHeader } from '@moonwitness/ui/components/page-header';
-import { Pagination } from '@moonwitness/ui/components/pagination';
-import { Panel } from '@moonwitness/ui/components/panel';
-import { SelectField } from '@moonwitness/ui/components/select-field';
+} from "@moonwitness/ui/components/dropdown-menu";
+import { EmptyState } from "@moonwitness/ui/components/empty-state";
+import { Field } from "@moonwitness/ui/components/field";
+import { Input } from "@moonwitness/ui/components/input";
+import {
+  KanbanBoard,
+  type KanbanColumn,
+} from "@moonwitness/ui/components/kanban-board";
+import {
+  FilterFacetBar,
+  type FilterFacet,
+} from "@moonwitness/ui/components/filter-facet-bar";
+import { PageHeader } from "@moonwitness/ui/components/page-header";
+import { Pagination } from "@moonwitness/ui/components/pagination";
+import { Panel } from "@moonwitness/ui/components/panel";
+import { SelectField } from "@moonwitness/ui/components/select-field";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@moonwitness/ui/components/select';
+} from "@moonwitness/ui/components/select";
 import {
   Command,
   CommandEmpty,
@@ -166,7 +193,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from '@moonwitness/ui/components/command';
+} from "@moonwitness/ui/components/command";
 import {
   Popover,
   PopoverContent,
@@ -174,7 +201,7 @@ import {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-} from '@moonwitness/ui/components/popover';
+} from "@moonwitness/ui/components/popover";
 import {
   Sheet,
   SheetClose,
@@ -184,10 +211,10 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from '@moonwitness/ui/components/sheet';
-import { Switch } from '@moonwitness/ui/components/switch';
-import { Textarea } from '@moonwitness/ui/components/textarea';
-import { Skeleton } from '@moonwitness/ui/components/skeleton';
+} from "@moonwitness/ui/components/sheet";
+import { Switch } from "@moonwitness/ui/components/switch";
+import { Textarea } from "@moonwitness/ui/components/textarea";
+import { Skeleton } from "@moonwitness/ui/components/skeleton";
 import {
   Table,
   TableBody,
@@ -195,10 +222,19 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@moonwitness/ui/components/table';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@moonwitness/ui/components/tabs';
-import { toast, ToastHost } from '@moonwitness/ui/components/toast';
-import { SoundProvider, SoundToggle, useSfx } from '@moonwitness/ui/components/audio';
+} from "@moonwitness/ui/components/table";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@moonwitness/ui/components/tabs";
+import { toast, ToastHost } from "@moonwitness/ui/components/toast";
+import {
+  SoundProvider,
+  SoundToggle,
+  useSfx,
+} from "@moonwitness/ui/components/audio";
 import {
   AnimeImpactBurst,
   DecorativeMotif,
@@ -216,96 +252,116 @@ import {
   SpeedLines,
   ZineSticker,
   type DecorativeMotifKind,
-} from '@moonwitness/ui/components/effects';
-import { Toolbar } from '@moonwitness/ui/components/toolbar';
+} from "@moonwitness/ui/components/effects";
+import { Toolbar } from "@moonwitness/ui/components/toolbar";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@moonwitness/ui/components/tooltip';
+} from "@moonwitness/ui/components/tooltip";
 
 const kanbanColumns: readonly KanbanColumn[] = [
   {
-    id: 'draft',
-    title: 'Draft',
+    id: "draft",
+    title: "Draft",
     count: 2,
     cards: [
-      { id: 'opening-scene', title: 'Opening scene', detail: 'Editorial · Contoh desain' },
-      { id: 'field-interview', title: 'Field interview', detail: 'Research · Contoh desain' },
+      {
+        id: "opening-scene",
+        title: "Opening scene",
+        detail: "Editorial · Contoh desain",
+      },
+      {
+        id: "field-interview",
+        title: "Field interview",
+        detail: "Research · Contoh desain",
+      },
     ],
   },
   {
-    id: 'review',
-    title: 'In review',
+    id: "review",
+    title: "In review",
     count: 1,
-    cards: [{ id: 'closing-signal', title: 'Closing signal', detail: 'Review · Contoh desain' }],
+    cards: [
+      {
+        id: "closing-signal",
+        title: "Closing signal",
+        detail: "Review · Contoh desain",
+      },
+    ],
   },
   {
-    id: 'approved',
-    title: 'Approved',
+    id: "approved",
+    title: "Approved",
     count: 0,
-    emptyState: 'No sample stories approved',
+    emptyState: "No sample stories approved",
   },
 ];
 
 const initialFacets: readonly FilterFacet[] = [
-  { id: 'owner', label: 'Owner', value: 'Editorial' },
-  { id: 'status', label: 'Status', value: 'Active' },
+  { id: "owner", label: "Owner", value: "Editorial" },
+  { id: "status", label: "Status", value: "Active" },
 ];
 
-const iconSamples: { Component: ComponentType<SVGProps<SVGSVGElement>>; label: string }[] = [
-  { Component: ActivityIcon, label: 'Activity' },
-  { Component: AddIcon, label: 'Add' },
-  { Component: AttachmentIcon, label: 'Attachment' },
-  { Component: CalendarIcon, label: 'Calendar' },
-  { Component: CompanyIcon, label: 'Company' },
-  { Component: DeleteIcon, label: 'Delete' },
-  { Component: EditIcon, label: 'Edit' },
-  { Component: FilterIcon, label: 'Filter' },
-  { Component: ModelIcon, label: 'Model' },
-  { Component: SearchIcon, label: 'Search' },
-  { Component: SecurityIcon, label: 'Security' },
-  { Component: SettingsIcon, label: 'Settings' },
-  { Component: UserIcon, label: 'User' },
+const iconSamples: {
+  Component: ComponentType<SVGProps<SVGSVGElement>>;
+  label: string;
+}[] = [
+  { Component: ActivityIcon, label: "Activity" },
+  { Component: AddIcon, label: "Add" },
+  { Component: AttachmentIcon, label: "Attachment" },
+  { Component: CalendarIcon, label: "Calendar" },
+  { Component: CompanyIcon, label: "Company" },
+  { Component: DeleteIcon, label: "Delete" },
+  { Component: EditIcon, label: "Edit" },
+  { Component: FilterIcon, label: "Filter" },
+  { Component: ModelIcon, label: "Model" },
+  { Component: SearchIcon, label: "Search" },
+  { Component: SecurityIcon, label: "Security" },
+  { Component: SettingsIcon, label: "Settings" },
+  { Component: UserIcon, label: "User" },
 ];
 
 const iconScaleSizes = [16, 20, 24, 32] as const;
 
-const iconScaleSamples: { Component: ComponentType<SVGProps<SVGSVGElement>>; label: string }[] = [
-  { Component: ArrowLeftIcon, label: 'ArrowLeft' },
-  { Component: BookmarkIcon, label: 'Bookmark' },
-  { Component: CheckCircleIcon, label: 'CheckCircle' },
-  { Component: ClockIcon, label: 'Clock' },
-  { Component: FileSpreadsheetIcon, label: 'FileSpreadsheet' },
-  { Component: HistoryIcon, label: 'History' },
-  { Component: SendIcon, label: 'Send' },
-  { Component: SignalOffIcon, label: 'SignalOff' },
-  { Component: SmartphoneIcon, label: 'Smartphone' },
+const iconScaleSamples: {
+  Component: ComponentType<SVGProps<SVGSVGElement>>;
+  label: string;
+}[] = [
+  { Component: ArrowLeftIcon, label: "ArrowLeft" },
+  { Component: BookmarkIcon, label: "Bookmark" },
+  { Component: CheckCircleIcon, label: "CheckCircle" },
+  { Component: ClockIcon, label: "Clock" },
+  { Component: FileSpreadsheetIcon, label: "FileSpreadsheet" },
+  { Component: HistoryIcon, label: "History" },
+  { Component: SendIcon, label: "Send" },
+  { Component: SignalOffIcon, label: "SignalOff" },
+  { Component: SmartphoneIcon, label: "Smartphone" },
 ];
 
 const materialAssets = [
-  { name: 'torn-edge-top.svg', src: tornEdgeTopUrl },
-  { name: 'torn-corner-tl.svg', src: tornCornerTlUrl },
-  { name: 'brush-strip-short.svg', src: brushStripShortUrl },
-  { name: 'paper-note.svg', src: paperNoteUrl },
-  { name: 'tape-strip.svg', src: tapeStripUrl },
-  { name: 'folded-corner.svg', src: foldedCornerUrl },
-  { name: 'stamp-outline.svg', src: stampOutlineUrl },
-  { name: 'ink-splatter-sm.svg', src: inkSplatterSmUrl },
-  { name: 'tile-halftone.svg', src: tileHalftoneUrl },
-  { name: 'scuffed-border.svg', src: scuffedBorderUrl },
+  { name: "torn-edge-top.svg", src: tornEdgeTopUrl },
+  { name: "torn-corner-tl.svg", src: tornCornerTlUrl },
+  { name: "brush-strip-short.svg", src: brushStripShortUrl },
+  { name: "paper-note.svg", src: paperNoteUrl },
+  { name: "tape-strip.svg", src: tapeStripUrl },
+  { name: "folded-corner.svg", src: foldedCornerUrl },
+  { name: "stamp-outline.svg", src: stampOutlineUrl },
+  { name: "ink-splatter-sm.svg", src: inkSplatterSmUrl },
+  { name: "tile-halftone.svg", src: tileHalftoneUrl },
+  { name: "scuffed-border.svg", src: scuffedBorderUrl },
 ] as const;
 
-const doodleKinds = ['star', 'bolt', 'smiley', 'arrow', 'crown'] as const;
+const doodleKinds = ["star", "bolt", "smiley", "arrow", "crown"] as const;
 
 const motifKinds: readonly DecorativeMotifKind[] = [
-  'underline',
-  'cross-out',
-  'orbit',
-  'globe-grid',
-  'moon-phases',
-  'eye-target',
+  "underline",
+  "cross-out",
+  "orbit",
+  "globe-grid",
+  "moon-phases",
+  "eye-target",
 ];
 
 function Example({
@@ -321,7 +377,11 @@ function Example({
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   return (
-    <article className={wide ? 'catalog-example catalog-example-wide' : 'catalog-example'}>
+    <article
+      className={
+        wide ? "catalog-example catalog-example-wide" : "catalog-example"
+      }
+    >
       <div className="catalog-example-copy">
         <h3>{title}</h3>
         <p>{description}</p>
@@ -346,7 +406,11 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="catalog-section" id={id} aria-labelledby={`${id}-heading`}>
+    <section
+      className="catalog-section"
+      id={id}
+      aria-labelledby={`${id}-heading`}
+    >
       <header className="catalog-section-heading">
         <p className="catalog-kicker">COMPONENT SET</p>
         <h2 id={`${id}-heading`}>{title}</h2>
@@ -361,7 +425,7 @@ type CatalogSectionDefinition = {
   label: string;
   title: string;
   description: string;
-  loading: 'eager' | 'lazy';
+  loading: "eager" | "lazy";
   renderer: () => ReactNode;
 };
 
@@ -371,7 +435,7 @@ type RegisteredCatalogSection = CatalogSectionDefinition & {
 };
 
 function createCatalogSectionRegistry(
-  definitions: Record<string, CatalogSectionDefinition>
+  definitions: Record<string, CatalogSectionDefinition>,
 ): RegisteredCatalogSection[] {
   return Object.entries(definitions).map(([id, definition], order) => ({
     id,
@@ -382,9 +446,9 @@ function createCatalogSectionRegistry(
 
 function resolveCatalogSectionHash(
   hash: string,
-  sections: readonly RegisteredCatalogSection[]
+  sections: readonly RegisteredCatalogSection[],
 ): string | null {
-  let id = hash.replace(/^#/u, '');
+  let id = hash.replace(/^#/u, "");
   try {
     id = decodeURIComponent(id);
   } catch {
@@ -400,15 +464,19 @@ function CatalogSection({
   section: RegisteredCatalogSection;
   active: boolean;
 }) {
-  if (section.loading === 'lazy' && !active) return null;
+  if (section.loading === "lazy" && !active) return null;
   return (
-    <Section id={section.id} title={section.title} description={section.description}>
+    <Section
+      id={section.id}
+      title={section.title}
+      description={section.description}
+    >
       {section.renderer()}
     </Section>
   );
 }
 
-type CatalogThemeMode = 'light' | 'dark' | 'high-contrast';
+type CatalogThemeMode = "light" | "dark" | "high-contrast";
 
 const THEME_MODES: ReadonlyArray<{
   id: CatalogThemeMode;
@@ -417,22 +485,22 @@ const THEME_MODES: ReadonlyArray<{
   title: string;
 }> = [
   {
-    id: 'light',
-    label: 'Light',
-    ariaLabel: 'Use light theme',
-    title: 'Switch to light theme',
+    id: "light",
+    label: "Light",
+    ariaLabel: "Use light theme",
+    title: "Switch to light theme",
   },
   {
-    id: 'dark',
-    label: 'Dark',
-    ariaLabel: 'Use dark theme',
-    title: 'Switch to dark theme',
+    id: "dark",
+    label: "Dark",
+    ariaLabel: "Use dark theme",
+    title: "Switch to dark theme",
   },
   {
-    id: 'high-contrast',
-    label: 'High contrast',
-    ariaLabel: 'Use high contrast theme',
-    title: 'Switch to high contrast system theme',
+    id: "high-contrast",
+    label: "High contrast",
+    ariaLabel: "Use high contrast theme",
+    title: "Switch to high contrast system theme",
   },
 ];
 
@@ -442,28 +510,30 @@ const DENSITY_MODES: ReadonlyArray<{
   title: string;
 }> = [
   {
-    id: 'comfortable',
-    label: 'Comfortable',
-    title: 'Switch preview cards to comfortable layout density',
+    id: "comfortable",
+    label: "Comfortable",
+    title: "Switch preview cards to comfortable layout density",
   },
   {
-    id: 'compact',
-    label: 'Compact',
-    title: 'Switch preview cards to compact layout density',
+    id: "compact",
+    label: "Compact",
+    title: "Switch preview cards to compact layout density",
   },
 ];
 
-const SEMANTIC_SWATCHES: ReadonlyArray<readonly [label: string, token: string]> = [
-  ['Page', '--mw-background'],
-  ['Surface', '--mw-surface'],
-  ['Primary', '--mw-primary'],
-  ['Destructive', '--mw-destructive'],
-  ['Success', '--mw-success'],
-  ['Info', '--mw-info'],
+const SEMANTIC_SWATCHES: ReadonlyArray<
+  readonly [label: string, token: string]
+> = [
+  ["Page", "--mw-background"],
+  ["Surface", "--mw-surface"],
+  ["Primary", "--mw-primary"],
+  ["Destructive", "--mw-destructive"],
+  ["Success", "--mw-success"],
+  ["Info", "--mw-info"],
 ];
 
 function ThemeModeGlyph({ mode }: { mode: CatalogThemeMode }) {
-  if (mode === 'light') {
+  if (mode === "light") {
     return (
       <svg
         className="catalog-theme-glyph"
@@ -481,7 +551,7 @@ function ThemeModeGlyph({ mode }: { mode: CatalogThemeMode }) {
       </svg>
     );
   }
-  if (mode === 'dark') {
+  if (mode === "dark") {
     return (
       <svg
         className="catalog-theme-glyph"
@@ -517,7 +587,7 @@ function ThemeModeGlyph({ mode }: { mode: CatalogThemeMode }) {
 }
 
 function DensityModeGlyph({ mode }: { mode: SkinDensity }) {
-  if (mode === 'comfortable') {
+  if (mode === "comfortable") {
     return (
       <svg
         className="catalog-theme-glyph"
@@ -563,148 +633,189 @@ function DensityModeGlyph({ mode }: { mode: SkinDensity }) {
 function applyThemeMode(nextMode: CatalogThemeMode) {
   const root = document.documentElement;
   root.dataset.theme = nextMode;
-  root.classList.toggle('dark', nextMode === 'dark');
-  root.classList.toggle('high-contrast', nextMode === 'high-contrast');
+  root.classList.toggle("dark", nextMode === "dark");
+  root.classList.toggle("high-contrast", nextMode === "high-contrast");
 }
 
 function readSemanticTokens(): Record<string, string> {
-  if (typeof window === 'undefined') return {};
+  if (typeof window === "undefined") return {};
   const computed = getComputedStyle(document.documentElement);
   return Object.fromEntries(
-    SEMANTIC_SWATCHES.map(([, token]) => [token, computed.getPropertyValue(token).trim()])
+    SEMANTIC_SWATCHES.map(([, token]) => [
+      token,
+      computed.getPropertyValue(token).trim(),
+    ]),
   );
 }
 
 const SECTION_COMPONENTS: Record<string, readonly string[]> = {
   foundations: [
-    'Avatar',
-    'Badge',
-    'SectionRibbon',
-    'Semantic colors',
-    'Icons',
-    'Skin switcher',
-    'Density',
-    'Export tokens',
-    'Download CSS',
-    'Download JSON',
+    "Avatar",
+    "Badge",
+    "SectionRibbon",
+    "Semantic colors",
+    "Icons",
+    "Skin switcher",
+    "Density",
+    "Export tokens",
+    "Download CSS",
+    "Download JSON",
   ],
   playground: [
-    'Playground',
-    'Props editor',
-    'Button',
-    'Badge',
-    'Alert',
-    'Progress',
-    'Field',
-    'Input',
-    'Panel',
-    'SectionRibbon',
-    'Live JSX',
+    "Playground",
+    "Props editor",
+    "Button",
+    "Badge",
+    "Alert",
+    "Progress",
+    "Field",
+    "Input",
+    "Panel",
+    "SectionRibbon",
+    "Live JSX",
   ],
-  'anime-fx-lab': [
-    'FX Lab',
-    'Rumble & Shake',
-    'Camera shake presets',
-    'Screen shake',
-    'Hitstop',
-    'Flash frames',
-    'Impact frame',
-    'Particle burst',
-    'Sparks',
-    'Sakura',
-    'Volt arcs',
-    'Ink splatter',
-    'ScreenFXOverlay',
-    'ImpactFlash',
-    'OnomatopoeiaSFX',
+  "anime-fx-lab": [
+    "FX Lab",
+    "Rumble & Shake",
+    "Camera shake presets",
+    "Screen shake",
+    "Hitstop",
+    "Flash frames",
+    "Impact frame",
+    "Particle burst",
+    "Sparks",
+    "Sakura",
+    "Volt arcs",
+    "Ink splatter",
+    "ScreenFXOverlay",
+    "ImpactFlash",
+    "OnomatopoeiaSFX",
   ],
-  'core-primitives': [
-    'Alert',
-    'Progress',
-    'Spinner',
-    'Separator',
-    'Card',
-    'Accordion',
-    'RadioGroup',
-    'CopyButton',
-    'ThemeProvider',
-    'Checkbox',
-    'Badge',
-    'Avatar',
-    'Button loading',
+  "core-primitives": [
+    "Alert",
+    "Progress",
+    "Spinner",
+    "Separator",
+    "Card",
+    "Accordion",
+    "RadioGroup",
+    "CopyButton",
+    "ThemeProvider",
+    "Checkbox",
+    "Badge",
+    "Avatar",
+    "Button loading",
   ],
-  'board-proof': ['Board dashboard', 'MetricTile', 'Panel', 'Kanban'],
-  brand: ['BrandMark', 'Lockup', 'Wordmark', 'Symbol', 'Logo'],
-  typography: ['Typography', 'Display', 'Brush', 'Grunge', 'Mono', 'Type scale'],
-  materials: ['PaperNote', 'TapeStrip', 'TornEdge', 'Halftone', 'Xerox', 'Zine', 'Motion'],
-  'icons-materials': ['Icons', 'Doodle', 'DecorativeMotif', 'Material SVG'],
-  'workbench-proof': ['Story Workbench', 'Editor', 'Inspector'],
-  'editorial-proof': ['Editorial hero', 'ArtworkFrame', 'Article'],
-  actions: ['Button', 'Tooltip', 'Toast', 'Feedback'],
-  forms: ['Field', 'Input', 'Textarea', 'Select', 'Checkbox', 'Switch', 'Label', 'FilterFacetBar'],
+  "board-proof": ["Board dashboard", "MetricTile", "Panel", "Kanban"],
+  brand: ["BrandMark", "Lockup", "Wordmark", "Symbol", "Logo"],
+  typography: [
+    "Typography",
+    "Display",
+    "Brush",
+    "Grunge",
+    "Mono",
+    "Type scale",
+  ],
+  materials: [
+    "PaperNote",
+    "TapeStrip",
+    "TornEdge",
+    "Halftone",
+    "Xerox",
+    "Zine",
+    "Motion",
+  ],
+  "icons-materials": ["Icons", "Doodle", "DecorativeMotif", "Material SVG"],
+  "workbench-proof": ["Story Workbench", "Editor", "Inspector"],
+  "editorial-proof": ["Editorial hero", "ArtworkFrame", "Article"],
+  actions: ["Button", "Tooltip", "Toast", "Feedback"],
+  forms: [
+    "Field",
+    "Input",
+    "Textarea",
+    "Select",
+    "Checkbox",
+    "Switch",
+    "Label",
+    "FilterFacetBar",
+  ],
   overlays: [
-    'Dialog',
-    'Popover',
-    'Sheet',
-    'DropdownMenu',
-    'Command',
-    'Tabs',
-    'Toolbar',
-    'PageHeader',
+    "Dialog",
+    "Popover",
+    "Sheet",
+    "DropdownMenu",
+    "Command",
+    "Tabs",
+    "Toolbar",
+    "PageHeader",
   ],
-  'data-display': ['Table', 'Pagination', 'KanbanBoard', 'Skeleton', 'EmptyState'],
-  'auth-coverage': ['Auth', 'Login', 'Session', 'Route coverage'],
-  'integration-coverage': ['Integration', 'Boundary', 'API'],
-  'request-coverage': ['Purchase request', 'Workflow', 'Approval'],
-  assets: ['AssetBrowser', 'Asset inventory', 'Media'],
-  'asset-diagnostics': ['AssetDiagnostics', 'Audit', 'Provenance'],
-  'orm-storage-coverage': ['Attachment', 'Storage', 'Upload'],
-  'ai-coverage': ['AI Corporation', 'Agent'],
-  'character-preview': ['CharacterPreview', 'Sprite', 'Animation', 'crew-01'],
-  'scene-environment-inspector': ['SceneLab', 'ComicLab', 'Parallax', 'Timeline', 'Moon City'],
-  'fx-lab': ['FXLab', 'Particles', 'Transitions', 'Soundscape', 'Audio'],
-  'extended-controls': [
-    'BrandMark',
-    'Breadcrumbs',
-    'ConfirmDialog',
-    'DatePicker',
-    'ErrorState',
-    'InboxPopover',
-    'LogConsole',
-    'ModePicker',
-    'NumberInput',
-    'SectionRibbon',
-    'SmartButtonBox',
-    'StatusBar',
-    'TagInput',
-    'UpdateBanner',
+  "data-display": [
+    "Table",
+    "Pagination",
+    "KanbanBoard",
+    "Skeleton",
+    "EmptyState",
   ],
-  charts: ['Chart', 'BarChart', 'LineChart', 'Data visualization'],
-  'visual-universe': [
-    'ComicPanel',
-    'MangaFrame',
-    'SpeechBubble',
-    'StickerBadge',
-    'CharacterDisplay',
-    'CharacterReaction',
-    'QuestCard',
-    'AchievementBadge',
-    'RewardPanel',
-    'Signal Riot',
+  "auth-coverage": ["Auth", "Login", "Session", "Route coverage"],
+  "integration-coverage": ["Integration", "Boundary", "API"],
+  "request-coverage": ["Purchase request", "Workflow", "Approval"],
+  assets: ["AssetBrowser", "Asset inventory", "Media"],
+  "asset-diagnostics": ["AssetDiagnostics", "Audit", "Provenance"],
+  "orm-storage-coverage": ["Attachment", "Storage", "Upload"],
+  "ai-coverage": ["AI Corporation", "Agent"],
+  "character-preview": ["CharacterPreview", "Sprite", "Animation", "crew-01"],
+  "scene-environment-inspector": [
+    "SceneLab",
+    "ComicLab",
+    "Parallax",
+    "Timeline",
+    "Moon City",
+  ],
+  "fx-lab": ["FXLab", "Particles", "Transitions", "Soundscape", "Audio"],
+  "extended-controls": [
+    "BrandMark",
+    "Breadcrumbs",
+    "ConfirmDialog",
+    "DatePicker",
+    "ErrorState",
+    "InboxPopover",
+    "LogConsole",
+    "ModePicker",
+    "NumberInput",
+    "SectionRibbon",
+    "SmartButtonBox",
+    "StatusBar",
+    "TagInput",
+    "UpdateBanner",
+  ],
+  charts: ["Chart", "BarChart", "LineChart", "Data visualization"],
+  "visual-universe": [
+    "ComicPanel",
+    "MangaFrame",
+    "SpeechBubble",
+    "StickerBadge",
+    "CharacterDisplay",
+    "CharacterReaction",
+    "QuestCard",
+    "AchievementBadge",
+    "RewardPanel",
+    "Signal Riot",
   ],
 };
 
 const THEME_TRANSITION_MS = 280;
 
 function CatalogContent() {
-  const [themeMode, setThemeMode] = useState<CatalogThemeMode>('light');
+  const [themeMode, setThemeMode] = useState<CatalogThemeMode>("light");
   const [skin, setSkin] = useState<SkinId>(DEFAULT_SKIN_ID);
-  const [density, setDensity] = useState<SkinDensity>('comfortable');
-  const [resolvedTokens, setResolvedTokens] = useState<Record<string, string>>({});
+  const [density, setDensity] = useState<SkinDensity>("comfortable");
+  const [resolvedTokens, setResolvedTokens] = useState<Record<string, string>>(
+    {},
+  );
   const themeTransitionTimerRef = useRef<number | null>(null);
   const sidebarSearchRef = useRef<HTMLInputElement>(null);
   const isApplePlatform =
-    typeof navigator !== 'undefined' &&
+    typeof navigator !== "undefined" &&
     /mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent);
 
   useEffect(() => {
@@ -724,59 +835,77 @@ function CatalogContent() {
   }, []);
   const [page, setPage] = useState(1);
   const [checked, setChecked] = useState(true);
-  const [indeterminateChecked, setIndeterminateChecked] = useState<boolean | 'indeterminate'>(
-    'indeterminate'
-  );
+  const [indeterminateChecked, setIndeterminateChecked] = useState<
+    boolean | "indeterminate"
+  >("indeterminate");
   const [autoPublish, setAutoPublish] = useState(true);
-  const [assignment, setAssignment] = useState('none');
-  const [notesValue, setNotesValue] = useState('  First line\n    Indented detail');
-  const [query, setQuery] = useState('');
-  const [sidebarQuery, setSidebarQuery] = useState('');
-  const [sectionViews, setSectionViews] = useState<SectionViewCounts>(() => readSectionViews());
-  const lastTrackedHashRef = useRef<string | null>(
-    typeof window !== 'undefined' ? window.location.hash || null : null
+  const [assignment, setAssignment] = useState("none");
+  const [notesValue, setNotesValue] = useState(
+    "  First line\n    Indented detail",
   );
-  const [addonSort, setAddonSort] = useState<'ascending' | 'descending' | null>(null);
+  const [query, setQuery] = useState("");
+  const [sidebarQuery, setSidebarQuery] = useState("");
+  const [sectionViews, setSectionViews] = useState<SectionViewCounts>(() =>
+    readSectionViews(),
+  );
+  const lastTrackedHashRef = useRef<string | null>(
+    typeof window !== "undefined" ? window.location.hash || null : null,
+  );
+  const [addonSort, setAddonSort] = useState<"ascending" | "descending" | null>(
+    null,
+  );
   const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
-  const [selectedCommand, setSelectedCommand] = useState('Create story');
-  const [selectedKanbanCard, setSelectedKanbanCard] = useState<string | null>(null);
+  const [selectedCommand, setSelectedCommand] = useState("Create story");
+  const [selectedKanbanCard, setSelectedKanbanCard] = useState<string | null>(
+    null,
+  );
   const [facets, setFacets] = useState<FilterFacet[]>(() => [...initialFacets]);
   const { play } = useSfx();
 
   const addons = [
-    ['Base', 'Platform team', 'Active'],
-    ['CRM', 'Operations', 'Review'],
-    ['Inventory', 'Supply group', 'Active'],
-    ['Analytics', 'Research team', 'Active'],
-    ['Media', 'Editorial team', 'Review'],
-    ['Timeline', 'Platform team', 'Active'],
+    ["Base", "Platform team", "Active"],
+    ["CRM", "Operations", "Review"],
+    ["Inventory", "Supply group", "Active"],
+    ["Analytics", "Research team", "Active"],
+    ["Media", "Editorial team", "Review"],
+    ["Timeline", "Platform team", "Active"],
   ];
   const filteredAddons = addons
-    .filter(([name]) => name.toLocaleLowerCase().includes(query.toLocaleLowerCase()))
+    .filter(([name]) =>
+      name.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
+    )
     .sort((left, right) =>
       addonSort === null
         ? 0
-        : left[0].localeCompare(right[0]) * (addonSort === 'ascending' ? 1 : -1)
+        : left[0].localeCompare(right[0]) *
+          (addonSort === "ascending" ? 1 : -1),
     );
   const pageCount = Math.max(1, Math.ceil(filteredAddons.length / 3));
   const currentPage = Math.min(page, pageCount);
-  const visibleAddons = filteredAddons.slice((currentPage - 1) * 3, currentPage * 3);
+  const visibleAddons = filteredAddons.slice(
+    (currentPage - 1) * 3,
+    currentPage * 3,
+  );
   const allVisibleAddonsSelected =
-    visibleAddons.length > 0 && visibleAddons.every(([name]) => selectedAddons.includes(name));
+    visibleAddons.length > 0 &&
+    visibleAddons.every(([name]) => selectedAddons.includes(name));
 
   function toggleVisibleAddons() {
     setSelectedAddons((current) =>
       allVisibleAddonsSelected
-        ? current.filter((name) => !visibleAddons.some(([visibleName]) => visibleName === name))
-        : [...new Set([...current, ...visibleAddons.map(([name]) => name)])]
+        ? current.filter(
+            (name) =>
+              !visibleAddons.some(([visibleName]) => visibleName === name),
+          )
+        : [...new Set([...current, ...visibleAddons.map(([name]) => name)])],
     );
   }
 
   function triggerThemeTransition() {
-    if (typeof window === 'undefined') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const root = document.documentElement;
-    root.dataset.themeTransitioning = 'true';
+    root.dataset.themeTransitioning = "true";
     if (themeTransitionTimerRef.current !== null) {
       window.clearTimeout(themeTransitionTimerRef.current);
     }
@@ -811,24 +940,26 @@ function CatalogContent() {
   }
 
   function toggleDensity() {
-    selectDensity(density === 'comfortable' ? 'compact' : 'comfortable');
+    selectDensity(density === "comfortable" ? "compact" : "comfortable");
   }
 
-  const [requestedHash, setRequestedHash] = useState(() => window.location.hash);
+  const [requestedHash, setRequestedHash] = useState(
+    () => window.location.hash,
+  );
 
   useEffect(() => {
     const resolveHash = () => setRequestedHash(window.location.hash);
-    window.addEventListener('hashchange', resolveHash);
-    return () => window.removeEventListener('hashchange', resolveHash);
+    window.addEventListener("hashchange", resolveHash);
+    return () => window.removeEventListener("hashchange", resolveHash);
   }, []);
 
   const sectionRegistry = createCatalogSectionRegistry({
     foundations: {
-      label: 'Foundations',
-      title: 'Foundations',
+      label: "Foundations",
+      title: "Foundations",
       description:
-        'Semantic color, type, identity, and surface primitives. Switch themes to inspect both token maps.',
-      loading: 'eager',
+        "Semantic color, type, identity, and surface primitives. Switch themes to inspect both token maps.",
+      loading: "eager",
       renderer: () => (
         <>
           <Example
@@ -879,10 +1010,19 @@ function CatalogContent() {
           >
             <SectionRibbon title="Stories" number="01" accent="magenta" />
             <div className="catalog-inline">
-              <PaperNote accent="yellow">Same moon. Different people.</PaperNote>
-              <MetricTile label="Stories in progress" value="12" detail="Example design data" />
+              <PaperNote accent="yellow">
+                Same moon. Different people.
+              </PaperNote>
+              <MetricTile
+                label="Stories in progress"
+                value="12"
+                detail="Example design data"
+              />
               <ArtworkFrame shape="portrait" caption="Example artwork">
-                <img src={homeHeroMobile} alt="Illustrative night city artwork" />
+                <img
+                  src={homeHeroMobile}
+                  alt="Illustrative night city artwork"
+                />
               </ArtworkFrame>
             </div>
           </Example>
@@ -891,14 +1031,17 @@ function CatalogContent() {
             description="Preview built-in MoonWitness skins and comfortable vs compact density across live specimens."
           >
             <div className="catalog-inline">
-              <Select value={skin} onValueChange={(nextSkin) => selectSkin(nextSkin)}>
+              <Select
+                value={skin}
+                onValueChange={(nextSkin) => selectSkin(nextSkin)}
+              >
                 <SelectTrigger
                   aria-label="Preview skin"
                   style={{
-                    minHeight: '2rem',
-                    height: '2rem',
-                    width: '13rem',
-                    maxWidth: '100%',
+                    minHeight: "2rem",
+                    height: "2rem",
+                    width: "13rem",
+                    maxWidth: "100%",
                   }}
                 >
                   <SelectValue placeholder="Skin" />
@@ -915,9 +1058,11 @@ function CatalogContent() {
                 variant="outline"
                 size="sm"
                 onClick={toggleDensity}
-                aria-pressed={density === 'compact'}
+                aria-pressed={density === "compact"}
               >
-                {density === 'compact' ? 'Use comfortable density' : 'Use compact density'}
+                {density === "compact"
+                  ? "Use comfortable density"
+                  : "Use compact density"}
               </Button>
             </div>
           </Example>
@@ -925,17 +1070,21 @@ function CatalogContent() {
             title="Export active design tokens"
             description="Generate and download a CSS custom-property stylesheet or JSON object reflecting the currently active theme, skin, density, colors, spacing scales, and typography."
           >
-            <TokenExportPanel themeMode={themeMode} skin={skin} density={density} />
+            <TokenExportPanel
+              themeMode={themeMode}
+              skin={skin}
+              density={density}
+            />
           </Example>
         </>
       ),
     },
     playground: {
-      label: 'Interactive playground',
-      title: 'Interactive playground',
+      label: "Interactive playground",
+      title: "Interactive playground",
       description:
-        'Modify live component props—variants, sizes, treatments, frames, labels, and states—to inspect rendered output and JSX in real time.',
-      loading: 'eager',
+        "Modify live component props—variants, sizes, treatments, frames, labels, and states—to inspect rendered output and JSX in real time.",
+      loading: "eager",
       renderer: () => (
         <div className="catalog-playground-section-stack">
           <AnimatedStudioShowcase
@@ -950,40 +1099,42 @@ function CatalogContent() {
         </div>
       ),
     },
-    'anime-fx-lab': {
-      label: 'FX Lab',
-      title: 'FX Lab',
+    "anime-fx-lab": {
+      label: "FX Lab",
+      title: "FX Lab",
       description:
-        'Interactive anime visual effects studio for damped camera shakes, hitstop freeze, 24fps impact flash frames, and radial particle bursts.',
-      loading: 'eager',
+        "Interactive anime visual effects studio for damped camera shakes, hitstop freeze, 24fps impact flash frames, and radial particle bursts.",
+      loading: "eager",
       renderer: () => <AnimeFxLab />,
     },
-    'core-primitives': {
-      label: 'Core primitives',
-      title: 'Core consumer primitives',
+    "core-primitives": {
+      label: "Core primitives",
+      title: "Core consumer primitives",
       description:
-        'Everyday UI building blocks—Alert, Progress, Spinner, Separator, Card, Accordion, RadioGroup, CopyButton, and ThemeProvider—exported from @moonwitness/ui.',
-      loading: 'eager',
+        "Everyday UI building blocks—Alert, Progress, Spinner, Separator, Card, Accordion, RadioGroup, CopyButton, and ThemeProvider—exported from @moonwitness/ui.",
+      loading: "eager",
       renderer: () => <CorePrimitivesShowcase Example={Example} />,
     },
-    'board-proof': {
-      label: 'Board dashboard proof',
-      title: 'Board dashboard proof',
+    "board-proof": {
+      label: "Board dashboard proof",
+      title: "Board dashboard proof",
       description:
-        'A dashboard composition inspired by the command-center reference. Values and records below are illustrative design samples, not live MoonWitness data.',
-      loading: 'lazy',
+        "A dashboard composition inspired by the command-center reference. Values and records below are illustrative design samples, not live MoonWitness data.",
+      loading: "lazy",
       renderer: () => (
-        <Suspense fallback={<p role="status">Loading board dashboard proof…</p>}>
+        <Suspense
+          fallback={<p role="status">Loading board dashboard proof…</p>}
+        >
           <BoardProofShowcase />
         </Suspense>
       ),
     },
     brand: {
-      label: 'Brand system',
-      title: 'Brand system',
+      label: "Brand system",
+      title: "Brand system",
       description:
-        'These lockups come from the canonical vector master in @moonwitness/assets. Use the crown symbol for compact rails and keep the full MoonWitness wordmark wherever it fits.',
-      loading: 'eager',
+        "These lockups come from the canonical vector master in @moonwitness/assets. Use the crown symbol for compact rails and keep the full MoonWitness wordmark wherever it fits.",
+      loading: "eager",
       renderer: () => (
         <>
           <Example
@@ -992,11 +1143,17 @@ function CatalogContent() {
           >
             <div className="brand-variant-grid">
               <figure className="brand-variant brand-variant-paper">
-                <img src={lockupLight} alt="MoonWitness crown and wordmark, dark ink on paper" />
+                <img
+                  src={lockupLight}
+                  alt="MoonWitness crown and wordmark, dark ink on paper"
+                />
                 <figcaption>Paper surface · full lockup</figcaption>
               </figure>
               <figure className="brand-variant brand-variant-ink">
-                <img src={lockupDark} alt="MoonWitness crown and wordmark, paper ink on dark" />
+                <img
+                  src={lockupDark}
+                  alt="MoonWitness crown and wordmark, paper ink on dark"
+                />
                 <figcaption>Ink surface · full lockup</figcaption>
               </figure>
               <figure className="brand-variant brand-variant-paper brand-variant-symbol">
@@ -1009,11 +1166,11 @@ function CatalogContent() {
       ),
     },
     typography: {
-      label: 'Typography',
-      title: 'Typography',
+      label: "Typography",
+      title: "Typography",
       description:
-        'Expressive brush lettering is reserved for short headlines. Condensed display, readable UI text, and mono metadata keep data and controls clear.',
-      loading: 'eager',
+        "Expressive brush lettering is reserved for short headlines. Condensed display, readable UI text, and mono metadata keep data and controls clear.",
+      loading: "eager",
       renderer: () => (
         <>
           <Example
@@ -1025,7 +1182,10 @@ function CatalogContent() {
                 className="type-specimen type-specimen-brush"
                 data-testid="typography-moonwitness-grunge"
               >
-                <span>MoonWitness Grunge · proprietary grunge × funky × Gen-Z display font</span>
+                <span>
+                  MoonWitness Grunge · proprietary grunge × funky × Gen-Z
+                  display font
+                </span>
                 <strong>RAW SIGNAL // ZERO FILTER 2026!</strong>
               </div>
               <div className="type-specimen type-specimen-brush">
@@ -1048,11 +1208,15 @@ function CatalogContent() {
                 className="type-specimen type-specimen-body"
                 data-testid="typography-copy-stress"
               >
-                <span>Space Grotesk · Indonesian copy, punctuation, numbers, and long words</span>
+                <span>
+                  Space Grotesk · Indonesian copy, punctuation, numbers, and
+                  long words
+                </span>
                 <p>
-                  Kisah lintas generasi ini memuat pertanggungjawaban, angka Rp1.234.567, tanggal
-                  24/10/2026, tanda baca—termasuk “kutipan”, (kurung), dan tanda tanya?—serta
-                  karakter naïve yang harus tetap terbaca.
+                  Kisah lintas generasi ini memuat pertanggungjawaban, angka
+                  Rp1.234.567, tanggal 24/10/2026, tanda baca—termasuk
+                  “kutipan”, (kurung), dan tanda tanya?—serta karakter naïve
+                  yang harus tetap terbaca.
                 </p>
               </div>
             </div>
@@ -1061,18 +1225,22 @@ function CatalogContent() {
       ),
     },
     materials: {
-      label: 'Materials & effects',
-      title: 'Materials & effects',
+      label: "Materials & effects",
+      title: "Materials & effects",
       description:
-        'Paper, ink, torn frames, brush ribbons, and halftone texture are layered around content. They stay decorative and never replace labels, state, or focus.',
-      loading: 'eager',
+        "Paper, ink, torn frames, brush ribbons, and halftone texture are layered around content. They stay decorative and never replace labels, state, or focus.",
+      loading: "eager",
       renderer: () => (
         <>
           <Example
             title="Editorial materials"
             description="Use stronger material in editorial moments and keep work surfaces calm and readable."
           >
-            <SectionRibbon title="A signal worth keeping" number="01" accent="magenta" />
+            <SectionRibbon
+              title="A signal worth keeping"
+              number="01"
+              accent="magenta"
+            />
             <div className="material-specimen-grid">
               <Panel
                 className="material-panel"
@@ -1085,7 +1253,9 @@ function CatalogContent() {
               >
                 <p>People. Places. Stories.</p>
               </Panel>
-              <PaperNote accent="yellow">Same moon. Different people.</PaperNote>
+              <PaperNote accent="yellow">
+                Same moon. Different people.
+              </PaperNote>
               <div className="material-halftone" aria-hidden="true" />
             </div>
             <div className="catalog-zine-proof-grid">
@@ -1097,7 +1267,9 @@ function CatalogContent() {
                 density="compact"
                 headingLevel={3}
                 className="mw-ui-interactive-surface"
-                actions={<Doodle kind="crown" className="catalog-accent-yellow" />}
+                actions={
+                  <Doodle kind="crown" className="catalog-accent-yellow" />
+                }
               >
                 <PageHeader
                   title="ZINE"
@@ -1146,8 +1318,9 @@ function CatalogContent() {
                   <div>
                     <p className="catalog-raw-art-headline">ENTER THE SHADOW</p>
                     <p className="catalog-raw-art-copy">
-                      Heavy dry-brush silhouettes, speed-streak backdrops, and stepped cel energy
-                      built directly into shared UI primitives.
+                      Heavy dry-brush silhouettes, speed-streak backdrops, and
+                      stepped cel energy built directly into shared UI
+                      primitives.
                     </p>
                   </div>
                   <div className="catalog-inline">
@@ -1182,7 +1355,10 @@ function CatalogContent() {
                   animeEffect="slash"
                   caption="Grunge anime frame"
                 >
-                  <img src={homeHeroMobile} alt="Distressed anime city artwork frame" />
+                  <img
+                    src={homeHeroMobile}
+                    alt="Distressed anime city artwork frame"
+                  />
                 </ArtworkFrame>
               </div>
             </div>
@@ -1224,12 +1400,12 @@ function CatalogContent() {
         </>
       ),
     },
-    'icons-materials': {
-      label: 'Icons & Materials',
-      title: 'Icons, Materials & Decorations',
+    "icons-materials": {
+      label: "Icons & Materials",
+      title: "Icons, Materials & Decorations",
       description:
-        'Canonical icon scales, exported material SVGs, doodles, and decorative motifs from @moonwitness/assets and @moonwitness/ui.',
-      loading: 'eager',
+        "Canonical icon scales, exported material SVGs, doodles, and decorative motifs from @moonwitness/assets and @moonwitness/ui.",
+      loading: "eager",
       renderer: () => (
         <>
           <Example
@@ -1243,7 +1419,11 @@ function CatalogContent() {
                   <div className="catalog-icon-sizes">
                     {iconScaleSizes.map((size) => (
                       <span className="catalog-icon-size-chip" key={size}>
-                        <Component aria-hidden="true" width={size} height={size} />
+                        <Component
+                          aria-hidden="true"
+                          width={size}
+                          height={size}
+                        />
                         <small>{size}px</small>
                       </span>
                     ))}
@@ -1287,24 +1467,26 @@ function CatalogContent() {
         </>
       ),
     },
-    'workbench-proof': {
-      label: 'Story Workbench proof',
-      title: 'Story Workbench proof',
+    "workbench-proof": {
+      label: "Story Workbench proof",
+      title: "Story Workbench proof",
       description:
-        'A 3-column Contoh desain editorial draft specimen pairing a torn paper page navigator, whitespace-preserving editor, and deterministic revision inspector.',
-      loading: 'lazy',
+        "A 3-column Contoh desain editorial draft specimen pairing a torn paper page navigator, whitespace-preserving editor, and deterministic revision inspector.",
+      loading: "lazy",
       renderer: () => (
-        <Suspense fallback={<p role="status">Loading story workbench proof…</p>}>
+        <Suspense
+          fallback={<p role="status">Loading story workbench proof…</p>}
+        >
           <WorkbenchProofShowcase />
         </Suspense>
       ),
     },
-    'editorial-proof': {
-      label: 'Editorial proof',
-      title: 'Homepage hero proof',
+    "editorial-proof": {
+      label: "Editorial proof",
+      title: "Homepage hero proof",
       description:
-        'A responsive composition specimen built from the same shared button, paper note, headline typography, and canonical hero artwork used by the public homepage.',
-      loading: 'eager',
+        "A responsive composition specimen built from the same shared button, paper note, headline typography, and canonical hero artwork used by the public homepage.",
+      loading: "eager",
       renderer: () => (
         <>
           <Example
@@ -1318,23 +1500,38 @@ function CatalogContent() {
               </picture>
               <div className="catalog-hero-proof-shade" aria-hidden="true" />
               <div className="catalog-hero-decor" aria-hidden="true">
-                <DecorativeMotif kind="moon-phases" className="catalog-hero-motif-moons" />
-                <DecorativeMotif kind="orbit" className="catalog-hero-motif-orbit" />
-                <DecorativeMotif kind="eye-target" className="catalog-hero-motif-eye" />
-                <DecorativeMotif kind="globe-grid" className="catalog-hero-motif-globe" />
+                <DecorativeMotif
+                  kind="moon-phases"
+                  className="catalog-hero-motif-moons"
+                />
+                <DecorativeMotif
+                  kind="orbit"
+                  className="catalog-hero-motif-orbit"
+                />
+                <DecorativeMotif
+                  kind="eye-target"
+                  className="catalog-hero-motif-eye"
+                />
+                <DecorativeMotif
+                  kind="globe-grid"
+                  className="catalog-hero-motif-globe"
+                />
                 <Doodle kind="crown" className="catalog-hero-doodle-crown" />
                 <Doodle kind="smiley" className="catalog-hero-doodle-smiley" />
                 <Doodle kind="star" className="catalog-hero-doodle-star" />
                 <Doodle kind="bolt" className="catalog-hero-doodle-bolt" />
               </div>
               <div className="catalog-hero-proof-copy">
-                <p className="catalog-hero-proof-kicker">PEOPLE · PLACES · STORIES</p>
+                <p className="catalog-hero-proof-kicker">
+                  PEOPLE · PLACES · STORIES
+                </p>
                 <h3>
                   MOON<span>WITNESS</span>
                 </h3>
                 <p className="catalog-hero-proof-ribbon">Follow the signal</p>
                 <p className="catalog-hero-proof-body">
-                  Different people. Shared context. A clearer view of the work that connects us.
+                  Different people. Shared context. A clearer view of the work
+                  that connects us.
                 </p>
                 <Button treatment="brush" size="sm">
                   Explore stories <ArrowRightIcon aria-hidden="true" />
@@ -1351,10 +1548,11 @@ function CatalogContent() {
       ),
     },
     actions: {
-      label: 'Actions & feedback',
-      title: 'Actions & feedback',
-      description: 'Show the full action range, disabled states, long labels, and clear feedback.',
-      loading: 'eager',
+      label: "Actions & feedback",
+      title: "Actions & feedback",
+      description:
+        "Show the full action range, disabled states, long labels, and clear feedback.",
+      loading: "eager",
       renderer: () => (
         <>
           <Example
@@ -1384,14 +1582,15 @@ function CatalogContent() {
                   href="#brand"
                   data-testid="disabled-button-link"
                   onClick={() => {
-                    window.location.hash = 'brand';
+                    window.location.hash = "brand";
                   }}
                 >
                   Disabled link action
                 </a>
               </Button>
               <Button className="catalog-long-button">
-                Save these organization preferences and notify every workspace administrator
+                Save these organization preferences and notify every workspace
+                administrator
               </Button>
             </div>
           </Example>
@@ -1401,7 +1600,7 @@ function CatalogContent() {
           >
             <div className="catalog-inline">
               <SoundToggle />
-              <Button variant="outline" onClick={() => play('success')}>
+              <Button variant="outline" onClick={() => play("success")}>
                 Play success cue
               </Button>
               <Tooltip>
@@ -1414,8 +1613,8 @@ function CatalogContent() {
               </Tooltip>
               <Button
                 onClick={() =>
-                  toast.success('Settings saved', {
-                    description: 'Your workspace preferences are up to date.',
+                  toast.success("Settings saved", {
+                    description: "Your workspace preferences are up to date.",
                     duration: Infinity,
                   })
                 }
@@ -1425,8 +1624,8 @@ function CatalogContent() {
               <Button
                 variant="outline"
                 onClick={() =>
-                  toast.error('Could not save', {
-                    description: 'Check the form and try again.',
+                  toast.error("Could not save", {
+                    description: "Check the form and try again.",
                   })
                 }
               >
@@ -1439,11 +1638,11 @@ function CatalogContent() {
       ),
     },
     forms: {
-      label: 'Forms',
-      title: 'Forms',
+      label: "Forms",
+      title: "Forms",
       description:
-        'Examples include required fields, descriptions, invalid states, controlled input, and native keyboard access.',
-      loading: 'eager',
+        "Examples include required fields, descriptions, invalid states, controlled input, and native keyboard access.",
+      loading: "eager",
       renderer: () => (
         <>
           <Example
@@ -1489,7 +1688,10 @@ function CatalogContent() {
                   Accessible select
                 </label>
                 <Select defaultValue="member">
-                  <SelectTrigger id="catalog-role-trigger" aria-labelledby="catalog-role-label">
+                  <SelectTrigger
+                    id="catalog-role-trigger"
+                    aria-labelledby="catalog-role-label"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1507,24 +1709,35 @@ function CatalogContent() {
                 />
                 <span>Include archived records</span>
               </label>
-              <label className="catalog-check-row" htmlFor="catalog-consent-indeterminate">
+              <label
+                className="catalog-check-row"
+                htmlFor="catalog-consent-indeterminate"
+              >
                 <Checkbox
                   id="catalog-consent-indeterminate"
                   ref={(element) => {
                     if (element) {
-                      element.indeterminate = indeterminateChecked === 'indeterminate';
+                      element.indeterminate =
+                        indeterminateChecked === "indeterminate";
                     }
                   }}
                   checked={indeterminateChecked === true}
                   aria-checked={
-                    indeterminateChecked === 'indeterminate' ? 'mixed' : indeterminateChecked
+                    indeterminateChecked === "indeterminate"
+                      ? "mixed"
+                      : indeterminateChecked
                   }
-                  onChange={(event) => setIndeterminateChecked(event.currentTarget.checked)}
+                  onChange={(event) =>
+                    setIndeterminateChecked(event.currentTarget.checked)
+                  }
                 />
                 <span>Select partial archive batch</span>
               </label>
               <div className="catalog-field">
-                <label id="catalog-assignment-label" htmlFor="catalog-assignment-trigger">
+                <label
+                  id="catalog-assignment-label"
+                  htmlFor="catalog-assignment-trigger"
+                >
                   Project assignment
                 </label>
                 <Select value={assignment} onValueChange={setAssignment}>
@@ -1542,7 +1755,9 @@ function CatalogContent() {
                 </Select>
               </div>
               <div className="catalog-switch-row">
-                <label htmlFor="catalog-switch-publish">Auto-publish snapshots</label>
+                <label htmlFor="catalog-switch-publish">
+                  Auto-publish snapshots
+                </label>
                 <Switch
                   id="catalog-switch-publish"
                   checked={autoPublish}
@@ -1570,7 +1785,9 @@ function CatalogContent() {
               <FilterFacetBar
                 facets={facets}
                 onFacetRemove={(id) =>
-                  setFacets((current) => current.filter((facet) => facet.id !== id))
+                  setFacets((current) =>
+                    current.filter((facet) => facet.id !== id),
+                  )
                 }
               >
                 <Button
@@ -1583,7 +1800,8 @@ function CatalogContent() {
                 </Button>
               </FilterFacetBar>
               <p role="status" aria-live="polite">
-                {facets.length} active sample {facets.length === 1 ? 'filter' : 'filters'}
+                {facets.length} active sample{" "}
+                {facets.length === 1 ? "filter" : "filters"}
               </p>
             </div>
           </Example>
@@ -1591,11 +1809,11 @@ function CatalogContent() {
       ),
     },
     overlays: {
-      label: 'Overlays & composition',
-      title: 'Overlays & composition',
+      label: "Overlays & composition",
+      title: "Overlays & composition",
       description:
-        'Dialog, dropdown, tabs, toolbars, and page framing support keyboard-first workflows.',
-      loading: 'eager',
+        "Dialog, dropdown, tabs, toolbars, and page framing support keyboard-first workflows.",
+      loading: "eager",
       renderer: () => (
         <>
           <Example
@@ -1611,8 +1829,8 @@ function CatalogContent() {
                   <DialogHeader>
                     <DialogTitle>Confirm workspace change</DialogTitle>
                     <DialogDescription>
-                      This sample dialog traps focus, supports Escape, and returns focus to its
-                      trigger.
+                      This sample dialog traps focus, supports Escape, and
+                      returns focus to its trigger.
                     </DialogDescription>
                   </DialogHeader>
                   <DialogFooter>
@@ -1620,7 +1838,9 @@ function CatalogContent() {
                       <Button variant="outline">Cancel</Button>
                     </DialogClose>
                     <DialogClose asChild>
-                      <Button onClick={() => toast.success('Workspace updated')}>
+                      <Button
+                        onClick={() => toast.success("Workspace updated")}
+                      >
                         Confirm change
                       </Button>
                     </DialogClose>
@@ -1668,7 +1888,8 @@ function CatalogContent() {
                   <SheetHeader>
                     <SheetTitle>Story metadata</SheetTitle>
                     <SheetDescription>
-                      Slide-over drawer for inspecting story permissions and history.
+                      Slide-over drawer for inspecting story permissions and
+                      history.
                     </SheetDescription>
                   </SheetHeader>
                   <SheetFooter>
@@ -1692,19 +1913,27 @@ function CatalogContent() {
               <CommandList>
                 <CommandEmpty>No commands found.</CommandEmpty>
                 <CommandGroup heading="Workspace actions">
-                  <CommandItem onSelect={() => setSelectedCommand('Create story')}>
+                  <CommandItem
+                    onSelect={() => setSelectedCommand("Create story")}
+                  >
                     <AddIcon aria-hidden="true" /> Create story
                   </CommandItem>
-                  <CommandItem onSelect={() => setSelectedCommand('Inspect revision')}>
+                  <CommandItem
+                    onSelect={() => setSelectedCommand("Inspect revision")}
+                  >
                     <HistoryIcon aria-hidden="true" /> Inspect revision
                   </CommandItem>
-                  <CommandItem onSelect={() => setSelectedCommand('Export CSV')}>
+                  <CommandItem
+                    onSelect={() => setSelectedCommand("Export CSV")}
+                  >
                     <FileSpreadsheetIcon aria-hidden="true" /> Export CSV
                   </CommandItem>
                 </CommandGroup>
               </CommandList>
             </Command>
-            <small data-testid="selected-command-status">Selected command: {selectedCommand}</small>
+            <small data-testid="selected-command-status">
+              Selected command: {selectedCommand}
+            </small>
           </Example>
           <Example
             title="Page header treatments"
@@ -1740,7 +1969,12 @@ function CatalogContent() {
               <TabsContent value="overview">
                 <Toolbar
                   aria-label="Sample list actions"
-                  filters={<Input aria-label="Search items" placeholder="Search items" />}
+                  filters={
+                    <Input
+                      aria-label="Search items"
+                      placeholder="Search items"
+                    />
+                  }
                   actions={<Button size="sm">Add item</Button>}
                 />
                 <p className="catalog-tab-copy">
@@ -1748,22 +1982,26 @@ function CatalogContent() {
                 </p>
               </TabsContent>
               <TabsContent value="activity">
-                <p className="catalog-tab-copy">Recent events are grouped by date and actor.</p>
+                <p className="catalog-tab-copy">
+                  Recent events are grouped by date and actor.
+                </p>
               </TabsContent>
               <TabsContent value="access">
-                <p className="catalog-tab-copy">Role assignments and access rules belong here.</p>
+                <p className="catalog-tab-copy">
+                  Role assignments and access rules belong here.
+                </p>
               </TabsContent>
             </Tabs>
           </Example>
         </>
       ),
     },
-    'data-display': {
-      label: 'Data display',
-      title: 'Data display',
+    "data-display": {
+      label: "Data display",
+      title: "Data display",
       description:
-        'Tables, pagination, loading placeholders, and empty states cover common data conditions.',
-      loading: 'eager',
+        "Tables, pagination, loading placeholders, and empty states cover common data conditions.",
+      loading: "eager",
       renderer: () => (
         <>
           <Example
@@ -1772,15 +2010,17 @@ function CatalogContent() {
           >
             <div className="catalog-table-stack">
               <Table
-                style={{ minWidth: '36rem' }}
+                style={{ minWidth: "36rem" }}
                 density="comfortable"
                 scrollLabel="Installed add-ons table horizontal scroll"
                 aria-label="Installed add-ons"
               >
-                <caption className="sr-only">Sample design: installed add-ons</caption>
+                <caption className="sr-only">
+                  Sample design: installed add-ons
+                </caption>
                 <TableHead>
                   <TableRow>
-                    <TableHeader scope="col" aria-sort={addonSort ?? 'none'}>
+                    <TableHeader scope="col" aria-sort={addonSort ?? "none"}>
                       <div className="catalog-inline">
                         <Checkbox
                           aria-label="Select all add-ons on this page"
@@ -1793,13 +2033,19 @@ function CatalogContent() {
                           aria-label="Sort by addon"
                           onClick={() => {
                             setAddonSort((current) =>
-                              current === 'ascending' ? 'descending' : 'ascending'
+                              current === "ascending"
+                                ? "descending"
+                                : "ascending",
                             );
                             setPage(1);
                           }}
                         >
-                          Addon{' '}
-                          {addonSort === 'ascending' ? '↑' : addonSort === 'descending' ? '↓' : '↕'}
+                          Addon{" "}
+                          {addonSort === "ascending"
+                            ? "↑"
+                            : addonSort === "descending"
+                              ? "↓"
+                              : "↕"}
                         </Button>
                       </div>
                     </TableHeader>
@@ -1818,8 +2064,10 @@ function CatalogContent() {
                             onChange={() =>
                               setSelectedAddons((current) =>
                                 current.includes(name)
-                                  ? current.filter((selected) => selected !== name)
-                                  : [...current, name]
+                                  ? current.filter(
+                                      (selected) => selected !== name,
+                                    )
+                                  : [...current, name],
                               )
                             }
                           />
@@ -1828,7 +2076,9 @@ function CatalogContent() {
                       </TableCell>
                       <TableCell>{owner}</TableCell>
                       <TableCell>
-                        <Badge variant={status === 'Active' ? 'primary' : 'default'}>
+                        <Badge
+                          variant={status === "Active" ? "primary" : "default"}
+                        >
                           {status}
                         </Badge>
                       </TableCell>
@@ -1847,7 +2097,9 @@ function CatalogContent() {
                 scrollLabel="Compact revision log horizontal scroll"
                 aria-label="Compact revision log"
               >
-                <caption className="sr-only">Sample design: compact revision log</caption>
+                <caption className="sr-only">
+                  Sample design: compact revision log
+                </caption>
                 <TableHead>
                   <TableRow>
                     <TableHeader scope="col">Revision</TableHeader>
@@ -1890,7 +2142,7 @@ function CatalogContent() {
               <p role="status" aria-live="polite">
                 {selectedKanbanCard
                   ? `Selected sample card: ${selectedKanbanCard}`
-                  : 'No sample card selected'}
+                  : "No sample card selected"}
               </p>
             </div>
           </Example>
@@ -1899,13 +2151,16 @@ function CatalogContent() {
             description="Loading state is announced; empty state supplies context and a clear next action."
           >
             <div className="catalog-state-stack">
-              <Skeleton label="Loading a partner record" className="catalog-skeleton" />
+              <Skeleton
+                label="Loading a partner record"
+                className="catalog-skeleton"
+              />
               <EmptyState
                 title="No matching records"
                 description="Change your filters or create a partner to get started."
                 icon={<SearchIcon />}
                 action={
-                  <Button size="sm" onClick={() => setQuery('')}>
+                  <Button size="sm" onClick={() => setQuery("")}>
                     Clear filters
                   </Button>
                 }
@@ -1915,114 +2170,128 @@ function CatalogContent() {
         </>
       ),
     },
-    'auth-coverage': {
-      label: 'Auth route coverage',
-      title: 'Auth route coverage',
-      description: 'Boundary specimen for sign-in and registration routes.',
-      loading: 'lazy',
+    "auth-coverage": {
+      label: "Auth route coverage",
+      title: "Auth route coverage",
+      description: "Boundary specimen for sign-in and registration routes.",
+      loading: "lazy",
       renderer: () => (
         <Suspense fallback={<p role="status">Loading auth route coverage…</p>}>
           <AuthCoverageShowcase />
         </Suspense>
       ),
     },
-    'integration-coverage': {
-      label: 'Integration boundary',
-      title: 'Integration boundary',
-      description: 'Contract-only specimen for superadmin webhook models.',
-      loading: 'lazy',
+    "integration-coverage": {
+      label: "Integration boundary",
+      title: "Integration boundary",
+      description: "Contract-only specimen for superadmin webhook models.",
+      loading: "lazy",
       renderer: () => (
         <Suspense fallback={<p role="status">Loading integration boundary…</p>}>
           <IntegrationCoverageShowcase />
         </Suspense>
       ),
     },
-    'request-coverage': {
-      label: 'Purchase request workflow',
-      title: 'Purchase request workflow',
-      description: 'Contract-only design specimen for request.purchase and approval.',
-      loading: 'lazy',
+    "request-coverage": {
+      label: "Purchase request workflow",
+      title: "Purchase request workflow",
+      description:
+        "Contract-only design specimen for request.purchase and approval.",
+      loading: "lazy",
       renderer: () => (
-        <Suspense fallback={<p role="status">Loading purchase request workflow…</p>}>
+        <Suspense
+          fallback={<p role="status">Loading purchase request workflow…</p>}
+        >
           <RequestCoverageShowcase />
         </Suspense>
       ),
     },
     assets: {
-      label: 'Asset inventory',
-      title: 'Canonical asset inventory',
-      description: 'Browse registered package assets without production records.',
-      loading: 'lazy',
+      label: "Asset inventory",
+      title: "Canonical asset inventory",
+      description:
+        "Browse registered package assets without production records.",
+      loading: "lazy",
       renderer: () => (
         <Suspense fallback={<p role="status">Loading asset inventory…</p>}>
           <AssetBrowser />
         </Suspense>
       ),
     },
-    'asset-diagnostics': {
-      label: 'Asset diagnostics',
-      title: 'Asset & scene diagnostics',
-      description: 'Build-time asset QA and scene schema validation.',
-      loading: 'lazy',
+    "asset-diagnostics": {
+      label: "Asset diagnostics",
+      title: "Asset & scene diagnostics",
+      description: "Build-time asset QA and scene schema validation.",
+      loading: "lazy",
       renderer: () => (
         <Suspense fallback={<p role="status">Loading asset diagnostics…</p>}>
           <AssetDiagnostics />
         </Suspense>
       ),
     },
-    'orm-storage-coverage': {
-      label: 'Attachment storage (orm-storage)',
-      title: 'Attachment storage (orm-storage)',
-      description: 'Contract-only specimen for orm-storage attachment providers.',
-      loading: 'lazy',
+    "orm-storage-coverage": {
+      label: "Attachment storage (orm-storage)",
+      title: "Attachment storage (orm-storage)",
+      description:
+        "Contract-only specimen for orm-storage attachment providers.",
+      loading: "lazy",
       renderer: () => (
         <Suspense fallback={<p role="status">Loading attachment storage…</p>}>
           <OrmStorageCoverageShowcase />
         </Suspense>
       ),
     },
-    'ai-coverage': {
-      label: 'AI Corporation (orm-ai)',
-      title: 'AI Corporation (orm-ai)',
-      description: 'Contract-only specimen for ai models and Board AI routes.',
-      loading: 'lazy',
+    "ai-coverage": {
+      label: "AI Corporation (orm-ai)",
+      title: "AI Corporation (orm-ai)",
+      description: "Contract-only specimen for ai models and Board AI routes.",
+      loading: "lazy",
       renderer: () => (
-        <Suspense fallback={<p role="status">Loading AI Corporation coverage…</p>}>
+        <Suspense
+          fallback={<p role="status">Loading AI Corporation coverage…</p>}
+        >
           <AiCoverageShowcase />
         </Suspense>
       ),
     },
-    'character-preview': {
-      label: 'Character preview (crew-01)',
-      title: 'Character preview (crew-01)',
+    "character-preview": {
+      label: "Character preview (crew-01)",
+      title: "Character preview (crew-01)",
       description:
-        'Catalog-only fictional example. crew-01 is not a real crew member and has no backend record; this preview uses canonical asset IDs without production user data.',
-      loading: 'eager',
+        "Catalog-only fictional example. crew-01 is not a real crew member and has no backend record; this preview uses canonical asset IDs without production user data.",
+      loading: "eager",
       renderer: () => (
-        <div className="auth-coverage-grid" data-testid="character-preview-specimen">
+        <div
+          className="auth-coverage-grid"
+          data-testid="character-preview-specimen"
+        >
           {[
             [
-              'Idle clip',
-              'Subtle breathing loop with reduced-motion fallback.',
-              'idle',
+              "Idle clip",
+              "Subtle breathing loop with reduced-motion fallback.",
+              "idle",
               [idleFrameOne, idleFrameTwo],
             ],
             [
-              'Hair movement clip',
-              'Subtle hair sway for back-facing figure.',
-              'hair-move',
+              "Hair movement clip",
+              "Subtle hair sway for back-facing figure.",
+              "hair-move",
               [hairFrameOne, hairFrameTwo],
             ],
             [
-              'Walk & turn prototype',
-              'Movement set with static pose fallback.',
-              'walk',
+              "Walk & turn prototype",
+              "Movement set with static pose fallback.",
+              "walk",
               [walkFrameOne, walkFrameTwo],
             ],
           ].map(([title, desc, kind, frames]) => {
-            const folder = kind === 'hair-move' ? 'hair' : kind;
+            const folder = kind === "hair-move" ? "hair" : kind;
             return (
-              <Panel key={kind as string} title={title as string} description={desc as string}>
+              <Panel
+                key={kind as string}
+                title={title as string}
+                description={desc as string}
+              >
                 <CharacterPreview
                   clipId={`animation/crew-01-${folder}/crew-01-${kind}-clip.json`}
                   fallbackAsset={`animation/crew-01-${folder}/crew-01-${kind}-frame-01.svg`}
@@ -2034,12 +2303,12 @@ function CatalogContent() {
         </div>
       ),
     },
-    'scene-environment-inspector': {
-      label: 'Environment depth inspector &amp; scene runtime',
-      title: 'Environment depth inspector & scene runtime',
+    "scene-environment-inspector": {
+      label: "Environment depth inspector &amp; scene runtime",
+      title: "Environment depth inspector & scene runtime",
       description:
-        'Interactive Moon City multi-plane preview, responsive focal/safe-area composition rules, bounded camera/parallax, timeline orchestration, and sprite sequence playback.',
-      loading: 'lazy',
+        "Interactive Moon City multi-plane preview, responsive focal/safe-area composition rules, bounded camera/parallax, timeline orchestration, and sprite sequence playback.",
+      loading: "lazy",
       renderer: () => (
         <Suspense fallback={<p role="status">Loading scene inspector…</p>}>
           <SceneLab />
@@ -2047,57 +2316,63 @@ function CatalogContent() {
         </Suspense>
       ),
     },
-    'fx-lab': {
-      label: 'FX Lab — Particles, Transitions & Soundscape',
-      title: 'FX Lab — Particles, Transitions & Soundscape',
+    "fx-lab": {
+      label: "FX Lab — Particles, Transitions & Soundscape",
+      title: "FX Lab — Particles, Transitions & Soundscape",
       description:
-        'Bounded scene particle presets (rain, dust, stars, sparks), interruptible comic transitions (ink-wipe, panel-reveal, cut-impact, soft), and policy-limited scene ambience controller (muted by default, gesture-gated, single-source).',
-      loading: 'lazy',
+        "Bounded scene particle presets (rain, dust, stars, sparks), interruptible comic transitions (ink-wipe, panel-reveal, cut-impact, soft), and policy-limited scene ambience controller (muted by default, gesture-gated, single-source).",
+      loading: "lazy",
       renderer: () => (
         <Suspense fallback={<p role="status">Loading FX lab…</p>}>
           <FXLab />
         </Suspense>
       ),
     },
-    'extended-controls': {
-      label: 'Extended controls lab',
-      title: 'Extended controls lab',
+    "extended-controls": {
+      label: "Extended controls lab",
+      title: "Extended controls lab",
       description:
-        'Consumer-experience controls: brand mark, breadcrumbs, buttons, confirm dialog, date picker, error state, inbox popover, inputs, log console, mode picker, number input, section ribbon, smart button box, status bar, tag input, and update banner.',
-      loading: 'lazy',
+        "Consumer-experience controls: brand mark, breadcrumbs, buttons, confirm dialog, date picker, error state, inbox popover, inputs, log console, mode picker, number input, section ribbon, smart button box, status bar, tag input, and update banner.",
+      loading: "lazy",
       renderer: () => (
-        <Suspense fallback={<p role="status">Loading extended controls lab…</p>}>
+        <Suspense
+          fallback={<p role="status">Loading extended controls lab…</p>}
+        >
           <ExtendedControlsLab />
         </Suspense>
       ),
     },
     charts: {
-      label: 'Charts',
-      title: 'Charts',
-      description: 'Data visualizations with loading/error/empty states and accessible tables.',
-      loading: 'lazy',
+      label: "Charts",
+      title: "Charts",
+      description:
+        "Data visualizations with loading/error/empty states and accessible tables.",
+      loading: "lazy",
       renderer: () => (
         <Suspense fallback={<p role="status">Loading charts…</p>}>
           <ChartsShowcase />
         </Suspense>
       ),
     },
-    'visual-universe': {
-      label: 'Visual Universe (Signal Riot)',
-      title: 'Visual Universe (Signal Riot)',
+    "visual-universe": {
+      label: "Character Universe Studio",
+      title: "Character Universe Studio",
       description:
-        'Contoh desain: Signal Riot comic panels, character stage, stickers, and quests.',
-      loading: 'lazy',
-      renderer: () => (
-        <Suspense fallback={<p role="status">Loading visual universe…</p>}>
-          <VisualUniverseShowcase />
-        </Suspense>
-      ),
+        "Registry-led character direction with live atlas playback, canon badges, riot stickers, and sketch notes.",
+      loading: "eager",
+      renderer: () => <VisualUniverseStudio />,
     },
   });
 
-  const activeSectionId = resolveCatalogSectionHash(requestedHash, sectionRegistry);
-  const mostViewedSections = getMostViewedSections(sectionViews, sectionRegistry, 4);
+  const activeSectionId = resolveCatalogSectionHash(
+    requestedHash,
+    sectionRegistry,
+  );
+  const mostViewedSections = getMostViewedSections(
+    sectionViews,
+    sectionRegistry,
+    4,
+  );
   const normalizedSidebarQuery = sidebarQuery.trim().toLocaleLowerCase();
 
   function trackSectionView(sectionId: string) {
@@ -2110,23 +2385,34 @@ function CatalogContent() {
         .map((section) => {
           const components = SECTION_COMPONENTS[section.id] ?? [];
           const matchedComponents = components.filter((component) =>
-            component.toLocaleLowerCase().includes(normalizedSidebarQuery)
+            component.toLocaleLowerCase().includes(normalizedSidebarQuery),
           );
           const sectionMatches =
-            section.label.toLocaleLowerCase().includes(normalizedSidebarQuery) ||
-            section.title.toLocaleLowerCase().includes(normalizedSidebarQuery) ||
+            section.label
+              .toLocaleLowerCase()
+              .includes(normalizedSidebarQuery) ||
+            section.title
+              .toLocaleLowerCase()
+              .includes(normalizedSidebarQuery) ||
             section.id.toLocaleLowerCase().includes(normalizedSidebarQuery) ||
-            section.description.toLocaleLowerCase().includes(normalizedSidebarQuery);
+            section.description
+              .toLocaleLowerCase()
+              .includes(normalizedSidebarQuery);
           if (!sectionMatches && matchedComponents.length === 0) return null;
           return { section, matchedComponents };
         })
         .filter(
           (
-            entry
-          ): entry is { section: RegisteredCatalogSection; matchedComponents: string[] } =>
-            entry !== null
+            entry,
+          ): entry is {
+            section: RegisteredCatalogSection;
+            matchedComponents: string[];
+          } => entry !== null,
         )
-    : sectionRegistry.map((section) => ({ section, matchedComponents: [] as string[] }));
+    : sectionRegistry.map((section) => ({
+        section,
+        matchedComponents: [] as string[],
+      }));
 
   useEffect(() => {
     const handleGlobalKeyDown = (event: KeyboardEvent) => {
@@ -2135,7 +2421,7 @@ function CatalogContent() {
         !(event.ctrlKey || event.metaKey) ||
         event.altKey ||
         event.shiftKey ||
-        event.key.toLowerCase() !== 'k'
+        event.key.toLowerCase() !== "k"
       ) {
         return;
       }
@@ -2144,21 +2430,26 @@ function CatalogContent() {
       event.preventDefault();
       input.focus();
       input.select();
-      input.scrollIntoView({ block: 'nearest' });
+      input.scrollIntoView({ block: "nearest" });
     };
-    window.addEventListener('keydown', handleGlobalKeyDown);
-    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
   }, []);
 
   useEffect(() => {
     if (!activeSectionId) return;
     const expectedHash = `#${activeSectionId}`;
-    if (requestedHash === expectedHash && lastTrackedHashRef.current !== expectedHash) {
+    if (
+      requestedHash === expectedHash &&
+      lastTrackedHashRef.current !== expectedHash
+    ) {
       lastTrackedHashRef.current = expectedHash;
       setSectionViews(recordSectionView(activeSectionId));
     }
     const frame = window.requestAnimationFrame(() => {
-      document.getElementById(activeSectionId)?.scrollIntoView({ block: 'start' });
+      document
+        .getElementById(activeSectionId)
+        ?.scrollIntoView({ block: "start" });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [activeSectionId, requestedHash]);
@@ -2170,7 +2461,11 @@ function CatalogContent() {
           Skip to components
         </a>
         <aside className="catalog-sidebar" aria-label="Catalog navigation">
-          <a className="catalog-brand" href="#top" aria-label="MoonWitness UI catalog home">
+          <a
+            className="catalog-brand"
+            href="#top"
+            aria-label="MoonWitness UI catalog home"
+          >
             <img className="catalog-brand-symbol" src={symbolDark} alt="" />
             <span>
               <strong>MOONWITNESS</strong>
@@ -2182,7 +2477,10 @@ function CatalogContent() {
             role="search"
             aria-label="Filter catalog components"
           >
-            <SearchIcon className="catalog-sidebar-search-icon" aria-hidden="true" />
+            <SearchIcon
+              className="catalog-sidebar-search-icon"
+              aria-hidden="true"
+            />
             <input
               ref={sidebarSearchRef}
               type="search"
@@ -2190,15 +2488,20 @@ function CatalogContent() {
               value={sidebarQuery}
               onChange={(event) => setSidebarQuery(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === 'Escape' && sidebarQuery) {
+                if (event.key === "Escape" && sidebarQuery) {
                   event.preventDefault();
-                  setSidebarQuery('');
-                } else if (event.key === 'Enter' && filteredSidebarSections.length > 0) {
+                  setSidebarQuery("");
+                } else if (
+                  event.key === "Enter" &&
+                  filteredSidebarSections.length > 0
+                ) {
                   event.preventDefault();
                   const firstId = filteredSidebarSections[0].section.id;
                   trackSectionView(firstId);
                   window.location.hash = `#${firstId}`;
-                  document.getElementById(firstId)?.scrollIntoView({ block: 'start' });
+                  document
+                    .getElementById(firstId)
+                    ?.scrollIntoView({ block: "start" });
                 }
               }}
               placeholder="Filter components..."
@@ -2211,13 +2514,13 @@ function CatalogContent() {
                 type="button"
                 className="catalog-sidebar-search-clear"
                 aria-label="Clear component filter"
-                onClick={() => setSidebarQuery('')}
+                onClick={() => setSidebarQuery("")}
               >
                 ×
               </button>
             ) : (
               <kbd className="catalog-sidebar-search-kbd" aria-hidden="true">
-                {isApplePlatform ? '⌘K' : 'Ctrl+K'}
+                {isApplePlatform ? "⌘K" : "Ctrl+K"}
               </kbd>
             )}
           </div>
@@ -2247,13 +2550,17 @@ function CatalogContent() {
                     key={section.id}
                     className="catalog-most-viewed-link"
                     href={`#${section.id}`}
-                    aria-current={activeSectionId === section.id ? 'location' : undefined}
+                    aria-current={
+                      activeSectionId === section.id ? "location" : undefined
+                    }
                     onClick={() => trackSectionView(section.id)}
                   >
-                    <span className="catalog-most-viewed-title">{section.label}</span>
+                    <span className="catalog-most-viewed-title">
+                      {section.label}
+                    </span>
                     <span
                       className="catalog-most-viewed-count"
-                      aria-label={`${count} ${count === 1 ? 'view' : 'views'}`}
+                      aria-label={`${count} ${count === 1 ? "view" : "views"}`}
                     >
                       {count}
                     </span>
@@ -2266,21 +2573,23 @@ function CatalogContent() {
             <span className="catalog-nav-label">
               {normalizedSidebarQuery
                 ? `LIBRARY · ${filteredSidebarSections.length}/${sectionRegistry.length}`
-                : 'LIBRARY'}
+                : "LIBRARY"}
             </span>
             {filteredSidebarSections.length > 0 ? (
               filteredSidebarSections.map(({ section, matchedComponents }) => (
                 <a
                   key={section.id}
                   href={`#${section.id}`}
-                  aria-current={activeSectionId === section.id ? 'location' : undefined}
+                  aria-current={
+                    activeSectionId === section.id ? "location" : undefined
+                  }
                   onClick={() => trackSectionView(section.id)}
                 >
                   {normalizedSidebarQuery && matchedComponents.length > 0 ? (
                     <>
                       <span>{section.label}</span>
                       <small className="catalog-nav-match">
-                        {matchedComponents.slice(0, 3).join(' · ')}
+                        {matchedComponents.slice(0, 3).join(" · ")}
                       </small>
                     </>
                   ) : (
@@ -2294,7 +2603,7 @@ function CatalogContent() {
                 <button
                   type="button"
                   className="catalog-nav-empty-reset"
-                  onClick={() => setSidebarQuery('')}
+                  onClick={() => setSidebarQuery("")}
                 >
                   Clear filter
                 </button>
@@ -2310,18 +2619,23 @@ function CatalogContent() {
         <main id="catalog-main" className="catalog-main">
           <header className="catalog-topbar" id="top">
             <div>
-              <span className="catalog-breadcrumb">Design system / UI package</span>
+              <span className="catalog-breadcrumb">
+                Design system / UI package
+              </span>
               <span className="catalog-version">v1.0.0-rc.1</span>
             </div>
             <div>
-              <Select value={skin} onValueChange={(nextSkin) => selectSkin(nextSkin)}>
+              <Select
+                value={skin}
+                onValueChange={(nextSkin) => selectSkin(nextSkin)}
+              >
                 <SelectTrigger
                   aria-label="Switch skin"
                   style={{
-                    minHeight: '2rem',
-                    height: '2rem',
-                    width: '9.5rem',
-                    maxWidth: '100%',
+                    minHeight: "2rem",
+                    height: "2rem",
+                    width: "9.5rem",
+                    maxWidth: "100%",
                   }}
                 >
                   <SelectValue placeholder="Skin" />
@@ -2347,7 +2661,7 @@ function CatalogContent() {
                       key={option.id}
                       type="button"
                       className="catalog-density-toggle-button"
-                      data-active={active ? 'true' : 'false'}
+                      data-active={active ? "true" : "false"}
                       aria-pressed={active}
                       title={option.title}
                       onClick={() => selectDensity(option.id)}
@@ -2371,7 +2685,7 @@ function CatalogContent() {
                       key={mode.id}
                       type="button"
                       className="catalog-theme-toggle-button"
-                      data-active={active ? 'true' : 'false'}
+                      data-active={active ? "true" : "false"}
                       aria-label={mode.ariaLabel}
                       aria-pressed={active}
                       title={mode.title}
@@ -2390,11 +2704,14 @@ function CatalogContent() {
             <PageHeader
               title={
                 <>
-                  One system. <span className="catalog-highlight">Every screen.</span>
+                  One system.{" "}
+                  <span className="catalog-highlight">Every screen.</span>
                 </>
               }
               description="A practical catalog of the shared MoonWitness UI package. Explore real components, keyboard behavior, themes, and responsive states."
-              actions={<Badge variant="primary">120 typed icons · 30 characters</Badge>}
+              actions={
+                <Badge variant="primary">120 typed icons · 30 characters</Badge>
+              }
             />
             <Panel
               className="catalog-intro-panel"
@@ -2416,11 +2733,15 @@ function CatalogContent() {
                 </span>
               </div>
             </Panel>
-            <details className="catalog-section-index" data-testid="section-documentation">
+            <details
+              className="catalog-section-index"
+              data-testid="section-documentation"
+            >
               <summary>Section documentation</summary>
               <p>
-                This registry defines navigation order, direct-hash targets, rendered specimens, and
-                loading policy. Heavy sections mount only while their hash is active.
+                This registry defines navigation order, direct-hash targets,
+                rendered specimens, and loading policy. Heavy sections mount
+                only while their hash is active.
               </p>
               <ol>
                 {sectionRegistry.map((section) => (
@@ -2433,7 +2754,11 @@ function CatalogContent() {
                     <a href={`#${section.id}`}>
                       <strong>{section.label}</strong> <code>{section.id}</code>
                     </a>
-                    <span>{section.loading === 'lazy' ? 'Lazy mount' : 'Eager mount'}</span>
+                    <span>
+                      {section.loading === "lazy"
+                        ? "Lazy mount"
+                        : "Eager mount"}
+                    </span>
                   </li>
                 ))}
               </ol>
@@ -2443,15 +2768,17 @@ function CatalogContent() {
               type="application/json"
               dangerouslySetInnerHTML={{
                 __html: JSON.stringify(
-                  sectionRegistry.map(({ id, label, title, description, loading, order }) => ({
-                    id,
-                    label,
-                    title,
-                    description,
-                    loading,
-                    order,
-                  }))
-                ).replaceAll('<', '\\u003c'),
+                  sectionRegistry.map(
+                    ({ id, label, title, description, loading, order }) => ({
+                      id,
+                      label,
+                      title,
+                      description,
+                      loading,
+                      order,
+                    }),
+                  ),
+                ).replaceAll("<", "\\u003c"),
               }}
             />
             {sectionRegistry.map((section) => (

@@ -15,6 +15,60 @@
       "source": "Original vector artwork authored for this project",
       "license": "ISC",
       "notes": "Canonical crown paths and a brush wordmark outlined from the licensed Road Rage font; generated color variants are derived from this source."
+    },
+    {
+      "path": "brand/allah-app-icon-192.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
+    },
+    {
+      "path": "brand/allah-app-icon-512.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
+    },
+    {
+      "path": "brand/allah-logo-mark.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
+    },
+    {
+      "path": "brand/allah-logo-primary.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
+    },
+    {
+      "path": "illustrations/allah-brand/allah-asset-arrow-magenta.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
+    },
+    {
+      "path": "illustrations/allah-brand/allah-asset-crown-yellow.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
+    },
+    {
+      "path": "illustrations/allah-brand/allah-asset-divider-brush.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
+    },
+    {
+      "path": "illustrations/allah-brand/allah-asset-orbit-cyan.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
+    },
+    {
+      "path": "illustrations/allah-brand/allah-asset-sticker-set.png",
+      "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
+      "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
+      "license": "ISC"
     }
   ],
   "fonts": [
@@ -355,8 +409,8 @@
       "source": "Original manually authored JSON",
       "license": "ISC",
       "modifications": "Redrawn four-frame anonymous back-facing crew-01 keyframe; distinct silhouette per frame, no recognisable face.",
-      "status": "approved",
-      "distribution": "production"
+      "status": "review",
+      "distribution": "source-only pending visual acceptance"
     },
     {
       "path": "animation/crew-01-idle/crew-01-idle-frame-01.svg",
@@ -364,8 +418,8 @@
       "source": "Original manually authored SVG",
       "license": "ISC",
       "modifications": "Redrawn four-frame anonymous back-facing crew-01 keyframe; distinct silhouette per frame, no recognisable face.",
-      "status": "approved",
-      "distribution": "production"
+      "status": "review",
+      "distribution": "source-only pending visual acceptance"
     },
     {
       "path": "animation/crew-01-idle/crew-01-idle-frame-02.svg",
@@ -373,8 +427,8 @@
       "source": "Original manually authored SVG",
       "license": "ISC",
       "modifications": "Redrawn four-frame anonymous back-facing crew-01 keyframe; distinct silhouette per frame, no recognisable face.",
-      "status": "approved",
-      "distribution": "production"
+      "status": "review",
+      "distribution": "source-only pending visual acceptance"
     },
     {
       "path": "animation/crew-01-idle/crew-01-idle-frame-03.svg",
@@ -382,8 +436,8 @@
       "source": "Original manually authored SVG",
       "license": "ISC",
       "modifications": "Redrawn four-frame anonymous back-facing crew-01 keyframe; distinct silhouette per frame, no recognisable face.",
-      "status": "approved",
-      "distribution": "production"
+      "status": "review",
+      "distribution": "source-only pending visual acceptance"
     },
     {
       "path": "animation/crew-01-idle/crew-01-idle-frame-04.svg",
@@ -391,8 +445,8 @@
       "source": "Original manually authored SVG",
       "license": "ISC",
       "modifications": "Redrawn four-frame anonymous back-facing crew-01 keyframe; distinct silhouette per frame, no recognisable face.",
-      "status": "approved",
-      "distribution": "production"
+      "status": "review",
+      "distribution": "source-only pending visual acceptance"
     },
     {
       "path": "animation/crew-01-turn/crew-01-turn-clip.json",
@@ -628,7 +682,7 @@
     },
     {
       "path": "source/artwork/riot-universe/kuro-signal-fullbody-standing-master.png",
-      "creator": "Google Gemini image generation, commissioned by MoonWitness contributors",
+      "creator": "xKiro image generation (openai/gpt-image-2.5), commissioned by MoonWitness contributors",
       "source": "Direct AI master generation on solid white backdrop for Signal Riot character pipeline",
       "license": "MoonWitness Commissioned Asset (ISC pipeline)",
       "termsVerified": true,
@@ -648,7 +702,7 @@
     },
     {
       "path": "source/artwork/riot-universe/kuro-signal-portrait-angry-master.png",
-      "creator": "Google Gemini image generation, commissioned by MoonWitness contributors",
+      "creator": "xKiro image generation (openai/gpt-image-2.5), commissioned by MoonWitness contributors",
       "source": "Direct AI master generation on solid white backdrop for Signal Riot character pipeline",
       "license": "MoonWitness Commissioned Asset (ISC pipeline)",
       "termsVerified": true,
@@ -658,7 +712,7 @@
     },
     {
       "path": "source/artwork/riot-universe/kuro-signal-portrait-celebrating-master.png",
-      "creator": "Google Gemini image generation, commissioned by MoonWitness contributors",
+      "creator": "xKiro image generation (openai/gpt-image-2.5), commissioned by MoonWitness contributors",
       "source": "Direct AI master generation on solid white backdrop for Signal Riot character pipeline",
       "license": "MoonWitness Commissioned Asset (ISC pipeline)",
       "termsVerified": true,
@@ -668,7 +722,7 @@
     },
     {
       "path": "source/artwork/riot-universe/kuro-signal-portrait-excited-master.png",
-      "creator": "Google Gemini image generation, commissioned by MoonWitness contributors",
+      "creator": "xKiro image generation (openai/gpt-image-2.5), commissioned by MoonWitness contributors",
       "source": "Direct AI master generation on solid white backdrop for Signal Riot character pipeline",
       "license": "MoonWitness Commissioned Asset (ISC pipeline)",
       "termsVerified": true,
@@ -678,7 +732,7 @@
     },
     {
       "path": "source/artwork/riot-universe/kuro-signal-portrait-happy-master.png",
-      "creator": "Google Gemini image generation, commissioned by MoonWitness contributors",
+      "creator": "xKiro image generation (openai/gpt-image-2.5), commissioned by MoonWitness contributors",
       "source": "Direct AI master generation on solid white backdrop for Signal Riot character pipeline",
       "license": "MoonWitness Commissioned Asset (ISC pipeline)",
       "termsVerified": true,
@@ -688,7 +742,7 @@
     },
     {
       "path": "source/artwork/riot-universe/kuro-signal-portrait-sad-master.png",
-      "creator": "Google Gemini image generation, commissioned by MoonWitness contributors",
+      "creator": "xKiro image generation (openai/gpt-image-2.5), commissioned by MoonWitness contributors",
       "source": "Direct AI master generation on solid white backdrop for Signal Riot character pipeline",
       "license": "MoonWitness Commissioned Asset (ISC pipeline)",
       "termsVerified": true,
@@ -698,7 +752,7 @@
     },
     {
       "path": "source/artwork/riot-universe/kuro-signal-portrait-thinking-master.png",
-      "creator": "Google Gemini image generation, commissioned by MoonWitness contributors",
+      "creator": "xKiro image generation (openai/gpt-image-2.5), commissioned by MoonWitness contributors",
       "source": "Direct AI master generation on solid white backdrop for Signal Riot character pipeline",
       "license": "MoonWitness Commissioned Asset (ISC pipeline)",
       "termsVerified": true,
@@ -708,7 +762,7 @@
     },
     {
       "path": "source/artwork/riot-universe/kuro-signal-pose-running-master.png",
-      "creator": "Google Gemini image generation, commissioned by MoonWitness contributors",
+      "creator": "xKiro image generation (openai/gpt-image-2.5), commissioned by MoonWitness contributors",
       "source": "Direct AI master generation on solid white backdrop for Signal Riot character pipeline",
       "license": "MoonWitness Commissioned Asset (ISC pipeline)",
       "termsVerified": true,
@@ -718,7 +772,7 @@
     },
     {
       "path": "source/artwork/riot-universe/kuro-signal-pose-sitting-master.png",
-      "creator": "Google Gemini image generation, commissioned by MoonWitness contributors",
+      "creator": "xKiro image generation (openai/gpt-image-2.5), commissioned by MoonWitness contributors",
       "source": "Direct AI master generation on solid white backdrop for Signal Riot character pipeline",
       "license": "MoonWitness Commissioned Asset (ISC pipeline)",
       "termsVerified": true,
@@ -728,7 +782,7 @@
     },
     {
       "path": "source/artwork/riot-universe/kuro-signal-pose-waving-master.png",
-      "creator": "Google Gemini image generation, commissioned by MoonWitness contributors",
+      "creator": "xKiro image generation (openai/gpt-image-2.5), commissioned by MoonWitness contributors",
       "source": "Direct AI master generation on solid white backdrop for Signal Riot character pipeline",
       "license": "MoonWitness Commissioned Asset (ISC pipeline)",
       "termsVerified": true,

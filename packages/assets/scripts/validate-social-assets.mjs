@@ -20,31 +20,43 @@
  * CLI flags: --rendered-dir, --thumbnails-dir, --require-rendered, --json, --report
  */
 
-import { readFile, stat } from 'node:fs/promises';
-import { dirname, resolve, sep } from 'node:path';
-import { stdout } from 'node:process';
-import { fileURLToPath } from 'node:url';
-import sharp from 'sharp';
+import { readFile, stat } from "node:fs/promises";
+import { dirname, resolve, sep } from "node:path";
+import { stdout } from "node:process";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 
-import { validateSvg } from './validate.mjs';
+import { validateSvg } from "./validate.mjs";
 import {
   SOCIAL_THEMES,
   SOCIAL_FORMATS,
   listSocialFormats,
   getSocialFormat,
   APPROVED_BRAND_HEX_COLORS,
-} from './social-formats.config.mjs';
-import { getTemplateVirtualPath, loadOrBuildSocialSvg } from './social-templates.mjs';
+} from "./social-formats.config.mjs";
+import {
+  getTemplateVirtualPath,
+  loadOrBuildSocialSvg,
+} from "./social-templates.mjs";
 
-const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const defaultTokensCssPath = resolve(packageRoot, '..', 'ui', 'src', 'styles', 'tokens.css');
+const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const defaultTokensCssPath = resolve(
+  packageRoot,
+  "..",
+  "ui",
+  "src",
+  "styles",
+  "tokens.css",
+);
 
-const PNG_MAGIC = Buffer.from('89504e470d0a1a0a', 'hex');
+const PNG_MAGIC = Buffer.from("89504e470d0a1a0a", "hex");
 const HEX_COLOR = /#([0-9a-fA-F]{6})\b/gu;
 
 /** Normalized lowercase approved brand hex colors, sourced from tokens.css at runtime. */
-export async function extractBrandColorsFromTokensCss(tokensCssPath = defaultTokensCssPath) {
-  const source = await readFile(tokensCssPath, 'utf8');
+export async function extractBrandColorsFromTokensCss(
+  tokensCssPath = defaultTokensCssPath,
+) {
+  const source = await readFile(tokensCssPath, "utf8");
   const colors = new Set();
   for (const match of source.matchAll(HEX_COLOR)) {
     colors.add(match[1].toLowerCase());
@@ -66,9 +78,9 @@ export function extractSvgHexColors(svgText) {
 
 function assetSlug(filePath) {
   return filePath
-    .replace(/\.svg$/u, '')
-    .replace(/[^a-zA-Z\d]+/gu, '-')
-    .replace(/^-|-$/gu, '');
+    .replace(/\.svg$/u, "")
+    .replace(/[^a-zA-Z\d]+/gu, "-")
+    .replace(/^-|-$/gu, "");
 }
 
 function formatBytes(bytes) {
@@ -84,11 +96,19 @@ function formatBytes(bytes) {
  *   - file-backed sources use spec.sourceSvg[theme] (e.g. brand/social-card.svg)
  *   - programmatic templates use getTemplateVirtualPath(spec.id, theme)
  */
-export function validateSocialSvgSource(svgText, filePath, approvedColors = APPROVED_BRAND_HEX_COLORS) {
+export function validateSocialSvgSource(
+  svgText,
+  filePath,
+  approvedColors = APPROVED_BRAND_HEX_COLORS,
+) {
   const parsed = validateSvg(svgText, filePath);
   const usedColors = extractSvgHexColors(svgText);
-  const normalized = new Set([...approvedColors].map((color) => color.replace(/^#/u, '').toLowerCase()));
-  const nonCompliant = [...usedColors].filter((color) => !normalized.has(color));
+  const normalized = new Set(
+    [...approvedColors].map((color) => color.replace(/^#/u, "").toLowerCase()),
+  );
+  const nonCompliant = [...usedColors].filter(
+    (color) => !normalized.has(color),
+  );
   return {
     ...parsed,
     usedColors: [...usedColors].sort(),
@@ -100,8 +120,18 @@ export function validateSocialSvgSource(svgText, filePath, approvedColors = APPR
 /**
  * Validate a rendered PNG: magic header, dimensions, optional byte budget.
  */
-export async function validateRenderedPng(pngPath, { width, height, maxBytes } = {}) {
-  const result = { valid: false, path: pngPath, width: null, height: null, bytes: null, error: null };
+export async function validateRenderedPng(
+  pngPath,
+  { width, height, maxBytes } = {},
+) {
+  const result = {
+    valid: false,
+    path: pngPath,
+    width: null,
+    height: null,
+    bytes: null,
+    error: null,
+  };
   let bytes;
   try {
     bytes = await readFile(pngPath);
@@ -111,7 +141,7 @@ export async function validateRenderedPng(pngPath, { width, height, maxBytes } =
   }
   result.bytes = bytes.length;
   if (bytes.length < 8 || !bytes.subarray(0, 8).equals(PNG_MAGIC)) {
-    result.error = 'invalid PNG magic header';
+    result.error = "invalid PNG magic header";
     return result;
   }
   let metadata;
@@ -123,19 +153,19 @@ export async function validateRenderedPng(pngPath, { width, height, maxBytes } =
   }
   result.width = metadata.width ?? null;
   result.height = metadata.height ?? null;
-  if (metadata.format !== 'png') {
+  if (metadata.format !== "png") {
     result.error = `unexpected format ${metadata.format}`;
     return result;
   }
-  if (typeof width === 'number' && result.width !== width) {
+  if (typeof width === "number" && result.width !== width) {
     result.error = `width ${result.width} !== expected ${width}`;
     return result;
   }
-  if (typeof height === 'number' && result.height !== height) {
+  if (typeof height === "number" && result.height !== height) {
     result.error = `height ${result.height} !== expected ${height}`;
     return result;
   }
-  if (typeof maxBytes === 'number' && bytes.length > maxBytes) {
+  if (typeof maxBytes === "number" && bytes.length > maxBytes) {
     result.error = `exceeds byte budget ${formatBytes(bytes.length)} > ${formatBytes(maxBytes)}`;
     return result;
   }
@@ -143,10 +173,10 @@ export async function validateRenderedPng(pngPath, { width, height, maxBytes } =
   return result;
 }
 
-const THEME_LABEL = Object.freeze({ light: 'Light', dark: 'Dark' });
+const THEME_LABEL = Object.freeze({ light: "Light", dark: "Dark" });
 
 async function readAsset(assetPath) {
-  return readFile(resolve(packageRoot, assetPath.replaceAll('/', sep)), 'utf8');
+  return readFile(resolve(packageRoot, assetPath.replaceAll("/", sep)), "utf8");
 }
 
 function themeVariantPath(spec, theme) {
@@ -167,13 +197,16 @@ function isFileBacked(spec, theme) {
  *   approvedColors   override set of approved brand hex colors
  */
 export async function validateSocialAssets({
-  renderedDir = 'brand/rendered',
-  thumbnailsDir = 'brand/rendered/youtube-thumbnails',
+  renderedDir = "brand/rendered",
+  thumbnailsDir = "brand/rendered/youtube-thumbnails",
   requireRendered = false,
   approvedColors = APPROVED_BRAND_HEX_COLORS,
 } = {}) {
-  const renderedDirAbs = resolve(packageRoot, renderedDir.replaceAll('/', sep));
-  const thumbnailsDirAbs = resolve(packageRoot, thumbnailsDir.replaceAll('/', sep));
+  const renderedDirAbs = resolve(packageRoot, renderedDir.replaceAll("/", sep));
+  const thumbnailsDirAbs = resolve(
+    packageRoot,
+    thumbnailsDir.replaceAll("/", sep),
+  );
 
   const tokenColors = approvedColors;
 
@@ -203,7 +236,7 @@ export async function validateSocialAssets({
       const variant = {
         theme,
         label: THEME_LABEL[theme],
-        sourceKind: isFileBacked(spec, theme) ? 'file' : 'template',
+        sourceKind: isFileBacked(spec, theme) ? "file" : "template",
         sourcePath: themeVariantPath(spec, theme) ?? null,
         virtualPath: isFileBacked(spec, theme)
           ? null
@@ -248,8 +281,10 @@ export async function validateSocialAssets({
       try {
         parsed = validateSocialSvgSource(
           svgText,
-          variant.sourceKind === 'file' ? variant.sourcePath : variant.virtualPath,
-          tokenColors
+          variant.sourceKind === "file"
+            ? variant.sourcePath
+            : variant.virtualPath,
+          tokenColors,
         );
       } catch (error) {
         variant.svgError = error.message;
@@ -279,15 +314,15 @@ export async function validateSocialAssets({
         const stats = await stat(
           resolve(
             packageRoot,
-            (variant.sourceKind === 'file' ? variant.sourcePath : variant.virtualPath).replaceAll(
-              '/',
-              sep
-            )
-          )
+            (variant.sourceKind === "file"
+              ? variant.sourcePath
+              : variant.virtualPath
+            ).replaceAll("/", sep),
+          ),
         );
         byteSize = stats.size;
       } catch {
-        byteSize = Buffer.byteLength(svgText, 'utf8');
+        byteSize = Buffer.byteLength(svgText, "utf8");
       }
       variant.byteSize = byteSize;
       variant.withinByteBudget = byteSize <= spec.maxBytes;
@@ -300,7 +335,8 @@ export async function validateSocialAssets({
 
       // Rendered PNG check (applies to every format; sourced from renderedDir/<id>.<theme>.png).
       // Light theme uses <id>.png, dark theme uses <id>.dark.png (matching render-social.mjs output).
-      const renderedPngFileName = theme === 'light' ? `${spec.id}.png` : `${spec.id}.dark.png`;
+      const renderedPngFileName =
+        theme === "light" ? `${spec.id}.png` : `${spec.id}.dark.png`;
       const renderedPngPath = resolve(renderedDirAbs, renderedPngFileName);
       try {
         const pngValidation = await validateRenderedPng(renderedPngPath, {
@@ -329,7 +365,7 @@ export async function validateSocialAssets({
           height: null,
           bytes: null,
           valid: false,
-          error: requireRendered ? 'missing rendered PNG' : null,
+          error: requireRendered ? "missing rendered PNG" : null,
         };
         if (requireRendered) {
           variant.passed = false;
@@ -338,17 +374,17 @@ export async function validateSocialAssets({
       }
 
       // YouTube thumbnail check (youtube-thumbnail format only).
-      if (spec.id === 'youtube-thumbnail') {
+      if (spec.id === "youtube-thumbnail") {
         let thumbnailFiles = [];
         try {
           const entries = (await stat(thumbnailsDirAbs)).isDirectory()
-            ? await (await import('node:fs/promises')).readdir(thumbnailsDirAbs)
+            ? await (await import("node:fs/promises")).readdir(thumbnailsDirAbs)
             : [];
           // Thumbnails are named by episode slug (e.g., ep-00-channel-trailer.png), not youtube-thumbnail-*.png
           thumbnailFiles = entries.filter(
             (name) =>
-              name.toLowerCase().endsWith('.png') &&
-              !name.toLowerCase().includes('manifest')
+              name.toLowerCase().endsWith(".png") &&
+              !name.toLowerCase().includes("manifest"),
           );
         } catch {
           thumbnailFiles = [];
@@ -358,7 +394,10 @@ export async function validateSocialAssets({
           path: thumbnailsDirAbs,
           files: thumbnailFiles,
           count: thumbnailFiles.length,
-          error: requireRendered && thumbnailFiles.length === 0 ? 'missing YouTube thumbnail PNGs' : null,
+          error:
+            requireRendered && thumbnailFiles.length === 0
+              ? "missing YouTube thumbnail PNGs"
+              : null,
         };
         if (requireRendered && thumbnailFiles.length === 0) {
           variant.passed = false;
@@ -416,38 +455,48 @@ function renderReport(report) {
     `  formats: ${report.summary.totalFormats} (${report.summary.completeFormats} complete, ${report.summary.incompleteFormats} incomplete)`,
     `  theme variants: ${report.summary.totalThemeVariants} (${report.summary.validSvg} valid SVG, ${report.summary.invalidSvg} invalid)`,
     `  requireRendered: ${report.requireRendered}`,
-    '',
+    "",
   ];
   for (const format of report.formats) {
-    const mark = format.complete ? 'ok' : 'XX';
+    const mark = format.complete ? "ok" : "XX";
     lines.push(
-      `[${mark}] ${format.id} (${format.platform}) ${format.width}x${format.height} ${format.aspectRatio} budget=${formatBytes(format.maxBytes)}`
+      `[${mark}] ${format.id} (${format.platform}) ${format.width}x${format.height} ${format.aspectRatio} budget=${formatBytes(format.maxBytes)}`,
     );
     for (const theme of format.themes) {
-      const svgMark = theme.svgValid ? 'ok' : 'XX';
-      const dimMark = theme.dimensionsMatch ? 'ok' : 'XX';
-      const colorMark = theme.colorCompliant ? 'ok' : 'XX';
-      const byteMark = theme.withinByteBudget !== false ? 'ok' : 'XX';
+      const svgMark = theme.svgValid ? "ok" : "XX";
+      const dimMark = theme.dimensionsMatch ? "ok" : "XX";
+      const colorMark = theme.colorCompliant ? "ok" : "XX";
+      const byteMark = theme.withinByteBudget !== false ? "ok" : "XX";
       const renderedMark = theme.renderedPng.present
         ? theme.renderedPng.valid
-          ? 'ok'
-          : 'XX'
+          ? "ok"
+          : "XX"
         : requireRendered
-          ? 'XX'
-          : '--';
+          ? "XX"
+          : "--";
       lines.push(
         `    ${theme.label}: svg=${svgMark} dims=${dimMark} colors=${colorMark} bytes=${byteMark} rendered=${renderedMark}` +
-          (theme.svgError ? ` :: ${theme.svgError}` : '') +
-          (theme.nonCompliantColors.length ? ` :: non-compliant ${theme.nonCompliantColors.join(', ')}` : '')
+          (theme.svgError ? ` :: ${theme.svgError}` : "") +
+          (theme.nonCompliantColors.length
+            ? ` :: non-compliant ${theme.nonCompliantColors.join(", ")}`
+            : ""),
       );
     }
   }
-  lines.push('', report.passed ? 'RESULT: all social assets valid' : 'RESULT: validation failed');
-  return lines.join('\n');
+  lines.push(
+    "",
+    report.passed
+      ? "RESULT: all social assets valid"
+      : "RESULT: validation failed",
+  );
+  return lines.join("\n");
 }
 
 const selfPath = fileURLToPath(import.meta.url);
-if (process.argv[1] && process.argv[1].toLowerCase() === selfPath.toLowerCase()) {
+if (
+  process.argv[1] &&
+  process.argv[1].toLowerCase() === selfPath.toLowerCase()
+) {
   (async () => {
     const args = process.argv.slice(2);
     const options = {};
@@ -455,11 +504,12 @@ if (process.argv[1] && process.argv[1].toLowerCase() === selfPath.toLowerCase())
     let reportPath = null;
     for (let index = 0; index < args.length; index += 1) {
       const arg = args[index];
-      if (arg === '--json') json = true;
-      else if (arg === '--require-rendered') options.requireRendered = true;
-      else if (arg === '--rendered-dir') options.renderedDir = args[++index];
-      else if (arg === '--thumbnails-dir') options.thumbnailsDir = args[++index];
-      else if (arg === '--report') reportPath = args[++index];
+      if (arg === "--json") json = true;
+      else if (arg === "--require-rendered") options.requireRendered = true;
+      else if (arg === "--rendered-dir") options.renderedDir = args[++index];
+      else if (arg === "--thumbnails-dir")
+        options.thumbnailsDir = args[++index];
+      else if (arg === "--report") reportPath = args[++index];
       else {
         stderrWrite(`Unknown argument: ${arg}`);
         process.exitCode = 2;
@@ -468,10 +518,12 @@ if (process.argv[1] && process.argv[1].toLowerCase() === selfPath.toLowerCase())
     }
 
     const report = await validateSocialAssets(options);
-    const output = json ? JSON.stringify(report, null, 2) : renderReport(report);
+    const output = json
+      ? JSON.stringify(report, null, 2)
+      : renderReport(report);
     if (reportPath) {
-      const { writeFile } = await import('node:fs/promises');
-      await writeFile(reportPath, output, 'utf8');
+      const { writeFile } = await import("node:fs/promises");
+      await writeFile(reportPath, output, "utf8");
       if (!json) stdout.write(`Report written to ${reportPath}\n${output}\n`);
     } else {
       stdout.write(`${output}\n`);

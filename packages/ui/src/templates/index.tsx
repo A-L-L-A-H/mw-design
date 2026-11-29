@@ -1,9 +1,15 @@
-'use client';
+"use client";
 
-import { useCallback, useState } from 'react';
-import { Badge } from '../components/badge.js';
-import { Button } from '../components/button.js';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/card.js';
+import { useCallback, useState } from "react";
+import { Badge } from "../components/badge.js";
+import { Button } from "../components/button.js";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../components/card.js";
 import {
   Sheet,
   SheetContent,
@@ -11,8 +17,13 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from '../components/sheet.js';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/tabs.js';
+} from "../components/sheet.js";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "../components/tabs.js";
 import {
   AnimatedNumber,
   KineticText,
@@ -24,21 +35,22 @@ import {
   useMotion,
   type MorphButtonStatus,
   type PageTransitionVariant,
-} from '../motion/index.js';
-export { CartoonStudioTemplate, GameBattleTemplate } from './battle-arena.js';
+} from "../motion/index.js";
+export { CartoonStudioTemplate, GameBattleTemplate } from "./battle-arena.js";
 
 export function WebLandingTemplate() {
   const { triggerSfx } = useMotion();
-  const [ctaStatus, setCtaStatus] = useState<MorphButtonStatus>('idle');
-  const [curtainVariant, setCurtainVariant] = useState<PageTransitionVariant>('ink-wipe');
+  const [ctaStatus, setCtaStatus] = useState<MorphButtonStatus>("idle");
+  const [curtainVariant, setCurtainVariant] =
+    useState<PageTransitionVariant>("ink-wipe");
   const [curtainActive, setCurtainActive] = useState(false);
 
   const handleLaunch = useCallback(() => {
-    setCtaStatus('loading');
+    setCtaStatus("loading");
     window.setTimeout(() => {
-      setCtaStatus('success');
-      triggerSfx('success-chime');
-      window.setTimeout(() => setCtaStatus('idle'), 1600);
+      setCtaStatus("success");
+      triggerSfx("success-chime");
+      window.setTimeout(() => setCtaStatus("idle"), 1600);
     }, 650);
   }, [triggerSfx]);
 
@@ -46,26 +58,34 @@ export function WebLandingTemplate() {
     (variant: PageTransitionVariant) => {
       setCurtainVariant(variant);
       setCurtainActive(true);
-      triggerSfx('drawer-whoosh');
+      triggerSfx("drawer-whoosh");
       window.setTimeout(() => setCurtainActive(false), 680);
     },
-    [triggerSfx]
+    [triggerSfx],
   );
 
   return (
     <div className="mw-ui-template-shell" data-testid="template-web-landing">
-      <PageTransitionCurtain active={curtainActive} variant={curtainVariant} label="SCENE SHIFT" />
+      <PageTransitionCurtain
+        active={curtainActive}
+        variant={curtainVariant}
+        label="SCENE SHIFT"
+      />
       <header className="mw-ui-template-hero">
         <div className="mw-ui-template-hero-copy">
           <Badge variant="magenta" size="sm">
             WEB MOTION TEMPLATE
           </Badge>
           <h3 className="mw-ui-template-hero-title">
-            <KineticText text="SHIP LIVING INTERFACES" variant="stamp-drop" splitBy="word" />
+            <KineticText
+              text="SHIP LIVING INTERFACES"
+              variant="stamp-drop"
+              splitBy="word"
+            />
           </h3>
           <p className="mw-ui-template-hero-lead">
-            Zero-Tailwind animated hero built with KineticText, StaggerGroup, MarqueeRibbon, and
-            accessible reduced-motion fallbacks.
+            Zero-Tailwind animated hero built with KineticText, StaggerGroup,
+            MarqueeRibbon, and accessible reduced-motion fallbacks.
           </p>
           <div className="mw-ui-template-actions">
             <StateMorphButton
@@ -78,14 +98,14 @@ export function WebLandingTemplate() {
             <Button
               size="sm"
               variant="outline"
-              onClick={() => previewCurtain('ink-wipe')}
+              onClick={() => previewCurtain("ink-wipe")}
             >
               Ink Wipe Transition
             </Button>
             <Button
               size="sm"
               variant="outline"
-              onClick={() => previewCurtain('iris-circle')}
+              onClick={() => previewCurtain("iris-circle")}
             >
               Iris Transition
             </Button>
@@ -95,12 +115,12 @@ export function WebLandingTemplate() {
 
       <MarqueeRibbon
         items={[
-          'SPRING PHYSICS',
-          '12FPS CARTOON EASING',
-          'ZERO TAILWIND CSS',
-          'WCAG AA CONTRAST',
-          'SSR READY',
-          'GAME & WEBTEMPLATES',
+          "SPRING PHYSICS",
+          "12FPS CARTOON EASING",
+          "ZERO TAILWIND CSS",
+          "WCAG AA CONTRAST",
+          "SSR READY",
+          "GAME & WEBTEMPLATES",
         ]}
       />
 
@@ -109,16 +129,24 @@ export function WebLandingTemplate() {
           <Card variant="elevated">
             <CardHeader>
               <CardTitle>01 · Kinetic Typography</CardTitle>
-              <CardDescription>Word or character stagger with intact screen-reader label.</CardDescription>
+              <CardDescription>
+                Word or character stagger with intact screen-reader label.
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              <KineticText text="FRAME BY FRAME" variant="wave-bounce" splitBy="word" />
+              <KineticText
+                text="FRAME BY FRAME"
+                variant="wave-bounce"
+                splitBy="word"
+              />
             </CardContent>
           </Card>
           <Card variant="elevated">
             <CardHeader>
               <CardTitle>02 · Motion Profiles</CardTitle>
-              <CardDescription>Switch off, subtle, expressive, or cartoon scale globally.</CardDescription>
+              <CardDescription>
+                Switch off, subtle, expressive, or cartoon scale globally.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <Badge variant="cyan" size="sm">
@@ -129,7 +157,9 @@ export function WebLandingTemplate() {
           <Card variant="elevated">
             <CardHeader>
               <CardTitle>03 · Audio Ready</CardTitle>
-              <CardDescription>Procedural WebAudio cues opt-in with zero external MP3s.</CardDescription>
+              <CardDescription>
+                Procedural WebAudio cues opt-in with zero external MP3s.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <Badge variant="success" size="sm">
@@ -148,30 +178,38 @@ export function AppCommandTemplate() {
   const [revenue, setRevenue] = useState(48290);
   const [activeUsers, setActiveUsers] = useState(1428);
   const [latencyMs, setLatencyMs] = useState(34);
-  const [syncStatus, setSyncStatus] = useState<MorphButtonStatus>('idle');
+  const [syncStatus, setSyncStatus] = useState<MorphButtonStatus>("idle");
   const [tasks, setTasks] = useState([
-    { id: 't1', title: 'Publish @moonwitness/ui v1.0.0', status: 'Ready' },
-    { id: 't2', title: 'Verify multi-genre skin contrast matrix', status: 'Passed' },
-    { id: 't3', title: 'Sync W3C design token artifacts', status: 'Synced' },
+    { id: "t1", title: "Publish @moonwitness/ui v1.0.0", status: "Ready" },
+    {
+      id: "t2",
+      title: "Verify multi-genre skin contrast matrix",
+      status: "Passed",
+    },
+    { id: "t3", title: "Sync W3C design token artifacts", status: "Synced" },
   ]);
 
   const simulatePulse = useCallback(() => {
-    triggerSfx('coin-pickup');
+    triggerSfx("coin-pickup");
     setRevenue((v) => v + 640);
     setActiveUsers((v) => v + 19);
     setLatencyMs((v) => (v <= 24 ? 38 : v - 4));
   }, [triggerSfx]);
 
   const runSync = useCallback(() => {
-    setSyncStatus('loading');
+    setSyncStatus("loading");
     window.setTimeout(() => {
-      setSyncStatus('success');
-      triggerSfx('success-chime');
+      setSyncStatus("success");
+      triggerSfx("success-chime");
       setTasks((prev) => [
-        { id: `t-${Date.now()}`, title: `Synced release snapshot #${prev.length + 1}`, status: 'Live' },
+        {
+          id: `t-${Date.now()}`,
+          title: `Synced release snapshot #${prev.length + 1}`,
+          status: "Live",
+        },
         ...prev.slice(0, 3),
       ]);
-      window.setTimeout(() => setSyncStatus('idle'), 1400);
+      window.setTimeout(() => setSyncStatus("idle"), 1400);
     }, 550);
   }, [triggerSfx]);
 
@@ -205,7 +243,8 @@ export function AppCommandTemplate() {
               <SheetHeader>
                 <SheetTitle>Workspace Inspector</SheetTitle>
                 <SheetDescription>
-                  Standalone CSS Sheet drawer with zero Tailwind dependency and smooth slide motion.
+                  Standalone CSS Sheet drawer with zero Tailwind dependency and
+                  smooth slide motion.
                 </SheetDescription>
               </SheetHeader>
               <div className="mw-ui-template-inspector-body">
@@ -246,7 +285,9 @@ export function AppCommandTemplate() {
 
       <Tabs defaultValue="queue">
         <TabsList>
-          <TabsTrigger value="queue">Dispatch Queue ({tasks.length})</TabsTrigger>
+          <TabsTrigger value="queue">
+            Dispatch Queue ({tasks.length})
+          </TabsTrigger>
           <TabsTrigger value="telemetry">Motion Telemetry</TabsTrigger>
         </TabsList>
         <TabsContent value="queue">
@@ -263,8 +304,8 @@ export function AppCommandTemplate() {
         </TabsContent>
         <TabsContent value="telemetry">
           <p className="mw-ui-template-hero-lead">
-            All numeric KPI counters, tabs, and overlays honor global MotionProfile and
-            prefers-reduced-motion automatically.
+            All numeric KPI counters, tabs, and overlays honor global
+            MotionProfile and prefers-reduced-motion automatically.
           </p>
         </TabsContent>
       </Tabs>

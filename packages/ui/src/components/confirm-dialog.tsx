@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import type { ReactNode } from 'react';
-import { Button } from './button.js';
+import type { ReactNode } from "react";
+import { Button } from "./button.js";
 import {
   Dialog,
   DialogContent,
@@ -9,10 +9,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from './dialog.js';
-import { LoadingSpinner } from './effects.js';
-import { WarningIcon } from '../icons/warning.js';
-import { cn } from '../lib/cn.js';
+} from "./dialog.js";
+import { LoadingSpinner } from "./effects.js";
+import { WarningIcon } from "../icons/warning.js";
+import { cn } from "../lib/cn.js";
 
 export type ConfirmDialogProps = {
   open: boolean;
@@ -39,8 +39,8 @@ export function ConfirmDialog({
   description,
   warningBanner,
   consequence,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
   destructive = false,
   busy = false,
   error,
@@ -67,8 +67,8 @@ export function ConfirmDialog({
     >
       <DialogContent
         data-slot="confirm-dialog"
-        data-destructive={destructive ? 'true' : 'false'}
-        className={cn('mw-ui-confirm-dialog', className)}
+        data-destructive={destructive ? "true" : "false"}
+        className={cn("mw-ui-confirm-dialog", className)}
         showCloseButton={!busy}
         onEscapeKeyDown={(event) => {
           if (busy) event.preventDefault();
@@ -79,20 +79,24 @@ export function ConfirmDialog({
       >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          {description ? <DialogDescription>{description}</DialogDescription> : null}
+          {description ? (
+            <DialogDescription>{description}</DialogDescription>
+          ) : null}
         </DialogHeader>
 
         {warningBanner ? (
           <div
             className="mw-ui-confirm-dialog-warning"
-            data-destructive={destructive ? 'true' : 'false'}
+            data-destructive={destructive ? "true" : "false"}
           >
             <WarningIcon size={16} aria-hidden="true" />
             <div>{warningBanner}</div>
           </div>
         ) : null}
 
-        {consequence ? <div className="mw-ui-confirm-dialog-consequence">{consequence}</div> : null}
+        {consequence ? (
+          <div className="mw-ui-confirm-dialog-consequence">{consequence}</div>
+        ) : null}
 
         {error ? (
           <div role="alert" className="mw-ui-confirm-dialog-error">
@@ -101,12 +105,17 @@ export function ConfirmDialog({
         ) : null}
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={handleClose} disabled={busy}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleClose}
+            disabled={busy}
+          >
             {cancelLabel}
           </Button>
           <Button
             type="button"
-            variant={destructive ? 'destructive' : 'default'}
+            variant={destructive ? "destructive" : "default"}
             onClick={onConfirm}
             disabled={busy}
             aria-busy={busy || undefined}

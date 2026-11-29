@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Button } from './button.js';
-import { StatusBar } from './status-bar.js';
-import { SpritePlayer, type SpriteClipMetadata } from './sprite-player.js';
-import { getActiveSceneHarness } from '../lib/scene-test-harness.js';
-import { useReducedMotion } from '../lib/use-reduced-motion.js';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Button } from "./button.js";
+import { StatusBar } from "./status-bar.js";
+import { SpritePlayer, type SpriteClipMetadata } from "./sprite-player.js";
+import { getActiveSceneHarness } from "../lib/scene-test-harness.js";
+import { useReducedMotion } from "../lib/use-reduced-motion.js";
 
 export type CharacterPreviewProps = {
   /** Canonical manifest asset path for the clip JSON. */
@@ -24,7 +24,9 @@ export function CharacterPreview({
   durationMs = 1200,
 }: CharacterPreviewProps) {
   const [playing, setPlaying] = useState(false);
-  const [manualReducedMotion, setManualReducedMotion] = useState<boolean | undefined>(undefined);
+  const [manualReducedMotion, setManualReducedMotion] = useState<
+    boolean | undefined
+  >(undefined);
   const harness = getActiveSceneHarness();
   const reducedMotion = useReducedMotion(manualReducedMotion);
 
@@ -45,7 +47,7 @@ export function CharacterPreview({
       width: 1024,
       height: 1024,
     }),
-    [clipId, frames, durationMs, fallbackAsset]
+    [clipId, frames, durationMs, fallbackAsset],
   );
 
   const reset = useCallback(() => {
@@ -64,7 +66,13 @@ export function CharacterPreview({
   return (
     <div className="character-preview">
       <StatusBar
-        steps={[{ id: 'playback', label: 'playback', state: playing ? 'active' : 'disabled' }]}
+        steps={[
+          {
+            id: "playback",
+            label: "playback",
+            state: playing ? "active" : "disabled",
+          },
+        ]}
       />
       <div className="character-preview-surface">
         <SpritePlayer
@@ -77,7 +85,7 @@ export function CharacterPreview({
       </div>
       <div className="character-preview-controls">
         <Button type="button" variant="magenta" onClick={togglePlayback}>
-          {playing && !reducedMotion ? 'Pause' : 'Play'}
+          {playing && !reducedMotion ? "Pause" : "Play"}
         </Button>
         <Button type="button" variant="default" onClick={reset}>
           Reset
@@ -88,7 +96,7 @@ export function CharacterPreview({
           onClick={() => setManualReducedMotion(!reducedMotion)}
           aria-pressed={reducedMotion}
         >
-          {reducedMotion ? 'Reduced motion on' : 'Reduced motion off'}
+          {reducedMotion ? "Reduced motion on" : "Reduced motion off"}
         </Button>
       </div>
     </div>

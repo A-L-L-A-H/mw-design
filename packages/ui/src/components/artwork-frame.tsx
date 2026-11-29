@@ -1,39 +1,46 @@
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from "react";
 
-export type ArtworkFrameProps = Omit<ComponentProps<'figure'>, 'children'> & {
+export type ArtworkFrameProps = Omit<ComponentProps<"figure">, "children"> & {
   children: ReactNode;
-  shape?: 'landscape' | 'portrait' | 'square';
+  shape?: "landscape" | "portrait" | "square";
   caption?: ReactNode;
-  surface?: 'ink' | 'paper';
-  frame?: 'line' | 'torn' | 'scuffed' | 'grunge';
-  animeEffect?: 'none' | 'slash' | 'impact' | 'cel-shake';
+  surface?: "ink" | "paper";
+  frame?: "line" | "torn" | "scuffed" | "grunge" | "pencil-sketch";
+  treatment?: "none" | "funky-zine" | "cinematic-noir";
+  animeEffect?: "none" | "slash" | "impact" | "cel-shake";
 };
 
 /** Media frame; callers provide optimized images and accurate alt text. */
 export function ArtworkFrame({
   children,
-  shape = 'landscape',
+  shape = "landscape",
   caption,
-  surface = 'ink',
-  frame = 'line',
-  animeEffect = 'none',
+  surface = "ink",
+  frame = "line",
+  treatment = "none",
+  animeEffect = "none",
   className,
   ...props
 }: ArtworkFrameProps) {
   return (
     <figure
-      className={['mw-ui-artwork-frame', className].filter(Boolean).join(' ')}
+      className={["mw-ui-artwork-frame", className].filter(Boolean).join(" ")}
       data-anime-effect={animeEffect}
       data-frame={frame}
       data-shape={shape}
       data-surface={surface}
+      data-treatment={treatment}
       {...props}
     >
       <div className="mw-ui-artwork-frame-media" data-surface={surface}>
         {children}
       </div>
       <span aria-hidden="true" className="mw-ui-artwork-frame-grunge" />
-      {caption ? <figcaption className="mw-ui-artwork-frame-caption">{caption}</figcaption> : null}
+      {caption ? (
+        <figcaption className="mw-ui-artwork-frame-caption">
+          {caption}
+        </figcaption>
+      ) : null}
     </figure>
   );
 }
