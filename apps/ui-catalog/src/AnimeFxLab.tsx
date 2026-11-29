@@ -641,7 +641,8 @@ export function AnimeFxLab() {
       setBurstCount(preset.burstCount);
 
       seedRef.current += 1;
-      const calloutId = seedRef.current;
+      const comboSeed = seedRef.current;
+      const calloutId = comboSeed;
       setSfxCallout({
         id: calloutId,
         text: preset.onomatopoeia,
@@ -720,6 +721,7 @@ export function AnimeFxLab() {
         setHitstopActive(true);
         scheduleTimer(
           () => {
+            if (seedRef.current !== comboSeed) return;
             setHitstopActive(false);
             startShake();
           },
