@@ -318,7 +318,7 @@ test("brush variants pair semantic foregrounds with their brush backgrounds", as
         : `.mw-ui-button[data-treatment='brush'][data-variant='${variant}']`;
     const escapedSelector = selector
       .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-      .replace(/'/g, '["\']')
+      .replace(/'/g, "[\"']")
       .replaceAll(" ", "\\s+");
     const block = componentCss.match(
       new RegExp(`${escapedSelector}\\s*\\{([^}]+)\\}`, "u"),
@@ -657,8 +657,10 @@ test("token exporter matches all tokens.css :root properties, ROCKSOUL crimson, 
     const normalizeColorMixSpacing = (value) =>
       normalizeCssValue(value).replace(/color-mix\(\s+/gu, "color-mix(");
     assert.ok(
-      normalizeColorMixSpacing(entry.value) === normalizeColorMixSpacing(rawValue) ||
-        normalizeColorMixSpacing(entry.value) === normalizeColorMixSpacing(resolved),
+      normalizeColorMixSpacing(entry.value) ===
+        normalizeColorMixSpacing(rawValue) ||
+        normalizeColorMixSpacing(entry.value) ===
+          normalizeColorMixSpacing(resolved),
       `Value mismatch for ${cssVariable}: expected ${rawValue} (or ${resolved}), got ${entry.value}`,
     );
   }

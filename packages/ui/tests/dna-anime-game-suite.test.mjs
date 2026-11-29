@@ -319,7 +319,7 @@ test("Phase 1: components.css wires all previously dead visual hooks", () => {
   for (const selector of requiredSelectors) {
     const escapedSelector = selector
       .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-      .replace(/'/g, '["\']');
+      .replace(/'/g, "[\"']");
     assert.match(
       COMPONENTS_CSS,
       new RegExp(escapedSelector, "u"),
