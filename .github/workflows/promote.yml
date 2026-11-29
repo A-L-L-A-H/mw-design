@@ -2,7 +2,7 @@ name: Promote dev to main
 
 on:
   push:
-    branches: [dev]
+    branches: [dev, main]
   workflow_dispatch:
     inputs:
       expected_sha:
@@ -16,7 +16,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: promotion-${{ github.repository }}
+  group: promotion-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -46,7 +46,9 @@ jobs:
           set -euo pipefail
           version='8.30.1'
           archive="$RUNNER_TEMP/gitleaks_${version}_linux_x64.tar.gz"
-          curl --fail --silent --show-error --location \n            "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_linux_x64.tar.gz" \n            --output "$archive"
+          curl --fail --silent --show-error --location \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_linux_x64.tar.gz" \
+            --output "$archive"
           expected='551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
           actual="$(sha256sum "$archive" | cut -d' ' -f1)"
           if [ "$actual" != "$expected" ]; then
@@ -59,7 +61,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gitleaks git \n            --config .gitleaks.toml \n            --log-opts="--all" \n            --redact \n            --no-banner \n            --exit-code 1
+          gitleaks git \
+            --config .gitleaks.toml \
+            --log-opts="--all" \
+            --redact \
+            --no-banner \
+            --exit-code 1
+
       - name: Skip stale promotion events
         id: stale
         run: |
@@ -86,15 +94,15 @@ jobs:
           echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
           echo "behind=$behind" >> "$GITHUB_OUTPUT"
 
-      - name: Auto-sync main into dev when promotion branch is behind
+      - name: Block promotion while dev is behind main
         if: steps.stale.outputs.stale != 'true' && steps.stale.outputs.behind != '0'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          gh workflow run sync-main-to-dev.yml --repo "$GH_REPO" --ref main
-          echo "Dispatched sync-main-to-dev.yml because dev is behind main by ${{ steps.stale.outputs.behind }} commit(s)." >> "$GITHUB_STEP_SUMMARY"
+          echo "dev is behind main by ${{ steps.stale.outputs.behind }} commit(s); promotion blocked until main is merged into dev." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
 
       - name: Create or update the promotion pull request
         id: pr
@@ -113,7 +121,7 @@ jobs:
           fi
           echo "number=$number" >> "$GITHUB_OUTPUT"
 
-      - name: Wait for required CI checks to pass on the PR
+      - name: Wait for required CI checks to pass on the exact SHA
         id: ci_gate
         if: steps.stale.outputs.stale != 'true'
         env:
@@ -123,7 +131,6 @@ jobs:
           EXPECTED_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          # Poll the exact SHA's status checks until they complete
           if node .github/scripts/release-await-ci.mjs --sha "$EXPECTED_SHA" --repo "$GH_REPO" \
               --checks '["verify", "commitlint", "security"]' \
               --timeout-seconds 2400 --interval-seconds 30; then
@@ -142,15 +149,14 @@ jobs:
           EXPECTED_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          # Remove any blocking labels
           labels="$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json labels --jq '[.labels[].name]')"
           if jq -e 'index("approval-required") != null' <<< "$labels" >/dev/null; then
             gh pr edit "$PR_NUMBER" --repo "$GH_REPO" --remove-label approval-required
           fi
-          # Enable auto-merge (uses repo's allowed merge method; squash is standard)
-          if ! gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --auto --squash --match-head-commit "$EXPECTED_SHA"; then
-            # Fallback: direct merge if auto-merge fails
-            gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --squash --match-head-commit "$EXPECTED_SHA"
+          # Merge with a merge commit so dev stays an ancestor of main; the sync
+          # job then fast-forwards dev back to main after the merge.
+          if ! gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --auto --merge --match-head-commit "$EXPECTED_SHA"; then
+            gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --merge --match-head-commit "$EXPECTED_SHA"
           fi
           echo "Auto-merge enabled/completed for PR #$PR_NUMBER at SHA $EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
 
@@ -166,3 +172,49 @@ jobs:
           gh pr edit "$PR_NUMBER" --repo "$GH_REPO" --add-label approval-required
           gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --disable-auto || true
           echo "Promotion blocked: CI checks failed" >> "$GITHUB_STEP_SUMMARY"
+
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '26'
+
+      - name: Fast-forward dev to main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EXPECTED_MAIN_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          current_main="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [[ "$current_main" != "$EXPECTED_MAIN_SHA" ]]; then
+            echo "main advanced to $current_main; skipping stale sync."
+            exit 0
+          fi
+          dev_sha="$(git ls-remote origin refs/heads/dev | cut -f1 || true)"
+          if [[ -z "$dev_sha" ]]; then
+            echo "dev branch is missing; creating it from main."
+            git push origin "$EXPECTED_MAIN_SHA:refs/heads/dev"
+            exit 0
+          fi
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main refs/heads/dev:refs/remotes/origin/dev
+          if git merge-base --is-ancestor "$dev_sha" "$EXPECTED_MAIN_SHA"; then
+            git push origin "$EXPECTED_MAIN_SHA:refs/heads/dev"
+            echo "dev fast-forwarded to main $EXPECTED_MAIN_SHA."
+          else
+            echo "dev is not an ancestor of main; manual reconciliation required (dev=$dev_sha, main=$EXPECTED_MAIN_SHA)."
+            exit 1
+          fi
