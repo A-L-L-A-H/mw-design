@@ -776,11 +776,9 @@ test("dashboard proof uses canonical masthead and labels all fixture content as 
         element.style.position = "static";
       });
     }
-    await page
-      .locator(".catalog-board-proof")
-      .screenshot({
-        path: testInfo.outputPath(`board-proof-${viewport.name}.png`),
-      });
+    await page.locator(".catalog-board-proof").screenshot({
+      path: testInfo.outputPath(`board-proof-${viewport.name}.png`),
+    });
   }
 });
 
