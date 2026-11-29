@@ -227,7 +227,7 @@ test("high-contrast system theme overrides meet WCAG AAA primary contrast and AA
   const selector = ":root\\.high-contrast";
   assert.match(
     css,
-    /:root\[data-theme='high-contrast'\],\s*:root\.high-contrast\s*\{/u,
+    /:root\[data-theme=["']high-contrast["']\],\s*:root\.high-contrast\s*\{/u,
   );
 
   const pairs = [
@@ -299,7 +299,7 @@ test("brush variants pair semantic foregrounds with their brush backgrounds", as
     "utf8",
   );
   const baseBrush = componentCss.match(
-    /\.mw-ui-button\[data-treatment='brush'\]\s*\{([^}]+)\}/u,
+    /\.mw-ui-button\[data-treatment=["']brush["']\]\s*\{([^}]+)\}/u,
   );
   assert.ok(baseBrush);
   assert.match(baseBrush[1], /color:\s*var\(--mw-primary-foreground\)/u);
@@ -318,6 +318,7 @@ test("brush variants pair semantic foregrounds with their brush backgrounds", as
         : `.mw-ui-button[data-treatment='brush'][data-variant='${variant}']`;
     const escapedSelector = selector
       .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      .replace(/'/g, '["\']')
       .replaceAll(" ", "\\s+");
     const block = componentCss.match(
       new RegExp(`${escapedSelector}\\s*\\{([^}]+)\\}`, "u"),
@@ -529,11 +530,11 @@ test("type, spacing, shape, shadow and reduced-motion scales are present", () =>
   ]) {
     assert.ok(tokenValue(name).length > 0, `Expected --mw-${name}`);
   }
-  assert.match(tokenValue("font-display"), /'Anton'/u);
-  assert.match(tokenValue("font-display"), /'MoonWitness Grunge'/u);
-  assert.match(tokenValue("font-brush"), /'Road Rage'/u);
-  assert.match(tokenValue("font-brush"), /'MoonWitness Grunge'/u);
-  assert.match(tokenValue("font-grunge"), /'MoonWitness Grunge'/u);
+  assert.match(tokenValue("font-display"), /["']Anton["']/u);
+  assert.match(tokenValue("font-display"), /["']MoonWitness Grunge["']/u);
+  assert.match(tokenValue("font-brush"), /["']Road Rage["']/u);
+  assert.match(tokenValue("font-brush"), /["']MoonWitness Grunge["']/u);
+  assert.match(tokenValue("font-grunge"), /["']MoonWitness Grunge["']/u);
   assert.equal(tokenValue("paper-cream"), "#f3efe4");
   assert.equal(tokenValue("ink-black"), "#0d0d0d");
   assert.equal(tokenValue("yellow"), "#ffe031");
@@ -560,8 +561,8 @@ test("type, spacing, shape, shadow and reduced-motion scales are present", () =>
   }
   assert.match(tokenValue("chalk-mask"), /non-scaling-stroke/u);
   assert.doesNotMatch(tokenValue("chalk-mask"), /%3Ccircle/iu);
-  assert.match(css, /\[data-skin='moonwitness-riot'\]/);
-  assert.match(css, /\[data-skin='moonwitness-riot'\]\.dark/);
+  assert.match(css, /\[data-skin=["']moonwitness-riot["']\]/u);
+  assert.match(css, /\[data-skin=["']moonwitness-riot["']\]\.dark/u);
 
   const layer = (name) => Number(tokenValue(name));
   assert.ok(layer("layer-base") < layer("layer-raised"));
@@ -651,8 +652,13 @@ test("token exporter matches all tokens.css :root properties, ROCKSOUL crimson, 
     const entry = exportedMap.get(cssVariable);
     assert.ok(entry, `token-exporter missing ${cssVariable} from tokens.css`);
     const resolved = resolveRootVar(rawValue);
+    const normalizeCssValue = (value) =>
+      value.replace(/\s+/gu, " ").replace(/["']/gu, "'").trim();
+    const normalizeColorMixSpacing = (value) =>
+      normalizeCssValue(value).replace(/color-mix\(\s+/gu, "color-mix(");
     assert.ok(
-      entry.value === rawValue || entry.value === resolved,
+      normalizeColorMixSpacing(entry.value) === normalizeColorMixSpacing(rawValue) ||
+        normalizeColorMixSpacing(entry.value) === normalizeColorMixSpacing(resolved),
       `Value mismatch for ${cssVariable}: expected ${rawValue} (or ${resolved}), got ${entry.value}`,
     );
   }

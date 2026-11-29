@@ -369,11 +369,11 @@ test("QuestCard, AchievementBadge, and RewardPanel render accessible progressbar
 test("components.css defines scene particle, comic transition, and visual universe rules", () => {
   assert.match(
     componentCss,
-    /\.mw-ui-scene-particles\[data-particle-preset='rain'\]/u,
+    /\.mw-ui-scene-particles\[data-particle-preset=["']rain["']\]/u,
   );
   assert.match(
     componentCss,
-    /\.mw-ui-comic-transition\[data-transition-state='entering'\]/u,
+    /\.mw-ui-comic-transition\[data-transition-state=["']entering["']\]/u,
   );
   assert.match(componentCss, /\.mw-ui-comic-panel/u);
   assert.match(componentCss, /\.mw-ui-manga-frame/u);
@@ -582,5 +582,5 @@ test("visual-universe exports are on the root barrel, package subpaths, and a he
     css.replace(/\/\*[\s\S]*?\*\//gu, ""),
     /#[\da-f]{3,8}\b/iu,
   );
-  assert.match(css, /\[data-motion-profile='off'\]/u);
+  assert.match(css, /\[data-motion-profile=["']off["']\]/u);
 });

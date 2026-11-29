@@ -250,7 +250,7 @@ test("all built-in skins meet WCAG AA contrast across light and dark modes", () 
 });
 
 test("compact density selector defines tightened spacing tokens", () => {
-  const compactBlock = parseBlock("[data-density='compact']");
+  const compactBlock = parseBlock('[data-density="compact"]');
   assert.ok(
     compactBlock.includes("--mw-space-4:"),
     "Missing --mw-space-4 in compact density",

@@ -358,9 +358,9 @@ test("components.css removes noisy halftone from inputs and ships styles for all
   for (const selector of [
     ".mw-ui-checkbox::before",
     ".mw-ui-switch-thumb",
-    ".mw-ui-badge[data-variant='success']",
-    ".mw-ui-badge[data-variant='warning']",
-    ".mw-ui-avatar[data-size='lg']",
+    '.mw-ui-badge[data-variant="success"]',
+    '.mw-ui-badge[data-variant="warning"]',
+    '.mw-ui-avatar[data-size="lg"]',
     ".mw-ui-alert",
     ".mw-ui-progress-indicator",
     ".mw-ui-spinner-ring",

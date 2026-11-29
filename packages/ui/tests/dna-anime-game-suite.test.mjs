@@ -317,8 +317,12 @@ test("Phase 1: components.css wires all previously dead visual hooks", () => {
     "--mw-sfx-tilt",
   ];
   for (const selector of requiredSelectors) {
-    assert.ok(
-      COMPONENTS_CSS.includes(selector),
+    const escapedSelector = selector
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      .replace(/'/g, '["\']');
+    assert.match(
+      COMPONENTS_CSS,
+      new RegExp(escapedSelector, "u"),
       `Expected components.css to contain hook ${selector}`,
     );
   }

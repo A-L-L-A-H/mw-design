@@ -245,7 +245,7 @@ test("dual-skin Ink and Riot light/dark combinations expose complete semantic to
   }
 
   // Scoped skin/dark containers must re-declare color-mix border-subtle so child scopes update cleanly.
-  for (const selector of [".dark", "[data-skin='moonwitness-riot']"]) {
+  for (const selector of [".dark", '[data-skin="moonwitness-riot"]']) {
     assert.match(
       parseBlock(tokensCss, selector),
       /--mw-border-subtle:\s*color-mix\(/u,
@@ -261,7 +261,7 @@ test("dual-skin Ink and Riot light/dark combinations expose complete semantic to
   // Dark ink comic panel kickers must remain readable against dark ink backgrounds.
   assert.match(
     componentsCss,
-    /\.mw-ui-panel\[data-surface='ink'\]\s+\.mw-ui-comic-panel-kicker\s*\{/u,
+    /\.mw-ui-panel\[data-surface=["']ink["']\]\s+\.mw-ui-comic-panel-kicker\s*\{/u,
   );
 });
 
@@ -335,11 +335,11 @@ test("prefers-reduced-motion disables animations, stamps, particles, and transit
   }
   assert.match(
     componentsCss,
-    /\.mw-ui-grunge-stamp\[data-reduced-motion='true'\]/u,
+    /\.mw-ui-grunge-stamp\[data-reduced-motion=["']true["']\]/u,
   );
   assert.match(
     componentsCss,
-    /\.mw-ui-scene-particles\[data-reduced-motion='true'\]/u,
+    /\.mw-ui-scene-particles\[data-reduced-motion=["']true["']\]/u,
   );
 
   const {
