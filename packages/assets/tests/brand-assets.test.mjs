@@ -408,7 +408,10 @@ test("brand master is hand-authored vector and artwork has intentional optimized
     resolve(packageRoot, "scripts/prepare-brand-master.mjs"),
     "utf8",
   );
-  assert.match(brandGenerator, /const wordmark = 'MOONWITNESS'/u);
+  assert.match(
+    brandGenerator,
+    /const wordmark = ['"]MOONWITNESS['"]/u,
+  );
   for (const variant of ["light", "dark", "mono-light", "mono-dark"]) {
     const output = await readFile(
       resolve(packageRoot, `brand/moonwitness-wordmark-${variant}.svg`),
