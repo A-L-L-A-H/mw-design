@@ -35,7 +35,7 @@ jobs:
     name: Verify
     runs-on: ubuntu-latest
     env:
-      MW_UI_CATALOG_BASE_PATH: '/moonwitness-xiv/components/'
+      MW_UI_CATALOG_BASE_PATH: "/moonwitness-xiv/components/"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -109,3 +109,38 @@ jobs:
             --redact \
             --no-banner \
             --exit-code 1
+
+  status-check:
+    name: Status Check
+    runs-on: ubuntu-latest
+    needs: [commitlint, verify, security]
+    if: always() && github.event_name == 'pull_request'
+    permissions:
+      statuses: write
+    steps:
+      - name: Post commitlint status
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const conclusion = '${{ needs.commitlint.result }}' || 'failure';
+            await github.rest.repos.createCommitStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              sha: context.sha,
+              state: conclusion === 'success' ? 'success' : 'failure',
+              context: 'commitlint',
+              description: 'Commitlint check'
+            });
+      - name: Post verify status
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const conclusion = '${{ needs.verify.result }}' || 'failure';
+            await github.rest.repos.createCommitStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              sha: context.sha,
+              state: conclusion === 'success' ? 'success' : 'failure',
+              context: 'verify',
+              description: 'Verify check'
+            });
