@@ -1076,15 +1076,15 @@ function CatalogContent() {
                 onValueChange={(nextSkin) => selectSkin(nextSkin)}
               >
                 <SelectTrigger
-                  aria-label="Preview skin"
+                  aria-label="Skin"
                   style={{
-                    minHeight: "2rem",
-                    height: "2rem",
+                    minHeight: "2.5rem",
+                    height: "2.5rem",
                     width: "13rem",
                     maxWidth: "100%",
                   }}
                 >
-                  <SelectValue placeholder="Skin" />
+                  <SelectValue placeholder="Skin" style={{ color: "var(--mw-muted-foreground)" }} />
                 </SelectTrigger>
                 <SelectContent>
                   {themeRegistry.list().map((entry) => (
@@ -2605,7 +2605,11 @@ function CatalogContent() {
       <EmpireNotificationsDrawer onNavigate={navigateToRoute} />
       {route.view !== "docs" ? <ToastHost /> : null}
       {route.view === "portal" ? (
-        <main id="catalog-main" className="empire-portal-root">
+        <>
+          <a className="skip-link" href="#portal-main" aria-label="Skip to main content">
+            Skip to main content
+          </a>
+          <main id="portal-main" className="empire-portal-root">
           <EmpireOfLightHero
             searchQuery={sidebarQuery}
             onSearchChange={setSidebarQuery}
@@ -2616,6 +2620,7 @@ function CatalogContent() {
             docsSections={docsSearchSections}
           />
         </main>
+      </>
       ) : route.view === "world" ? (
         <EmpireWorldWorkspace
           worldId={route.worldId}
@@ -2635,7 +2640,7 @@ function CatalogContent() {
         />
       ) : (
       <div className="catalog-shell">
-        <a className="skip-link" href="#catalog-main">
+        <a className="skip-link" href="#catalog-main" aria-label="Skip to components">
           Skip to components
         </a>
         <aside className="catalog-sidebar" aria-label="Catalog navigation">
@@ -2859,15 +2864,15 @@ function CatalogContent() {
                 onValueChange={(nextSkin) => selectSkin(nextSkin)}
               >
                 <SelectTrigger
-                  aria-label="Switch skin"
+                  aria-label="Skin"
                   style={{
-                    minHeight: "2rem",
-                    height: "2rem",
-                    width: "9.5rem",
+                    minHeight: "2.5rem",
+                    height: "2.5rem",
+                    width: "10rem",
                     maxWidth: "100%",
                   }}
                 >
-                  <SelectValue placeholder="Skin" />
+                  <SelectValue placeholder="Skin" style={{ color: "var(--mw-muted-foreground)" }} />
                 </SelectTrigger>
                 <SelectContent>
                   {themeRegistry.list().map((entry) => (
@@ -2966,7 +2971,7 @@ function CatalogContent() {
               className="catalog-section-index"
               data-testid="section-documentation"
             >
-              <summary>Section documentation</summary>
+              <summary aria-describedby="doc-desc">Section documentation</summary><p id="doc-desc" style={{ position: "absolute", width: "1px", height: "1px", padding: 0, margin: 0, overflow: "hidden", clip: "rect(0, 0, 0, 0)" }}>Section documentation buttons are accessible via tab navigation through the 29-section sidebar.</p>
               <p>
                 This registry defines navigation order, direct-hash targets,
                 rendered specimens, and loading policy. Heavy sections mount
@@ -3046,3 +3051,5 @@ export function Catalog() {
     </PixelFxProvider>
   );
 }
+
+

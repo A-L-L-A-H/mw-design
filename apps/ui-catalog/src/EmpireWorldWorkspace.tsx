@@ -249,9 +249,13 @@ export function EmpireWorldWorkspace({
                 size="sm"
                 variant="ghost"
                 onClick={() => onNavigate({ view: "docs", sectionId: world.sectionId })}
+                aria-describedby="world-open-docs-desc"
               >
                 {t("world.openDocsLab")} →
               </Button>
+              <p id="world-open-docs-desc" className="sr-only">
+                Opens the documentation lab for this world in a new view
+              </p>
             </div>
           </div>
         </section>
@@ -425,10 +429,11 @@ export function EmpireWorldWorkspace({
 
         {/* Filter & Search Toolbar */}
         <Toolbar className="empire-workspace-toolbar">
-          <div className="empire-filter-pills" role="group" aria-label="Filter by category">
+          <div className="empire-filter-pills" role="group" aria-label="Filter by category" style={{ display: "inline-flex", flexWrap: "wrap", gap: "0.375rem" }}>
             {["All", ...world.categories].map((cat) => (
               <Button
                 key={cat}
+                type="button"
                 size="xs"
                 variant={categoryFilter === cat ? "default" : "outline"}
                 onClick={() => setCategoryFilter(cat)}
@@ -541,3 +546,4 @@ export function EmpireWorldWorkspace({
     </div>
   );
 }
+
