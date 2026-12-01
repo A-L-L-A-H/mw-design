@@ -3,6 +3,8 @@ import type {
   HTMLAttributes,
   ReactNode,
 } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion.js";
+import { SpeechBubble as CanonicalSpeechBubble } from "./speech-bubble.js";
 import { PixelFxCanvas, useComponentPixelFx } from "../pixelfx.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";
 import { cn } from "../utils.js";
@@ -679,7 +681,22 @@ export function SignalOrbit({
   );
 }
 
-export { SpeechBubble, type SpeechBubbleProps } from "./speech-bubble.js";
+/**
+ * @deprecated Thin viewport-aware wrapper over the canonical `SpeechBubble` from `speech-bubble.tsx`;
+ * prefer the canonical component (exported as `SpeechBubble`) for new code.
+ */
+export function EffectsSpeechBubble({ children, className }: { children?: ReactNode; className?: string }) {
+  const reduced = useReducedMotion();
+  return (
+    <CanonicalSpeechBubble
+      className={cn(reduced ? "mw-ui-motion-paused" : undefined, className)}
+    >
+      {children}
+    </CanonicalSpeechBubble>
+  );
+}
+
+export type { SpeechBubbleProps } from "./speech-bubble.js";
 
 export function InkFrame({
   children,
