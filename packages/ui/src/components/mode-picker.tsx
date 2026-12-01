@@ -1,4 +1,5 @@
 'use client';
+import { useId } from "react";
 import { Button } from "./button.js";
 import { Badge } from "./badge.js";
 import { useComponentPixelFx } from "../pixelfx.js";
@@ -36,6 +37,8 @@ export function ModePicker({
   onDismiss,
   fx = "auto",
 }: ModePickerProps) {
+  const titleId = useId();
+  const descId = useId();
   const pfx = useComponentPixelFx({
     kind: "mode-picker",
     fx,
@@ -48,8 +51,8 @@ export function ModePicker({
       role="dialog"
       aria-modal="true"
       aria-label="Choose desktop experience mode"
-      aria-labelledby="mode-picker-title"
-      aria-describedby="mode-picker-description"
+      aria-labelledby={titleId}
+      aria-describedby={descId}
       {...pfx.dataAttributes}
       style={{
         position: "fixed",
@@ -79,14 +82,14 @@ export function ModePicker({
       >
         {pfx.layer}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <h2 id="mode-picker-title" style={{ margin: 0, fontSize: "1.1rem" }}>
+          <h2 id={titleId} style={{ margin: 0, fontSize: "1.1rem" }}>
             Choose Your Desktop Experience
           </h2>
           <Button size="xs" variant="ghost" onClick={onDismiss} aria-label="Close mode selector">
             Close
           </Button>
         </div>
-        <p id="mode-picker-description" style={{ margin: 0, fontSize: "0.85rem", color: "var(--mw-muted-foreground)" }}>
+        <p id={descId} style={{ margin: 0, fontSize: "0.85rem", color: "var(--mw-muted-foreground)" }}>
           Pick the workspace layout that matches your flow.
         </p>
         <div style={{ display: "grid", gap: "0.55rem" }}>
@@ -98,6 +101,7 @@ export function ModePicker({
                 type="button"
                 className="mw-ui-mode-btn"
                 data-mode-option={option.id}
+                data-selected={active ? "true" : "false"}
                 aria-pressed={active}
                 onClick={(e) => {
                   pfx.triggerBurst(e);

@@ -12,7 +12,7 @@ export const SheetClose = RadixDialog.Close;
 export function SheetContent({
   className,
   children,
-  side: _side,
+  side = "left",
   fx = "auto",
   ...props
 }: ComponentProps<typeof RadixDialog.Content> & { fx?: PixelFxProp; side?: "left" | "right" | "top" | "bottom" }) {
@@ -26,6 +26,8 @@ export function SheetContent({
       <RadixDialog.Overlay className="mw-ui-overlay" />
       <RadixDialog.Content
         className={cn("mw-ui-sheet-content", className)}
+        data-slot="sheet-content"
+        data-side={side}
         {...pfx.dataAttributes}
         {...pfx.handlers}
         {...props}

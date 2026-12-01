@@ -100,9 +100,8 @@ test("ModePicker marks the active mode and dismisses through its accessible clos
       .getAttribute("data-selected"),
     "false",
   );
-  const activeButton = [...document.querySelectorAll("button")].find((button) =>
-    button.textContent.includes("Active: Workspace"),
-  );
+  const activeButton = document.querySelector('[data-selected="true"]');
+  assert.ok(activeButton);
   assert.equal(activeButton.getAttribute("aria-pressed"), "true");
 
   const closeButton = document.querySelector(
