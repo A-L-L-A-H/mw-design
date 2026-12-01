@@ -1,5 +1,5 @@
 'use client';
-import { useId, useState } from "react";
+import { useId, useState, useRef, useEffect } from "react";
 import { Label } from "./label.js";
 import { Input } from "./input.js";
 import { useComponentPixelFx } from "../pixelfx.js";
@@ -38,11 +38,24 @@ export function TagInput({
 }: TagInputProps) {
   const id = providedId ?? useId();
   const [draft, setDraft] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
   const pfx = useComponentPixelFx({
     kind: "tag-input",
     fx,
     placement: "burst",
   });
+
+  // Set custom validity for form validation
+  useEffect(() => {
+    const input = inputRef.current;
+    if (input) {
+      if (required && value.length === 0) {
+        input.setCustomValidity("Add at least one tag.");
+      } else {
+        input.setCustomValidity("");
+      }
+    }
+  }, [value, required, draft]);
 
   const addTag = (raw: string) => {
     const clean = raw.trim().replace(/,+$/u, "");
@@ -117,15 +130,30 @@ export function TagInput({
           value={tag}
         />
       ))}
+      {/* Hidden input for form validation - required when no committed tags */}
+      {value.length === 0 && required && (
+        <input
+          type="hidden"
+          name={`${name}-validation`}
+          required
+          value=""
+        />
+      )}
       <Input
+        ref={inputRef}
         id={id}
         type="text"
         value={draft}
         placeholder={placeholder}
-        required={required && value.length === 0}
         disabled={(typeof maxTags === "number" && value.length >= maxTags) || (disabled ?? false)}
         onChange={(event) => setDraft(event.currentTarget.value)}
         onKeyDown={(event) => {
+          // Check if event is from IME composition
+          // Note: Synthetic events in tests may have isComposing set via constructor options
+          const nativeEvent = event.nativeEvent;
+          const isComposing = (event as unknown as { isComposing?: boolean }).isComposing || 
+                             (nativeEvent as unknown as { isComposing?: boolean })?.isComposing;
+          if (isComposing) return;
           if (event.key === "Enter" || event.key === ",") {
             event.preventDefault();
             addTag(draft);
