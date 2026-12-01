@@ -1051,6 +1051,132 @@
       "modifications": "Original canonical Moon City environment asset authored under ISC license.",
       "status": "approved",
       "distribution": "distributable under ISC package license"
+    },
+    {
+      "path": "source/crayon-pack/brand/crayon-lockup-dark.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original MoonWitness Crayon Pack artwork generated for @moonwitness/assets",
+      "license": "ISC",
+      "modifications": "Resized and encoded to WebP (illustrations/crayon-pack/brand/crayon-lockup-dark.webp) via scripts/sync-crayon-pack.mjs.",
+      "status": "approved",
+      "distribution": "distributable under ISC package license"
+    },
+    {
+      "path": "source/crayon-pack/brand/crayon-lockup-light.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original MoonWitness Crayon Pack artwork generated for @moonwitness/assets",
+      "license": "ISC",
+      "modifications": "Resized and encoded to WebP (illustrations/crayon-pack/brand/crayon-lockup-light.webp) via scripts/sync-crayon-pack.mjs.",
+      "status": "approved",
+      "distribution": "distributable under ISC package license"
+    },
+    {
+      "path": "source/crayon-pack/backgrounds/bg-crayon-classroom.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original MoonWitness Crayon Pack artwork generated for @moonwitness/assets",
+      "license": "ISC",
+      "modifications": "Resized and encoded to WebP (illustrations/crayon-pack/backgrounds/bg-crayon-classroom.webp) via scripts/sync-crayon-pack.mjs.",
+      "status": "approved",
+      "distribution": "distributable under ISC package license"
+    },
+    {
+      "path": "source/crayon-pack/backgrounds/bg-crayon-sketchbook.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original MoonWitness Crayon Pack artwork generated for @moonwitness/assets",
+      "license": "ISC",
+      "modifications": "Resized and encoded to WebP (illustrations/crayon-pack/backgrounds/bg-crayon-sketchbook.webp) via scripts/sync-crayon-pack.mjs.",
+      "status": "approved",
+      "distribution": "distributable under ISC package license"
+    },
+    {
+      "path": "source/crayon-pack/backgrounds/bg-crayon-playground.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original MoonWitness Crayon Pack artwork generated for @moonwitness/assets",
+      "license": "ISC",
+      "modifications": "Resized and encoded to WebP (illustrations/crayon-pack/backgrounds/bg-crayon-playground.webp) via scripts/sync-crayon-pack.mjs.",
+      "status": "approved",
+      "distribution": "distributable under ISC package license"
+    },
+    {
+      "path": "source/crayon-pack/backgrounds/bg-crayon-exhibition.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original MoonWitness Crayon Pack artwork generated for @moonwitness/assets",
+      "license": "ISC",
+      "modifications": "Resized and encoded to WebP (illustrations/crayon-pack/backgrounds/bg-crayon-exhibition.webp) via scripts/sync-crayon-pack.mjs.",
+      "status": "approved",
+      "distribution": "distributable under ISC package license"
+    },
+    {
+      "path": "source/crayon-pack/characters/mascot-bu-guru.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original MoonWitness Crayon Pack artwork generated for @moonwitness/assets",
+      "license": "ISC",
+      "modifications": "Resized and encoded to WebP (illustrations/crayon-pack/characters/mascot-bu-guru.webp) via scripts/sync-crayon-pack.mjs.",
+      "status": "approved",
+      "distribution": "distributable under ISC package license"
+    },
+    {
+      "path": "source/crayon-pack/characters/kid-crayon-red.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original MoonWitness Crayon Pack artwork generated for @moonwitness/assets",
+      "license": "ISC",
+      "modifications": "Resized and encoded to WebP (illustrations/crayon-pack/characters/kid-crayon-red.webp) via scripts/sync-crayon-pack.mjs.",
+      "status": "approved",
+      "distribution": "distributable under ISC package license"
+    },
+    {
+      "path": "source/crayon-pack/characters/kid-crayon-cyan.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original MoonWitness Crayon Pack artwork generated for @moonwitness/assets",
+      "license": "ISC",
+      "modifications": "Resized and encoded to WebP (illustrations/crayon-pack/characters/kid-crayon-cyan.webp) via scripts/sync-crayon-pack.mjs.",
+      "status": "approved",
+      "distribution": "distributable under ISC package license"
+    },
+    {
+      "path": "source/crayon-pack/characters/kid-crayon-yellow.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original MoonWitness Crayon Pack artwork generated for @moonwitness/assets",
+      "license": "ISC",
+      "modifications": "Resized and encoded to WebP (illustrations/crayon-pack/characters/kid-crayon-yellow.webp) via scripts/sync-crayon-pack.mjs.",
+      "status": "approved",
+      "distribution": "distributable under ISC package license"
+    },
+    {
+      "path": "source/crayon-pack/stickers/boss-kertas-raksasa.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original MoonWitness Crayon Pack artwork generated for @moonwitness/assets",
+      "license": "ISC",
+      "modifications": "Resized and encoded to WebP (illustrations/crayon-pack/stickers/boss-kertas-raksasa.webp) via scripts/sync-crayon-pack.mjs.",
+      "status": "approved",
+      "distribution": "distributable under ISC package license"
+    },
+    {
+      "path": "source/crayon-pack/stickers/stamp-bintang-100.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original MoonWitness Crayon Pack artwork generated for @moonwitness/assets",
+      "license": "ISC",
+      "modifications": "Resized and encoded to WebP (illustrations/crayon-pack/stickers/stamp-bintang-100.webp) via scripts/sync-crayon-pack.mjs.",
+      "status": "approved",
+      "distribution": "distributable under ISC package license"
+    },
+    {
+      "path": "source/crayon-pack/stickers/sticker-dalam-garis.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original MoonWitness Crayon Pack artwork generated for @moonwitness/assets",
+      "license": "ISC",
+      "modifications": "Resized and encoded to WebP (illustrations/crayon-pack/stickers/sticker-dalam-garis.webp) via scripts/sync-crayon-pack.mjs.",
+      "status": "approved",
+      "distribution": "distributable under ISC package license"
+    },
+    {
+      "path": "source/crayon-pack/states/state-empty-sketchbook.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original MoonWitness Crayon Pack artwork generated for @moonwitness/assets",
+      "license": "ISC",
+      "modifications": "Resized and encoded to WebP (illustrations/crayon-pack/states/state-empty-sketchbook.webp) via scripts/sync-crayon-pack.mjs.",
+      "status": "approved",
+      "distribution": "distributable under ISC package license"
     }
   ],
   "originalFonts": [
