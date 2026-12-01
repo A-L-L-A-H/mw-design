@@ -190,6 +190,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "postbuild": "node scripts/generate-token-artifacts.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test tests/**/*.test.mjs"
   },
