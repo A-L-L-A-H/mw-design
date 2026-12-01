@@ -42,9 +42,17 @@ export function Field({
     ? cloneElement(children as ReactElement<Record<string, unknown>>, {
         id: htmlFor,
         "aria-describedby":
-          (children as ReactElement<Record<string, unknown>>).props["aria-describedby"] != null
-            ? (children as ReactElement<Record<string, unknown>>).props["aria-describedby"] + " " + descId
-            : descId,
+          (() => {
+            const childAria = (children as ReactElement<Record<string, unknown>>).props[
+              "aria-describedby"
+            ];
+            const parts = [
+              childAria,
+              descId,
+              errId,
+            ].filter(Boolean);
+            return parts.length > 0 ? parts.join(" ") : undefined;
+          })(),
         "aria-invalid":
           (children as ReactElement<Record<string, unknown>>).props["aria-invalid"] ??
           (error ? true : undefined),
