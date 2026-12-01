@@ -31,8 +31,12 @@ export function TagInput({
   description,
   fx = "auto",
   className = "",
+  id: providedId,
+  name,
+  required,
+  disabled,
 }: TagInputProps) {
-  const id = useId();
+  const id = providedId ?? useId();
   const [draft, setDraft] = useState("");
   const pfx = useComponentPixelFx({
     kind: "tag-input",
@@ -105,11 +109,21 @@ export function TagInput({
           </li>
         ))}
       </div>
+      {value.map((tag, i) => (
+        <input
+          key={`hidden-${i}`}
+          type="hidden"
+          name={name}
+          value={tag}
+        />
+      ))}
       <Input
         id={id}
+        type="text"
         value={draft}
         placeholder={placeholder}
-        disabled={typeof maxTags === "number" && value.length >= maxTags}
+        required={required && value.length === 0}
+        disabled={(typeof maxTags === "number" && value.length >= maxTags) || (disabled ?? false)}
         onChange={(event) => setDraft(event.currentTarget.value)}
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === ",") {

@@ -41,9 +41,19 @@ export function Field({
   const enhancedChild = isValidElement(children)
     ? cloneElement(children as ReactElement<Record<string, unknown>>, {
         id: htmlFor,
-        "aria-describedby": describedBy,
-        "aria-invalid": error ? true : undefined,
-        required: required || undefined,
+        "aria-describedby":
+          (children as ReactElement<Record<string, unknown>>).props["aria-describedby"] != null
+            ? (children as ReactElement<Record<string, unknown>>).props["aria-describedby"] + " " + descId
+            : descId,
+        "aria-invalid":
+          (children as ReactElement<Record<string, unknown>>).props["aria-invalid"] ??
+          (error ? true : undefined),
+        "aria-required":
+          (children as ReactElement<Record<string, unknown>>).props["aria-required"] ??
+          (required ? true : undefined),
+        required:
+          (children as ReactElement<Record<string, unknown>>).props.required ??
+          (required || undefined),
       })
     : children;
 
