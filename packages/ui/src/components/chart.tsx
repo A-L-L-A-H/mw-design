@@ -205,7 +205,7 @@ export function BarChart({
           );
         })}
       </svg>
-      <table className="sr-only" aria-label={`${title} data table`}>
+      <table className="sr-only" role="region" aria-label={`${title} chart data`} tabIndex={0}>
         <caption>{title}</caption>
         <thead>
           <tr>
@@ -452,7 +452,7 @@ export function LineChart({
           </span>
         ))}
       </div>
-      <table className="sr-only" aria-label={`${title} data table`}>
+      <table className="sr-only" role="region" aria-label={`${title} chart data`} tabIndex={0}>
         <thead>
           <tr>
             <th scope="col">{valueLabel}</th>

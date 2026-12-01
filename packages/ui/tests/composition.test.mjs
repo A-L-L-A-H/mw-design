@@ -96,7 +96,7 @@ test("labeled skeleton is a status and chart scroll regions are keyboard accessi
 
   assert.match(
     html,
-    /<div[^>]*aria-label="Loading model records"[^>]*role="status"/,
+    /<div[^>]*role="status"[^>]*aria-label="Loading model records"/,
   );
   assert.match(
     html,
