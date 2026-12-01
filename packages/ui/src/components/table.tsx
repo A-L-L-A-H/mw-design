@@ -31,10 +31,11 @@ export function Table({
   });
   return (
     <div
-      className="mw-ui-table-scroll"
-      role="region"
-      aria-label={scrollLabel ?? "Scrollable data table"}
-      tabIndex={0}
+      className="mw-ui-table-wrap"
+      data-slot="table-wrap"
+      role={scrollLabel ? "region" : undefined}
+      aria-label={scrollLabel}
+      tabIndex={scrollLabel ? 0 : undefined}
       {...pfx.dataAttributes}
       {...pfx.handlers}
       style={{

@@ -50,7 +50,7 @@ export function PopoverTitle({
   ...props
 }: HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h4 style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, ...style }} {...props} />
+    <h2 data-slot="popover-title" style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, ...style }} {...props} />
   );
 }
 

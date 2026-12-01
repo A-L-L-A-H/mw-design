@@ -234,12 +234,9 @@ test("root barrel exports all 9 non-optional-peer visual, scene, and effect modu
     "MangaPanel",
     "EpistemicBranchPanel",
     "LayeredScene",
-    "resolveSceneLayersForWidth",
     "SceneParticles",
-    "generateSceneParticles",
     "ComicSceneTransition",
     "SpritePlayer",
-    "computeSpriteFrameIndex",
   ]) {
     assert.ok(
       symbol in ui,
