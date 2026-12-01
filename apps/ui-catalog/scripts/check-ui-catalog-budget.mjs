@@ -42,19 +42,19 @@ export function checkBudget() {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   const sizes = getFileSizes(path.join(distDir, "assets"));
 
-  // Build dependency graph from manifest
-  const entry = manifest["index.html"];
+  // Build dependency graph from manifest. A chunk can be reachable through both
+  // static and dynamic edges; static reachability takes precedence for initial load.
   const initialJsFiles = new Set();
   const lazyJsFiles = new Set();
-
-  // All imports of entry are initial
-  const visited = new Set();
+  const visitedInitial = new Set();
+  const visitedLazy = new Set();
 
   function stripAssetsPrefix(file) {
     return file.startsWith("assets/") ? file.slice("assets/".length) : file;
   }
 
   function collectImports(moduleName, isInitial) {
+    const visited = isInitial ? visitedInitial : visitedLazy;
     if (visited.has(moduleName)) return;
     visited.add(moduleName);
     const mod = manifest[moduleName];
@@ -74,6 +74,7 @@ export function checkBudget() {
   }
 
   collectImports("index.html", true);
+  for (const file of initialJsFiles) lazyJsFiles.delete(file);
 
   // Categorize files
   const initialJs = sizes.js.filter(f => initialJsFiles.has(f.file));

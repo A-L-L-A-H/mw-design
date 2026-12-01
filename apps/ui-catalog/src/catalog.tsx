@@ -79,20 +79,22 @@ import { EmpireMobileBottomNav } from "./EmpireMobileBottomNav.js";
 import { OfflineIndicator } from "./usePwaInstall.js";
 import { SdkQuickstartSection } from "./SdkQuickstartSection.js";
 import { ExampleCopyButton } from "./ExampleCopyButton.js";
-import { ComponentPlayground } from "./ComponentPlayground.js";
 import { applyGenreDnaAttribute, type GenreDnaPreset } from "@moonwitness/ui";
 import { AnimatedStudioShowcase } from "./AnimatedStudioShowcase.js";
 import { VisualUniverseStudio } from "./VisualUniverseStudio.js";
-import { AnimeFxLab } from "./AnimeFxLab.js";
 import { CorePrimitivesShowcase } from "./CorePrimitivesShowcase.js";
 import { TokenExportPanel } from "./TokenExportPanel.js";
-import { EmpireOfLightHero } from "./EmpireOfLightHero.js";
 import { EMPIRE_STICKER_PACK } from "./empireStickerPack.js";
-import {
-  PixelFxProvider,
-  PixelFxTransitionCurtain,
-  usePixelFx,
-} from "@moonwitness/ui/pixelfx";
+const PixelFxProvider = lazy(() =>
+  import("@moonwitness/ui/pixelfx").then((mod) => ({
+    default: mod.PixelFxProvider,
+  })),
+);
+const PixelFxTransitionCurtain = lazy(() =>
+  import("@moonwitness/ui/pixelfx").then((mod) => ({
+    default: mod.PixelFxTransitionCurtain,
+  })),
+);
 import {
   clearSectionViews,
   getMostViewedSections,
@@ -167,6 +169,15 @@ const AiCoverageShowcase = lazy(() =>
   import("./ExtendedControlsLab.js").then((mod) => ({
     default: mod.AiCoverageShowcase,
   })),
+);
+const ComponentPlayground = lazy(() =>
+  import("./ComponentPlayground.js").then((mod) => ({ default: mod.ComponentPlayground })),
+);
+const AnimeFxLab = lazy(() =>
+  import("./AnimeFxLab.js").then((mod) => ({ default: mod.AnimeFxLab })),
+);
+const EmpireOfLightHero = lazy(() =>
+  import("./EmpireOfLightHero.js").then((mod) => ({ default: mod.EmpireOfLightHero })),
 );
 import { PaperNote } from "@moonwitness/ui/components/paper-note";
 import { SectionRibbon } from "@moonwitness/ui/components/section-ribbon";
@@ -846,7 +857,19 @@ function CatalogContent() {
     window.addEventListener("hashchange", syncFromHash);
     return () => window.removeEventListener("hashchange", syncFromHash);
   }, []);
-  const { enabled: fxEnabled, reducedMotion: fxReducedMotion } = usePixelFx();
+  const [fxReducedMotion, setFxReducedMotion] = useState(() =>
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const fxEnabled = !fxReducedMotion;
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setFxReducedMotion(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const [transitionActive, setTransitionActive] = useState<boolean>(false);
   const [transitionKey, setTransitionKey] = useState<number>(0);
   const pendingSectionRef = useRef<string | null>(null);
@@ -1124,19 +1147,21 @@ function CatalogContent() {
       title: "Interactive playground",
       description:
         "Modify live component props—variants, sizes, treatments, frames, labels, and states—to inspect rendered output and JSX in real time.",
-      loading: "eager",
+      loading: "lazy",
       renderer: () => (
-        <div className="catalog-playground-section-stack">
-          <AnimatedStudioShowcase
-            onApplyDnaPreset={(preset: GenreDnaPreset) => {
-              selectSkin(preset.skin);
-              selectThemeMode(preset.mode);
-              selectDensity(preset.density);
-              applyGenreDnaAttribute(preset.dnaAttribute);
-            }}
-          />
-          <ComponentPlayground />
-        </div>
+        <Suspense fallback={<p role="status">Loading interactive playground…</p>}>
+          <div className="catalog-playground-section-stack">
+            <AnimatedStudioShowcase
+              onApplyDnaPreset={(preset: GenreDnaPreset) => {
+                selectSkin(preset.skin);
+                selectThemeMode(preset.mode);
+                selectDensity(preset.density);
+                applyGenreDnaAttribute(preset.dnaAttribute);
+              }}
+            />
+            <ComponentPlayground />
+          </div>
+        </Suspense>
       ),
     },
     "anime-fx-lab": {
@@ -1144,8 +1169,12 @@ function CatalogContent() {
       title: "FX Lab",
       description:
         "Interactive anime visual effects studio for damped camera shakes, hitstop freeze, 24fps impact flash frames, and radial particle bursts.",
-      loading: "eager",
-      renderer: () => <AnimeFxLab />,
+      loading: "lazy",
+      renderer: () => (
+        <Suspense fallback={<p role="status">Loading FX Lab…</p>}>
+          <AnimeFxLab />
+        </Suspense>
+      ),
     },
     "core-primitives": {
       label: "Core primitives",
@@ -2590,12 +2619,14 @@ function CatalogContent() {
 
   return (
     <TooltipProvider>
-      <PixelFxTransitionCurtain
-        active={transitionActive}
-        triggerKey={transitionKey}
-        variant="transitions/glitch-wipe"
-        onComplete={() => setTransitionActive(false)}
-      />
+      <Suspense fallback={null}>
+        <PixelFxTransitionCurtain
+          active={transitionActive}
+          triggerKey={transitionKey}
+          variant="transitions/glitch-wipe"
+          onComplete={() => setTransitionActive(false)}
+        />
+      </Suspense>
       <OfflineIndicator />
       <EmpireAuthDialog />
       <EmpireCommandPalette
@@ -2610,15 +2641,17 @@ function CatalogContent() {
             Skip to main content
           </a>
           <main id="portal-main" className="empire-portal-root">
-          <EmpireOfLightHero
-            searchQuery={sidebarQuery}
-            onSearchChange={setSidebarQuery}
-            onEnterDocs={(sectionId) =>
-              navigateToRoute({ view: "docs", sectionId: sectionId ?? "foundations" })
-            }
-            onNavigate={navigateToRoute}
-            docsSections={docsSearchSections}
-          />
+          <Suspense fallback={<p role="status">Loading hero…</p>}>
+            <EmpireOfLightHero
+              searchQuery={sidebarQuery}
+              onSearchChange={setSidebarQuery}
+              onEnterDocs={(sectionId) =>
+                navigateToRoute({ view: "docs", sectionId: sectionId ?? "foundations" })
+              }
+              onNavigate={navigateToRoute}
+              docsSections={docsSearchSections}
+            />
+          </Suspense>
         </main>
       </>
       ) : route.view === "world" ? (
@@ -3042,13 +3075,15 @@ function CatalogContent() {
 
 export function Catalog() {
   return (
-    <PixelFxProvider>
-      <SoundProvider>
-        <EmpireStoreProvider>
-          <CatalogContent />
-        </EmpireStoreProvider>
-      </SoundProvider>
-    </PixelFxProvider>
+    <Suspense fallback={null}>
+      <PixelFxProvider>
+        <SoundProvider>
+          <EmpireStoreProvider>
+            <CatalogContent />
+          </EmpireStoreProvider>
+        </SoundProvider>
+      </PixelFxProvider>
+    </Suspense>
   );
 }
 

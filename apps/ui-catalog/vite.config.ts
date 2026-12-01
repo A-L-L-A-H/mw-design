@@ -199,9 +199,6 @@ export default defineConfig({
           if (id.includes('@moonwitness/design-tokens')) {
             return 'vendor-tokens';
           }
-          if (id.includes('pixelfx')) {
-            return 'pixelfx';
-          }
         },
       },
     },
