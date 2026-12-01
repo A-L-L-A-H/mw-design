@@ -52,7 +52,9 @@ jobs:
         with:
           format: spdx-json
           output-file: sbom.spdx.json
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ needs.release-please.outputs.tag_name }}
-          files: sbom.spdx.json
+      - name: Upload SBOM to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+        run: gh release upload "$TAG_NAME" sbom.spdx.json --clobber
+
