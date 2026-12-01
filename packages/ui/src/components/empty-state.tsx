@@ -22,6 +22,7 @@ export function EmptyState({
   action,
   fx = "auto",
   className = "",
+  headingLevel = 3,
 }: EmptyStateProps) {
   const [hovered, setHovered] = useState(false);
   const fxEnabled = fx !== false;
@@ -55,7 +56,10 @@ export function EmptyState({
             {icon}
           </div>
         ) : null}
-        <h4 className="mw-ui-empty-state-title">{title}</h4>
+        {headingLevel === 1 && <h1 className="mw-ui-empty-state-title">{title}</h1>}
+        {headingLevel === 2 && <h2 className="mw-ui-empty-state-title">{title}</h2>}
+        {headingLevel === 3 && <h3 className="mw-ui-empty-state-title">{title}</h3>}
+        {headingLevel === 4 && <h4 className="mw-ui-empty-state-title">{title}</h4>}
         {description ? (
           <p className="mw-ui-empty-state-description">{description}</p>
         ) : null}

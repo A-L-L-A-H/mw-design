@@ -55,6 +55,7 @@ export function MetricTile({
       data-surface={surface}
       data-frame={frame}
       data-size={size}
+      data-accent={accent}
       data-pixelfx={fxEnabled ? resolvedFx.effectId : "none"}
       data-pixelfx-ready="true"
       onMouseEnter={(e) => {

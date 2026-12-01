@@ -62,11 +62,13 @@ export function PageHeader({
         borderBottom: "var(--mw-frame-width, 1.5px) solid var(--mw-border)",
         ...rest.style,
       }}
+      data-accent={accent}
       {...rest}
     >
       {pfx.layer}
       <div style={{ display: "grid", gap: "0.25rem", minWidth: 0 }}>
         <Heading
+          className={cn("mw-ui-page-header-title", treatment === "brush" && "mw-ui-page-header-title-accent")}
           style={{
             margin: 0,
             fontFamily:

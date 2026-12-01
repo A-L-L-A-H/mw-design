@@ -113,7 +113,7 @@ test("PageHeader, Table, and EmptyState support treatment, density, and headingL
   assert.match(markup, /data-treatment="brush"/u);
   assert.match(
     markup,
-    /<h2 class="mw-ui-page-header-title">Story workbench<\/h2>/u,
+    /<h2 class="mw-ui-page-header-title mw-ui-page-header-title-accent"[^>]*><span>Story workbench<\/span><\/h2>/u,
   );
   assert.match(markup, /data-density="compact"/u);
   assert.match(
@@ -149,7 +149,7 @@ test("PageHeader supports two-tone split brush and MetricTile/ArtworkFrame suppo
     ),
   );
 
-  assert.match(markup, /class="mw-ui-page-header-title-accent"/u);
+  assert.match(markup, /class="mw-ui-page-header-title mw-ui-page-header-title-accent"/u);
   assert.match(markup, /Command center/u);
   assert.match(markup, /data-accent="yellow"/u);
   assert.match(markup, /data-accent="violet"/u);
