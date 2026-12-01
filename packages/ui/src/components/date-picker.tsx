@@ -1,5 +1,5 @@
 'use client';
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { Label } from "./label.js";
 import { Input } from "./input.js";
 import { useComponentPixelFx } from "../pixelfx.js";
@@ -42,8 +42,10 @@ export function DatePicker({
 }: DatePickerProps) {
   const generatedId = useId();
   const id = providedId ?? generatedId;
-  const dateVal = value?.date ?? "";
-  const timeVal = value?.time ?? "";
+  const dateRef = useRef(value?.date);
+  const timeRef = useRef(value?.time);
+  const dateVal = value?.date;
+  const timeVal = value?.time;
   const pfx = useComponentPixelFx({ kind: "date-picker", fx });
 
   return (
@@ -59,7 +61,7 @@ export function DatePicker({
         <Input
           id={`${id}-date`}
           type="date"
-          value={dateVal}
+          value={dateVal ?? undefined}
           required={required}
           aria-invalid={invalid || error ? "true" : "false"}
           aria-describedby={[
@@ -70,11 +72,12 @@ export function DatePicker({
             .join(" ") || undefined}
           onChange={(event) => {
             const nextDate = event.currentTarget.value;
-            if (!nextDate && !timeVal) {
+            dateRef.current = nextDate;
+            if (!nextDate && !timeRef.current) {
               onValueChange(null);
             } else {
               const changeValue: DatePickerValue = { date: nextDate };
-              if (includeTime && timeVal !== undefined) changeValue.time = timeVal;
+              if (includeTime && timeRef.current !== undefined) changeValue.time = timeRef.current;
               onValueChange(changeValue);
             }
           }}
@@ -84,10 +87,11 @@ export function DatePicker({
             id={`${id}-time`}
             type="time"
             aria-label={`${label} time`}
-            value={timeVal}
+            value={timeVal ?? undefined}
             onChange={(event) => {
               const nextTime = event.currentTarget.value;
-              const changeValue: DatePickerValue = { date: dateVal };
+              timeRef.current = nextTime;
+              const changeValue: DatePickerValue = { date: dateRef.current ?? '' };
               changeValue.time = nextTime;
               onValueChange(changeValue);
             }}

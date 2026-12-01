@@ -69,8 +69,9 @@ export function TagInput({
         }}
       >
         {value.map((tag) => (
-          <span
+          <li
             key={tag}
+            className="mw-ui-tag"
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -85,7 +86,7 @@ export function TagInput({
             <span>{tag}</span>
             <button
               type="button"
-              aria-label={`Remove tag ${tag}`}
+              aria-label={`Remove ${tag}`}
               onClick={(e) => {
                 pfx.triggerBurst(e);
                 onValueChange(value.filter((item) => item !== tag));
@@ -101,7 +102,7 @@ export function TagInput({
             >
               ×
             </button>
-          </span>
+          </li>
         ))}
       </div>
       <Input

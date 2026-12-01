@@ -131,7 +131,7 @@ test("tag input renders keyboard-accessible removable tags", () => {
 
   assert.match(html, /aria-label="Remove moon"/u);
   assert.match(html, /aria-label="Remove ink"/u);
-  assert.match(html, /<li class="mw-ui-tag">/u);
+  assert.match(html, /<li class="mw-ui-tag"[^>]*>/u);
 });
 
 test("date picker treats undefined as uncontrolled and preserves changes between date and time", async () => {

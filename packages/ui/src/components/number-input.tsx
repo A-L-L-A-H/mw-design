@@ -63,8 +63,11 @@ export function NumberInput({
   description,
   fx = "auto",
   className = "",
+  id: providedId,
+  currency,
+  disabled,
 }: NumberInputProps) {
-  const id = useId();
+  const id = providedId ?? useId();
   const pfx = useComponentPixelFx({ kind: "number-input", fx });
 
   return (
@@ -82,7 +85,9 @@ export function NumberInput({
         min={min}
         max={max}
         step={step ?? (integer ? 1 : "any")}
-        value={value === null ? "" : String(value)}
+        value={value === null ? "" : value === undefined ? undefined : String(value)}
+        data-currency={currency}
+        disabled={disabled}
         onChange={(event) => {
           const raw = event.currentTarget.value.trim();
           const parsed = parseNumber(raw, { min, max, integer });
