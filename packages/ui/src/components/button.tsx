@@ -283,28 +283,29 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
         <span className="mw-ui-button-label">
           {loading ? (
-            lifecycle ? (
-              <span className="mw-ui-button-fx-loading" aria-hidden="true">
-                <PixelFxCanvas
-                  effectId={lifecycle.loading.effectId}
-                  paletteId={loadingPalette}
-                  layer={lifecycle.loading.layer}
-                  loop
-                  active={loading}
-                  speed={lifecycle.loading.speed}
-                  seed={lifecycle.loading.seed}
-                  lightK={lifecycle.loading.lightK}
-                  width={44}
-                  height={44}
-                  className="mw-ui-button-fx-loading-canvas"
-                />
-              </span>
-            ) : (
+            <>
+              {lifecycle ? (
+                <span className="mw-ui-button-fx-loading" aria-hidden="true">
+                  <PixelFxCanvas
+                    effectId={lifecycle.loading.effectId}
+                    paletteId={loadingPalette}
+                    layer={lifecycle.loading.layer}
+                    loop
+                    active={loading}
+                    speed={lifecycle.loading.speed}
+                    seed={lifecycle.loading.seed}
+                    lightK={lifecycle.loading.lightK}
+                    width={44}
+                    height={44}
+                    className="mw-ui-button-fx-loading-canvas"
+                  />
+                </span>
+              ) : null}
               <span
                 className="mw-ui-button-spinner"
                 aria-hidden="true"
               />
-            )
+            </>
           ) : null}
           {children}
         </span>

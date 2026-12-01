@@ -167,19 +167,20 @@ export function EmpireOfLightHero({
           {EMPIRE_NAV_ITEMS.map((item) => {
             const isCurrent = activeNav === item.label;
             return (
-              <button
+              <a
                 key={item.id}
-                type="button"
+                href={`#${item.target}`}
                 className="empire-nav-link"
                 data-active={isCurrent ? "true" : "false"}
-                onClick={() => {
+                onClick={(event) => {
+                  event.preventDefault();
                   setActiveNav(item.label);
                   jumpTo(item.target);
                 }}
               >
                 <NavIcon id={item.id} />
                 <span>{item.label}</span>
-              </button>
+              </a>
             );
           })}
         </nav>
@@ -553,7 +554,7 @@ export function EmpireOfLightHero({
                     <strong className="empire-world-name">{world.name}</strong>
                     <ul className="empire-world-points">
                       {world.lines.map((line) => (
-                        <li key={line}>{line}</li>
+                        <span key={line}>{line}</span>
                       ))}
                     </ul>
                   </div>

@@ -4978,6 +4978,8 @@ a:focus-visible {
   aspect-ratio: 1 / 1.06;
   overflow: hidden;
   background: var(--mw-ink-black);
+  min-width: 120px;
+  min-height: 120px;
 }
 
 .empire-world-art-composite {
@@ -5419,6 +5421,8 @@ a:focus-visible {
   clip-path: polygon(1.5% 8%, 99% 0%, 98% 92%, 0% 100%, 0.8% 22%);
   box-shadow: 5px 5px 0 var(--mw-ink-black), 9px 9px 0 var(--mw-magenta);
   transition: transform 150ms var(--mw-motion-ease), box-shadow 150ms var(--mw-motion-ease);
+  z-index: 30;
+  position: relative;
 }
 
 .empire-enter-cta:hover {
@@ -5946,6 +5950,7 @@ a:focus-visible {
   }
   .empire-worlds-panorama {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
   }
   .pixelfx-studio-grid {
     grid-template-columns: 1fr;
@@ -6001,6 +6006,7 @@ a:focus-visible {
   }
   .empire-worlds-panorama {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
   }
   .empire-world-card[data-tilt="left"],
   .empire-world-card[data-tilt="right"],

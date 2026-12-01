@@ -41,6 +41,7 @@ export const CharacterDisplay = forwardRef<HTMLDivElement, CharacterDisplayProps
       basePath = "/",
       fx = "auto",
       className = "",
+      animated = false,
     },
     ref,
   ) {
@@ -60,6 +61,7 @@ export const CharacterDisplay = forwardRef<HTMLDivElement, CharacterDisplayProps
         className={cn("mw-ui-character-display", className)}
         data-character-id={characterId}
         data-expression={expression}
+        data-animated={animated ? "true" : "false"}
         {...pfx.dataAttributes}
         {...pfx.handlers}
         style={{

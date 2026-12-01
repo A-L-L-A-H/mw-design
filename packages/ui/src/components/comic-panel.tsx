@@ -58,6 +58,7 @@ export const ComicPanel = forwardRef<HTMLElement, ComicPanelProps>(
       className={`mw-ui-comic-panel ${className}`.trim()}
       data-pixelfx={fxEnabled ? resolvedFx.effectId : "none"}
       data-pixelfx-ready="true"
+      data-surface={surface}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
@@ -192,6 +193,7 @@ export const MangaFrame = forwardRef<HTMLDivElement, ComicPanelProps>(
         className={`mw-ui-comic-panel mw-ui-manga-frame ${className}`.trim()}
         data-pixelfx={fxEnabled ? resolvedFx.effectId : "none"}
         data-pixelfx-ready="true"
+        data-surface={surface}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         style={{
