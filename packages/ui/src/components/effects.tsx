@@ -681,6 +681,28 @@ export function SignalOrbit({
 
 export { SpeechBubble, type SpeechBubbleProps } from "./speech-bubble.js";
 
+export function InkFrame({
+  children,
+  className = "",
+}: {
+  children?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`mw-ui-ink-frame ${className}`.trim()}
+      style={{
+        position: "relative",
+        border: "2px solid var(--mw-ink)",
+        padding: "1rem",
+        background: "var(--mw-surface)",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function LoadingProgress({
   label = "Loading",
   className = "",

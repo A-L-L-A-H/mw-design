@@ -533,6 +533,10 @@ export function getCharacterById(id: string | undefined | null): CharacterProfil
   return CHARACTER_REGISTRY.find((c) => c.id === id);
 }
 
+export function getPlayableCharacters(): readonly CharacterProfile[] {
+  return CHARACTER_REGISTRY.filter((c) => !c.isBoss);
+}
+
 export function getMoonWitnessXiiCast(): readonly CharacterProfile[] {
   return CHARACTER_REGISTRY.filter((c) => c.group === "moonwitness-xii");
 }

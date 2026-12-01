@@ -31,6 +31,9 @@ export const RewardPanel = forwardRef<HTMLDivElement, RewardPanelProps>(
     {
       title,
       entries = [],
+      completedCount,
+      totalCount,
+      badges = [],
       fx = "auto",
       className = "",
     },
@@ -39,6 +42,7 @@ export const RewardPanel = forwardRef<HTMLDivElement, RewardPanelProps>(
     const [hovered, setHovered] = useState(false);
     const fxEnabled = fx !== false;
     const resolvedFx = resolveComponentPixelFx("quest-card");
+    const unlockedCount = badges.filter((b) => b.unlocked).length;
 
     return (
       <section
@@ -81,6 +85,11 @@ export const RewardPanel = forwardRef<HTMLDivElement, RewardPanelProps>(
           }}
         >
           <strong style={{ fontSize: "0.95rem" }}>{title}</strong>
+          {completedCount !== undefined && totalCount !== undefined ? (
+            <small style={{ color: "var(--mw-muted-foreground)", fontWeight: 600 }}>
+              {completedCount}/{totalCount} complete · {unlockedCount} unlocked
+            </small>
+          ) : null}
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
             {entries.map((entry) => (
               <Badge
@@ -98,6 +107,11 @@ export const RewardPanel = forwardRef<HTMLDivElement, RewardPanelProps>(
               >
                 {entry.icon ? <span>{entry.icon}</span> : entry.label}
               </Badge>
+            ))}
+            {badges.map((badge) => (
+              <span key={badge.badgeId} style={{ fontSize: "0.75rem", color: "var(--mw-muted-foreground)" }}>
+                {badge.badgeId}.png
+              </span>
             ))}
           </div>
         </div>
@@ -198,7 +212,13 @@ export const QuestCard = forwardRef<HTMLDivElement, QuestCardProps>(
               {description}
             </p>
           ) : null}
-          <Progress value={pct} variant="magenta" size="md" label={title} />
+          <Progress 
+            value={completedSteps} 
+            max={totalSteps}
+            variant="magenta" 
+            size="md" 
+            label={`${title} · ${completedSteps}/${totalSteps} steps (${pct}%)`}
+          />
           {rewardLabel ? (
             <small style={{ color: "var(--mw-muted-foreground)", fontWeight: 600 }}>
               {rewardLabel}
