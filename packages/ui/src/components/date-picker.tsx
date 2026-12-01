@@ -42,10 +42,11 @@ export function DatePicker({
 }: DatePickerProps) {
   const generatedId = useId();
   const id = providedId ?? generatedId;
-  const dateRef = useRef(value?.date);
+  const isControlledEmpty = value === null;
+  const dateVal = isControlledEmpty ? '' : value?.date;
+  const timeInputRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef(value?.time);
-  const dateVal = value?.date;
-  const timeVal = value?.time;
+  const dateRef = useRef(value?.date);
   const pfx = useComponentPixelFx({ kind: "date-picker", fx });
 
   return (
@@ -73,7 +74,11 @@ export function DatePicker({
           onChange={(event) => {
             const nextDate = event.currentTarget.value;
             dateRef.current = nextDate;
-            if (!nextDate && !timeRef.current) {
+            if (!nextDate) {
+              timeRef.current = undefined;
+              if (timeInputRef.current) {
+                timeInputRef.current.value = '';
+              }
               onValueChange(null);
             } else {
               const changeValue: DatePickerValue = { date: nextDate };
@@ -84,10 +89,11 @@ export function DatePicker({
         />
         {includeTime ? (
           <Input
+            ref={timeInputRef}
             id={`${id}-time`}
             type="time"
             aria-label={`${label} time`}
-            value={timeVal ?? undefined}
+            value={timeRef.current ?? undefined}
             onChange={(event) => {
               const nextTime = event.currentTarget.value;
               timeRef.current = nextTime;
