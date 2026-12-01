@@ -2,9 +2,9 @@ name: CI
 
 "on":
   push:
-    branches: [dev, main]
+    branches: [dev, main, 'release-please--branches--main']
   pull_request:
-    branches: [dev, main]
+    branches: [dev, main, 'release-please--branches--main']
   workflow_dispatch:
 
 permissions:
@@ -19,7 +19,7 @@ jobs:
   commitlint:
     name: commitlint
     runs-on: ubuntu-24.04
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/dev'
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/release-please--branches--main'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
