@@ -1,5 +1,5 @@
 'use client';
-import { useState } from "react";
+import { forwardRef, useState } from "react";
 import { Button, type ButtonSize, type ButtonVariant } from "./button.js";
 import { copyToClipboard } from "../utils.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";
@@ -14,15 +14,21 @@ export interface CopyButtonProps {
   className?: string;
 }
 
-export function CopyButton({
-  value,
-  label = "Copy",
-  copiedLabel = "Copied",
-  size = "sm",
-  variant = "outline",
-  fx = "success-bloom",
-  className,
-}: CopyButtonProps) {
+export const CopyButton = forwardRef<
+  HTMLButtonElement,
+  CopyButtonProps
+>((
+  {
+    value,
+    label = "Copy",
+    copiedLabel = "Copied",
+    size = "sm",
+    variant = "outline",
+    fx = "success-bloom",
+    className,
+  },
+  ref,
+) => {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -33,6 +39,7 @@ export function CopyButton({
 
   return (
     <Button
+      ref={ref}
       size={size}
       variant={variant}
       fx={fx === "auto" ? "success-bloom" : fx}
@@ -44,4 +51,5 @@ export function CopyButton({
       {copied ? copiedLabel : label}
     </Button>
   );
-}
+});
+CopyButton.displayName = "CopyButton";

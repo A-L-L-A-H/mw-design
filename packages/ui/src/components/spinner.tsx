@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import { forwardRef, type HTMLAttributes } from "react";
 import { PixelFxComponentLayer } from "../pixelfx.js";
 import {
   resolveComponentPixelFx,
@@ -16,21 +16,25 @@ export interface SpinnerProps extends HTMLAttributes<HTMLSpanElement> {
   fxPalette?: EmpirePaletteId;
 }
 
-export function Spinner({
-  size = "md",
-  label = "Loading",
-  showLabel = false,
-  fx = "auto",
-  fxPalette,
-  className,
-  ...props
-}: SpinnerProps) {
+export const Spinner = forwardRef<HTMLSpanElement, SpinnerProps>((
+  {
+    size = "md",
+    label = "Loading",
+    showLabel = false,
+    fx = "auto",
+    fxPalette,
+    className,
+    ...props
+  },
+  ref,
+) => {
   const autoFx = resolveComponentPixelFx("spinner", size);
   const resolvedEffectId =
     fx === false ? null : fx === "auto" ? autoFx.effectId : fx;
 
   return (
     <span
+      ref={ref}
       role="status"
       aria-label={showLabel ? undefined : label}
       className={className ? `mw-ui-spinner ${className}` : "mw-ui-spinner"}
@@ -60,4 +64,6 @@ export function Spinner({
       {showLabel ? <span>{label}</span> : <span className="sr-only">{label}</span>}
     </span>
   );
-}
+});
+
+Spinner.displayName = "Spinner";

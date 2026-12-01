@@ -1,5 +1,5 @@
 'use client';
-import { useState, type HTMLAttributes } from "react";
+import { forwardRef, useState, type HTMLAttributes } from "react";
 import { JaggedBorderSvg, PixelFxComponentLayer } from "../pixelfx.js";
 import {
   resolveComponentFxProp,
@@ -30,23 +30,26 @@ const CARD_VARIANT_BORDER_COLOR: Record<CardVariant, string> = {
   interactive: "var(--mw-magenta)",
 };
 
-export function Card({
-  variant = "default",
-  padding = "md",
-  jagged = true,
-  jaggedColor,
-  fx,
-  fxAura = "auto",
-  fxPalette,
-  fxTrigger,
-  className,
-  children,
-  onMouseEnter,
-  onMouseLeave,
-  onFocus,
-  onBlur,
-  ...props
-}: CardProps) {
+export const Card = forwardRef<HTMLDivElement, CardProps>((
+  {
+    variant = "default",
+    padding = "md",
+    jagged = true,
+    jaggedColor,
+    fx,
+    fxAura = "auto",
+    fxPalette,
+    fxTrigger,
+    className,
+    children,
+    onMouseEnter,
+    onMouseLeave,
+    onFocus,
+    onBlur,
+    ...props
+  },
+  ref,
+) => {
   const [engaged, setEngaged] = useState(false);
   const resolved = resolveComponentFxProp("card", variant, fx ?? fxAura);
   const resolvedEffectId = resolved?.effectId ?? null;
@@ -61,6 +64,7 @@ export function Card({
 
   return (
     <div
+      ref={ref}
       className={cn("mw-ui-card", className)}
       data-variant={variant}
       data-padding={padding}
@@ -103,7 +107,9 @@ export function Card({
       {children}
     </div>
   );
-}
+});
+
+Card.displayName = "Card";
 
 export function CardHeader({
   className,

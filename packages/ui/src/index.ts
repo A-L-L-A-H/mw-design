@@ -25,7 +25,7 @@ export * from "./components/chart.js";
 export * from "./components/checkbox.js";
 export * from "./components/comic-panel.js";
 export * from "./components/comic-theater.js";
-export * from "./components/command.js";
+// export * from "./components/command.js"; // Scoped to subpath to avoid cmdk peer-dep in root
 export * from "./components/confirm-dialog.js";
 export * from "./components/copy-button.js";
 export * from "./components/date-picker.js";
@@ -77,7 +77,7 @@ export * from "./components/table.js";
 export * from "./components/tabs.js";
 export * from "./components/tag-input.js";
 export * from "./components/textarea.js";
-export * from "./components/toast.js";
+// export * from "./components/toast.js"; // Scoped to subpath to avoid sonner peer-dep in root
 export * from "./components/toolbar.js";
 export * from "./components/tooltip.js";
 export * from "./components/update-banner.js";
