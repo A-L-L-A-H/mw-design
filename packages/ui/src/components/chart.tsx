@@ -69,7 +69,6 @@ export function BarChart({
     return (
       <figure
         className={cn("mw-ui-chart mw-ui-bar-chart", className)}
-        role="alert"
         {...pfx.dataAttributes}
         style={{
           position: "relative",
@@ -86,7 +85,10 @@ export function BarChart({
         <figcaption style={{ fontWeight: 700, fontSize: "0.9rem" }}>
           {title}
         </figcaption>
-        <div style={{ fontSize: "0.82rem", color: "var(--mw-destructive)" }}>
+        <div
+          role="alert"
+          style={{ fontSize: "0.82rem", color: "var(--mw-destructive)" }}
+        >
           {error}
         </div>
       </figure>
@@ -169,6 +171,8 @@ export function BarChart({
           return (
             <g key={item.label}>
               <rect
+                key={item.label}
+                className="mw-ui-chart-bar"
                 x={labelWidth}
                 y={y}
                 width={barWidth}
@@ -196,7 +200,7 @@ export function BarChart({
               >
                 {formattedValue}
               </text>
-              <title>{item.label}: {formattedValue}</title>
+              <title>{`${item.label}: ${formattedValue}`}</title>
             </g>
           );
         })}
@@ -212,7 +216,7 @@ export function BarChart({
         <tbody>
           {data.map((item) => (
             <tr key={item.label}>
-              <td>{item.label}</td>
+              <th scope="row">{item.label}</th>
               <td>{formatter.format(item.value)}</td>
             </tr>
           ))}
@@ -258,6 +262,8 @@ export function LineChart({
   emptyMessage = "No series points available.",
   fx = "auto",
   className = "",
+  renderValue,
+  valueLabel = "Value",
 }: LineChartProps) {
   const formatter = new Intl.NumberFormat(locale);
   const allValues = series.flatMap((s) => s.values).filter(Number.isFinite);
@@ -299,7 +305,6 @@ export function LineChart({
     return (
       <figure
         className={cn("mw-ui-chart mw-ui-line-chart", className)}
-        role="alert"
         {...pfx.dataAttributes}
         style={{
           position: "relative",
@@ -316,7 +321,10 @@ export function LineChart({
         <figcaption style={{ fontWeight: 700, fontSize: "0.9rem" }}>
           {title}
         </figcaption>
-        <div style={{ fontSize: "0.82rem", color: "var(--mw-destructive)" }}>
+        <div
+          role="alert"
+          style={{ fontSize: "0.82rem", color: "var(--mw-destructive)" }}
+        >
           {error}
         </div>
       </figure>
@@ -353,7 +361,7 @@ export function LineChart({
   const width = Math.max(320, labels.length * 72);
   const height = 110;
   const step = labels.length > 1 ? (width - 24) / (labels.length - 1) : 0;
-  const x = (index: number) => (labels.length === 1 ? width / 2 : 12 + index * step);
+  const x = (index: number) => (labels.length === 1 ? 32 : 12 + index * step);
   const y = (value: number) => 96 - ((value - minValue) / Math.max(1, maxValue - minValue)) * 80;
 
   return (
@@ -402,18 +410,30 @@ export function LineChart({
             })
             .filter((p): p is string => p !== null)
             .join(" ");
+          const pointTitles = s.values
+            .map((v, i) => {
+              if (!Number.isFinite(v)) return null;
+              const formattedValue = renderValue ? renderValue(v) : formatter.format(v);
+              return `${s.label}, ${labels[i]}: ${formattedValue}`;
+            })
+            .filter((p): p is string => p !== null);
           return (
-            <polyline
-              key={s.label}
-              fill="none"
-              stroke={color}
-              strokeWidth="2.5"
-              points={points}
-            />
+            <g key={s.label}>
+              <polyline
+                fill="none"
+                stroke={color}
+                strokeWidth="2.5"
+                points={points}
+              />
+              {pointTitles.map((t, i) => (
+                <title key={i}>{t}</title>
+              ))}
+            </g>
           );
         })}
       </svg>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", fontSize: "0.75rem" }}>
+        <span style={{ fontWeight: 700, alignSelf: "center", marginRight: "0.5rem" }}>Chart series</span>
         {series.map((s, i) => (
           <span
             key={s.label}
@@ -435,21 +455,21 @@ export function LineChart({
       <table className="sr-only" aria-label={`${title} data table`}>
         <thead>
           <tr>
-            <th scope="col">Point</th>
-            {series.map((s) => (
-              <th key={s.label} scope="col">
-                {s.label}
+            <th scope="col">{valueLabel}</th>
+            {labels.map((label) => (
+              <th key={label} scope="col">
+                {label}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {labels.map((label, idx) => (
-            <tr key={label}>
-              <td>{label}</td>
-              {series.map((s) => (
-                <td key={s.label}>
-                  {formatter.format(s.values[idx] ?? 0)}
+          {series.map((s) => (
+            <tr key={s.label}>
+              <th scope="row">{s.label}</th>
+              {s.values.map((v, i) => (
+                <td key={i}>
+                  {Number.isFinite(v) ? renderValue ? renderValue(v) : formatter.format(v) : "—"}
                 </td>
               ))}
             </tr>
