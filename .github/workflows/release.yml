@@ -17,12 +17,29 @@ jobs:
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
+      release_notes: ${{ steps.release_notes.outputs.notes }}
     steps:
       - uses: googleapis/release-please-action@v4
         id: release
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+          skip-github-release: true
+      - name: Extract release notes
+        id: release_notes
+        if: ${{ steps.release.outputs.release_created }}
+        run: |
+          # release-please outputs the release body in release-please-outputs.json
+          # but we can also fetch the PR body
+          PR_NUMBER="${{ steps.release.outputs.pr_number }}"
+          if [ -n "$PR_NUMBER" ]; then
+            gh api repos/${{ github.repository }}/pulls/$PR_NUMBER --jq '.body' > release_notes.txt
+            echo "notes<<EOF" >> $GITHUB_OUTPUT
+            cat release_notes.txt >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+          else
+            echo "notes=" >> $GITHUB_OUTPUT
+          fi
 
   container:
     needs: release-please
@@ -52,6 +69,13 @@ jobs:
         with:
           format: spdx-json
           output-file: sbom.spdx.json
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+          RELEASE_NOTES: ${{ needs.release-please.outputs.release_notes }}
+        run: |
+          gh release create "$TAG_NAME" --title "Release $TAG_NAME" --notes "$RELEASE_NOTES"
       - name: Upload SBOM to release
         env:
           GH_TOKEN: ${{ github.token }}
