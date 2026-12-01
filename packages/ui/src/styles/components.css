@@ -6963,7 +6963,7 @@
     border: var(--mw-dna-border-heavy, 3px) solid var(--mw-border-strong);
     background-color: var(--mw-ink-panel);
     color: var(--mw-paper-cream);
-    box-shadow: var(--mw-shadow-anime-impact, var(--mw-shadow-ink-lg));
+    box-shadow: var(--mw-shadow-anime-impact);
   }
   .mw-ui-anime-cutin-speedlines {
     position: absolute;
@@ -7177,7 +7177,7 @@
     );
     background-size: var(--mw-dna-halftone-size, 7px)
       var(--mw-dna-halftone-size, 7px);
-    box-shadow: var(--mw-shadow-anime-impact, var(--mw-shadow-ink));
+    box-shadow: var(--mw-shadow-anime-impact);
   }
   .mw-ui-episode-card-bar {
     display: flex;
@@ -7583,7 +7583,7 @@
     border: var(--mw-dna-border-heavy, 3px) solid var(--mw-border-strong);
     border-radius: var(--mw-radius-md);
     background-color: var(--mw-surface);
-    box-shadow: var(--mw-shadow-anime-impact, var(--mw-shadow-ink));
+    box-shadow: var(--mw-shadow-anime-impact);
   }
   .mw-ui-trophy-toast-icon {
     display: inline-grid;
@@ -7969,3 +7969,12 @@
     }
   }
 }
+
+/* Safeguard: prevent 456px min-width regression on desktop */
+@media (min-width: 1200px) {
+  html, body {
+    min-width: 1200px;
+    max-width: 100%;
+  }
+}
+

@@ -70,6 +70,14 @@ export function EmpireCommandPalette({
       <DialogContent
         className="empire-cmd-dialog"
         data-testid="empire-command-palette"
+        onPointerDownOutside={(event) => {
+          event.preventDefault();
+          closeCommandPalette();
+        }}
+        onFocusOutside={(event) => {
+          event.preventDefault();
+          closeCommandPalette();
+        }}
       >
         <DialogHeader>
           <DialogTitle>{t("cmd.title")}</DialogTitle>

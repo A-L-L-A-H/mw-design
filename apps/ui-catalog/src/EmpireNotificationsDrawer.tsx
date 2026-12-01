@@ -39,6 +39,14 @@ export function EmpireNotificationsDrawer({
       <SheetContent
         className="empire-notif-sheet"
         data-testid="empire-notifications-drawer"
+        onPointerDownOutside={(event) => {
+          event.preventDefault();
+          closeNotifications();
+        }}
+        onFocusOutside={(event) => {
+          event.preventDefault();
+          closeNotifications();
+        }}
       >
         <SheetHeader>
           <SheetTitle>

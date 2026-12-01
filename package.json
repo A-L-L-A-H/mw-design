@@ -9,7 +9,7 @@
     "dev": "npm run build --workspace=@moonwitness/ui && npm run dev --workspace=@moonwitness/ui-catalog",
     "start": "node server.ts",
     "build": "npm run build --workspace=@moonwitness/ui && npm run build:built --workspace=@moonwitness/ui-catalog",
-    "lint": "node scripts/lint-repo.mjs",
+    "lint": "bun run scripts/lint-repo.mjs",
     "typecheck": "npm run build --workspace=@moonwitness/ui && tsc -p packages/tokens/tsconfig.json --noEmit && tsc -p apps/ui-catalog/tsconfig.json --noEmit",
     "test:ui": "npm run test --workspace=@moonwitness/ui",
     "test:tokens": "npm run test --workspace=@moonwitness/design-tokens",

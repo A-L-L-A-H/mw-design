@@ -1,3 +1,4 @@
+'use client';
 import { Dialog as RadixDialog } from "radix-ui";
 import type { ComponentProps, HTMLAttributes } from "react";
 import { useComponentPixelFx } from "../pixelfx.js";

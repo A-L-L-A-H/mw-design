@@ -1,4 +1,5 @@
-import { useState, type HTMLAttributes, type ReactNode } from "react";
+'use client';
+import { forwardRef, useState, type HTMLAttributes, type ReactNode } from "react";
 import { JaggedBorderSvg, PixelFxComponentLayer } from "../pixelfx.js";
 import {
   resolveComponentPixelFx,
@@ -28,7 +29,8 @@ const PANEL_SURFACE_BORDER_COLOR: Record<"default" | "paper" | "ink", string> = 
   ink: "var(--mw-magenta)",
 };
 
-export function Panel({
+export const Panel = forwardRef<HTMLElement, PanelProps>(
+  function Panel({
   title,
   description,
   surface = "default",
@@ -109,3 +111,4 @@ export function Panel({
     </section>
   );
 }
+);

@@ -304,9 +304,8 @@ function runConstitutionAudit() {
   );
 }
 
-run("npm", ["run", "build", "--workspace=@moonwitness/ui"]);
-run("npx", ["tsc", "-p", "packages/ui/tsconfig.json", "--noEmit"]);
-run("npx", ["tsc", "-p", "apps/ui-catalog/tsconfig.json", "--noEmit"]);
+run("bunx", ["tsc", "-p", "packages/ui/tsconfig.json", "--noEmit"]);
+run("bunx", ["tsc", "-p", "apps/ui-catalog/tsconfig.json", "--noEmit"]);
 runConstitutionAudit();
 
 console.log("MoonWitness workspace lint and typecheck passed.");

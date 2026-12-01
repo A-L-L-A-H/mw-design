@@ -120,7 +120,7 @@ export function AssetBrowser() {
           );
         })
         .sort((left, right) => left.path.localeCompare(right.path)),
-    [search, selected],
+    [assets, search, selected],
   );
 
   function updateFilter(key: InventoryFilter, value: string) {

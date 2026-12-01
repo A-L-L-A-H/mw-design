@@ -121,8 +121,8 @@ const plugins: PluginOption[] = [
       ],
     },
     workbox: {
-      maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
-      globPatterns: ["**/*.{js,css,html,ico,png,svg,woff,woff2}"],
+      maximumFileSizeToCacheInBytes: 500 * 1024,
+      globPatterns: ["**/*.{html,ico}", "**/*.svg", "**/*.woff2"],
       runtimeCaching: [
         {
           urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -182,7 +182,28 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: true,
-    assetsInlineLimit: 0,
+    assetsInlineLimit: 4096,
     manifest: true,
+    rollupOptions: {
+      output: {
+        manualChunks: (id) => {
+          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
+            return 'vendor-react';
+          }
+          if (id.includes('@radix-ui/react-dialog') || id.includes('@radix-ui/react-dropdown-menu') || id.includes('@radix-ui/react-tooltip')) {
+            return 'vendor-radix';
+          }
+          if (id.includes('@moonwitness/ui')) {
+            return 'vendor-ui';
+          }
+          if (id.includes('@moonwitness/design-tokens')) {
+            return 'vendor-tokens';
+          }
+          if (id.includes('pixelfx')) {
+            return 'pixelfx';
+          }
+        },
+      },
+    },
   },
 });

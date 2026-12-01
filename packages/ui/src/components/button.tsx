@@ -1,3 +1,5 @@
+"use client";
+
 import {
   cloneElement,
   forwardRef,
@@ -299,8 +301,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               </span>
             ) : (
               <span
-                className="mw-ui-spinner-ring"
-                style={{ width: "0.85em", height: "0.85em", borderWidth: "2px" }}
+                className="mw-ui-button-spinner"
                 aria-hidden="true"
               />
             )

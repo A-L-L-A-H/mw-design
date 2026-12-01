@@ -1,3 +1,4 @@
+'use client';
 import type { ReactNode } from "react";
 import { Button } from "./button.js";
 import { Badge } from "./badge.js";
@@ -52,6 +53,7 @@ export function ErrorState({
       role={role}
       aria-label={ariaLabel}
       data-state-slug={stateSlug}
+      data-slot="error-state"
       className={cn("mw-ui-error-state", className)}
       {...pfx.dataAttributes}
       {...pfx.handlers}

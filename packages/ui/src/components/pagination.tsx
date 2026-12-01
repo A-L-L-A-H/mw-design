@@ -1,3 +1,4 @@
+'use client';
 import { Button } from "./button.js";
 import { useComponentPixelFx } from "../pixelfx.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";
@@ -9,6 +10,7 @@ export type PaginationProps = {
   onPageChange: (page: number) => void;
   fx?: PixelFxProp;
   className?: string;
+  trailing?: React.ReactNode;
 };
 
 export function Pagination({
@@ -17,6 +19,7 @@ export function Pagination({
   onPageChange,
   fx = "auto",
   className = "",
+  trailing,
 }: PaginationProps) {
   const safeCount = Math.max(1, pageCount);
   const safePage = Math.min(Math.max(1, page), safeCount);
@@ -68,6 +71,9 @@ export function Pagination({
       >
         Next
       </Button>
+      {trailing ? (
+        <span className="mw-ui-pagination-trailing">{trailing}</span>
+      ) : null}
     </nav>
   );
 }

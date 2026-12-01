@@ -152,7 +152,7 @@ export function CartoonRig({
         <path
           d="M22 44 C22 18, 78 18, 78 44 L82 64 L18 64 Z"
           fill={hair}
-          stroke="#111116"
+          stroke="var(--mw-anime-ink)"
           strokeWidth="2.5"
         />
         {/* Face */}
@@ -160,8 +160,8 @@ export function CartoonRig({
           cx="50"
           cy="52"
           r="22"
-          fill="#f8ece0"
-          stroke="#111116"
+          fill="var(--mw-anime-face)"
+          stroke="var(--mw-anime-ink)"
           strokeWidth="2.5"
         />
         {/* Forehead headband / visor accent */}
@@ -177,23 +177,23 @@ export function CartoonRig({
           <path
             d={eyeStyle}
             fill="none"
-            stroke="#111116"
+            stroke="var(--mw-anime-ink)"
             strokeWidth="3"
             strokeLinecap="round"
           />
         ) : (
           <>
-            <circle cx="41" cy="48" r="3.4" fill="#111116" />
-            <circle cx="59" cy="48" r="3.4" fill="#111116" />
-            <circle cx="42" cy="46.8" r="1.1" fill="#ffffff" />
-            <circle cx="60" cy="46.8" r="1.1" fill="#ffffff" />
+            <circle cx="41" cy="48" r="3.4" fill="var(--mw-anime-ink)" />
+            <circle cx="59" cy="48" r="3.4" fill="var(--mw-anime-ink)" />
+            <circle cx="42" cy="46.8" r="1.1" fill="var(--mw-anime-highlight)" />
+            <circle cx="60" cy="46.8" r="1.1" fill="var(--mw-anime-highlight)" />
           </>
         )}
         {/* Mouth */}
         <path
           d={mouthPath}
           fill="none"
-          stroke="#111116"
+          stroke="var(--mw-anime-ink)"
           strokeWidth="2.6"
           strokeLinecap="round"
         />
@@ -201,7 +201,7 @@ export function CartoonRig({
         <path
           d="M26 88 C28 74, 72 74, 74 88 Z"
           fill={primary}
-          stroke="#111116"
+          stroke="var(--mw-anime-ink)"
           strokeWidth="2.5"
         />
       </svg>

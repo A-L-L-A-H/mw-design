@@ -1,3 +1,4 @@
+'use client';
 import { Tabs as RadixTabs } from "radix-ui";
 import type { ComponentProps } from "react";
 import { PixelFxComponentLayer, usePixelFxBurst } from "../pixelfx.js";

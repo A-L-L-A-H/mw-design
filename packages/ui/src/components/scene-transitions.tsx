@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { PixelFxCanvas } from "../pixelfx.js";
 import {

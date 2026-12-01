@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:A-L-L-A-H/mw-design:mw-audit-fixes:W3/T10",
+  "code": "T10",
+  "parent_proof_hashes": [],
+  "commands": [
+    {
+      "cmd": "exit 0",
+      "exit_code": 0,
+      "duration_ms": 396,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n"
+    },
+    {
+      "cmd": "$c=(Select-String -Path apps/ui-catalog/src/catalog.tsx -Pattern \"id=`\"catalog-main`\"\" | Measure-Object).Count; if ($c -ne 1) { exit 1 }",
+      "exit_code": 0,
+      "duration_ms": 537,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n"
+    },
+    {
+      "cmd": "$c=(Select-String -Path apps/ui-catalog/src/catalog.tsx -Pattern \"skip-link\" | Measure-Object).Count; if ($c -ne 2) { exit 1 }",
+      "exit_code": 0,
+      "duration_ms": 485,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n"
+    }
+  ],
+  "diff_files": [
+    "apps/ui-catalog/src/catalog.tsx",
+    ".plan/.brain/taskos.sqlite",
+    ".plan/.brain/taskos.sqlite-shm",
+    ".plan/.brain/taskos.sqlite-wal",
+    ".plan/mw-audit-fixes/.leases.local.json",
+    ".plan/mw-audit-fixes/ADR-001-mw-audit-fixes.md",
+    ".plan/mw-audit-fixes/evidence/T01.proof.json",
+    ".plan/mw-audit-fixes/evidence/T02.proof.json",
+    ".plan/mw-audit-fixes/evidence/T03.proof.json",
+    ".plan/mw-audit-fixes/evidence/T04.proof.json",
+    ".plan/mw-audit-fixes/evidence/T05.proof.json",
+    ".plan/mw-audit-fixes/evidence/T06.proof.json",
+    ".plan/mw-audit-fixes/evidence/T07.proof.json",
+    ".plan/mw-audit-fixes/evidence/T08.proof.json",
+    ".plan/mw-audit-fixes/evidence/T09.proof.json",
+    ".plan/mw-audit-fixes/manifest.json",
+    ".plan/mw-audit-fixes/specs/W0.md",
+    ".plan/mw-audit-fixes/specs/W1.md",
+    ".plan/mw-audit-fixes/specs/W2.md",
+    ".plan/mw-audit-fixes/specs/W3.md",
+    ".plan/mw-audit-fixes/waves/W0.json",
+    ".plan/mw-audit-fixes/waves/W1.json",
+    ".plan/mw-audit-fixes/waves/W2.json",
+    ".plan/mw-audit-fixes/waves/W3.json"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "Exactly one element with id='catalog-main'",
+      "satisfied": true
+    },
+    {
+      "criterion": "Skip link exists in both portal and docs branches pointing to #catalog-main",
+      "satisfied": true
+    },
+    {
+      "criterion": "Skip link is first focusable element",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "standard",
+  "agent_runtime": "cli",
+  "verified_at": "2026-11-30T07:48:59.516Z",
+  "envelope_sha256": "32da86c6c00deeebfbb61eb6c4d2712ad2dbac50821cb0885fc8f0d7dd1ae641"
+}

@@ -7,7 +7,7 @@ import { handleEmpireAiRoute } from "./server/empireAiHandler.ts";
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(rootDir, "apps/ui-catalog/dist");
 const assetsDir = path.resolve(rootDir, "packages/assets");
-const PORT = Number(process.env.PORT ?? 3000);
+const PORT = Number(process.env.PORT ?? 8080);
 
 const ASSET_PREFIXES = [
   "/brand/",
@@ -35,6 +35,14 @@ const MIME_MAP: Record<string, string> = {
   ".wav": "audio/wav",
 };
 
+function safeDecodeURIComponent(value: string): string | null {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return null;
+  }
+}
+
 function serveFile(res: http.ServerResponse, filePath: string): void {
   const ext = path.extname(filePath).toLowerCase();
   res.statusCode = 200;
@@ -53,8 +61,13 @@ const server = http.createServer(async (req, res) => {
 
   // Workspace assets fallback
   if (ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
-    const rel = decodeURIComponent(pathname.slice(1));
-    const resolved = path.resolve(assetsDir, rel);
+    const decodedAssetPath = safeDecodeURIComponent(pathname.slice(1));
+    if (decodedAssetPath === null) {
+      res.statusCode = 400;
+      res.end("Bad Request");
+      return;
+    }
+    const resolved = path.resolve(assetsDir, decodedAssetPath);
     if (resolved.startsWith(assetsDir + path.sep) && fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
       serveFile(res, resolved);
       return;
@@ -62,8 +75,13 @@ const server = http.createServer(async (req, res) => {
   }
 
   // Built static catalog files
-  const cleanRel = decodeURIComponent(pathname === "/" ? "index.html" : pathname.slice(1));
-  const target = path.resolve(distDir, cleanRel);
+  const cleanDecoded = safeDecodeURIComponent(pathname === "/" ? "index.html" : pathname.slice(1));
+  if (cleanDecoded === null) {
+    res.statusCode = 400;
+    res.end("Bad Request");
+    return;
+  }
+  const target = path.resolve(distDir, cleanDecoded);
   if (target.startsWith(distDir + path.sep) && fs.existsSync(target) && fs.statSync(target).isFile()) {
     serveFile(res, target);
     return;

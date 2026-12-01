@@ -11,7 +11,6 @@ Contains `@moonwitness/ui`, `@moonwitness/assets`, `@moonwitness/design-tokens`,
 ```bash
 bun install
 bun run build
-bun run catalog:build
 ```
 
 ## Verify

@@ -7,7 +7,7 @@ Thank you for considering contributing to this MoonWitness repository!
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feat/your-feature`
 3. Make your changes
-4. Run verification: `./mw-ws.sh test mw-design` (or the repo-specific test command)
+4. Run verification: `bun run test && bun run typecheck && bun run lint`
 5. Submit a pull request
 
 ## Commit Convention

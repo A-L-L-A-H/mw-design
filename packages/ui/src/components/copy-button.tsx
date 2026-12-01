@@ -1,3 +1,4 @@
+'use client';
 import { useState } from "react";
 import { Button, type ButtonSize, type ButtonVariant } from "./button.js";
 import { copyToClipboard } from "../utils.js";

@@ -29,8 +29,8 @@ export function Field({
   className,
   children,
 }: FieldProps) {
-  const descId = description ? `${htmlFor}-desc` : undefined;
-  const errId = error ? `${htmlFor}-err` : undefined;
+  const descId = description ? `${htmlFor}-description` : undefined;
+  const errId = error ? `${htmlFor}-error` : undefined;
   const describedBy = [descId, errId].filter(Boolean).join(" ") || undefined;
   const pfx = useComponentPixelFx({
     kind: "field",

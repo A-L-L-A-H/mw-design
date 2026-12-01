@@ -1,3 +1,4 @@
+'use client';
 import { Tooltip as RadixTooltip } from "radix-ui";
 import type { ComponentProps } from "react";
 import { useComponentPixelFx } from "../pixelfx.js";

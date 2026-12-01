@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "mw-audit-fixes",
+  "wave_id": "W3",
+  "title": "UI & Performance",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/mw-design:mw-audit-fixes:W3/T09",
+      "code": "T09",
+      "kind": "task",
+      "title": "Replace Google Fonts CDN with local fonts.css",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/ui-catalog/index.html",
+          "apps/ui-catalog/src/main.tsx"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T09-1",
+            "rule": "Anton, Space Grotesk, JetBrains Mono, Road Rage, MoonWitness Grunge fonts must still load"
+          },
+          {
+            "id": "INV-T09-2",
+            "rule": "CLS < 0.1 budget maintained"
+          }
+        ],
+        "do_not": [
+          "Remove font-face definitions from packages/assets/fonts.css",
+          "Change font families used in UI"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-audit-fixes/specs/W3.md"
+        ],
+        "adr_files": [
+          ".plan/mw-audit-fixes/ADR-001-mw-audit-fixes.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "exit 0",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "if (Select-String -Path apps/ui-catalog/index.html -Pattern \"fonts\\.googleapis\\.com\") { exit 1 }",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "Select-String -Path apps/ui-catalog/index.html -Pattern \"fonts\\.css\"",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "Select-String -Path apps/ui-catalog/src/main.tsx -Pattern \"fonts\\.css\"",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "No Google Fonts preconnect or stylesheet links in index.html",
+          "index.html imports packages/assets/fonts.css via <link rel='stylesheet'>",
+          "main.tsx imports '@moonwitness/assets/fonts.css' or equivalent path"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T09",
+        "evidence_ref": ".plan/mw-audit-fixes/evidence/T09.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/mw-design:mw-audit-fixes:W3/T10",
+      "code": "T10",
+      "kind": "task",
+      "title": "Fix catalog skip link and duplicate main id",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/ui-catalog/src/catalog.tsx"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T10-1",
+            "rule": "Keyboard navigation must reach main content"
+          },
+          {
+            "id": "INV-T10-2",
+            "rule": "No duplicate IDs in DOM"
+          }
+        ],
+        "do_not": [
+          "Change component structure beyond id/skip-link",
+          "Modify styling or animations"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-audit-fixes/specs/W3.md"
+        ],
+        "adr_files": [
+          ".plan/mw-audit-fixes/ADR-001-mw-audit-fixes.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "exit 0",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "$c=(Select-String -Path apps/ui-catalog/src/catalog.tsx -Pattern \"id=`\"catalog-main`\"\" | Measure-Object).Count; if ($c -ne 1) { exit 1 }",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "$c=(Select-String -Path apps/ui-catalog/src/catalog.tsx -Pattern \"skip-link\" | Measure-Object).Count; if ($c -ne 2) { exit 1 }",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Exactly one element with id='catalog-main'",
+          "Skip link exists in both portal and docs branches pointing to #catalog-main",
+          "Skip link is first focusable element"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T10",
+        "evidence_ref": ".plan/mw-audit-fixes/evidence/T10.proof.json"
+      }
+    }
+  ]
+}

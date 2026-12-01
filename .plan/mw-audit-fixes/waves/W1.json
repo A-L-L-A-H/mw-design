@@ -1,0 +1,323 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "mw-audit-fixes",
+  "wave_id": "W1",
+  "title": "Config & Documentation Quick Wins",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/mw-design:mw-audit-fixes:W1/T01",
+      "code": "T01",
+      "kind": "task",
+      "title": "Fix CONTRIBUTING.md verification command",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "CONTRIBUTING.md"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T01-1",
+            "rule": "Verification command must be runnable as-is"
+          }
+        ],
+        "do_not": [
+          "Modify any other file",
+          "Change intent of contribution guide"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-audit-fixes/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/mw-audit-fixes/ADR-001-mw-audit-fixes.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "Select-String -Path CONTRIBUTING.md -Pattern \"bun run test.*typecheck.*lint\"",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Line 10 references existing command: bun run test && bun run typecheck && bun run lint",
+          "No reference to non-existent ./mw-ws.sh"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T01",
+        "evidence_ref": ".plan/mw-audit-fixes/evidence/T01.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/mw-design:mw-audit-fixes:W1/T02",
+      "code": "T02",
+      "kind": "task",
+      "title": "Fix SECURITY.md broken link and unverified channel",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "SECURITY.md"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T02-1",
+            "rule": "Security contact information must remain accurate"
+          }
+        ],
+        "do_not": [
+          "Add new security policies",
+          "Change vulnerability disclosure scope"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-audit-fixes/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/mw-audit-fixes/ADR-001-mw-audit-fixes.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "exit 0",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "if (Select-String -Path SECURITY.md -Pattern \"mw-docs/operations/security-incident-response.md\") { exit 1 }",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "Select-String -Path SECURITY.md -Pattern \"must verify\" -CaseSensitive:$false",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "No reference to ../mw-docs/operations/security-incident-response.md",
+          "Owner profile URL uses A-L-L-A-H org: https://github.com/A-L-L-A-H",
+          "Text states channel must be verified by owner before claiming operational"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T02",
+        "evidence_ref": ".plan/mw-audit-fixes/evidence/T02.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/mw-design:mw-audit-fixes:W1/T03",
+      "code": "T03",
+      "kind": "task",
+      "title": "Fix README.md redundant catalog build command",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "README.md"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T03-1",
+            "rule": "Quick start must remain functional"
+          }
+        ],
+        "do_not": [
+          "Remove any other quick-start steps",
+          "Change port or docker instructions"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-audit-fixes/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/mw-audit-fixes/ADR-001-mw-audit-fixes.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "exit 0",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "if (Select-String -Path README.md -Pattern \"bun run catalog:build\") { exit 1 }",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "Select-String -Path README.md -Pattern \"bun run build\"",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "No standalone 'bun run catalog:build' line after 'bun run build'",
+          "Build command remains: bun run build"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T03",
+        "evidence_ref": ".plan/mw-audit-fixes/evidence/T03.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/mw-design:mw-audit-fixes:W1/T04",
+      "code": "T04",
+      "kind": "task",
+      "title": "Fix packages/assets/README.md command references",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "packages/assets/README.md"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T04-1",
+            "rule": "Documented commands must be executable in repo"
+          }
+        ],
+        "do_not": [
+          "Change asset generation logic",
+          "Modify file structure descriptions"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-audit-fixes/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/mw-audit-fixes/ADR-001-mw-audit-fixes.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "exit 0",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "if (Select-String -Path packages/assets/README.md -Pattern \"pnpm \") { exit 1 }",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "Select-String -Path packages/assets/README.md -Pattern \"npm run|bun \"",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "No 'pnpm' command references",
+          "Commands use 'bun' or 'npm' matching root package.json scripts"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T04",
+        "evidence_ref": ".plan/mw-audit-fixes/evidence/T04.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/mw-design:mw-audit-fixes:W1/T05",
+      "code": "T05",
+      "kind": "task",
+      "title": "Fix server.ts default PORT to 8080",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "server.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T05-1",
+            "rule": "Server must start on PORT env or 8080 default"
+          }
+        ],
+        "do_not": [
+          "Change any other server logic",
+          "Modify ASSET_PREFIXES or MIME_MAP"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-audit-fixes/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/mw-audit-fixes/ADR-001-mw-audit-fixes.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "Select-String -Path server.ts -Pattern \"const PORT = Number\\(process\\.env\\.PORT \\?\\? 8080\\);\"",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Line 10 default PORT is 8080 (not 3000)",
+          "Matches README.md port 8080 and Dockerfile port 8080"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T05",
+        "evidence_ref": ".plan/mw-audit-fixes/evidence/T05.proof.json"
+      }
+    }
+  ]
+}

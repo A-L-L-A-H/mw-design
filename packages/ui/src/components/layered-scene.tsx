@@ -1,3 +1,4 @@
+'use client';
 import { useState, type CSSProperties } from "react";
 import { useComponentPixelFx } from "../pixelfx.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";

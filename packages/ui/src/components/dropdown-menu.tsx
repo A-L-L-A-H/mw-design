@@ -1,3 +1,4 @@
+'use client';
 import { DropdownMenu as RadixDropdown } from "radix-ui";
 import type { ComponentProps } from "react";
 import { useComponentPixelFx } from "../pixelfx.js";

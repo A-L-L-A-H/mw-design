@@ -3,6 +3,7 @@ import React from "react";
 import { useComponentPixelFx } from "../pixelfx.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";
 import { cn } from "../utils.js";
+import { sanitizeUrl } from "../lib/sanitize-url.js";
 
 export type BreadcrumbItem = {
   label: string;
@@ -10,20 +11,6 @@ export type BreadcrumbItem = {
   current?: boolean;
   renderLink?: (href: string, label: string) => React.ReactNode;
 };
-
-export function sanitizeUrl(url?: string): string | undefined {
-  if (!url) return undefined;
-  const trimmed = url.trim();
-  if (
-    trimmed.startsWith("#") ||
-    trimmed.startsWith("/") ||
-    trimmed.startsWith("https://") ||
-    trimmed.startsWith("http://")
-  ) {
-    return trimmed;
-  }
-  return undefined;
-}
 
 export type BreadcrumbsProps = HTMLAttributes<HTMLElement> & {
   items: readonly BreadcrumbItem[];
@@ -42,6 +29,7 @@ export function Breadcrumbs({
     <nav
       aria-label={rest["aria-label"] ?? "Breadcrumb"}
       className={cn("mw-ui-breadcrumbs", className)}
+      data-slot="breadcrumbs"
       {...pfx.dataAttributes}
       {...pfx.handlers}
       {...rest}

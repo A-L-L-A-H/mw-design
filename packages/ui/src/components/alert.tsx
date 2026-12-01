@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, type HTMLAttributes } from "react";
 import { JaggedBorderSvg, PixelFxComponentLayer } from "../pixelfx.js";
 import {

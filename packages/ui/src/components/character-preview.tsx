@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useState } from "react";
 import { Button } from "./button.js";
 import { useComponentPixelFx } from "../pixelfx.js";

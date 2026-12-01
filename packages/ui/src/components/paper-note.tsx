@@ -1,3 +1,4 @@
+'use client';
 import { useState, type HTMLAttributes } from "react";
 import { PixelFxComponentLayer } from "../pixelfx.js";
 import { resolveComponentPixelFx } from "../pixelfx-registry.js";

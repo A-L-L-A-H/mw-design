@@ -1,3 +1,5 @@
+"use client";
+
 import { Accordion as RadixAccordion } from "radix-ui";
 import type { ComponentProps } from "react";
 import { useComponentPixelFx } from "../pixelfx.js";

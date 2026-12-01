@@ -17,32 +17,35 @@
     },
     "./styles.css": "./styles.css",
     "./styles": "./styles.css",
-    "./styles/tokens.css": "./styles/tokens.css",
-    "./components.css": "./components.css",
+    "./styles/tokens.css": "./src/styles/tokens.css",
+    "./components.css": "./src/styles/components.css",
     "./themes": {
       "types": "./dist/themes.d.ts",
       "import": "./dist/themes.js",
       "default": "./dist/themes.js"
     },
     "./icons": {
-      "types": "./dist/icons.d.ts",
-      "import": "./dist/icons.js",
-      "default": "./dist/icons.js"
+      "types": "./dist/icons/index.d.ts",
+      "import": "./dist/icons/index.js"
     },
     "./icons/*": {
       "types": "./dist/icons/*.d.ts",
-      "import": "./dist/icons/*.js",
-      "default": "./dist/icons/*.js"
+      "import": "./dist/icons/*.js"
     },
     "./token-exporter": {
       "types": "./dist/token-exporter.d.ts",
       "import": "./dist/token-exporter.js",
       "default": "./dist/token-exporter.js"
     },
+    "./token-snapshot": {
+      "types": "./dist/token-snapshot.d.ts",
+      "import": "./dist/token-snapshot.js",
+      "default": "./dist/token-snapshot.js"
+    },
     "./motion": {
-      "types": "./dist/motion.d.ts",
-      "import": "./dist/motion.js",
-      "default": "./dist/motion.js"
+      "types": "./dist/motion/index.d.ts",
+      "import": "./dist/motion/index.js",
+      "default": "./dist/motion/index.js"
     },
     "./game": {
       "types": "./dist/game.d.ts",
@@ -50,9 +53,9 @@
       "default": "./dist/game.js"
     },
     "./cartoon": {
-      "types": "./dist/cartoon.d.ts",
-      "import": "./dist/cartoon.js",
-      "default": "./dist/cartoon.js"
+      "types": "./dist/cartoon/index.d.ts",
+      "import": "./dist/cartoon/index.js",
+      "default": "./dist/cartoon/index.js"
     },
     "./templates": {
       "types": "./dist/templates.d.ts",
@@ -69,37 +72,150 @@
       "import": "./dist/pixelfx-registry.js",
       "default": "./dist/pixelfx-registry.js"
     },
+    "./lib/asset-registry": {
+      "types": "./dist/lib/asset-registry.d.ts",
+      "import": "./dist/lib/asset-registry.js",
+      "default": "./dist/lib/asset-registry.js"
+    },
     "./utils": {
       "types": "./dist/utils.d.ts",
       "import": "./dist/utils.js",
       "default": "./dist/utils.js"
     },
-    "./components/*": {
-      "types": "./dist/components/*.d.ts",
-      "import": "./dist/components/*.js",
-      "default": "./dist/components/*.js"
+    "./components/riot-sticker": {
+      "types": "./dist/components/riot-sticker.d.ts",
+      "import": "./dist/components/riot-sticker.js",
+      "default": "./dist/components/riot-sticker.js"
     },
+    "./components/sketch-annotation": {
+      "types": "./dist/components/sketch-annotation.d.ts",
+      "import": "./dist/components/sketch-annotation.js",
+      "default": "./dist/components/sketch-annotation.js"
+    },
+    "./styles/visual-universe.css": "./src/styles/visual-universe.css",
     "./lib/*": {
       "types": "./dist/lib/*.d.ts",
       "import": "./dist/lib/*.js",
       "default": "./dist/lib/*.js"
+    },
+    "./components/dialog": {
+      "types": "./dist/components/dialog.d.ts",
+      "import": "./dist/components/dialog.js"
+    },
+    "./components/dropdown-menu": {
+      "types": "./dist/components/dropdown-menu.d.ts",
+      "import": "./dist/components/dropdown-menu.js"
+    },
+    "./components/select": {
+      "types": "./dist/components/select.d.ts",
+      "import": "./dist/components/select.js"
+    },
+    "./components/tabs": {
+      "types": "./dist/components/tabs.d.ts",
+      "import": "./dist/components/tabs.js"
+    },
+    "./components/tooltip": {
+      "types": "./dist/components/tooltip.d.ts",
+      "import": "./dist/components/tooltip.js"
+    },
+    "./components/toast": {
+      "types": "./dist/components/toast.d.ts",
+      "import": "./dist/components/toast.js"
+    },
+    "./components/field": {
+      "types": "./dist/components/field.d.ts",
+      "import": "./dist/components/field.js"
+    },
+    "./components/skeleton": {
+      "types": "./dist/components/skeleton.d.ts",
+      "import": "./dist/components/skeleton.js"
+    },
+    "./components/empty-state": {
+      "types": "./dist/components/empty-state.d.ts",
+      "import": "./dist/components/empty-state.js"
+    },
+    "./components/page-header": {
+      "types": "./dist/components/page-header.d.ts",
+      "import": "./dist/components/page-header.js"
+    },
+    "./components/panel": {
+      "types": "./dist/components/panel.d.ts",
+      "import": "./dist/components/panel.js"
+    },
+    "./components/toolbar": {
+      "types": "./dist/components/toolbar.d.ts",
+      "import": "./dist/components/toolbar.js"
+    },
+    "./components/pagination": {
+      "types": "./dist/components/pagination.d.ts",
+      "import": "./dist/components/pagination.js"
+    },
+    "./components/table": {
+      "types": "./dist/components/table.d.ts",
+      "import": "./dist/components/table.js"
+    },
+    "./components/chart": {
+      "types": "./dist/components/chart.d.ts",
+      "import": "./dist/components/chart.js"
+    },
+    "./components/confirm-dialog": {
+      "types": "./dist/components/confirm-dialog.d.ts",
+      "import": "./dist/components/confirm-dialog.js"
+    },
+    "./components/error-state": {
+      "types": "./dist/components/error-state.d.ts",
+      "import": "./dist/components/error-state.js"
+    },
+    "./components/breadcrumbs": {
+      "types": "./dist/components/breadcrumbs.d.ts",
+      "import": "./dist/components/breadcrumbs.js"
+    },
+    "./components/brand-mark": {
+      "types": "./dist/components/brand-mark.d.ts",
+      "import": "./dist/components/brand-mark.js"
+    },
+    "./components/inbox-popover": {
+      "types": "./dist/components/inbox-popover.d.ts",
+      "import": "./dist/components/inbox-popover.js"
+    },
+    "./components/button": {
+      "types": "./dist/components/button.d.ts",
+      "import": "./dist/components/button.js"
+    },
+    "./components/*": {
+      "types": "./dist/components/*.d.ts",
+      "import": "./dist/components/*.js",
+      "default": "./dist/components/*.js"
     }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test"
+    "test": "node --test tests/**/*.test.mjs"
   },
-  "dependencies": {
-    "radix-ui": "^1.6.7",
-    "sonner": "^2.0.8"
-  },
+  "dependencies": {},
   "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react": ">=18",
+    "react-dom": ">=18",
+    "radix-ui": ">=1.6.7",
+    "cmdk": ">=1.1.1",
+    "sonner": ">=2"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": false },
+    "react-dom": { "optional": false },
+    "radix-ui": { "optional": false },
+    "cmdk": { "optional": true },
+    "sonner": { "optional": true }
   },
   "devDependencies": {
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

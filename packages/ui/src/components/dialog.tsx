@@ -1,3 +1,4 @@
+'use client';
 import { Dialog as RadixDialog } from "radix-ui";
 import { useEffect, type ComponentProps, type HTMLAttributes } from "react";
 import {

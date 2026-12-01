@@ -1,7 +1,8 @@
+'use client';
 import { useState } from "react";
 import { Button } from "./button.js";
 import { Badge } from "./badge.js";
-import { sanitizeUrl } from "./breadcrumbs.js";
+import { sanitizeUrl } from "../lib/sanitize-url.js";
 import { PixelFxComponentLayer } from "../pixelfx.js";
 import { resolveComponentPixelFx } from "../pixelfx-registry.js";
 
@@ -104,7 +105,7 @@ export function UpdateBanner({
             <>
               {" · "}
               <a href={safeReleaseUrl} target="_blank" rel="noreferrer">
-                Release notes
+                Release Notes
               </a>
             </>
           ) : null}

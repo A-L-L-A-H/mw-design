@@ -1,3 +1,5 @@
+'use client';
+import { forwardRef } from "react";
 import { Switch as RadixSwitch } from "radix-ui";
 import { PixelFxComponentLayer, usePixelFxBurst } from "../pixelfx.js";
 import {
@@ -20,49 +22,55 @@ export interface SwitchProps {
   className?: string;
 }
 
-export function Switch({
-  size = "default",
-  fx = "auto",
-  fxPalette,
-  onCheckedChange,
-  className,
-  ...props
-}: SwitchProps) {
-  const burst = usePixelFxBurst();
-  const autoFx = resolveComponentPixelFx("switch", size);
-  const resolvedEffectId =
-    fx === false ? null : fx === "auto" ? autoFx.effectId : fx;
+export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
+  function Switch(
+    {
+      size = "default",
+      fx = "auto",
+      fxPalette,
+      onCheckedChange,
+      className,
+      ...props
+    }: SwitchProps,
+    ref
+  ) {
+    const burst = usePixelFxBurst();
+    const autoFx = resolveComponentPixelFx("switch", size);
+    const resolvedEffectId =
+      fx === false ? null : fx === "auto" ? autoFx.effectId : fx;
 
-  return (
-    <RadixSwitch.Root
-      className={className ? `mw-ui-switch ${className}` : "mw-ui-switch"}
-      data-size={size}
-      data-pixelfx={resolvedEffectId ?? undefined}
-      data-pixelfx-ready={resolvedEffectId ? "true" : undefined}
-      onCheckedChange={(next) => {
-        if (resolvedEffectId) burst.trigger();
-        onCheckedChange?.(next);
-      }}
-      {...props}
-    >
-      <RadixSwitch.Thumb className="mw-ui-switch-thumb" />
-      {resolvedEffectId ? (
-        <PixelFxComponentLayer
-          effectId={resolvedEffectId}
-          paletteId={fxPalette ?? autoFx.paletteId}
-          layer={autoFx.layer}
-          loop={false}
-          active={burst.active}
-          speed={autoFx.speed}
-          seed={autoFx.seed + burst.triggerKey}
-          lightK={autoFx.lightK}
-          triggerKey={burst.triggerKey}
-          placement="burst"
-          width={64}
-          height={64}
-          onComplete={burst.handleComplete}
-        />
-      ) : null}
-    </RadixSwitch.Root>
-  );
-}
+    return (
+      <RadixSwitch.Root
+        ref={ref}
+        className={className ? `mw-ui-switch ${className}` : "mw-ui-switch"}
+        data-size={size}
+        data-pixelfx={resolvedEffectId ?? undefined}
+        data-pixelfx-ready={resolvedEffectId ? "true" : undefined}
+        onCheckedChange={(next) => {
+          if (resolvedEffectId) burst.trigger();
+          onCheckedChange?.(next);
+        }}
+        {...props}
+      >
+        <RadixSwitch.Thumb className="mw-ui-switch-thumb" />
+        {resolvedEffectId ? (
+          <PixelFxComponentLayer
+            effectId={resolvedEffectId}
+            paletteId={fxPalette ?? autoFx.paletteId}
+            layer={autoFx.layer}
+            loop={false}
+            active={burst.active}
+            speed={autoFx.speed}
+            seed={autoFx.seed + burst.triggerKey}
+            lightK={autoFx.lightK}
+            triggerKey={burst.triggerKey}
+            placement="burst"
+            width={64}
+            height={64}
+            onComplete={burst.handleComplete}
+          />
+        ) : null}
+      </RadixSwitch.Root>
+    );
+  }
+);

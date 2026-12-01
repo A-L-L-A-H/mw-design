@@ -108,6 +108,7 @@ html,
 body {
   background-color: var(--mw-background);
   color: var(--mw-foreground);
+  overflow-x: clip;
   transition:
     background-color var(--catalog-theme-transition) var(--mw-motion-ease),
     color var(--catalog-theme-transition) var(--mw-motion-ease);
@@ -382,30 +383,70 @@ a:focus-visible {
   max-width: 100%;
   overflow-x: clip;
 }
+
+@media (max-width: 768px) {
+  .catalog-sidebar {
+    display: none;
+  }
+  .catalog-main {
+    margin-left: 0;
+  }
+  .catalog-topbar {
+    padding: 0.5rem 0.75rem;
+    min-height: 3rem;
+  }
+}
 .catalog-topbar {
   position: sticky;
   top: 0;
   z-index: 8;
   display: flex;
   flex-wrap: wrap;
-  min-height: 4.25rem;
+  min-height: 3.5rem;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 0.75rem;
   border-bottom: 1px solid var(--mw-border);
   background-color: color-mix(in srgb, var(--mw-background) 94%, transparent);
-  padding: 0.75rem clamp(1rem, 3vw, 3.5rem);
+  padding: 0.5rem clamp(1rem, 3vw, 3.5rem);
   backdrop-filter: blur(12px);
   transition:
     background-color var(--catalog-theme-transition) var(--mw-motion-ease),
     border-color var(--catalog-theme-transition) var(--mw-motion-ease),
     color var(--catalog-theme-transition) var(--mw-motion-ease);
 }
-.catalog-topbar > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
+
+@media (max-width: 768px) {
+  .catalog-topbar {
+    min-height: 2.25rem;
+    padding: 0.25rem 0.4rem;
+    gap: 0.25rem 0.35rem;
+  }
+  .catalog-topbar-left,
+  .catalog-topbar-right {
+    padding: 0.1rem 0.15rem;
+    gap: 0.25rem;
+  }
+  .catalog-density-toggle-button,
+  .catalog-theme-toggle-button {
+    min-height: 1.5rem;
+    padding: 0.15rem 0.35rem;
+    font-size: 0.6rem;
+  }
+  .catalog-density-toggle-button svg,
+  .catalog-theme-toggle-button svg {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+  .catalog-return-portal-btn,
+  .catalog-search-input {
+    min-height: 1.5rem;
+    padding: 0.1rem 0.25rem;
+    font-size: 0.7rem;
+  }
+  .catalog-search-input::placeholder {
+    font-size: 0.65rem;
+  }
 }
 .catalog-breadcrumb {
   color: var(--mw-ink-faint);
@@ -422,6 +463,7 @@ a:focus-visible {
   align-items: stretch;
   border: var(--mw-frame-width, 1.5px) solid var(--mw-border);
   background-color: var(--mw-surface);
+  font-size: 0.65rem;
 }
 .catalog-density-toggle-button,
 .catalog-theme-toggle-button {
@@ -5434,7 +5476,7 @@ a:focus-visible {
   min-width: 0;
 }
 
-.catalog-return-portal-btn {
+.catalog-return-portal-btn { height: 1.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.36rem;
@@ -6912,7 +6954,11 @@ a:focus-visible {
     grid-template-columns: 1fr;
   }
   .empire-shell-header {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+  .empire-shell-nav {
+    display: none;
   }
   .catalog-topbar-quick-links {
     display: none;
@@ -7763,19 +7809,19 @@ a:focus-visible {
   }
 
   .empire-shell-header {
-    padding: 0.5rem 0.75rem;
-    min-height: 3.25rem;
+    padding: 0.35rem 0.5rem;
+    min-height: 2.75rem;
   }
 
   .empire-shell-utility-btn {
-    min-height: 2.75rem;
-    padding: 0.35rem 0.65rem;
+    min-height: 2.15rem;
+    padding: 0.25rem 0.5rem;
   }
 
   .empire-portal-root,
   .empire-app-shell,
   .catalog-shell {
-    padding-bottom: 4.5rem;
+    padding-bottom: 4rem;
     overflow-x: clip;
   }
 
@@ -7787,7 +7833,7 @@ a:focus-visible {
     z-index: var(--mw-z-sticky);
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    height: 3.5rem;
+    height: 3rem;
     padding-bottom: env(safe-area-inset-bottom, 0px);
     background: var(--mw-night-raised);
     border-top: 2px solid var(--mw-border-strong);
@@ -7799,9 +7845,9 @@ a:focus-visible {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.18rem;
-    min-height: 2.75rem;
-    padding: 0.25rem 0.15rem;
+    gap: 0.15rem;
+    min-height: 2.5rem;
+    padding: 0.2rem 0.1rem;
     border: 0;
     background: transparent;
     color: var(--mw-muted-foreground);
@@ -7811,8 +7857,8 @@ a:focus-visible {
   }
 
   .empire-mobile-tab svg {
-    width: 1.15rem;
-    height: 1.15rem;
+    width: 1rem;
+    height: 1rem;
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
@@ -7824,6 +7870,21 @@ a:focus-visible {
     color: var(--mw-yellow);
     background: color-mix(in srgb, var(--mw-yellow) 12%, transparent);
     border-top: 2px solid var(--mw-yellow);
+  }
+}
+
+/* 456px Overflow Safeguard — Prevent regression of locked viewport width on desktop */
+@media (min-width: 1200px) {
+  html, body {
+    min-width: 1200px;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .empire-app-container {
+    max-width: 82rem;
+  }
+  .catalog-main {
+    max-width: 100%;
   }
 }
 
@@ -7840,4 +7901,10 @@ a:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+
+
+
+
 

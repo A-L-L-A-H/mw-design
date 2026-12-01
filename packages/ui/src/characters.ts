@@ -564,3 +564,50 @@ export function rollGachaCharacter(seed = Date.now()): CharacterProfile {
   const idx = Math.abs(Math.floor(seed * 1664525 + 1013904223)) % CHARACTER_REGISTRY.length;
   return CHARACTER_REGISTRY[idx]!;
 }
+
+// Lore registry exports for CharacterBadge tests
+export const ROCKSOUL_LORE_ROSTER: readonly CharacterProfile[] = CHARACTER_REGISTRY.filter(
+  (c) => c.group === "moonwitness-xii" || c.group === "extended-lore"
+).map((c) => ({
+  ...c,
+  canonLevel: "lore" as const,
+  autoMergeForbidden: true,
+  displayName: c.name,
+  loreGroup: c.faction,
+}));
+
+export const ROCKSOUL_LORE_FACTIONS: readonly CharacterFaction[] = CHARACTER_FACTIONS.filter(
+  (f) => f.id === "moonwitness-xii" || f.id === "rocksoul-echo" || f.id === "archive-watch" || f.id === "cyber-strays"
+);
+
+export const MOONWITNESS_XII_CAST_IDS: readonly string[] = CHARACTER_REGISTRY
+  .filter((c) => c.group === "moonwitness-xii")
+  .map((c) => c.id);
+
+export const EXTENDED_LORE_CAST_IDS: readonly string[] = CHARACTER_REGISTRY
+  .filter((c) => c.group === "extended-lore")
+  .map((c) => c.id);
+
+export function getLoreCharacterById(id: string | undefined | null): CharacterProfile | undefined {
+  if (!id) return undefined;
+  return ROCKSOUL_LORE_ROSTER.find((c) => c.id === id);
+}
+
+export function filterLoreCharacters(filters: {
+  faction?: CharacterFactionId;
+  element?: CharacterElement;
+  rarity?: CharacterRarity;
+  query?: string;
+}): readonly CharacterProfile[] {
+  const q = filters.query?.trim().toLowerCase() ?? "";
+  return ROCKSOUL_LORE_ROSTER.filter((c) => {
+    if (filters.faction && c.faction !== filters.faction) return false;
+    if (filters.element && c.element !== filters.element) return false;
+    if (filters.rarity && c.rarity !== filters.rarity) return false;
+    if (q) {
+      const hay = `${c.name} ${c.codename} ${c.title} ${c.archetype} ${c.ultimate.name}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}

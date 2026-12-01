@@ -1,5 +1,4 @@
-import test from "node:test";
-import assert from "node:assert/strict";
+import { describe, expect, it } from "vitest";
 import {
   EMPIRE_DB_STORAGE_KEY,
   EMPIRE_DB_VERSION,
@@ -62,423 +61,422 @@ function createMemoryStorage(): StorageLike {
   };
 }
 
-test("seed database populates all 9 Worlds, 36 world entries, 6 users, 12 posts, and moderation queue", () => {
-  const db = createSeedDatabase();
-  assert.equal(db.version, EMPIRE_DB_VERSION);
-  assert.equal(db.worlds.length, 9);
-  assert.equal(db.users.length, 6);
-  assert.equal(db.worldItems.length, 36);
-  assert.equal(db.posts.length, 12);
-  assert.ok(db.comments.length >= 10);
-  assert.equal(db.moderationQueue.length, 4);
-  assert.ok(db.notifications.length >= 3);
+describe("empireDb", () => {
+  it("seed database populates all 9 Worlds, 36 world entries, 6 users, 12 posts, and moderation queue", () => {
+    const db = createSeedDatabase();
+    expect(db.version).toBe(EMPIRE_DB_VERSION);
+    expect(db.worlds.length).toBe(9);
+    expect(db.users.length).toBe(6);
+    expect(db.worldItems.length).toBe(36);
+    expect(db.posts.length).toBe(12);
+    expect(db.comments.length).toBeGreaterThanOrEqual(10);
+    expect(db.moderationQueue.length).toBe(4);
+    expect(db.notifications.length).toBeGreaterThanOrEqual(3);
 
-  for (const world of db.worlds) {
-    const items = db.worldItems.filter((item) => item.worldId === world.id);
-    assert.equal(items.length, 4, `Expected 4 seeded items for world ${world.id}`);
-  }
+    for (const world of db.worlds) {
+      const items = db.worldItems.filter((item) => item.worldId === world.id);
+      expect(items.length).toBe(4);
+    }
 
-  const stats = computeEmpireStats(db);
-  assert.equal(stats.totalUsers, 6);
-  assert.equal(stats.liveWorlds, 9);
-  assert.equal(stats.pendingModeration, 2);
-});
-
-test("SSO login, role switch, registration, logout, and RBAC guards enforce access boundaries", () => {
-  const seed = createSeedDatabase();
-  assert.equal(getActiveUser(seed), null);
-  assert.equal(canAccessAdmin(getActiveUser(seed)), false);
-
-  const badLogin = authenticateUser(seed, "admin@a-l-l-a-h.com", "wrong");
-  assert.equal(badLogin.ok, false);
-
-  const adminLogin = authenticateUser(seed, "admin@a-l-l-a-h.com", "empire123");
-  assert.equal(adminLogin.ok, true);
-  if (!adminLogin.ok) return;
-  assert.equal(canAccessAdmin(getActiveUser(adminLogin.db)), true);
-
-  const memberLogin = loginAsRole(adminLogin.db, "member");
-  assert.equal(memberLogin.ok, true);
-  if (!memberLogin.ok) return;
-  assert.equal(canAccessAdmin(getActiveUser(memberLogin.db)), false);
-
-  const reg = registerUser(memberLogin.db, {
-    name: "Bilal Witness",
-    email: "bilal@example.com",
-    password: "password123",
-  });
-  assert.equal(reg.ok, true);
-  if (!reg.ok) return;
-  assert.equal(getActiveUser(reg.db)?.email, "bilal@example.com");
-  assert.equal(reg.db.users.length, 7);
-
-  const loggedOut = logoutUser(reg.db);
-  assert.equal(getActiveUser(loggedOut), null);
-});
-
-test("world workspace mutations (join, bookmark, add item, upvote) persist via localStorage", () => {
-  const storage = createMemoryStorage();
-  const initial = loadEmpireDb(storage);
-  const login = loginAsRole(initial, "creator");
-  assert.equal(login.ok, true);
-  if (!login.ok) return;
-
-  let db = toggleJoinWorld(login.db, login.user.id, "arsy");
-  assert.ok(getActiveUser(db)?.joinedWorldIds.includes("arsy"));
-
-  db = toggleBookmarkItem(db, login.user.id, "wi-ar-1");
-  assert.ok(getActiveUser(db)?.bookmarkedItemIds.includes("wi-ar-1"));
-
-  const added = addWorldItem(db, login.user.id, {
-    worldId: "arsy",
-    title: "Live Relay Check #09",
-    category: "Relay",
-    body: "Verified clean relay signal from Southeast Asia node.",
-  });
-  assert.equal(added.ok, true);
-  if (!added.ok) return;
-  db = upvoteWorldItem(added.db, added.item.id);
-  const updatedItem = db.worldItems.find((i) => i.id === added.item.id);
-  assert.equal(updatedItem?.votes, 2);
-
-  saveEmpireDb(db, storage);
-  assert.ok(storage.getItem(EMPIRE_DB_STORAGE_KEY));
-
-  const reloaded = loadEmpireDb(storage);
-  assert.equal(reloaded.activeUserId, login.user.id);
-  assert.ok(reloaded.worldItems.some((i) => i.title === "Live Relay Check #09"));
-
-  const reset = resetEmpireDb(storage);
-  assert.equal(reset.activeUserId, null);
-  assert.equal(reset.worldItems.length, 36);
-});
-
-test("Community post, comment, profile edit, and flag-to-Admin moderation sync end-to-end", () => {
-  const loginMember = loginAsRole(createSeedDatabase(), "member");
-  assert.equal(loginMember.ok, true);
-  if (!loginMember.ok) return;
-
-  const created = createCommunityPost(loginMember.db, loginMember.user.id, {
-    worldId: "sidra",
-    title: "New Study Note on Optics",
-    body: "Sharing structured notes from the Sidra astronomy branch.",
-  });
-  assert.equal(created.ok, true);
-  if (!created.ok) return;
-
-  const replied = addCommentToPost(
-    created.db,
-    loginMember.user.id,
-    created.post.id,
-    "Following up with diagram references.",
-  );
-  assert.equal(replied.ok, true);
-  if (!replied.ok) return;
-
-  const profileUpdated = updateUserProfile(replied.db, loginMember.user.id, {
-    name: "Tariq Al-Sidra",
-    bio: "Updated bio from Community profile.",
-  });
-  assert.equal(profileUpdated.ok, true);
-  if (!profileUpdated.ok) return;
-  assert.equal(
-    profileUpdated.db.posts.find((p) => p.id === created.post.id)?.authorName,
-    "Tariq Al-Sidra",
-  );
-
-  const flagged = flagContentForModeration(profileUpdated.db, loginMember.user.id, {
-    sourceType: "post",
-    targetId: created.post.id,
-    targetTitle: created.post.title,
-    worldId: "sidra",
-    reason: "Testing moderation pipeline resolution",
-  });
-  assert.equal(flagged.ok, true);
-  if (!flagged.ok) return;
-  assert.equal(
-    flagged.db.posts.find((p) => p.id === created.post.id)?.status,
-    "flagged",
-  );
-
-  const forbidden = adminResolveModeration(
-    flagged.db,
-    loginMember.user.id,
-    flagged.ticket.id,
-    "removed",
-    "Should fail",
-  );
-  assert.equal(forbidden.ok, false);
-
-  const resolved = adminResolveModeration(
-    flagged.db,
-    "usr-admin",
-    flagged.ticket.id,
-    "removed",
-    "Removed during QA check.",
-  );
-  assert.equal(resolved.ok, true);
-  if (!resolved.ok) return;
-  assert.equal(
-    resolved.db.posts.find((p) => p.id === created.post.id)?.status,
-    "removed",
-  );
-  assert.equal(resolved.db.auditLogs[0]?.action, "MODERATION_REMOVED");
-
-  const worldEdit = adminUpdateWorld(resolved.db, "usr-admin", "sidra", {
-    status: "maintenance",
-    tagline: "Upgrading Tree of Knowledge index",
-  });
-  assert.equal(worldEdit.ok, true);
-  if (!worldEdit.ok) return;
-  assert.equal(
-    worldEdit.db.worlds.find((w) => w.id === "sidra")?.status,
-    "maintenance",
-  );
-
-  const userEdit = adminUpdateUser(worldEdit.db, "usr-admin", "usr-zayd", {
-    role: "creator",
-  });
-  assert.equal(userEdit.ok, true);
-  if (!userEdit.ok) return;
-  assert.equal(
-    userEdit.db.users.find((u) => u.id === "usr-zayd")?.role,
-    "creator",
-  );
-
-  const createdByAdmin = adminCreateUser(userEdit.db, "usr-admin", {
-    name: "Farah Curator",
-    email: "farah@a-l-l-a-h.com",
-    role: "creator",
-  });
-  assert.equal(createdByAdmin.ok, true);
-});
-
-test("single-door hash router parses and serializes all 5 top-level views plus MW5 deep-links deterministically", () => {
-  assert.deepEqual(parseEmpireHash(""), { view: "portal" });
-  assert.deepEqual(parseEmpireHash("#world/sidra"), {
-    view: "world",
-    worldId: "sidra",
-  });
-  assert.deepEqual(parseEmpireHash("#world/moonwitness/item/wi-mw-1"), {
-    view: "world",
-    worldId: "moonwitness",
-    itemId: "wi-mw-1",
-  });
-  assert.deepEqual(parseEmpireHash("#community/profile"), {
-    view: "community",
-    tab: "profile",
-  });
-  assert.deepEqual(parseEmpireHash("#community/post/post-1"), {
-    view: "community",
-    tab: "feed",
-    postId: "post-1",
-  });
-  assert.deepEqual(parseEmpireHash("#admin/moderation"), {
-    view: "admin",
-    tab: "moderation",
-  });
-  assert.deepEqual(parseEmpireHash("#admin/analytics"), {
-    view: "admin",
-    tab: "analytics",
-  });
-  assert.deepEqual(parseEmpireHash("#sdk-quickstart"), {
-    view: "docs",
-    sectionId: "sdk-quickstart",
+    const stats = computeEmpireStats(db);
+    expect(stats.totalUsers).toBe(6);
+    expect(stats.liveWorlds).toBe(9);
+    expect(stats.pendingModeration).toBe(2);
   });
 
-  assert.equal(serializeEmpireRoute({ view: "portal" }), "");
-  assert.equal(
-    serializeEmpireRoute({ view: "world", worldId: "rocksoul-dx", itemId: "wi-rs-1" }),
-    "#world/rocksoul-dx/item/wi-rs-1",
-  );
-  assert.equal(
-    serializeEmpireRoute({ view: "community", tab: "discussions", postId: "post-1" }),
-    "#community/post/post-1",
-  );
-  assert.equal(
-    serializeEmpireRoute({ view: "admin", tab: "analytics" }),
-    "#admin/analytics",
-  );
-});
+  it("SSO login, role switch, registration, logout, and RBAC guards enforce access boundaries", () => {
+    const seed = createSeedDatabase();
+    expect(getActiveUser(seed)).toBeNull();
+    expect(canAccessAdmin(getActiveUser(seed))).toBe(false);
 
-test("MW5 Local Engine v1 -> v2 migration preserves custom records while enriching v2 metadata and notifications", () => {
-  const storage = createMemoryStorage();
-  const baseV2 = createSeedDatabase();
-  const fakeV1 = {
-    version: 1,
-    activeUserId: "usr-creator",
-    users: baseV2.users,
-    worlds: baseV2.worlds,
-    worldItems: [
-      ...baseV2.worldItems,
-      {
-        id: "wi-custom-v1",
-        worldId: "sidra" as const,
-        title: "Legacy V1 Research Note",
-        category: "Legacy",
-        body: "Created before v2 upgrade.",
-        authorId: "usr-creator",
-        authorName: "Amina Arsy",
-        createdAt: "2026-01-01",
-        votes: 7,
-        status: "published" as const,
-      },
-    ],
-    posts: baseV2.posts,
-    comments: baseV2.comments,
-    moderationQueue: baseV2.moderationQueue,
-    auditLogs: baseV2.auditLogs,
-  };
+    const badLogin = authenticateUser(seed, "admin@a-l-l-a-h.com", "wrong");
+    expect(badLogin.ok).toBe(false);
 
-  storage.setItem(LEGACY_EMPIRE_DB_STORAGE_KEY, JSON.stringify(fakeV1));
-  const migrated = loadEmpireDb(storage);
-  assert.equal(migrated.version, 2);
-  assert.equal(migrated.activeUserId, "usr-creator");
-  assert.ok(migrated.worldItems.some((item) => item.id === "wi-custom-v1"));
-  assert.ok(migrated.notifications.length >= 1);
-  assert.equal(migrated.preferences.locale, "en");
-  assert.ok(storage.getItem(EMPIRE_DB_STORAGE_KEY));
+    const adminLogin = authenticateUser(seed, "admin@a-l-l-a-h.com", "empire123");
+    expect(adminLogin.ok).toBe(true);
+    if (!adminLogin.ok) return;
+    expect(canAccessAdmin(getActiveUser(adminLogin.db))).toBe(true);
 
-  const directMig = migrateEmpireDbV1ToV2(fakeV1);
-  assert.equal(directMig.version, 2);
-});
+    const memberLogin = loginAsRole(adminLogin.db, "member");
+    expect(memberLogin.ok).toBe(true);
+    if (!memberLogin.ok) return;
+    expect(canAccessAdmin(getActiveUser(memberLogin.db))).toBe(false);
 
-test("MW5 global searchAcrossEmpire indexes Worlds, World Items, Posts, Citizens, and DOCS", () => {
-  const db = createSeedDatabase();
-  const docs = [
-    { id: "sdk-quickstart", label: "SDK Quickstart", title: "MoonWitness UI SDK Quickstart" },
-    { id: "foundations", label: "Foundations", title: "Color & Typography Foundations" },
-  ];
+    const reg = registerUser(memberLogin.db, {
+      name: "Bilal Witness",
+      email: "bilal@example.com",
+      password: "password123",
+    });
+    expect(reg.ok).toBe(true);
+    if (!reg.ok) return;
+    expect(getActiveUser(reg.db)?.email).toBe("bilal@example.com");
+    expect(reg.db.users.length).toBe(7);
 
-  const broad = searchAcrossEmpire(db, "", docs, 4);
-  assert.ok(broad.some((h) => h.group === "worlds"));
-  assert.ok(broad.some((h) => h.group === "docs"));
+    const loggedOut = logoutUser(reg.db);
+    expect(getActiveUser(loggedOut)).toBeNull();
+  });
 
-  const sidraHits = searchAcrossEmpire(db, "Sidra", docs, 5);
-  assert.ok(sidraHits.some((h) => h.group === "worlds" && h.route.view === "world"));
-  assert.ok(sidraHits.some((h) => h.group === "items"));
+  it("world workspace mutations (join, bookmark, add item, upvote) persist via localStorage", () => {
+    const storage = createMemoryStorage();
+    const initial = loadEmpireDb(storage);
+    const login = loginAsRole(initial, "creator");
+    expect(login.ok).toBe(true);
+    if (!login.ok) return;
 
-  const sdkHits = searchAcrossEmpire(db, "Quickstart", docs, 5);
-  assert.ok(
-    sdkHits.some(
-      (h) => h.group === "docs" && h.route.view === "docs" && h.route.sectionId === "sdk-quickstart",
-    ),
-  );
-});
+    let db = toggleJoinWorld(login.db, login.user.id, "arsy");
+    expect(getActiveUser(db)?.joinedWorldIds).toContain("arsy");
 
-test("MW5/MW6/MW7 interactive studios: notifications, XP quest steps, Canon notes, Sidra branches, and Civic Protection stage sync", () => {
-  let db = createSeedDatabase();
-  const localeUpdated = setEmpireLocale(db, "id");
-  assert.equal(localeUpdated.preferences.locale, "id");
-  db = localeUpdated;
+    db = toggleBookmarkItem(db, login.user.id, "wi-ar-1");
+    expect(getActiveUser(db)?.bookmarkedItemIds).toContain("wi-ar-1");
 
-  const firstNotif = db.notifications.find((n) => !n.read);
-  assert.ok(firstNotif);
-  if (firstNotif) {
-    db = markNotificationRead(db, firstNotif.id);
-    assert.equal(db.notifications.find((n) => n.id === firstNotif.id)?.read, true);
-  }
-  db = markAllNotificationsRead(db, "usr-admin");
-  assert.equal(
-    db.notifications.filter((n) => n.userId === "usr-admin" && !n.read).length,
-    0,
-  );
+    const added = addWorldItem(db, login.user.id, {
+      worldId: "arsy",
+      title: "Live Relay Check #09",
+      category: "Relay",
+      body: "Verified clean relay signal from Southeast Asia node.",
+    });
+    expect(added.ok).toBe(true);
+    if (!added.ok) return;
+    db = upvoteWorldItem(added.db, added.item.id);
+    const updatedItem = db.worldItems.find((i) => i.id === added.item.id);
+    expect(updatedItem?.votes).toBe(2);
 
-  // World 05 RockSoul DX XP & Quest Step toggle (+25 XP per step)
-  const beforeXp = getUserXpAndLevel(db, "usr-zayd").xp;
-  db = toggleQuestStep(db, "usr-zayd", "wi-rs-1", 0);
-  const afterXp = getUserXpAndLevel(db, "usr-zayd").xp;
-  assert.equal(afterXp, beforeXp + 25);
+    saveEmpireDb(db, storage);
+    expect(storage.getItem(EMPIRE_DB_STORAGE_KEY)).toBeTruthy();
 
-  // World 07 Sin Can Canon personal annotation
-  db = saveCanonAnnotation(db, "usr-zayd", "wi-sc-1", "Key takeaway on light and verification.");
-  assert.equal(
-    db.userProgress.canonAnnotationsByUserId["usr-zayd"]?.["wi-sc-1"],
-    "Key takeaway on light and verification.",
-  );
+    const reloaded = loadEmpireDb(storage);
+    expect(reloaded.activeUserId).toBe(login.user.id);
+    expect(
+      reloaded.worldItems.some((i) => i.title === "Live Relay Check #09"),
+    ).toBe(true);
 
-  // World 04 Sidra Knowledge Tree branch
-  const branchRes = addKnowledgeBranch(
-    db,
-    "usr-creator",
-    "wi-sd-1",
-    "Islamic Optics & Camera Obscura",
-    "Connecting Ibn al-Haytham experimental method to Sidra light tree.",
-  );
-  assert.equal(branchRes.ok, true);
-  if (!branchRes.ok) return;
-  assert.equal(branchRes.item.parentNodeId, "wi-sd-1");
-  db = branchRes.db;
+    const reset = resetEmpireDb(storage);
+    expect(reset.activeUserId).toBeNull();
+    expect(reset.worldItems.length).toBe(36);
+  });
 
-  // World 09 Angel With Shotgun Civic Protection stage advance (synced with Moderation Queue)
-  const pendingTicket = db.moderationQueue.find((t) => t.status === "pending");
-  assert.ok(pendingTicket);
-  if (!pendingTicket) return;
-  const civicRes = advanceCivicCaseStage(db, "usr-admin", pendingTicket.id, "investigating");
-  assert.equal(civicRes.ok, true);
-  if (!civicRes.ok) return;
-  assert.equal(
-    civicRes.db.moderationQueue.find((t) => t.id === pendingTicket.id)?.caseStage,
-    "investigating",
-  );
-});
+  it("Community post, comment, profile edit, and flag-to-Admin moderation sync end-to-end", () => {
+    const loginMember = loginAsRole(createSeedDatabase(), "member");
+    expect(loginMember.ok).toBe(true);
+    if (!loginMember.ok) return;
 
-test("MW10 analytics, JSON backup/restore validation, CSV formula neutralization, URL sanitization, and EN/ID i18n parity", () => {
-  const db = createSeedDatabase();
-  const analytics = computeEmpireAnalytics(db);
-  assert.equal(analytics.worlds.length, 9);
-  assert.equal(analytics.roles.length, 3);
-  assert.ok(
-    analytics.moderation.resolutionRatePercent >= 0 &&
-      analytics.moderation.resolutionRatePercent <= 100,
-  );
-  assert.ok(analytics.topCitizens.length >= 1);
+    const created = createCommunityPost(loginMember.db, loginMember.user.id, {
+      worldId: "sidra",
+      title: "New Study Note on Optics",
+      body: "Sharing structured notes from the Sidra astronomy branch.",
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
 
-  // JSON export & restore round-trip
-  const snapshotJson = exportEmpireSnapshot(db);
-  const restored = validateAndImportEmpireSnapshot(snapshotJson);
-  assert.equal(restored.ok, true);
-  if (restored.ok) {
-    assert.equal(restored.db.worlds.length, 9);
-    assert.equal(restored.db.version, 2);
-  }
+    const replied = addCommentToPost(
+      created.db,
+      loginMember.user.id,
+      created.post.id,
+      "Following up with diagram references.",
+    );
+    expect(replied.ok).toBe(true);
+    if (!replied.ok) return;
 
-  // Malformed JSON rejection
-  const badJson = validateAndImportEmpireSnapshot('{"broken":true}');
-  assert.equal(badJson.ok, false);
+    const profileUpdated = updateUserProfile(replied.db, loginMember.user.id, {
+      name: "Tariq Al-Sidra",
+      bio: "Updated bio from Community profile.",
+    });
+    expect(profileUpdated.ok).toBe(true);
+    if (!profileUpdated.ok) return;
+    expect(
+      profileUpdated.db.posts.find((p) => p.id === created.post.id)?.authorName,
+    ).toBe("Tariq Al-Sidra");
 
-  // CSV formula neutralization
-  const dbWithFormulaLog = {
-    ...db,
-    auditLogs: [
-      {
-        id: "log-formula",
-        actorId: "usr-admin",
-        actorName: '=HYPERLINK("http://evil")',
-        action: "TEST_ACTION",
-        target: "Test Target",
-        detail: "+SUM(A1:A2)",
-        createdAt: "2026-01-01",
-      },
-      ...db.auditLogs,
-    ],
-  };
-  const csv = exportAuditLogsCsv(dbWithFormulaLog);
-  assert.ok(csv.includes("'=HYPERLINK"));
-  assert.ok(csv.includes("'+SUM(A1:A2)"));
+    const flagged = flagContentForModeration(profileUpdated.db, loginMember.user.id, {
+      sourceType: "post",
+      targetId: created.post.id,
+      targetTitle: created.post.title,
+      worldId: "sidra",
+      reason: "Testing moderation pipeline resolution",
+    });
+    expect(flagged.ok).toBe(true);
+    if (!flagged.ok) return;
+    expect(
+      flagged.db.posts.find((p) => p.id === created.post.id)?.status,
+    ).toBe("flagged");
 
-  const metricsCsv = exportWorldMetricsCsv(db);
-  assert.ok(metricsCsv.toLowerCase().includes("moonwitness"));
+    const forbidden = adminResolveModeration(
+      flagged.db,
+      loginMember.user.id,
+      flagged.ticket.id,
+      "removed",
+      "Should fail",
+    );
+    expect(forbidden.ok).toBe(false);
 
-  // Safe URL sanitizer
-  assert.equal(sanitizeSafeUrl("https://a-l-l-a-h.com/docs"), "https://a-l-l-a-h.com/docs");
-  assert.equal(sanitizeSafeUrl("javascript:alert(1)"), null);
-  assert.equal(sanitizeSafeUrl("data:text/html,<script>alert(1)</script>"), null);
+    const resolved = adminResolveModeration(
+      flagged.db,
+      "usr-admin",
+      flagged.ticket.id,
+      "removed",
+      "Removed during QA check.",
+    );
+    expect(resolved.ok).toBe(true);
+    if (!resolved.ok) return;
+    expect(
+      resolved.db.posts.find((p) => p.id === created.post.id)?.status,
+    ).toBe("removed");
+    expect(resolved.db.auditLogs[0]?.action).toBe("MODERATION_REMOVED");
 
-  // Bilingual EN/ID 100% key parity
-  const enKeys = Object.keys(EMPIRE_TRANSLATIONS.en).sort();
-  const idKeys = Object.keys(EMPIRE_TRANSLATIONS.id).sort();
-  assert.deepEqual(enKeys, idKeys);
-  assert.notEqual(translateEmpire("en", "nav.portal"), "");
-  assert.notEqual(translateEmpire("id", "nav.portal"), "");
+    const worldEdit = adminUpdateWorld(resolved.db, "usr-admin", "sidra", {
+      status: "maintenance",
+      tagline: "Upgrading Tree of Knowledge index",
+    });
+    expect(worldEdit.ok).toBe(true);
+    if (!worldEdit.ok) return;
+    expect(
+      worldEdit.db.worlds.find((w) => w.id === "sidra")?.status,
+    ).toBe("maintenance");
+
+    const userEdit = adminUpdateUser(worldEdit.db, "usr-admin", "usr-zayd", {
+      role: "creator",
+    });
+    expect(userEdit.ok).toBe(true);
+    if (!userEdit.ok) return;
+    expect(
+      userEdit.db.users.find((u) => u.id === "usr-zayd")?.role,
+    ).toBe("creator");
+
+    const createdByAdmin = adminCreateUser(userEdit.db, "usr-admin", {
+      name: "Farah Curator",
+      email: "farah@a-l-l-a-h.com",
+      role: "creator",
+    });
+    expect(createdByAdmin.ok).toBe(true);
+  });
+
+  it("single-door hash router parses and serializes all 5 top-level views plus MW5 deep-links deterministically", () => {
+    expect(parseEmpireHash("")).toEqual({ view: "portal" });
+    expect(parseEmpireHash("#world/sidra")).toEqual({
+      view: "world",
+      worldId: "sidra",
+    });
+    expect(parseEmpireHash("#world/moonwitness/item/wi-mw-1")).toEqual({
+      view: "world",
+      worldId: "moonwitness",
+      itemId: "wi-mw-1",
+    });
+    expect(parseEmpireHash("#community/profile")).toEqual({
+      view: "community",
+      tab: "profile",
+    });
+    expect(parseEmpireHash("#community/post/post-1")).toEqual({
+      view: "community",
+      tab: "feed",
+      postId: "post-1",
+    });
+    expect(parseEmpireHash("#admin/moderation")).toEqual({
+      view: "admin",
+      tab: "moderation",
+    });
+    expect(parseEmpireHash("#admin/analytics")).toEqual({
+      view: "admin",
+      tab: "analytics",
+    });
+    expect(parseEmpireHash("#sdk-quickstart")).toEqual({
+      view: "docs",
+      sectionId: "sdk-quickstart",
+    });
+
+    expect(serializeEmpireRoute({ view: "portal" })).toBe("");
+    expect(
+      serializeEmpireRoute({ view: "world", worldId: "rocksoul-dx", itemId: "wi-rs-1" }),
+    ).toBe("#world/rocksoul-dx/item/wi-rs-1");
+    expect(
+      serializeEmpireRoute({ view: "community", tab: "discussions", postId: "post-1" }),
+    ).toBe("#community/post/post-1");
+    expect(serializeEmpireRoute({ view: "admin", tab: "analytics" })).toBe(
+      "#admin/analytics",
+    );
+  });
+
+  it("MW5 Local Engine v1 -> v2 migration preserves custom records while enriching v2 metadata and notifications", () => {
+    const storage = createMemoryStorage();
+    const baseV2 = createSeedDatabase();
+    const fakeV1 = {
+      version: 1,
+      activeUserId: "usr-creator",
+      users: baseV2.users,
+      worlds: baseV2.worlds,
+      worldItems: [
+        ...baseV2.worldItems,
+        {
+          id: "wi-custom-v1",
+          worldId: "sidra",
+          title: "Legacy V1 Research Note",
+          category: "Legacy",
+          body: "Created before v2 upgrade.",
+          authorId: "usr-creator",
+          authorName: "Amina Arsy",
+          createdAt: "2026-01-01",
+          votes: 7,
+          status: "published" as const,
+        },
+      ],
+      posts: baseV2.posts,
+      comments: baseV2.comments,
+      moderationQueue: baseV2.moderationQueue,
+      auditLogs: baseV2.auditLogs,
+    };
+
+    storage.setItem(LEGACY_EMPIRE_DB_STORAGE_KEY, JSON.stringify(fakeV1));
+    const migrated = loadEmpireDb(storage);
+    expect(migrated.version).toBe(2);
+    expect(migrated.activeUserId).toBe("usr-creator");
+    expect(
+      migrated.worldItems.some((item) => item.id === "wi-custom-v1"),
+    ).toBe(true);
+    expect(migrated.notifications.length).toBeGreaterThanOrEqual(1);
+    expect(migrated.preferences.locale).toBe("en");
+    expect(storage.getItem(EMPIRE_DB_STORAGE_KEY)).toBeTruthy();
+
+    const directMig = migrateEmpireDbV1ToV2(fakeV1);
+    expect(directMig.version).toBe(2);
+  });
+
+  it("MW5 global searchAcrossEmpire indexes Worlds, World Items, Posts, Citizens, and DOCS", () => {
+    const db = createSeedDatabase();
+    const docs = [
+      { id: "sdk-quickstart", label: "SDK Quickstart", title: "MoonWitness UI SDK Quickstart" },
+      { id: "foundations", label: "Foundations", title: "Color & Typography Foundations" },
+    ];
+
+    const broad = searchAcrossEmpire(db, "", docs, 4);
+    expect(broad.some((h) => h.group === "worlds")).toBe(true);
+    expect(broad.some((h) => h.group === "docs")).toBe(true);
+
+    const sidraHits = searchAcrossEmpire(db, "Sidra", docs, 5);
+    expect(
+      sidraHits.some((h) => h.group === "worlds" && h.route.view === "world"),
+    ).toBe(true);
+    expect(sidraHits.some((h) => h.group === "items")).toBe(true);
+
+    const sdkHits = searchAcrossEmpire(db, "Quickstart", docs, 5);
+    expect(
+      sdkHits.some(
+        (h) =>
+          h.group === "docs" &&
+          h.route.view === "docs" &&
+          h.route.sectionId === "sdk-quickstart",
+      ),
+    ).toBe(true);
+  });
+
+  it("MW5/MW6/MW7 interactive studios: notifications, XP quest steps, Canon notes, Sidra branches, and Civic Protection stage sync", () => {
+    let db = createSeedDatabase();
+    const localeUpdated = setEmpireLocale(db, "id");
+    expect(localeUpdated.preferences.locale).toBe("id");
+    db = localeUpdated;
+
+    const firstNotif = db.notifications.find((n) => !n.read);
+    expect(firstNotif).toBeTruthy();
+    if (firstNotif) {
+      db = markNotificationRead(db, firstNotif.id);
+      expect(db.notifications.find((n) => n.id === firstNotif.id)?.read).toBe(
+        true,
+      );
+    }
+    db = markAllNotificationsRead(db, "usr-admin");
+    expect(
+      db.notifications.filter((n) => n.userId === "usr-admin" && !n.read)
+        .length,
+    ).toBe(0);
+
+    const beforeXp = getUserXpAndLevel(db, "usr-zayd").xp;
+    db = toggleQuestStep(db, "usr-zayd", "wi-rs-1", 0);
+    const afterXp = getUserXpAndLevel(db, "usr-zayd").xp;
+    expect(afterXp).toBe(beforeXp + 25);
+
+    db = saveCanonAnnotation(db, "usr-zayd", "wi-sc-1", "Key takeaway on light and verification.");
+    expect(
+      db.userProgress.canonAnnotationsByUserId["usr-zayd"]?.["wi-sc-1"],
+    ).toBe("Key takeaway on light and verification.");
+
+    const branchRes = addKnowledgeBranch(
+      db,
+      "usr-creator",
+      "wi-sd-1",
+      "Islamic Optics & Camera Obscura",
+      "Connecting Ibn al-Haytham experimental method to Sidra light tree.",
+    );
+    expect(branchRes.ok).toBe(true);
+    if (!branchRes.ok) return;
+    expect(branchRes.item.parentNodeId).toBe("wi-sd-1");
+    db = branchRes.db;
+
+    const pendingTicket = db.moderationQueue.find((t) => t.status === "pending");
+    expect(pendingTicket).toBeTruthy();
+    if (!pendingTicket) return;
+    const civicRes = advanceCivicCaseStage(db, "usr-admin", pendingTicket.id, "investigating");
+    expect(civicRes.ok).toBe(true);
+    if (!civicRes.ok) return;
+    expect(
+      civicRes.db.moderationQueue.find((t) => t.id === pendingTicket.id)
+        ?.caseStage,
+    ).toBe("investigating");
+  });
+
+  it("MW10 analytics, JSON backup/restore validation, CSV formula neutralization, URL sanitization, and EN/ID i18n parity", () => {
+    const db = createSeedDatabase();
+    const analytics = computeEmpireAnalytics(db);
+    expect(analytics.worlds.length).toBe(9);
+    expect(analytics.roles.length).toBe(3);
+    expect(
+      analytics.moderation.resolutionRatePercent >= 0 &&
+        analytics.moderation.resolutionRatePercent <= 100,
+    ).toBe(true);
+    expect(analytics.topCitizens.length).toBeGreaterThanOrEqual(1);
+
+    const snapshotJson = exportEmpireSnapshot(db);
+    const restored = validateAndImportEmpireSnapshot(snapshotJson);
+    expect(restored.ok).toBe(true);
+    if (restored.ok) {
+      expect(restored.db.worlds.length).toBe(9);
+      expect(restored.db.version).toBe(2);
+    }
+
+    const badJson = validateAndImportEmpireSnapshot('{"broken":true}');
+    expect(badJson.ok).toBe(false);
+
+    const dbWithFormulaLog = {
+      ...db,
+      auditLogs: [
+        {
+          id: "log-formula",
+          actorId: "usr-admin",
+          actorName: '=HYPERLINK("http://evil")',
+          action: "TEST_ACTION",
+          target: "Test Target",
+          detail: "+SUM(A1:A2)",
+          createdAt: "2026-01-01",
+        },
+        ...db.auditLogs,
+      ],
+    };
+    const csv = exportAuditLogsCsv(dbWithFormulaLog);
+    expect(csv).toContain("'=HYPERLINK");
+    expect(csv).toContain("'+SUM(A1:A2)");
+
+    const metricsCsv = exportWorldMetricsCsv(db);
+    expect(metricsCsv.toLowerCase()).toContain("moonwitness");
+
+    expect(sanitizeSafeUrl("https://a-l-l-a-h.com/docs")).toBe(
+      "https://a-l-l-a-h.com/docs",
+    );
+    expect(sanitizeSafeUrl("javascript:alert(1)")).toBeNull();
+    expect(
+      sanitizeSafeUrl("data:text/html,<script>alert(1)</script>"),
+    ).toBeNull();
+
+    const enKeys = Object.keys(EMPIRE_TRANSLATIONS.en).sort();
+    const idKeys = Object.keys(EMPIRE_TRANSLATIONS.id).sort();
+    expect(enKeys).toEqual(idKeys);
+    expect(translateEmpire("en", "nav.portal")).not.toBe("");
+    expect(translateEmpire("id", "nav.portal")).not.toBe("");
+  });
 });

@@ -1,3 +1,4 @@
+'use client';
 import { useState, type ReactNode } from "react";
 import { PixelFxComponentLayer } from "../pixelfx.js";
 import { resolveComponentPixelFx } from "../pixelfx-registry.js";
@@ -29,6 +30,7 @@ export function EmptyState({
   return (
     <div
       className={`mw-ui-empty-state ${className}`.trim()}
+      data-slot="empty-state"
       data-pixelfx={fxEnabled ? resolvedFx.effectId : "none"}
       data-pixelfx-ready="true"
       onMouseEnter={() => setHovered(true)}

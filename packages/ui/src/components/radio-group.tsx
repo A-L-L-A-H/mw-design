@@ -1,3 +1,4 @@
+'use client';
 import { RadioGroup as RadixRadioGroup } from "radix-ui";
 import type { ComponentProps } from "react";
 import { useComponentPixelFx } from "../pixelfx.js";

@@ -28,6 +28,8 @@ export function CharacterBadge({
     return (
       <span
         className={cn("mw-ui-character-badge", className)}
+        data-size={size}
+        data-character={characterId}
         {...pfx.dataAttributes}
       >
         {characterId}
@@ -39,7 +41,7 @@ export function CharacterBadge({
     <span
       className={cn("mw-ui-character-badge", className)}
       data-size={size}
-      data-character-id={profile.id}
+      data-character={profile.id}
       {...pfx.dataAttributes}
       {...pfx.handlers}
       style={{

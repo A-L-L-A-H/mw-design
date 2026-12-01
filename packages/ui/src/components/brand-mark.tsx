@@ -48,6 +48,7 @@ export function BrandMark({
       className={cn("mw-ui-brand-mark", className)}
       data-variant={variant}
       data-tone={tone}
+      data-slot="brand-mark"
       {...pfx.dataAttributes}
       {...pfx.handlers}
       style={{ position: "relative", display: "inline-flex", alignItems: "center" }}

@@ -1,3 +1,4 @@
+'use client';
 import type { HTMLAttributes } from "react";
 import { Badge } from "./badge.js";
 import { Button } from "./button.js";

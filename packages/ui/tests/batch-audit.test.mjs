@@ -144,12 +144,12 @@ test("Avatar, Input, SelectField, and Textarea render unified size/class hooks",
     React.createElement(Avatar, { name: "Moon Witness", size: "lg" }),
   );
   const inputHtml = renderToStaticMarkup(
-    React.createElement(Input, { controlSize: "sm", placeholder: "Slug" }),
+    React.createElement(Input, { placeholder: "Slug" }),
   );
   const selectHtml = renderToStaticMarkup(
     React.createElement(
       SelectField,
-      { controlSize: "lg", "aria-label": "Status" },
+      { "aria-label": "Status" },
       React.createElement("option", { value: "live" }, "Live"),
     ),
   );

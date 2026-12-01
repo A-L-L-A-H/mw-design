@@ -45,6 +45,8 @@
   --mw-foreground: var(--mw-ink);
   --mw-surface: var(--mw-paper-raised);
   --mw-surface-foreground: var(--mw-ink);
+  --mw-surface-muted: var(--mw-muted);
+  --mw-surface-elevated: var(--mw-paper-raised);
   --mw-popover: var(--mw-paper-raised);
   --mw-popover-foreground: var(--mw-ink);
   --mw-primary: var(--mw-yellow);
@@ -73,6 +75,8 @@
   --mw-success-readable: #166534;
   --mw-info: #175cd3;
   --mw-on-info: #fffdf6;
+  --mw-error-readable: var(--mw-error);
+  --mw-font-size-base: 1rem;
 
   /* Charts use color plus labels, shape, or line style; color is never the sole cue. */
   --mw-chart-1: #476a2a;
@@ -107,6 +111,7 @@
   --mw-space-2: 0.5rem;
   --mw-space-3: 0.75rem;
   --mw-space-4: 1rem;
+  --mw-space-5: 1.25rem;
   --mw-space-6: 1.5rem;
   --mw-space-8: 2rem;
   --mw-panel-gap-compact: 0.375rem;
@@ -121,6 +126,7 @@
   --mw-radius-lg: 0.5rem;
   --mw-radius-full: 9999px;
   --mw-shadow-ink: 3px 3px 0 0 var(--mw-ink);
+  --mw-shadow-ink-sm: 2px 2px 0 0 var(--mw-ink);
   --mw-shadow-ink-lg: 6px 6px 0 0 var(--mw-ink);
   --mw-comic-border-width: 2px;
   --mw-comic-gutter: 0.75rem;
@@ -149,6 +155,7 @@
   --mw-motion-anime-slash: 360ms;
   --mw-motion-anime-burst: 480ms;
   --mw-motion-grunge-jitter: 900ms;
+  --mw-motion-ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --mw-shadow-anime-impact:
     4px 4px 0 0 var(--mw-ink), 7px 7px 0 0 var(--mw-magenta);
   --mw-grunge-grain-opacity: 0.14;
@@ -832,4 +839,27 @@
     --mw-motion-anime-burst: 0ms;
     --mw-motion-grunge-jitter: 0ms;
   }
+}
+
+:root {
+  --mw-anime-ink: #111116;
+  --mw-anime-face: #f8ece0;
+  --mw-anime-highlight: #ffffff;
+  --mw-fx-flash: rgba(255, 255, 255, 0.35);
+  --mw-fx-chromatic-pulse: linear-gradient(
+    90deg,
+    rgba(255, 46, 136, 0.22),
+    transparent 45%,
+    rgba(0, 212, 255, 0.22)
+  );
+  --mw-fx-speedlines-burst: radial-gradient(
+    circle,
+    transparent 42%,
+    rgba(255, 46, 136, 0.28) 100%
+  );
+  --mw-fx-vignette: radial-gradient(
+    circle,
+    transparent 50%,
+    rgba(10, 10, 16, 0.45) 100%
+  );
 }

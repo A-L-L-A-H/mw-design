@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:A-L-L-A-H/mw-design:mw-audit-fixes:W1/T02",
+  "code": "T02",
+  "parent_proof_hashes": [],
+  "commands": [
+    {
+      "cmd": "exit 0",
+      "exit_code": 0,
+      "duration_ms": 386,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n"
+    },
+    {
+      "cmd": "if (Select-String -Path SECURITY.md -Pattern \"mw-docs/operations/security-incident-response.md\") { exit 1 }",
+      "exit_code": 0,
+      "duration_ms": 402,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n"
+    },
+    {
+      "cmd": "Select-String -Path SECURITY.md -Pattern \"must verify\" -CaseSensitive:$false",
+      "exit_code": 0,
+      "duration_ms": 431,
+      "stdout_sha256": "f2a75f31bacf02b717b89f4e79429b22ac7bd787c55daf1121a19e5c40191b4c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\r\nSECURITY.md:22:The repository owner must verify and enable GitHub private vulnerability reporting and configure an \r\nactively monitored private contact before claiming this channel is operational.\r\n\r\n\r\n\n"
+    }
+  ],
+  "diff_files": [
+    "SECURITY.md",
+    ".plan/.brain/taskos.sqlite",
+    ".plan/.brain/taskos.sqlite-shm",
+    ".plan/.brain/taskos.sqlite-wal",
+    ".plan/mw-audit-fixes/.leases.local.json",
+    ".plan/mw-audit-fixes/ADR-001-mw-audit-fixes.md",
+    ".plan/mw-audit-fixes/evidence/T01.proof.json",
+    ".plan/mw-audit-fixes/manifest.json",
+    ".plan/mw-audit-fixes/specs/W0.md",
+    ".plan/mw-audit-fixes/specs/W1.md",
+    ".plan/mw-audit-fixes/specs/W2.md",
+    ".plan/mw-audit-fixes/specs/W3.md",
+    ".plan/mw-audit-fixes/waves/W0.json",
+    ".plan/mw-audit-fixes/waves/W1.json",
+    ".plan/mw-audit-fixes/waves/W2.json",
+    ".plan/mw-audit-fixes/waves/W3.json"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "No reference to ../mw-docs/operations/security-incident-response.md",
+      "satisfied": true
+    },
+    {
+      "criterion": "Owner profile URL uses A-L-L-A-H org: https://github.com/A-L-L-A-H",
+      "satisfied": true
+    },
+    {
+      "criterion": "Text states channel must be verified by owner before claiming operational",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "fast",
+  "agent_runtime": "cli",
+  "verified_at": "2026-11-30T06:49:10.811Z",
+  "envelope_sha256": "2badc75043974ad45dbef7085d1582c7f376ef9b193fdaa3e9411d2f36456712"
+}

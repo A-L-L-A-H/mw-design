@@ -12,67 +12,20 @@ export interface ActiveDesignTokenSnapshot {
   readonly typography: Readonly<Record<string, string>>;
 }
 
-const TOKEN_SNAPSHOT_VARS = {
-  colors: [
-    "--mw-paper-cream",
-    "--mw-ink-black",
-    "--mw-paper",
-    "--mw-paper-raised",
-    "--mw-ink",
-    "--mw-ink-soft",
-    "--mw-ink-faint",
-    "--mw-signal-blue",
-    "--mw-magenta",
-    "--mw-yellow",
-    "--mw-violet",
-    "--mw-background",
-    "--mw-foreground",
-    "--mw-surface",
-    "--mw-primary",
-    "--mw-primary-foreground",
-    "--mw-secondary",
-    "--mw-secondary-foreground",
-    "--mw-muted",
-    "--mw-muted-foreground",
-    "--mw-accent",
-    "--mw-accent-foreground",
-    "--mw-border",
-    "--mw-focus",
-  ] as const,
-  spacing: [
-    "--mw-space-1",
-    "--mw-space-2",
-    "--mw-space-3",
-    "--mw-space-4",
-    "--mw-space-6",
-    "--mw-space-8",
-    "--mw-radius-sm",
-    "--mw-radius-md",
-    "--mw-radius-lg",
-    "--mw-radius-full",
-    "--mw-shadow-ink",
-    "--mw-shadow-ink-lg",
-  ] as const,
-  typography: [
-    "--mw-font-display",
-    "--mw-font-grunge",
-    "--mw-font-brush",
-    "--mw-font-sans",
-    "--mw-font-mono",
-    "--mw-font-size-2xs",
-    "--mw-font-size-sm",
-    "--mw-font-size-md",
-    "--mw-font-size-lg",
-    "--mw-font-size-xl",
-    "--mw-font-size-2xl",
-    "--mw-line-height-tight",
-    "--mw-line-height-normal",
-  ] as const,
-} as const;
+import { CORE_DESIGN_TOKENS } from "./token-seeds.js";
 
-export const COLOR_TOKENS: readonly string[] = TOKEN_SNAPSHOT_VARS.colors;
-export const SPACING_TOKENS: readonly string[] = TOKEN_SNAPSHOT_VARS.spacing;
-export const TYPOGRAPHY_TOKENS: readonly string[] = TOKEN_SNAPSHOT_VARS.typography;
+const tokenNames = (...categories: string[]) =>
+  CORE_DESIGN_TOKENS.filter((entry) => categories.includes(entry.category)).map(
+    (entry) => entry.cssVariable,
+  );
+
+export const COLOR_TOKENS: readonly string[] = tokenNames("color");
+export const SPACING_TOKENS: readonly string[] = tokenNames(
+  "spacing",
+  "radius",
+  "shadow",
+);
+export const TYPOGRAPHY_TOKENS: readonly string[] = tokenNames("typography");
 
 function readTokenGroup(
   tokens: readonly string[],

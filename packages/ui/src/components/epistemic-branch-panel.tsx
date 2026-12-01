@@ -1,3 +1,4 @@
+'use client';
 import { Button } from "./button.js";
 import { Badge } from "./badge.js";
 import { useComponentPixelFx } from "../pixelfx.js";

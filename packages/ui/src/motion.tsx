@@ -615,12 +615,12 @@ export function ScreenFXOverlay({
   if (!active) return null;
   const bg =
     effect === "flash"
-      ? "rgba(255, 255, 255, 0.35)"
+      ? "var(--mw-fx-flash)"
       : effect === "chromatic-pulse"
-        ? "linear-gradient(90deg, rgba(255,46,136,0.22), transparent 45%, rgba(0,212,255,0.22))"
+        ? "var(--mw-fx-chromatic-pulse)"
         : effect === "speedlines-burst"
-          ? "radial-gradient(circle, transparent 42%, rgba(255,46,136,0.28) 100%)"
-          : "radial-gradient(circle, transparent 50%, rgba(10,10,16,0.45) 100%)";
+          ? "var(--mw-fx-speedlines-burst)"
+          : "var(--mw-fx-vignette)";
 
   return (
     <div

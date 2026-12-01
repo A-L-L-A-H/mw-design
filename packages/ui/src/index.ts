@@ -1,4 +1,5 @@
 export * from "./characters.js";
+export * from "./lib/sanitize-url.js";
 export * from "./pixelfx-registry.js";
 export * from "./pixelfx.js";
 export * from "./provider.js";

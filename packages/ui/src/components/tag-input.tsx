@@ -1,3 +1,4 @@
+'use client';
 import { useId, useState } from "react";
 import { Label } from "./label.js";
 import { Input } from "./input.js";

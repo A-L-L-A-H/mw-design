@@ -197,6 +197,10 @@ export function EmpireStoreProvider({ children }: { children: ReactNode }) {
         event.preventDefault();
         setCommandPaletteOpen((open) => !open);
       }
+      if (event.altKey && event.key.toLowerCase() === "t") {
+        event.preventDefault();
+        setNotificationsOpen((open) => !open);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);

@@ -1,9 +1,10 @@
+'use client';
 import { Button } from "./button.js";
 import { Badge } from "./badge.js";
 import { useComponentPixelFx } from "../pixelfx.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";
 
-export type DesktopExperienceMode = "workspace" | "developer" | "focus" | "compact";
+export type DesktopExperienceMode = "workspace" | "developer";
 
 export type ModePickerProps = {
   currentMode?: DesktopExperienceMode;
@@ -20,17 +21,12 @@ const MODE_OPTIONS: ReadonlyArray<{
   {
     id: "workspace",
     title: "Workspace",
-    description: "Full multi-pane desktop shell with side inspector.",
+    description: "Offline-first, zero technical clutter.",
   },
   {
-    id: "focus",
-    title: "Focus",
-    description: "Distraction-reduced editorial canvas with minimal chrome.",
-  },
-  {
-    id: "compact",
-    title: "Compact",
-    description: "High-density operational view for narrow screens.",
+    id: "developer",
+    title: "DX / Developer",
+    description: "Full AI Mission Control.",
   },
 ];
 
@@ -48,9 +44,12 @@ export function ModePicker({
 
   return (
     <div
+      data-slot="mode-picker"
       role="dialog"
       aria-modal="true"
       aria-label="Choose desktop experience mode"
+      aria-labelledby="mode-picker-title"
+      aria-describedby="mode-picker-description"
       {...pfx.dataAttributes}
       style={{
         position: "fixed",
@@ -79,20 +78,17 @@ export function ModePicker({
         }}
       >
         {pfx.layer}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <h3 style={{ margin: 0, fontSize: "1.1rem" }}>
-            Select desktop mode
-          </h3>
-          <Button size="xs" variant="ghost" onClick={onDismiss}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <h2 id="mode-picker-title" style={{ margin: 0, fontSize: "1.1rem" }}>
+            Choose Your Desktop Experience
+          </h2>
+          <Button size="xs" variant="ghost" onClick={onDismiss} aria-label="Close mode selector">
             Close
           </Button>
         </div>
+        <p id="mode-picker-description" style={{ margin: 0, fontSize: "0.85rem", color: "var(--mw-muted-foreground)" }}>
+          Pick the workspace layout that matches your flow.
+        </p>
         <div style={{ display: "grid", gap: "0.55rem" }}>
           {MODE_OPTIONS.map((option) => {
             const active = option.id === currentMode;
@@ -101,6 +97,7 @@ export function ModePicker({
                 key={option.id}
                 type="button"
                 className="mw-ui-mode-btn"
+                data-mode-option={option.id}
                 aria-pressed={active}
                 onClick={(e) => {
                   pfx.triggerBurst(e);

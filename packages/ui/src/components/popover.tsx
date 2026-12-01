@@ -1,3 +1,4 @@
+'use client';
 import { Popover as RadixPopover } from "radix-ui";
 import type { ComponentProps, HTMLAttributes } from "react";
 import { useComponentPixelFx } from "../pixelfx.js";

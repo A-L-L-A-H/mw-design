@@ -1,4 +1,6 @@
-import { useState, type HTMLAttributes } from "react";
+"use client";
+
+import { forwardRef, useState, type HTMLAttributes } from "react";
 import { PixelFxComponentLayer } from "../pixelfx.js";
 import {
   resolveComponentPixelFx,
@@ -25,18 +27,22 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   fxTrigger?: "hover" | "always";
 }
 
-export function Badge({
-  variant = "default",
-  size = "md",
-  fx = "auto",
-  fxPalette,
-  fxTrigger = "hover",
-  className,
-  children,
-  onMouseEnter,
-  onMouseLeave,
-  ...props
-}: BadgeProps) {
+export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
+  (
+    {
+      variant = "default",
+      size = "md",
+      fx = "auto",
+      fxPalette,
+      fxTrigger = "hover",
+      className,
+      children,
+      onMouseEnter,
+      onMouseLeave,
+      ...props
+    },
+    ref,
+  ) => {
   const [hovered, setHovered] = useState(false);
   const autoFx = resolveComponentPixelFx("badge", variant);
   const resolvedEffectId =
@@ -80,4 +86,7 @@ export function Badge({
       <span>{children}</span>
     </span>
   );
-}
+  },
+);
+
+Badge.displayName = "Badge";

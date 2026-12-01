@@ -1,3 +1,4 @@
+'use client';
 import { forwardRef, type InputHTMLAttributes } from "react";
 import { PixelFxComponentLayer, usePixelFxBurst } from "../pixelfx.js";
 import {
