@@ -114,7 +114,7 @@ export const RiotSticker = forwardRef<HTMLImageElement, RiotStickerProps>(
     });
 
     return (
-      <div style={{ display: "contents" }}>
+      <>
         {pfx.layer}
         <img
           ref={ref}
@@ -145,7 +145,7 @@ export const RiotSticker = forwardRef<HTMLImageElement, RiotStickerProps>(
           {...pfx.handlers}
           {...props}
         />
-      </div>
+      </>
     );
   },
 );
