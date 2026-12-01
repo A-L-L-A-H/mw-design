@@ -74,6 +74,7 @@ export function Pagination({
       {trailing ? (
         <span className="mw-ui-pagination-trailing">{trailing}</span>
       ) : null}
+      <span className="mw-ui-pagination-info">Page {safePage} of {safeCount}</span>
     </nav>
   );
 }
