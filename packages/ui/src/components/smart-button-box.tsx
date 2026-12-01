@@ -26,7 +26,7 @@ export type SmartButtonBoxProps = HTMLAttributes<HTMLDivElement> & {
 };
 
 export function SmartButtonBox({
-  primaryActions,
+  primaryActions = [],
   secondaryActions = [],
   fx = "auto",
   className = "",
