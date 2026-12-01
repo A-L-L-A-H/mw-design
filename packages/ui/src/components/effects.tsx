@@ -445,6 +445,38 @@ export function GrungeCanvas({
   );
 }
 
+/**
+ * EditorialTexture: A decorative background texture for editorial layouts.
+ * Renders as a subtle grunge overlay or paper texture.
+ */
+export function EditorialTexture({
+  variant = "grunge",
+  className = "",
+}: {
+  variant?: "grunge" | "paper" | "smooth";
+  className?: string;
+}) {
+  return (
+    <div
+      className={`mw-ui-editorial-texture ${className}`.trim()}
+      data-variant={variant}
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        inset: 0,
+        pointerEvents: "none",
+        opacity: variant === "smooth" ? 0.1 : 0.15,
+        background:
+          variant === "grunge"
+            ? "repeating-linear-gradient(45deg, transparent, transparent 2px, var(--mw-halftone-dot) 2px, var(--mw-halftone-dot) 4px)"
+            : variant === "paper"
+              ? "repeating-linear-gradient(0deg, transparent, transparent 1px, var(--mw-halftone-dot) 1px, var(--mw-halftone-dot) 2px)"
+              : "var(--mw-surface)",
+      }}
+    />
+  );
+}
+
 export function MangaPanel({
   surface = "ink",
   accent = "magenta",

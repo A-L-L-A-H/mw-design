@@ -125,6 +125,16 @@
     letter-spacing: 0.04em;
   }
 
+  .mw-ui-character-badge-color {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    border: 2px solid var(--mw-badge-accent, var(--mw-ink));
+    background: var(--mw-badge-primary, var(--mw-ink));
+    flex-shrink: 0;
+  }
+
   @keyframes mw-ui-sketch-draw {
     from {
       stroke-dashoffset: 1;

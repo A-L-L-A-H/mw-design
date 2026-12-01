@@ -92,6 +92,11 @@
       "import": "./dist/components/sketch-annotation.js",
       "default": "./dist/components/sketch-annotation.js"
     },
+    "./components/character-badge": {
+      "types": "./dist/components/character-badge.d.ts",
+      "import": "./dist/components/character-badge.js",
+      "default": "./dist/components/character-badge.js"
+    },
     "./styles/visual-universe.css": "./src/styles/visual-universe.css",
     "./lib/*": {
       "types": "./dist/lib/*.d.ts",

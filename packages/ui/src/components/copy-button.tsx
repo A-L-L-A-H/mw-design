@@ -38,6 +38,7 @@ export function CopyButton({
       fx={fx === "auto" ? "success-bloom" : fx}
       className={className}
       data-copied={copied ? "true" : "false"}
+      data-slot="copy-button"
       onClick={handleCopy}
     >
       {copied ? copiedLabel : label}

@@ -611,3 +611,10 @@ export function filterLoreCharacters(filters: {
     return true;
   });
 }
+
+/**
+ * Returns all boss characters from the registry (characters with isBoss: true).
+ */
+export function getBossCharacters(): readonly CharacterProfile[] {
+  return CHARACTER_REGISTRY.filter((c) => c.isBoss === true);
+}

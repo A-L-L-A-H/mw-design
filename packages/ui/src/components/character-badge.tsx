@@ -1,4 +1,4 @@
-import { getCharacterById } from "../characters.js";
+import { getCharacterById, CHARACTER_FACTIONS } from "../characters.js";
 import { useComponentPixelFx } from "../pixelfx.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";
 import { cn } from "../utils.js";
@@ -25,57 +25,33 @@ export function CharacterBadge({
   });
   const profile = getCharacterById(characterId);
   if (!profile) {
-    return (
-      <span
-        className={cn("mw-ui-character-badge", className)}
-        data-size={size}
-        data-character={characterId}
-        {...pfx.dataAttributes}
-      >
-        {characterId}
-      </span>
-    );
+    return "";
   }
+
+  const isLore = profile.group === "moonwitness-xii" || profile.group === "extended-lore";
+  const faction = CHARACTER_FACTIONS.find((f) => f.id === profile.faction);
+  const groupLabel = faction?.label ?? profile.codename;
 
   return (
     <span
       className={cn("mw-ui-character-badge", className)}
       data-size={size}
       data-character={profile.id}
+      data-canon={isLore ? "lore" : undefined}
       {...pfx.dataAttributes}
       {...pfx.handlers}
-      style={{
-        position: "relative",
-        display: "inline-flex",
-        alignItems: "center",
-        gap: "0.45rem",
-        fontSize: size === "sm" ? "0.78rem" : size === "lg" ? "0.96rem" : "0.85rem",
-        fontWeight: 700,
-      }}
     >
       {pfx.layer}
       <span
         aria-hidden="true"
-        style={{
-          width: size === "sm" ? "0.85rem" : "1.1rem",
-          height: size === "sm" ? "0.85rem" : "1.1rem",
-          background: profile.palette.primary,
-          border: `2px solid ${profile.palette.accent}`,
-          display: "inline-block",
-          flexShrink: 0,
-        }}
+        className={cn(
+          "mw-ui-character-badge-color",
+          size === "sm" ? "mw-ui-badge-color-sm" : size === "lg" ? "mw-ui-badge-color-lg" : "mw-ui-badge-color-md",
+        )}
       />
       <span>{profile.name}</span>
       {showGroup ? (
-        <small
-          style={{
-            opacity: 0.78,
-            fontWeight: 600,
-            fontFamily: "var(--mw-font-mono)",
-          }}
-        >
-          {profile.codename}
-        </small>
+        <small className="mw-ui-character-badge-group">{groupLabel}</small>
       ) : null}
     </span>
   );

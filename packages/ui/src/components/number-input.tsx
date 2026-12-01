@@ -25,6 +25,24 @@ export type NumberInputProps = {
   className?: string;
 };
 
+/**
+ * Parse a string input to a number, applying min/max bounds and integer constraint.
+ * Returns null if the input is empty or invalid.
+ */
+export function parseNumber(
+  raw: string,
+  options?: { min?: number; max?: number; integer?: boolean }
+): number | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  let parsed = Number(trimmed);
+  if (Number.isNaN(parsed)) return null;
+  if (options?.integer) parsed = Math.trunc(parsed);
+  if (typeof options?.min === "number") parsed = Math.max(options.min, parsed);
+  if (typeof options?.max === "number") parsed = Math.min(options.max, parsed);
+  return parsed;
+}
+
 export function NumberInput({
   label,
   value,
@@ -58,15 +76,7 @@ export function NumberInput({
         value={value === null ? "" : String(value)}
         onChange={(event) => {
           const raw = event.currentTarget.value.trim();
-          if (!raw) {
-            onValueChange(null);
-            return;
-          }
-          let parsed = Number(raw);
-          if (Number.isNaN(parsed)) return;
-          if (integer) parsed = Math.trunc(parsed);
-          if (typeof min === "number") parsed = Math.max(min, parsed);
-          if (typeof max === "number") parsed = Math.min(max, parsed);
+          const parsed = parseNumber(raw, { min, max, integer });
           onValueChange(parsed);
         }}
       />
