@@ -60,6 +60,7 @@ test("package exports @moonwitness/ui/themes explicitly", () => {
   assert.deepEqual(packageJson.exports["./themes"], {
     types: "./dist/themes/index.d.ts",
     import: "./dist/themes/index.js",
+    default: "./dist/themes/index.js",
   });
 });
 
