@@ -43,6 +43,7 @@ export function Pagination({
         variant="outline"
         className="mw-ui-pagination-btn"
         fx={fx}
+        type="button"
         disabled={safePage <= 1}
         onClick={() => onPageChange(safePage - 1)}
       >
@@ -56,6 +57,7 @@ export function Pagination({
           className="mw-ui-pagination-btn"
           fx={fx}
           aria-current={p === safePage ? "page" : undefined}
+          type="button"
           onClick={() => onPageChange(p)}
         >
           {p}
@@ -66,6 +68,7 @@ export function Pagination({
         variant="outline"
         className="mw-ui-pagination-btn"
         fx={fx}
+        type="button"
         disabled={safePage >= safeCount}
         onClick={() => onPageChange(safePage + 1)}
       >

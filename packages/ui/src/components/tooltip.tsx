@@ -7,7 +7,19 @@ import { cn } from "../utils.js";
 
 export const TooltipProvider = RadixTooltip.Provider;
 export const Tooltip = RadixTooltip.Root;
-export const TooltipTrigger = RadixTooltip.Trigger;
+
+export function TooltipTrigger({
+  className,
+  ...props
+}: ComponentProps<typeof RadixTooltip.Trigger>) {
+  return (
+    <RadixTooltip.Trigger
+      data-slot="tooltip-trigger"
+      className={cn("mw-ui-tooltip-trigger", className)}
+      {...props}
+    />
+  );
+}
 
 export function TooltipContent({
   className,

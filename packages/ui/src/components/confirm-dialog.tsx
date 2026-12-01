@@ -54,7 +54,12 @@ export function ConfirmDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent {...pfx.dataAttributes}>
+      <DialogContent
+        data-slot="confirm-dialog"
+        data-destructive={destructive ? "true" : undefined}
+        aria-busy={busy ? "true" : undefined}
+        {...pfx.dataAttributes}
+      >
         {pfx.layer}
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
@@ -62,6 +67,11 @@ export function ConfirmDialog({
             <DialogDescription>{description}</DialogDescription>
           ) : null}
         </DialogHeader>
+        {error ? (
+          <div role="alert" style={{ color: "var(--mw-destructive)" }}>
+            {error}
+          </div>
+        ) : null}
         {warningBanner ? (
           <div
             role="note"
@@ -89,16 +99,26 @@ export function ConfirmDialog({
         ) : null}
         <DialogFooter>
           <Button
-            size="sm"
-            variant="outline"
-            onClick={() => onOpenChange?.(false)}
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              type="button"
+              onClick={() => {
+              if (busy) return;
+              onCancel?.();
+              onOpenChange?.(false);
+            }}
           >
             {cancelLabel}
           </Button>
           <Button
-            size="sm"
-            variant={destructive ? "destructive" : "default"}
-            onClick={onConfirm}
+              size="sm"
+              variant={destructive ? "destructive" : "default"}
+              disabled={busy}
+              type="button"
+              onClick={() => {
+              if (!busy) onConfirm();
+            }}
           >
             {confirmLabel}
           </Button>

@@ -20,16 +20,25 @@ export type SmartActionItem = {
 };
 
 export type SmartButtonBoxProps = HTMLAttributes<HTMLDivElement> & {
-  primaryActions: readonly SmartActionItem[];
+  primaryActions?: readonly SmartActionItem[];
   secondaryActions?: readonly SmartActionItem[];
+  label?: string;
+  description?: string;
+  count?: number;
+  pending?: boolean;
   fx?: PixelFxProp;
 };
 
 export function SmartButtonBox({
   primaryActions = [],
   secondaryActions = [],
+  label,
+  description,
+  count,
+  pending = false,
   fx = "auto",
   className = "",
+  "aria-busy": ariaBusy,
   ...rest
 }: SmartButtonBoxProps) {
   const pfx = useComponentPixelFx({
@@ -40,6 +49,9 @@ export function SmartButtonBox({
   return (
     <div
       role="group"
+      aria-busy={ariaBusy ?? (pending ? "true" : undefined)}
+      data-label={label}
+      data-count={count}
       className={cn("mw-ui-smart-button-box", className)}
       {...pfx.dataAttributes}
       {...pfx.handlers}
@@ -62,11 +74,13 @@ export function SmartButtonBox({
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
         {primaryActions.map((action) => (
           <Button
-            key={action.id}
-            size="sm"
-            variant={action.primary ? "default" : "outline"}
-            disabled={action.disabled}
-            onClick={action.onClick}
+              key={action.id}
+              size="sm"
+              variant={action.primary ? "default" : "outline"}
+              disabled={action.disabled}
+              onClick={action.onClick}
+            
+            type="button"
           >
             {action.icon}
             <span>{action.label}</span>
@@ -82,12 +96,14 @@ export function SmartButtonBox({
         <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
           {secondaryActions.map((action) => (
             <Button
-              key={action.id}
-              size="sm"
-              variant="ghost"
-              disabled={action.disabled}
-              onClick={action.onClick}
-            >
+                key={action.id}
+                size="sm"
+                variant="ghost"
+                disabled={action.disabled}
+                onClick={action.onClick}
+              
+            type="button"
+          >
               {action.label}
             </Button>
           ))}

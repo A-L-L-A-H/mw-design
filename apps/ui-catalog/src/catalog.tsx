@@ -75,11 +75,13 @@ import { EmpireCommunityApp } from "./EmpireCommunityApp.js";
 import { EmpireAdminDashboard } from "./EmpireAdminDashboard.js";
 import { EmpireCommandPalette } from "./EmpireCommandPalette.js";
 import { EmpireNotificationsDrawer } from "./EmpireNotificationsDrawer.js";
+import { SectionErrorBoundary } from "./SectionErrorBoundary.js";
+import { SkipLink } from "./SkipLink.js";
 import { EmpireMobileBottomNav } from "./EmpireMobileBottomNav.js";
 import { OfflineIndicator } from "./usePwaInstall.js";
 import { SdkQuickstartSection } from "./SdkQuickstartSection.js";
 import { ExampleCopyButton } from "./ExampleCopyButton.js";
-import { applyGenreDnaAttribute, type GenreDnaPreset } from "@moonwitness/ui";
+import { applyGenreDnaAttribute, type GenreDnaPreset } from "@moonwitness/ui/themes";
 import { AnimatedStudioShowcase } from "./AnimatedStudioShowcase.js";
 import { VisualUniverseStudio } from "./VisualUniverseStudio.js";
 import { CorePrimitivesShowcase } from "./CorePrimitivesShowcase.js";
@@ -296,7 +298,7 @@ import {
   TooltipTrigger,
 } from "@moonwitness/ui/components/tooltip";
 
-const kanbanColumns: readonly KanbanColumn[] = [
+const initialKanbanColumns: readonly KanbanColumn[] = [
   {
     id: "draft",
     title: "Draft",
@@ -506,7 +508,12 @@ function CatalogSection({
       title={section.title}
       description={section.description}
     >
-      {section.renderer()}
+      <SectionErrorBoundary
+        sectionId={section.id}
+        sectionTitle={section.title}
+      >
+        {section.renderer()}
+      </SectionErrorBoundary>
     </Section>
   );
 }
@@ -923,6 +930,32 @@ function CatalogContent() {
   const [selectedKanbanCard, setSelectedKanbanCard] = useState<string | null>(
     null,
   );
+  // ISS-0050: the specimen is stateful so the per-card "Move to lane" menu
+  // demonstrates a real lane change without dragging.
+  const [kanbanColumns, setKanbanColumns] =
+    useState<readonly KanbanColumn[]>(initialKanbanColumns);
+  const handleKanbanCardMove = (
+    cardId: string,
+    fromColumnId: string,
+    toColumnId: string,
+  ) => {
+    setKanbanColumns((current) => {
+      const card = current
+        .find((column) => column.id === fromColumnId)
+        ?.cards?.find((entry) => entry.id === cardId);
+      if (!card) return current;
+      return current.map((column) => {
+        if (column.id !== fromColumnId && column.id !== toColumnId) {
+          return column;
+        }
+        const cards =
+          column.id === fromColumnId
+            ? (column.cards ?? []).filter((entry) => entry.id !== cardId)
+            : [...(column.cards ?? []), card];
+        return { ...column, cards, count: cards.length };
+      });
+    });
+  };
   const [facets, setFacets] = useState<FilterFacet[]>(() => [...initialFacets]);
   const { play } = useSfx();
 
@@ -1726,7 +1759,6 @@ function CatalogContent() {
                 Show error toast
               </Button>
             </div>
-            <ToastHost />
           </Example>
         </>
       ),
@@ -2223,7 +2255,7 @@ function CatalogContent() {
           <Example
             wide
             title="KanbanBoard · public specimen"
-            description="Contoh desain: the public board renders columns, cards, counts, and empty states. Card actions remain local; queries and workflow stay outside @moonwitness/ui."
+            description="Contoh desain: the public board renders columns, cards, counts, and empty states. Every card offers a 'Move to lane' menu, so lane changes work with a single pointer or keyboard — no dragging required (WCAG 2.2 SC 2.5.7). Card actions remain local; queries and workflow stay outside @moonwitness/ui."
           >
             <div data-testid="kanban-specimen">
               <KanbanBoard
@@ -2232,8 +2264,13 @@ function CatalogContent() {
                 onCardAction={(cardId, columnId) =>
                   setSelectedKanbanCard(`${cardId} · ${columnId}`)
                 }
+                onCardMove={handleKanbanCardMove}
               />
-              <p role="status" aria-live="polite">
+              <p
+                role="status"
+                aria-live="polite"
+                data-testid="kanban-selection-status"
+              >
                 {selectedKanbanCard
                   ? `Selected sample card: ${selectedKanbanCard}`
                   : "No sample card selected"}
@@ -2634,13 +2671,12 @@ function CatalogContent() {
         onNavigate={navigateToRoute}
       />
       <EmpireNotificationsDrawer onNavigate={navigateToRoute} />
-      {route.view !== "docs" ? <ToastHost /> : null}
+      {/* ISS-0039: one global toast host for every view — docs included. */}
+      <ToastHost />
       {route.view === "portal" ? (
         <>
-          <a className="skip-link" href="#portal-main" aria-label="Skip to main content">
-            Skip to main content
-          </a>
-          <main id="portal-main" className="empire-portal-root">
+          <SkipLink targetId="portal-main">Skip to main content</SkipLink>
+          <main id="portal-main" tabIndex={-1} className="empire-portal-root">
           <Suspense fallback={<p role="status">Loading hero…</p>}>
             <EmpireOfLightHero
               searchQuery={sidebarQuery}
@@ -2673,9 +2709,7 @@ function CatalogContent() {
         />
       ) : (
       <div className="catalog-shell">
-        <a className="skip-link" href="#catalog-main" aria-label="Skip to components">
-          Skip to components
-        </a>
+        <SkipLink targetId="catalog-main">Skip to components</SkipLink>
         <aside className="catalog-sidebar" aria-label="Catalog navigation">
           <a
             className="catalog-brand"
@@ -2840,7 +2874,7 @@ function CatalogContent() {
           </div>
         </aside>
 
-        <main id="catalog-main" className="catalog-main">
+        <main id="catalog-main" tabIndex={-1} className="catalog-main">
           <header className="catalog-topbar" id="top">
             <div className="catalog-topbar-left">
               <button

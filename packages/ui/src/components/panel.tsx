@@ -30,25 +30,29 @@ const PANEL_SURFACE_BORDER_COLOR: Record<"default" | "paper" | "ink", string> = 
 };
 
 export const Panel = forwardRef<HTMLElement, PanelProps>(
-  function Panel({
-  title,
-  description,
-  surface = "default",
-  frame = "line",
-  density = "comfortable",
-  headingLevel = 3,
-  actions,
-  jagged = true,
-  jaggedColor,
-  fxAura = "auto",
-  fxPalette,
-  fxTrigger,
-  className,
-  children,
-  onMouseEnter,
-  onMouseLeave,
-  ...props
-}: PanelProps) {
+  function Panel(
+    {
+      title,
+      description,
+      surface = "default",
+      frame = "line",
+      density = "comfortable",
+      headingLevel = 3,
+      actions,
+      jagged = true,
+      jaggedColor,
+      fxAura = "auto",
+      fxPalette,
+      fxTrigger,
+      contentClassName,
+      className,
+      children,
+      onMouseEnter,
+      onMouseLeave,
+      ...props
+    }: PanelProps,
+    ref,
+  ) {
   const [hovered, setHovered] = useState(false);
   const autoFx = resolveComponentPixelFx(
     "panel",
@@ -65,6 +69,7 @@ export const Panel = forwardRef<HTMLElement, PanelProps>(
 
   return (
     <section
+      ref={ref}
       className={className ? `mw-ui-panel ${className}` : "mw-ui-panel"}
       data-surface={surface}
       data-frame={frame}
@@ -107,7 +112,9 @@ export const Panel = forwardRef<HTMLElement, PanelProps>(
           {actions ? <div>{actions}</div> : null}
         </header>
       ) : null}
-      {children}
+      <div className={contentClassName ? `mw-ui-panel-content ${contentClassName}` : "mw-ui-panel-content"}>
+        {children}
+      </div>
     </section>
   );
 }

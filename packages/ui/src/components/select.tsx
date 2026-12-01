@@ -11,12 +11,21 @@ export const SelectValue = RadixSelect.Value;
 export function SelectTrigger({
   className,
   children,
+  size = "default",
+  fullWidth = false,
   fx = "auto",
   ...props
-}: ComponentProps<typeof RadixSelect.Trigger> & { fx?: PixelFxProp }) {
+}: ComponentProps<typeof RadixSelect.Trigger> & {
+  size?: "sm" | "default";
+  fullWidth?: boolean;
+  fx?: PixelFxProp;
+}) {
   const pfx = useComponentPixelFx({ kind: "select", fx });
   return (
     <RadixSelect.Trigger
+      data-slot="select-trigger"
+      data-size={size}
+      data-full-width={fullWidth ? "true" : undefined}
       className={cn("mw-ui-select-trigger", className)}
       {...pfx.dataAttributes}
       {...props}

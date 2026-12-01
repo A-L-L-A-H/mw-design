@@ -86,6 +86,7 @@ export function EpistemicBranchPanel({
             size="sm"
             variant={selectedBranch === option.id ? "magenta" : "outline"}
             aria-pressed={selectedBranch === option.id}
+            type="button"
             onClick={() => onSelectBranch(option.id)}
           >
             {option.label}

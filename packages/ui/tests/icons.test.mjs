@@ -298,7 +298,7 @@ test("core controls preserve native form semantics and use package-owned styles"
       `${selector} has package-owned styles`,
     );
   }
-  assert.match(componentCss, /^@layer components\s*\{/u);
+  assert.match(componentCss, /^(?:@import "[^"]+";\s*)*@layer components\s*\{/u);
   assert.match(componentCss, /prefers-reduced-motion/u);
 });
 

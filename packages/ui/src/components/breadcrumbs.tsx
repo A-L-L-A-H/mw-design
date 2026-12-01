@@ -80,11 +80,11 @@ export function Breadcrumbs({
                 )
               ) : (
                 <span
+                  className={cn(
+                    "mw-ui-breadcrumb-current",
+                    !isCurrent && "mw-ui-breadcrumb-pending",
+                  )}
                   aria-current={isCurrent ? "page" : undefined}
-                  style={{
-                    fontWeight: isCurrent ? 700 : 500,
-                    color: "var(--mw-foreground)",
-                  }}
                 >
                   {item.label}
                 </span>

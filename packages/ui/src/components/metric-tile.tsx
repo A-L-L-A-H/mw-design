@@ -27,6 +27,7 @@ export function MetricTile({
   icon,
   fx = "auto",
   size = "default",
+  interactive = false,
   className,
   style,
   onMouseEnter,
@@ -54,6 +55,7 @@ export function MetricTile({
       }
       data-surface={surface}
       data-frame={frame}
+      data-interactive={interactive ? "true" : undefined}
       data-size={size}
       data-accent={accent}
       data-pixelfx={fxEnabled ? resolvedFx.effectId : "none"}

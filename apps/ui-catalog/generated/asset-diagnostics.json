@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-01T03:34:01.146Z",
+  "generatedAt": "2026-12-01T21:20:42.330Z",
   "assetQa": {
     "status": "passed",
-    "totalManifestAssets": 911,
+    "totalManifestAssets": 939,
     "errorCount": 0,
     "warningCount": 0,
     "errors": [],

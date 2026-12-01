@@ -67,7 +67,12 @@ export * from "./components/sheet.js";
 export * from "./components/skeleton.js";
 export * from "./components/sketch-annotation.js";
 export * from "./components/smart-button-box.js";
-export * from "./components/speech-bubble.js";
+export {
+  SpeechBubble,
+  StickerBadge,
+  type SpeechBubbleProps,
+  type StickerBadgeProps,
+} from "./components/speech-bubble.js";
 export * from "./components/spinner.js";
 export * from "./components/sprite-player.js";
 export * from "./components/status-bar.js";

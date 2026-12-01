@@ -6,6 +6,7 @@ import {
   PixelFxComponentLayer,
   usePixelFxBurst,
 } from "../pixelfx.js";
+import { cn } from "../utils.js";
 import {
   resolveComponentPixelFx,
   type EmpirePaletteId,
@@ -13,8 +14,32 @@ import {
 } from "../pixelfx-registry.js";
 
 export const Dialog = RadixDialog.Root;
-export const DialogTrigger = RadixDialog.Trigger;
-export const DialogClose = RadixDialog.Close;
+
+export function DialogTrigger({
+  className,
+  ...props
+}: ComponentProps<typeof RadixDialog.Trigger>) {
+  return (
+    <RadixDialog.Trigger
+      data-slot="dialog-trigger"
+      className={cn("mw-ui-dialog-trigger", className)}
+      {...props}
+    />
+  );
+}
+
+export function DialogClose({
+  className,
+  ...props
+}: ComponentProps<typeof RadixDialog.Close>) {
+  return (
+    <RadixDialog.Close
+      data-slot="dialog-close"
+      className={cn("mw-ui-dialog-close", className)}
+      {...props}
+    />
+  );
+}
 
 export interface DialogContentProps
   extends ComponentProps<typeof RadixDialog.Content> {

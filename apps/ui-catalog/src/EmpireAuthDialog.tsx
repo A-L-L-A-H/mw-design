@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import {
   Alert,
+  AlertTitle,
   Badge,
   Button,
   Dialog,
@@ -80,6 +81,14 @@ export function EmpireAuthDialog() {
               "One account across Portal, all 9 Worlds, Community App, and Admin Dashboard. Session persists locally."}
           </DialogDescription>
         </DialogHeader>
+
+        {/* ISS-0024: the auth surface must say plainly that it is a demo. */}
+        <Alert variant="info" fx={false} data-testid="empire-auth-demo-notice">
+          <AlertTitle>Demo authentication</AlertTitle>
+          Accounts, roles, and sessions live only in this browser&apos;s
+          localStorage — nothing is sent to a server. Never enter a real
+          password.
+        </Alert>
 
         {errorMsg ? (
           <Alert variant="destructive" title="Authentication notice">
@@ -184,7 +193,7 @@ export function EmpireAuthDialog() {
 
         <div className="empire-demo-roles">
           <div className="empire-demo-roles-head">
-            <span>Quick Demo Access (1-Click SSO)</span>
+            <span>Quick Demo Access (1-Click Sign-In)</span>
             <span>Password: empire123</span>
           </div>
           <div className="empire-demo-role-grid">

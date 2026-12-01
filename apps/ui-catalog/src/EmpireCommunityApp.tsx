@@ -20,6 +20,7 @@ import { toast } from "@moonwitness/ui/components/toast";
 import { serializeEmpireRoute, type EmpireAppRoute } from "./empireDb.js";
 import { useEmpireStore } from "./EmpireStoreContext.js";
 import { EmpireShellHeader } from "./EmpireShellHeader.js";
+import { SkipLink } from "./SkipLink.js";
 import { EmpireAiAssistPanel } from "./EmpireAiAssistPanel.js";
 
 export interface EmpireCommunityAppProps {
@@ -344,9 +345,10 @@ export function EmpireCommunityApp({
 
   return (
     <div className="empire-app-page" data-testid="empire-community-app">
+      <SkipLink targetId="community-main">Skip to main content</SkipLink>
       <EmpireShellHeader currentView="community" onNavigate={onNavigate} />
 
-      <main className="empire-app-container">
+      <main id="community-main" tabIndex={-1} className="empire-app-container">
         <div className="empire-page-head">
           <div>
             <div className="empire-meta-row">

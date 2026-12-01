@@ -40,8 +40,9 @@ function collectFilesRecursive(dir, results = []) {
 function runConstitutionAudit() {
   const failures = [];
 
-  const tokensCss = stripCssComments(readUtf8("packages/ui/styles/tokens.css"));
-  const componentsCss = stripCssComments(readUtf8("packages/ui/components.css"));
+  const tokensCss = stripCssComments(readUtf8("packages/ui/src/styles/tokens.css"));
+  const componentsCss = stripCssComments(readUtf8("packages/ui/src/styles/components.css"));
+  const xvPrimitivesCss = stripCssComments(readUtf8("packages/ui/src/styles/xv-primitives.css"));
   const catalogCss = stripCssComments(readUtf8("apps/ui-catalog/src/styles.css"));
 
   // LAW 1 — Token Purity: zero raw hex, %23hex, functional color literals, or named colors in CSS
@@ -51,7 +52,8 @@ function runConstitutionAudit() {
     /(?:^|[;{\n])\s*(?:color|background|background-color|border-color|outline-color|fill|stroke|caret-color|accent-color)\s*:\s*(?:white|black|red|blue|green|yellow|cyan|magenta|pink|purple|orange|gold|gray|grey|silver)\b/gi;
 
   for (const [label, css] of [
-    ["packages/ui/components.css", componentsCss],
+    ["packages/ui/src/styles/components.css", componentsCss],
+    ["packages/ui/src/styles/xv-primitives.css", xvPrimitivesCss],
     ["apps/ui-catalog/src/styles.css", catalogCss],
   ]) {
     const hexes = css.match(rawHexRe) ?? [];
@@ -70,7 +72,7 @@ function runConstitutionAudit() {
 
   const tokensFuncs = tokensCss.match(functionalColorRe) ?? [];
   if (tokensFuncs.length > 0) {
-    failures.push(`[LAW 1] Raw functional colors in packages/ui/styles/tokens.css: ${tokensFuncs.join(", ")}`);
+    failures.push(`[LAW 1] Raw functional colors in packages/ui/src/styles/tokens.css: ${tokensFuncs.join(", ")}`);
   }
 
   // LAW 2 — Zero Undefined --mw-* CSS Variables
@@ -78,13 +80,41 @@ function runConstitutionAudit() {
   for (const m of tokensCss.matchAll(/(--mw-[a-zA-Z0-9-]+)\s*:/g)) {
     definedTokens.add(m[1]);
   }
-  for (const [label, css] of [
-    ["packages/ui/components.css", componentsCss],
-    ["apps/ui-catalog/src/styles.css", catalogCss],
+  // Component-scoped hooks are legitimate definitions: custom properties declared inside
+  // the shipped component stylesheet, or set inline by components at runtime
+  // (style={{ "--mw-*": ... }} / style.setProperty("--mw-*", ...)).
+  for (const m of componentsCss.matchAll(/(--mw-[a-zA-Z0-9-]+)\s*:/g)) {
+    definedTokens.add(m[1]);
+  }
+  for (const m of xvPrimitivesCss.matchAll(/(--mw-[a-zA-Z0-9-]+)\s*:/g)) {
+    definedTokens.add(m[1]);
+  }
+  const addInlineDefinitions = (dir, into) => {
+    for (const file of collectFilesRecursive(path.join(root, dir))) {
+      if (!file.endsWith(".ts") && !file.endsWith(".tsx")) continue;
+      const source = fs.readFileSync(file, "utf8");
+      for (const m of source.matchAll(/["'`](--mw-[a-zA-Z0-9-]+)["'`]\s*:/g)) {
+        into.add(m[1]);
+      }
+      for (const m of source.matchAll(/setProperty\(\s*["'`](--mw-[a-zA-Z0-9-]+)["'`]/g)) {
+        into.add(m[1]);
+      }
+    }
+  };
+  addInlineDefinitions("packages/ui/src", definedTokens);
+  const catalogDefinedTokens = new Set(definedTokens);
+  for (const m of catalogCss.matchAll(/(--mw-[a-zA-Z0-9-]+)\s*:/g)) {
+    catalogDefinedTokens.add(m[1]);
+  }
+  addInlineDefinitions("apps/ui-catalog/src", catalogDefinedTokens);
+  for (const [label, css, defined] of [
+    ["packages/ui/src/styles/components.css", componentsCss, definedTokens],
+    ["packages/ui/src/styles/xv-primitives.css", xvPrimitivesCss, definedTokens],
+    ["apps/ui-catalog/src/styles.css", catalogCss, catalogDefinedTokens],
   ]) {
     const missing = new Set();
     for (const m of css.matchAll(/var\((--mw-[a-zA-Z0-9-]+)(?:\s*,[^)]+)?\)/g)) {
-      if (!definedTokens.has(m[1])) missing.add(m[1]);
+      if (!defined.has(m[1])) missing.add(m[1]);
     }
     if (missing.size > 0) {
       failures.push(`[LAW 2] Undefined --mw-* variables in ${label}: ${[...missing].join(", ")}`);
@@ -115,8 +145,11 @@ function runConstitutionAudit() {
       missingExports.push(file);
     }
     const content = fs.readFileSync(path.join(componentsDir, file), "utf8");
+    // ISS-0054: delegate components may count the Button primitive they
+    // import as their FX carrier — but only a real `./button.js` import, not
+    // an incidental "Button" substring such as `HTMLButtonElement`.
     const isWired =
-      /useComponentPixelFx|PixelFxCanvas|PixelFxComponentLayer|PixelFxTransitionCurtain|data-pixelfx|Button/.test(
+      /useComponentPixelFx|PixelFxCanvas|PixelFxComponentLayer|PixelFxTransitionCurtain|data-pixelfx|from "\.\/button\.js"/.test(
         content,
       );
     if (!isWired) unwiredPixelFx.push(file);
@@ -274,7 +307,8 @@ function runConstitutionAudit() {
     "packages/ui/dist/index.js",
     "packages/ui/dist/index.d.ts",
     "packages/ui/styles.css",
-    "packages/ui/styles/tokens.css",
+    "packages/ui/src/styles/tokens.css",
+    "packages/ui/src/styles/xv-primitives.css",
   ]) {
     if (!fs.existsSync(path.join(root, builtArtifact))) {
       failures.push(`[LAW 10] Missing @moonwitness/ui distributable artifact: ${builtArtifact}`);

@@ -81,9 +81,30 @@ jobs:
         run: |
           if grep -q '"test"' package.json; then bun run test; else bun test; fi
 
-      - name: Observability endpoints
+      - name: Health endpoint probe
         run: |
-          grep -R --include='*.ts' -E '/health|/metrics' . || echo "No /health or /metrics endpoint found"
+          set -euo pipefail
+          PORT=8080 bun server.ts &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          response=''
+          for _ in $(seq 1 40); do
+            if response="$(curl --fail --silent --show-error http://127.0.0.1:8080/health)"; then
+              break
+            fi
+            sleep 0.5
+          done
+          if [ -z "$response" ]; then
+            echo "::error::/health did not respond within 20s"
+            exit 1
+          fi
+          echo "$response" | bun -e '
+            const health = JSON.parse(await Bun.stdin.text());
+            if (health.status !== "ok") throw new Error(`unexpected status: ${health.status}`);
+            if (typeof health.version !== "string" || health.version.length === 0) throw new Error("missing version");
+            if (typeof health.commit !== "string") throw new Error("missing commit");
+            console.log(`Health OK: ${health.service} ${health.version} commit=${health.commit}`);
+          '
 
   security:
     name: security

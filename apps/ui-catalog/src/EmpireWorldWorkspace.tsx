@@ -17,6 +17,7 @@ import { NINE_WORLDS } from "./empireWorldsData.js";
 import { serializeEmpireRoute, type EmpireAppRoute } from "./empireDb.js";
 import { useEmpireStore } from "./EmpireStoreContext.js";
 import { EmpireShellHeader } from "./EmpireShellHeader.js";
+import { SkipLink } from "./SkipLink.js";
 import { EmpireWorldStudio } from "./EmpireWorldStudios.js";
 
 export interface EmpireWorldWorkspaceProps {
@@ -155,6 +156,7 @@ export function EmpireWorldWorkspace({
       data-testid="empire-world-workspace"
       data-world-id={world.id}
     >
+      <SkipLink targetId="world-main">Skip to main content</SkipLink>
       <EmpireShellHeader currentView="world" onNavigate={onNavigate} />
 
       {/* 9-World Quick Switcher Strip */}
@@ -179,7 +181,7 @@ export function EmpireWorldWorkspace({
         ))}
       </div>
 
-      <main className="empire-app-main">
+      <main id="world-main" tabIndex={-1} className="empire-app-main">
         {/* World Hero Banner */}
         <section className="empire-world-banner" data-accent={world.accent}>
           <div className="empire-world-banner-media">

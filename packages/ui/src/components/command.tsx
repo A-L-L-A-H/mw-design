@@ -14,12 +14,13 @@ import { cn } from "../utils.js";
 const CommandContext = createContext<{
   query: string;
   setQuery: (q: string) => void;
-}>({ query: "", setQuery: () => {} });
+  shouldFilter: boolean;
+}>({ query: "", setQuery: () => {}, shouldFilter: true });
 
 export function Command({
   className,
   defaultValue: _defaultValue,
-  shouldFilter: _shouldFilter,
+  shouldFilter,
   fx = "auto",
   children,
   ...props
@@ -31,8 +32,11 @@ export function Command({
     placement: "background",
   });
   return (
-    <CommandContext.Provider value={{ query, setQuery }}>
+    <CommandContext.Provider value={{ query, setQuery, shouldFilter: shouldFilter !== false }}>
       <div
+        data-slot="command"
+        role="dialog"
+        aria-label={props["aria-label"] ?? "Command menu"}
         className={cn("mw-ui-command", className)}
         {...pfx.dataAttributes}
         {...pfx.handlers}
@@ -61,6 +65,7 @@ export function CommandInput({
         onValueChange?.(e.target.value);
         onChange?.(e);
       }}
+      data-slot="command-input"
       className={cn("mw-ui-input mw-ui-command-input", className)}
       {...props}
     />
@@ -74,6 +79,7 @@ export function CommandList({
 }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      data-slot="command-list"
       role="listbox"
       className={cn("mw-ui-command-list", className)}
       {...props}
@@ -86,7 +92,7 @@ export function CommandList({
 export function CommandEmpty({ children }: { children?: ReactNode }) {
   const { query } = useContext(CommandContext);
   if (!query.trim()) return null;
-  return <p className="mw-ui-command-empty">{children}</p>;
+  return <p data-slot="command-empty" className="mw-ui-command-empty">{children}</p>;
 }
 
 export function CommandGroup({
@@ -97,7 +103,7 @@ export function CommandGroup({
   children?: ReactNode;
 }) {
   return (
-    <div role="group" aria-label={heading} className="mw-ui-command-group">
+    <div data-slot="command-group" role="group" aria-label={heading} className="mw-ui-command-group">
       {heading ? <div className="mw-ui-dropdown-label">{heading}</div> : null}
       <div className="mw-ui-command-group-items">{children}</div>
     </div>
@@ -106,31 +112,62 @@ export function CommandGroup({
 
 export function CommandItem({
   onSelect,
-  value: _value,
+  value,
   className,
   children,
   ...props
-}: HTMLAttributes<HTMLButtonElement> & { onSelect?: () => void; value?: string }) {
-  const { query } = useContext(CommandContext);
+}: Omit<HTMLAttributes<HTMLButtonElement>, "onSelect"> & {
+  onSelect?: (value: string) => void;
+  value?: string;
+}) {
+  const { query, shouldFilter } = useContext(CommandContext);
   const text =
     typeof children === "string"
       ? children
       : Array.isArray(children)
         ? children.map((c) => (typeof c === "string" ? c : "")).join(" ")
         : "";
-  if (query.trim() && text && !text.toLowerCase().includes(query.trim().toLowerCase())) {
+  if (shouldFilter && query.trim() && text && !text.toLowerCase().includes(query.trim().toLowerCase())) {
     return null;
   }
   return (
     <button
       type="button"
       role="option"
+      data-slot="command-item"
       className={cn("mw-ui-dropdown-item mw-ui-command-item", className)}
-      onClick={() => onSelect?.()}
+      onClick={() => onSelect?.(value ?? "")}
       {...props}
     >
       {children}
     </button>
+  );
+}
+
+export function CommandSeparator({
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      data-slot="command-separator"
+      role="separator"
+      className={cn("mw-ui-command-separator", className)}
+      {...props}
+    />
+  );
+}
+
+export function CommandShortcut({
+  className,
+  ...props
+}: HTMLAttributes<HTMLSpanElement>) {
+  return (
+    <span
+      data-slot="command-shortcut"
+      className={cn("mw-ui-command-shortcut", className)}
+      {...props}
+    />
   );
 }
 

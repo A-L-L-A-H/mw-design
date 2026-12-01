@@ -24,7 +24,9 @@ export const ComicPanel = forwardRef<HTMLElement, ComicPanelProps>(
       kicker,
       title,
       surface = "paper",
+      frame,
       accent = "magenta",
+      halftone = false,
       actions,
       children,
       fx = "auto",
@@ -59,6 +61,9 @@ export const ComicPanel = forwardRef<HTMLElement, ComicPanelProps>(
       data-pixelfx={fxEnabled ? resolvedFx.effectId : "none"}
       data-pixelfx-ready="true"
       data-surface={surface}
+      data-frame={frame}
+      data-accent={accent}
+      data-halftone={halftone ? "true" : undefined}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
@@ -112,7 +117,8 @@ export const ComicPanel = forwardRef<HTMLElement, ComicPanelProps>(
                 fontFamily: "var(--mw-font-mono)",
                 fontWeight: 700,
                 fontSize: "0.75rem",
-              }}
+                className: "mw-ui-comic-panel-num",
+              } as React.CSSProperties}
             >
               {panelNumber}
             </span>
@@ -159,7 +165,9 @@ export const MangaFrame = forwardRef<HTMLDivElement, ComicPanelProps>(
       kicker,
       title,
       surface = "paper",
+      frame,
       accent = "magenta",
+      halftone = false,
       actions,
       children,
       fx = "auto",
@@ -194,6 +202,9 @@ export const MangaFrame = forwardRef<HTMLDivElement, ComicPanelProps>(
         data-pixelfx={fxEnabled ? resolvedFx.effectId : "none"}
         data-pixelfx-ready="true"
         data-surface={surface}
+        data-frame={frame}
+        data-accent={accent}
+        data-halftone={halftone ? "true" : undefined}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         style={{
@@ -237,6 +248,7 @@ export const MangaFrame = forwardRef<HTMLDivElement, ComicPanelProps>(
           <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
             {panelNumber ? (
               <span
+                className="mw-ui-comic-panel-num"
                 style={{
                   padding: "0.15rem 0.45rem",
                   background: accentColor,

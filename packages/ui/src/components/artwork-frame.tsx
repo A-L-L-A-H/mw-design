@@ -31,15 +31,18 @@ export function ArtworkFrame({
   return (
     <figure
       className={cn("mw-ui-artwork-frame", className)}
-      data-shape={shape}
-      data-frame={frame}
       data-anime-effect={animeEffect}
+      data-frame={frame}
+      data-shape={shape}
       {...pfx.dataAttributes}
       {...pfx.handlers}
       {...props}
     >
       {pfx.layer}
-      {children}
+      <span aria-hidden="true" className="mw-ui-artwork-frame-grunge" />
+      <div className="mw-ui-artwork-frame-media" data-surface="ink">
+        {children}
+      </div>
       {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>
   );

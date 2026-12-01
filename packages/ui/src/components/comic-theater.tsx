@@ -79,6 +79,7 @@ export function ComicTheater({
         </div>
         <div style={{ display: "flex", gap: "0.35rem" }}>
           <Button
+          type="button"
             size="xs"
             variant={lang === "en" ? "default" : "outline"}
             onClick={() => setLang("en")}
@@ -86,6 +87,7 @@ export function ComicTheater({
             EN
           </Button>
           <Button
+          type="button"
             size="xs"
             variant={lang === "id" ? "default" : "outline"}
             onClick={() => setLang("id")}
@@ -141,6 +143,7 @@ export function ComicTheater({
           </blockquote>
           <div style={{ display: "flex", gap: "0.4rem" }}>
             <Button
+          type="button"
               size="xs"
               variant="outline"
               disabled={activeIndex === 0}
@@ -149,6 +152,7 @@ export function ComicTheater({
               Prev panel
             </Button>
             <Button
+          type="button"
               size="xs"
               variant="outline"
               disabled={activeIndex >= panels.length - 1}

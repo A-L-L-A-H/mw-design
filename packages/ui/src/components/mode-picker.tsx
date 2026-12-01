@@ -85,7 +85,7 @@ export function ModePicker({
           <h2 id={titleId} style={{ margin: 0, fontSize: "1.1rem" }}>
             Choose Your Desktop Experience
           </h2>
-          <Button size="xs" variant="ghost" onClick={onDismiss} aria-label="Close mode selector">
+          <Button size="xs" variant="ghost" type="button" onClick={onDismiss} aria-label="Close mode selector">
             Close
           </Button>
         </div>

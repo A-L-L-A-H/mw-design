@@ -85,6 +85,7 @@ export function SoundToggle({ fx = "auto" }: { fx?: PixelFxProp } = {}) {
     <Button
       variant={enabled ? "magenta" : "outline"}
       size="sm"
+      type="button"
       fx={fx}
       {...pfx.dataAttributes}
       aria-pressed={enabled}

@@ -53,9 +53,11 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
 
   return (
     <span
+      ref={ref}
       className={className ? `mw-ui-badge ${className}` : "mw-ui-badge"}
       data-variant={variant}
       data-size={size}
+      data-slot="badge"
       data-pixelfx={resolvedEffectId ?? undefined}
       data-pixelfx-ready={resolvedEffectId ? "true" : undefined}
       onMouseEnter={(event) => {

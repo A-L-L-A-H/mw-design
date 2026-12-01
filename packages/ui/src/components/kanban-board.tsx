@@ -1,172 +1,189 @@
-'use client';
-import type { HTMLAttributes } from "react";
-import { Badge } from "./badge.js";
-import { Button } from "./button.js";
+"use client";
+
+import {
+  useState,
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "./dropdown-menu.js";
 import { useComponentPixelFx } from "../pixelfx.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";
-import { cn } from "../utils.js";
+import { cn } from "../lib/cn.js";
 
-export type KanbanCardItem = {
+export type KanbanCard = {
   id: string;
   title: string;
   detail?: string;
-  badge?: string;
-  actionLabel?: string;
 };
 
 export type KanbanColumn = {
   id: string;
   title: string;
   count?: number;
-  cards?: readonly KanbanCardItem[];
-  emptyState?: string;
+  emptyState?: ReactNode;
+  cards?: readonly KanbanCard[];
 };
 
-export type KanbanBoardProps = HTMLAttributes<HTMLDivElement> & {
+export type KanbanBoardProps = Omit<ComponentProps<"div">, "children"> & {
   columns: readonly KanbanColumn[];
   onCardAction?: (cardId: string, columnId: string) => void;
-  onCardMove?: (cardId: string, fromColumnId: string, toColumnId: string) => void;
+  onCardMove?: (
+    cardId: string,
+    fromColumnId: string,
+    toColumnId: string,
+  ) => void;
   fx?: PixelFxProp;
 };
 
 export function KanbanBoard({
   columns,
+  className,
   onCardAction,
+  onCardMove,
   fx = "auto",
-  className = "",
-  ...rest
+  style,
+  ...props
 }: KanbanBoardProps) {
+  // ISS-0050 (WCAG 2.2 SC 2.5.7): the per-card "Move to lane" menu is the
+  // single-pointer alternative to dragging; every menu move is announced
+  // through this polite status so the outcome is not conveyed by position
+  // alone.
+  const [moveAnnouncement, setMoveAnnouncement] = useState("");
+  // ISS-0054: restore the component-level PixelFX wiring lost in the rewrite.
   const pfx = useComponentPixelFx({
     kind: "kanban-board",
     fx,
     placement: "background",
   });
+
+  const handleCardKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    cardId: string,
+    columnIndex: number,
+    columnId: string,
+  ) => {
+    if (!onCardMove) return;
+    if (event.key === "ArrowLeft" && columnIndex > 0) {
+      event.preventDefault();
+      onCardMove(cardId, columnId, columns[columnIndex - 1].id);
+    } else if (event.key === "ArrowRight" && columnIndex < columns.length - 1) {
+      event.preventDefault();
+      onCardMove(cardId, columnId, columns[columnIndex + 1].id);
+    }
+  };
+
   return (
     <div
-      role="region"
       className={cn("mw-ui-kanban", className)}
+      data-slot="kanban-board"
       {...pfx.dataAttributes}
       {...pfx.handlers}
-      style={{
-        position: "relative",
-        display: "grid",
-        gridTemplateColumns: `repeat(auto-fit, minmax(15rem, 1fr))`,
-        gap: "0.85rem",
-        alignItems: "start",
-        ...rest.style,
-      }}
-      {...rest}
+      style={{ position: "relative", ...style }}
+      {...props}
     >
       {pfx.layer}
-      {columns.map((column) => {
-        const cards = column.cards ?? [];
-        const displayCount = column.count ?? cards.length;
+      {columns.map((column, columnIndex) => {
+        const targetColumns = columns.filter(
+          (candidate) => candidate.id !== column.id,
+        );
         return (
           <section
-            key={column.id}
             aria-label={column.title}
             className="mw-ui-kanban-column"
-            style={{
-              display: "grid",
-              gap: "0.65rem",
-              padding: "0.85rem",
-              border: "var(--mw-frame-width, 1.5px) solid var(--mw-border)",
-              background: "var(--mw-surface-muted)",
-            }}
+            key={column.id}
           >
-            <header
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "0.5rem",
-              }}
-            >
-              <h4 style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700 }}>
-                {column.title}
-              </h4>
-              <Badge size="sm">{displayCount}</Badge>
+            <header className="mw-ui-kanban-column-header">
+              <h3 className="mw-ui-kanban-column-title">{column.title}</h3>
+              {column.count !== undefined ? (
+                <span className="mw-ui-kanban-column-count">{column.count}</span>
+              ) : null}
             </header>
-            {cards.length === 0 ? (
-              <p
-                style={{
-                  margin: 0,
-                  padding: "0.85rem",
-                  border: "1px dashed var(--mw-border)",
-                  color: "var(--mw-muted-foreground)",
-                  fontSize: "0.82rem",
-                }}
-              >
-                {column.emptyState ?? "No items in this column."}
-              </p>
-            ) : (
-              <ul
-                style={{
-                  listStyle: "none",
-                  margin: 0,
-                  padding: 0,
-                  display: "grid",
-                  gap: "0.55rem",
-                }}
-              >
-                {cards.map((card) => (
-                  <li
-                    key={card.id}
-                    style={{
-                      display: "grid",
-                      gap: "0.4rem",
-                      padding: "0.75rem",
-                      border: "1px solid var(--mw-border)",
-                      background: "var(--mw-surface)",
-                      boxShadow: "var(--mw-shadow-ink)",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: "0.4rem",
-                      }}
+            <div className="mw-ui-kanban-column-body">
+              {column.cards?.length ? (
+                column.cards.map((card) => (
+                  <div className="mw-ui-kanban-card" key={card.id}>
+                    <button
+                      aria-keyshortcuts={
+                        onCardMove ? "ArrowLeft ArrowRight" : undefined
+                      }
+                      className="mw-ui-kanban-card-main"
+                      data-slot="kanban-card"
+                      onClick={() => onCardAction?.(card.id, column.id)}
+                      onKeyDown={(event) =>
+                        handleCardKeyDown(
+                          event,
+                          card.id,
+                          columnIndex,
+                          column.id,
+                        )
+                      }
+                      type="button"
                     >
-                      <strong style={{ fontSize: "0.88rem" }}>
+                      <span className="mw-ui-kanban-card-title">
                         {card.title}
-                      </strong>
-                      {card.badge ? (
-                        <Badge size="sm" variant="primary">
-                          {card.badge}
-                        </Badge>
+                      </span>
+                      {card.detail ? (
+                        <span className="mw-ui-kanban-card-detail">
+                          {card.detail}
+                        </span>
                       ) : null}
-                    </div>
-                    {card.detail ? (
-                      <p
-                        style={{
-                          margin: 0,
-                          fontSize: "0.8rem",
-                          color: "var(--mw-muted-foreground)",
-                        }}
-                      >
-                        {card.detail}
-                      </p>
-                    ) : null}
-                    {onCardAction ? (
-                      <div>
-                        <Button
-                          size="xs"
-                          variant="outline"
-                          onClick={() => onCardAction(card.id, column.id)}
+                    </button>
+                    {onCardMove && targetColumns.length > 0 ? (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          aria-label={`Move ${card.title} to another lane`}
+                          className="mw-ui-kanban-card-move"
                         >
-                          {card.actionLabel ?? "Inspect card"}
-                        </Button>
-                      </div>
+                          <svg
+                            aria-hidden="true"
+                            fill="currentColor"
+                            focusable="false"
+                            viewBox="0 0 16 16"
+                          >
+                            <circle cx="3.25" cy="8" r="1.4" />
+                            <circle cx="8" cy="8" r="1.4" />
+                            <circle cx="12.75" cy="8" r="1.4" />
+                          </svg>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel>Move to lane</DropdownMenuLabel>
+                          {targetColumns.map((target) => (
+                            <DropdownMenuItem
+                              key={target.id}
+                              onSelect={() => {
+                                onCardMove(card.id, column.id, target.id);
+                                setMoveAnnouncement(
+                                  `Moved ${card.title} to ${target.title}`,
+                                );
+                              }}
+                            >
+                              {target.title}
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     ) : null}
-                  </li>
-                ))}
-              </ul>
-            )}
+                  </div>
+                ))
+              ) : (
+                <div className="mw-ui-kanban-empty">
+                  {column.emptyState ?? "No records"}
+                </div>
+              )}
+            </div>
           </section>
         );
       })}
+      <span aria-live="polite" className="mw-ui-visually-hidden" role="status">
+        {moveAnnouncement}
+      </span>
     </div>
   );
 }

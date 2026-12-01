@@ -9,6 +9,21 @@ const distDir = path.resolve(rootDir, "apps/ui-catalog/dist");
 const assetsDir = path.resolve(rootDir, "packages/assets");
 const PORT = Number(process.env.PORT ?? 8080);
 
+// Build info for the /health probe (ISS-0023). Version comes from the root
+// package manifest; the commit is injected by CI/deploy environments.
+const packageVersion = (() => {
+  try {
+    const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, "package.json"), "utf8")) as {
+      version?: string;
+    };
+    return manifest.version ?? "unknown";
+  } catch {
+    return "unknown";
+  }
+})();
+const commitSha = process.env.GIT_SHA ?? process.env.COMMIT_SHA ?? "unknown";
+const serverStartedAt = Date.now();
+
 const ASSET_PREFIXES = [
   "/brand/",
   "/illustrations/",
@@ -52,6 +67,24 @@ function serveFile(res: http.ServerResponse, filePath: string): void {
 
 const server = http.createServer(async (req, res) => {
   const pathname = (req.url ?? "/").split("?")[0];
+
+  // Liveness/readiness probe with build info (ISS-0023)
+  if (pathname === "/health") {
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    res.end(
+      JSON.stringify({
+        status: "ok",
+        service: "moonwitness-ui-catalog",
+        version: packageVersion,
+        commit: commitSha,
+        uptimeSeconds: Math.round((Date.now() - serverStartedAt) / 1000),
+        timestamp: new Date().toISOString(),
+      }),
+    );
+    return;
+  }
 
   // Server-side Gemini AI proxy endpoints (/api/ai/*)
   if (pathname.startsWith("/api/ai/")) {

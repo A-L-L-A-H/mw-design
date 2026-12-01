@@ -685,8 +685,8 @@ export const COMPONENT_API_SPECS: readonly ComponentApiSpec[] = [
       },
     ],
     tokens: [
-      "--mw-dna-ink-width",
-      "--mw-dna-shadow-offset",
+      "--mw-dna-border-heavy",
+      "--mw-dna-halftone-size",
       "--mw-dna-skew",
       "--mw-dna-halftone-opacity",
     ],

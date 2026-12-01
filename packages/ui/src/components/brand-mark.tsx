@@ -21,6 +21,8 @@ export function BrandMark({
   basePath = "/",
   fx = "auto",
   className = "",
+  decorative = false,
+  alt,
 }: BrandMarkProps) {
   const pfx = useComponentPixelFx({
     kind: "brand-mark",
@@ -30,33 +32,34 @@ export function BrandMark({
   const safeBase = basePath.endsWith("/") ? basePath : `${basePath}/`;
   const fileMap: Record<BrandMarkVariant, Record<BrandMarkTone, string>> = {
     symbol: {
-      dark: "brand/brand-symbol-dark.svg",
-      light: "brand/brand-symbol-light.svg",
+      dark: "brand/moonwitness-symbol-dark.svg",
+      light: "brand/moonwitness-symbol-light.svg",
     },
     lockup: {
-      dark: "brand/brand-lockup-dark.svg",
-      light: "brand/brand-lockup-light.svg",
+      dark: "brand/moonwitness-lockup-dark.svg",
+      light: "brand/moonwitness-lockup-light.svg",
     },
     wordmark: {
-      dark: "brand/brand-wordmark-dark.svg",
-      light: "brand/brand-wordmark-light.svg",
+      dark: "brand/moonwitness-wordmark-dark.svg",
+      light: "brand/moonwitness-wordmark-light.svg",
     },
   };
 
   return (
     <span
       className={cn("mw-ui-brand-mark", className)}
-      data-variant={variant}
-      data-tone={tone}
+      aria-hidden={decorative || undefined}
       data-slot="brand-mark"
       {...pfx.dataAttributes}
       {...pfx.handlers}
+      data-variant={variant}
+      data-tone={tone}
       style={{ position: "relative", display: "inline-flex", alignItems: "center" }}
     >
       {pfx.layer}
       <img
         src={`${safeBase}${fileMap[variant][tone]}`}
-        alt="MoonWitness"
+        alt={decorative ? "" : (alt ?? "MoonWitness")}
         style={{
           height: variant === "symbol" ? "2rem" : "2.15rem",
           width: "auto",

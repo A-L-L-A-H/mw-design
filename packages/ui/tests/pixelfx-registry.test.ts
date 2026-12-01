@@ -77,9 +77,9 @@ test("UI interaction presets map raw Button/Card bursts to valid effects and pal
   }
 });
 
-test("all 77 component kinds in COMPONENT_PIXELFX_MAP resolve valid PixelFX effects and variant overrides", () => {
+test("all 82 component kinds in COMPONENT_PIXELFX_MAP resolve valid PixelFX effects and variant overrides", () => {
   const kinds = Object.keys(COMPONENT_PIXELFX_MAP) as ComponentFxKind[];
-  assert.equal(kinds.length, 77);
+  assert.equal(kinds.length, 82);
 
   for (const kind of kinds) {
     const cfg = resolveComponentPixelFx(kind);
@@ -203,21 +203,24 @@ test("centralized cn() utility and token-exporter maintain canonical Empire toke
   const magentaToken = CORE_DESIGN_TOKENS.find((t) => t.cssVariable === "--mw-magenta");
   const cyanToken = CORE_DESIGN_TOKENS.find((t) => t.cssVariable === "--mw-cyan");
   const yellowToken = CORE_DESIGN_TOKENS.find((t) => t.cssVariable === "--mw-yellow");
-  assert.equal(magentaToken?.value.toLowerCase(), "#ff148a");
-  assert.equal(cyanToken?.value.toLowerCase(), "#00e5ff");
-  assert.equal(yellowToken?.value.toLowerCase(), "#ffe600");
+  assert.equal(magentaToken?.value.toLowerCase(), "#ff2e88");
+  assert.equal(cyanToken?.value.toLowerCase(), "#00b8f0");
+  assert.equal(yellowToken?.value.toLowerCase(), "#ffe031");
 
   const snapshot = collectActiveDesignTokens(null);
   const cssOut = formatTokensAsCss(snapshot);
-  assert.match(cssOut, /--mw-magenta:\s*#ff148a;/i);
-  assert.match(cssOut, /--mw-cyan:\s*#00e5ff;/i);
+  // Headless (no DOM): readTokenGroup falls back to self-referential var() output.
+  // Literal resolution happens in-browser via getComputedStyle; the canonical
+  // literals are asserted on CORE_DESIGN_TOKENS above.
+  assert.match(cssOut, /--mw-magenta:\s*var\(--mw-magenta\);/i);
+  assert.match(cssOut, /--mw-cyan:\s*var\(--mw-cyan\);/i);
 
   const jsonOut = JSON.parse(formatTokensAsJson(snapshot));
-  assert.equal(jsonOut.colors["--mw-magenta"].toLowerCase(), "#ff148a");
+  assert.equal(jsonOut.colors["--mw-magenta"].toLowerCase(), "var(--mw-magenta)");
 
   const tailwindOut = formatTokensAsTailwindTheme(snapshot);
   assert.match(tailwindOut, /@theme/);
-  assert.match(tailwindOut, /--color-mw-magenta:\s*#ff148a;/i);
+  assert.match(tailwindOut, /--color-mw-magenta:\s*var\(--mw-magenta\);/i);
 });
 
 test("SceneParticles resolver scales speed and opacity consistently across intensities", () => {
@@ -344,26 +347,31 @@ test("100% of component files in packages/ui/src/components are PixelFX-wired", 
 test(":root CSS tokens and .mw-ui-* classes enforce zero raw hex/rgba/hsla drift and full CSS variable parity", () => {
   const repoRoot = path.resolve(import.meta.dirname, "../../..");
   const tokensCss = fs.readFileSync(
-    path.join(repoRoot, "packages/ui/styles/tokens.css"),
+    path.join(repoRoot, "packages/ui/src/styles/tokens.css"),
     "utf8",
   );
   const componentsCss = fs.readFileSync(
-    path.join(repoRoot, "packages/ui/components.css"),
+    path.join(repoRoot, "packages/ui/src/styles/components.css"),
     "utf8",
   );
   const catalogCss = fs.readFileSync(
     path.join(repoRoot, "apps/ui-catalog/src/styles.css"),
     "utf8",
   );
+  const xvPrimitivesCss = fs.readFileSync(
+    path.join(repoRoot, "packages/ui/src/styles/xv-primitives.css"),
+    "utf8",
+  );
 
-  // Central palette anchors & derived aliases in tokens.css
-  assert.match(tokensCss, /--mw-cyan:\s*#00e5ff;/i);
-  assert.match(tokensCss, /--mw-magenta:\s*#ff148a;/i);
-  assert.match(tokensCss, /--mw-yellow:\s*#ffe600;/i);
+  // Central palette anchors & derived aliases in tokens.css (re-verified against src/styles 2026-12-02)
+  assert.match(tokensCss, /--mw-signal-blue:\s*#00b8f0;/i);
+  assert.match(tokensCss, /--mw-cyan:\s*var\(--mw-signal-blue\);/);
+  assert.match(tokensCss, /--mw-magenta:\s*#ff2e88;/i);
+  assert.match(tokensCss, /--mw-yellow:\s*#ffe031;/i);
   assert.match(tokensCss, /--mw-surface-muted:\s*var\(--mw-muted\);/);
-  assert.match(tokensCss, /--mw-chart-2:\s*var\(--mw-cyan\);/);
-  assert.match(tokensCss, /--mw-z-modal:/);
-  assert.match(tokensCss, /--mw-border-w-sm:/);
+  assert.match(tokensCss, /--mw-chart-2:\s*#ff2e88;/i);
+  assert.match(tokensCss, /--mw-comic-border-width:\s*2px;/);
+  assert.match(tokensCss, /--mw-motion-fast:\s*120ms;/);
 
   // Catalog :root aliases must bind strictly to --mw-* tokens
   assert.match(catalogCss, /--catalog-ink:\s*var\(--mw-ink\);/);
@@ -382,12 +390,15 @@ test(":root CSS tokens and .mw-ui-* classes enforce zero raw hex/rgba/hsla drift
   // A11y & Global FX kill-switch gates in components.css
   assert.match(componentsCss, /:focus-visible/);
   assert.match(componentsCss, /prefers-reduced-motion:\s*reduce/);
-  assert.match(componentsCss, /\[data-fx-enabled="false"\]/);
+  assert.match(componentsCss, /\[data-reduced-motion="true"\]/);
+  // xv-primitives.css must stay wired into the shipped components bundle (ISS-0051).
+  assert.match(componentsCss, /@import "\.\/xv-primitives\.css";/);
 
   const stripComments = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "");
   const tokensNoComments = stripComments(tokensCss);
   const catalogNoComments = stripComments(catalogCss);
   const componentsNoComments = stripComments(componentsCss);
+  const xvPrimitivesNoComments = stripComments(xvPrimitivesCss);
 
   // Zero raw hex or URL-encoded %23 hex values in styles.css and components.css
   const catalogRawHexes = catalogNoComments.match(/(?:#|%23)[0-9a-fA-F]{3,8}\b/g) ?? [];
@@ -401,7 +412,14 @@ test(":root CSS tokens and .mw-ui-* classes enforce zero raw hex/rgba/hsla drift
   assert.deepEqual(
     componentsRawHexes,
     [],
-    `Found unexpected raw hex values in packages/ui/components.css: ${componentsRawHexes.join(", ")}`,
+    `Found unexpected raw hex values in packages/ui/src/styles/components.css: ${componentsRawHexes.join(", ")}`,
+  );
+
+  const xvRawHexes = xvPrimitivesNoComments.match(/(?:#|%23)[0-9a-fA-F]{3,8}/g) ?? [];
+  assert.deepEqual(
+    xvRawHexes,
+    [],
+    `Found unexpected raw hex values in packages/ui/src/styles/xv-primitives.css: ${xvRawHexes.join(", ")}`,
   );
 
   // Zero raw functional color literals (rgb/rgba/hsl/hsla/hwb/lab/lch/oklab/oklch) across ALL three stylesheets
@@ -414,12 +432,17 @@ test(":root CSS tokens and .mw-ui-* classes enforce zero raw hex/rgba/hsla drift
   assert.deepEqual(
     componentsNoComments.match(functionalColorRe) ?? [],
     [],
-    "Found raw functional color literals in packages/ui/components.css",
+    "Found raw functional color literals in packages/ui/src/styles/components.css",
+  );
+  assert.deepEqual(
+    xvPrimitivesNoComments.match(functionalColorRe) ?? [],
+    [],
+    "Found raw functional color literals in packages/ui/src/styles/xv-primitives.css",
   );
   assert.deepEqual(
     tokensNoComments.match(functionalColorRe) ?? [],
     [],
-    "Found raw functional color literals in packages/ui/styles/tokens.css",
+    "Found raw functional color literals in packages/ui/src/styles/tokens.css",
   );
 
   // Zero legacy --catalog-* color variable usages in style rules (use official --mw-* tokens directly)
@@ -442,12 +465,16 @@ test(":root CSS tokens and .mw-ui-* classes enforce zero raw hex/rgba/hsla drift
   assert.deepEqual(
     componentsNoComments.match(namedColorPropRe) ?? [],
     [],
-    "Found hardcoded CSS named color literals in packages/ui/components.css",
+    "Found hardcoded CSS named color literals in packages/ui/src/styles/components.css",
+  );
+  assert.deepEqual(
+    xvPrimitivesNoComments.match(namedColorPropRe) ?? [],
+    [],
+    "Found hardcoded CSS named color literals in packages/ui/src/styles/xv-primitives.css",
   );
 
-  // Verify Empire of Light dark mode explicitly engages both .dark and [data-theme="dark"] with full ink, paper, magenta, cyan, and moon palette
-  assert.match(tokensNoComments, /:root\.dark\[data-skin="empire-of-light"\]/);
-  assert.match(tokensNoComments, /:root\[data-skin="empire-of-light"\]\[data-theme="dark"\]/);
+  // Empire of Light identity is catalog-scoped (not a package skin in src/styles/tokens.css):
+  // verify its dark mode engages both .dark and [data-theme="dark"] with the full palette.
   assert.match(catalogNoComments, /:root\.dark\[data-skin="empire-of-light"\]\s+\.catalog-shell/);
   assert.match(catalogNoComments, /:root\[data-skin="empire-of-light"\]\[data-theme="dark"\]\s+\.catalog-shell/);
 
@@ -462,14 +489,44 @@ test(":root CSS tokens and .mw-ui-* classes enforce zero raw hex/rgba/hsla drift
     );
   }
 
-  // Zero undefined var(--mw-*) references across styles.css and components.css
+  // Zero undefined var(--mw-*) references across styles.css and components.css.
+  // Definitions include component-scoped hooks: properties declared in the shipped
+  // component stylesheet or set inline by components at runtime.
   const definedTokens = new Set<string>();
   for (const m of tokensNoComments.matchAll(/(--mw-[a-zA-Z0-9-]+)\s*:/g)) {
     definedTokens.add(m[1]);
   }
+  for (const m of componentsNoComments.matchAll(/(--mw-[a-zA-Z0-9-]+)\s*:/g)) {
+    definedTokens.add(m[1]);
+  }
+  for (const m of xvPrimitivesNoComments.matchAll(/(--mw-[a-zA-Z0-9-]+)\s*:/g)) {
+    definedTokens.add(m[1]);
+  }
+  const collectSources = (dir: string, out: string[] = []): string[] => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) collectSources(full, out);
+      else if (entry.isFile()) out.push(full);
+    }
+    return out;
+  };
+  const addInlineDefinitions = (dir: string, into: Set<string>) => {
+    for (const file of collectSources(dir)) {
+      if (!file.endsWith(".ts") && !file.endsWith(".tsx")) continue;
+      const source = fs.readFileSync(file, "utf8");
+      for (const m of source.matchAll(/["'`](--mw-[a-zA-Z0-9-]+)["'`]\s*:/g)) into.add(m[1]);
+      for (const m of source.matchAll(/setProperty\(\s*["'`](--mw-[a-zA-Z0-9-]+)["'`]/g)) into.add(m[1]);
+    }
+  };
+  addInlineDefinitions(path.join(repoRoot, "packages/ui/src"), definedTokens);
+  const catalogDefinedTokens = new Set<string>(definedTokens);
+  for (const m of catalogNoComments.matchAll(/(--mw-[a-zA-Z0-9-]+)\s*:/g)) {
+    catalogDefinedTokens.add(m[1]);
+  }
+  addInlineDefinitions(path.join(repoRoot, "apps/ui-catalog/src"), catalogDefinedTokens);
   const missingCatalogVars: string[] = [];
   for (const m of catalogNoComments.matchAll(/var\((--mw-[a-zA-Z0-9-]+)(?:\s*,[^)]+)?\)/g)) {
-    if (!definedTokens.has(m[1])) missingCatalogVars.push(m[1]);
+    if (!catalogDefinedTokens.has(m[1])) missingCatalogVars.push(m[1]);
   }
   const missingComponentVars: string[] = [];
   for (const m of componentsNoComments.matchAll(/var\((--mw-[a-zA-Z0-9-]+)(?:\s*,[^)]+)?\)/g)) {
@@ -483,7 +540,16 @@ test(":root CSS tokens and .mw-ui-* classes enforce zero raw hex/rgba/hsla drift
   assert.deepEqual(
     [...new Set(missingComponentVars)],
     [],
-    "Undefined --mw-* tokens referenced in packages/ui/components.css",
+    "Undefined --mw-* tokens referenced in packages/ui/src/styles/components.css",
+  );
+  const missingXvVars: string[] = [];
+  for (const m of xvPrimitivesNoComments.matchAll(/var\((--mw-[a-zA-Z0-9-]+)(?:\s*,[^)]+)?\)/g)) {
+    if (!definedTokens.has(m[1])) missingXvVars.push(m[1]);
+  }
+  assert.deepEqual(
+    [...new Set(missingXvVars)],
+    [],
+    "Undefined --mw-* tokens referenced in packages/ui/src/styles/xv-primitives.css",
   );
 });
 
@@ -581,8 +647,8 @@ test("MoonWitnessProvider, single styles.css entrypoint, 100% barrel export pari
 
   // Single zero-config stylesheet entry point
   assert.equal(uiPkg.exports["./styles.css"], "./styles.css");
-  assert.match(stylesEntry, /@import "\.\/styles\/tokens\.css";/);
-  assert.match(stylesEntry, /@import "\.\/components\.css";/);
+  assert.match(stylesEntry, /@import "\.\/src\/styles\/tokens\.css";/);
+  assert.match(stylesEntry, /@import "\.\/src\/styles\/components\.css";/);
 
   // 100% component barrel export parity (every file in packages/ui/src/components/*.tsx)
   const componentsDir = path.join(repoRoot, "packages/ui/src/components");

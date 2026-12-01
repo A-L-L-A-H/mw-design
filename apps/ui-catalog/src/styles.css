@@ -2830,8 +2830,8 @@ a:focus-visible {
   gap: 0.85rem;
   padding: 1rem;
   border: var(--mw-frame-width, 2px) solid var(--mw-border);
-  background-color: var(--mw-card);
-  color: var(--mw-card-foreground);
+  background-color: var(--mw-surface);
+  color: var(--mw-surface-foreground);
   box-shadow: var(--mw-shadow-ink);
 }
 .catalog-api-header {
@@ -3112,7 +3112,7 @@ a:focus-visible {
   align-items: center;
   gap: 0.6rem;
   padding: 0.65rem 0.85rem;
-  border: var(--mw-dna-ink-width, 2px) solid var(--mw-border-strong);
+  border: var(--mw-dna-border-heavy, 2px) solid var(--mw-border-strong);
   background: var(--mw-surface-elevated);
   box-shadow: var(--mw-shadow-ink);
 }
@@ -3130,7 +3130,7 @@ a:focus-visible {
   display: grid;
   gap: 0.85rem;
   padding: 1rem;
-  border: var(--mw-dna-ink-width, 2px) solid var(--mw-border-strong);
+  border: var(--mw-dna-border-heavy, 2px) solid var(--mw-border-strong);
   background-color: var(--mw-surface-elevated);
   box-shadow: var(--mw-shadow-ink);
 }
@@ -3292,7 +3292,7 @@ a:focus-visible {
   display: grid;
   gap: 1.15rem;
   padding: 1.25rem;
-  border: var(--mw-dna-ink-width, 2px) solid var(--mw-border-strong);
+  border: var(--mw-dna-border-heavy, 2px) solid var(--mw-border-strong);
   background-color: var(--mw-surface);
   color: var(--mw-foreground);
   box-shadow: var(--mw-shadow-ink);
@@ -3328,7 +3328,7 @@ a:focus-visible {
   max-height: 24rem;
   width: 100%;
   overflow: hidden;
-  border: var(--mw-dna-ink-width, 2px) solid var(--mw-border-strong);
+  border: var(--mw-dna-border-heavy, 2px) solid var(--mw-border-strong);
   border-radius: var(--mw-radius-md);
   background-color: var(--mw-ink-black);
   color: var(--mw-moon);
@@ -3747,7 +3747,7 @@ a:focus-visible {
 .anime-fx-camera-viewport {
   position: relative;
   overflow: hidden;
-  border: var(--mw-dna-ink-width, 2px) solid var(--mw-border-strong);
+  border: var(--mw-dna-border-heavy, 2px) solid var(--mw-border-strong);
   border-radius: var(--mw-radius-md);
   background-color: var(--mw-ink-black);
 }
@@ -4089,7 +4089,7 @@ a:focus-visible {
 
 .catalog-highlight {
   transform: rotate(-1.5deg);
-  clip-path: var(--mw-grunge-clip-banner);
+  clip-path: var(--mw-grunge-clip-tape);
   padding: 0.06em 0.28em 0.1em;
   box-shadow: 4px 4px 0 var(--mw-ink-black);
 }
@@ -4208,7 +4208,7 @@ a:focus-visible {
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  clip-path: var(--mw-grunge-clip-input);
+  clip-path: var(--mw-grunge-clip-brush-btn);
   transform: skewX(-6deg);
   filter: drop-shadow(2px 2px 0 var(--mw-ink-black));
   transition: transform 140ms ease, background-color 140ms ease, color 140ms ease, border-color 140ms ease, filter 140ms ease;
@@ -4271,7 +4271,7 @@ a:focus-visible {
   padding: 0 1.65rem 0 0.58rem;
   border: 2px solid var(--mw-moon);
   border-radius: 0;
-  clip-path: var(--mw-grunge-clip-input);
+  clip-path: var(--mw-grunge-clip-brush-btn);
   background:
     radial-gradient(color-mix(in srgb, var(--mw-moon) 8%, transparent) 1px, transparent 1px) 0 0 / 6px 6px,
     color-mix(in srgb, var(--mw-night) 96%, transparent);
@@ -4356,7 +4356,7 @@ a:focus-visible {
   padding: 0 0.48rem;
   border: 2px solid var(--mw-cyan);
   border-radius: 0;
-  clip-path: var(--mw-grunge-clip-tag);
+  clip-path: var(--mw-grunge-clip-notched);
   background: color-mix(in srgb, var(--mw-night) 94%, transparent);
   color: var(--mw-cyan);
   font-family: var(--mw-font-display);
@@ -4402,7 +4402,7 @@ a:focus-visible {
   padding: 0 0.48rem;
   border: 2px solid var(--mw-moon);
   border-radius: 0;
-  clip-path: var(--mw-grunge-clip-tag);
+  clip-path: var(--mw-grunge-clip-notched);
   background: var(--mw-night-raised);
   color: var(--mw-on-magenta);
   font-family: var(--mw-font-display);
@@ -4566,7 +4566,7 @@ a:focus-visible {
   border: 0;
   background: transparent;
   color: var(--mw-moon);
-  font-family: var(--mw-font-hand);
+  font-family: var(--mw-font-brush);
   font-size: 1.08rem;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -4742,7 +4742,7 @@ a:focus-visible {
 .empire-hero-sub {
   margin: 0.35rem 0 0 0.5rem;
   white-space: pre-line;
-  font-family: var(--mw-font-hand);
+  font-family: var(--mw-font-brush);
   font-size: clamp(1.2rem, 1.9vw, 1.55rem);
   font-weight: 700;
   line-height: 1.15;
@@ -4764,7 +4764,7 @@ a:focus-visible {
 .empire-moon-quote {
   margin: 0;
   text-align: center;
-  font-family: var(--mw-font-hand);
+  font-family: var(--mw-font-brush);
   font-size: 1.28rem;
   font-weight: 700;
   line-height: 1.1;
@@ -5131,7 +5131,7 @@ a:focus-visible {
 
 .empire-join-copy {
   margin: 0;
-  font-family: var(--mw-font-hand);
+  font-family: var(--mw-font-brush);
   font-size: 0.96rem;
   font-weight: 700;
   line-height: 1.08;
@@ -5464,7 +5464,7 @@ a:focus-visible {
 }
 
 .empire-seal-text span {
-  font-family: var(--mw-font-hand);
+  font-family: var(--mw-font-brush);
   font-size: 0.85rem;
   color: var(--mw-yellow);
 }
@@ -5570,7 +5570,7 @@ a:focus-visible {
   color: var(--mw-night);
   text-shadow: none;
   transform: rotate(-1deg);
-  clip-path: var(--mw-grunge-clip-banner);
+  clip-path: var(--mw-grunge-clip-tape);
   box-shadow: 4px 4px 0 var(--mw-ink-black), 6px 6px 0 var(--mw-magenta);
 }
 
@@ -6031,7 +6031,7 @@ a:focus-visible {
   align-items: center;
   gap: 0.45rem 0.7rem;
   padding: 0.5rem 0.75rem;
-  border: var(--mw-border-w-sm, 2px) solid var(--mw-border-strong);
+  border: var(--mw-comic-border-width, 2px) solid var(--mw-border-strong);
   border-radius: var(--mw-radius-sm);
   background: color-mix(in srgb, var(--mw-cyan) 10%, var(--mw-surface-elevated));
   box-shadow: var(--mw-shadow-ink);
@@ -6092,7 +6092,7 @@ a:focus-visible {
   margin: 0;
   display: flex;
   flex-direction: column;
-  border: var(--mw-border-w-sm, 2px) solid var(--mw-border-strong);
+  border: var(--mw-comic-border-width, 2px) solid var(--mw-border-strong);
   background: var(--mw-night-raised);
   box-shadow: var(--mw-shadow-ink);
   overflow: hidden;
@@ -6218,7 +6218,7 @@ a:focus-visible {
 .empire-shell-header {
   position: sticky;
   top: 0;
-  z-index: var(--mw-z-sticky);
+  z-index: var(--mw-layer-sticky);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -6978,7 +6978,7 @@ a:focus-visible {
 .empire-offline-banner {
   position: sticky;
   top: 0;
-  z-index: var(--mw-z-popover);
+  z-index: var(--mw-layer-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -7500,7 +7500,7 @@ a:focus-visible {
   min-height: 2.5rem;
   padding: 0.45rem 0.65rem;
   border: 1.5px solid var(--mw-border-subtle);
-  background: var(--mw-card);
+  background: var(--mw-surface);
   color: var(--mw-foreground);
   font: 600 var(--mw-font-size-xs)/1.35 var(--mw-font-sans);
   text-align: left;
@@ -7509,7 +7509,7 @@ a:focus-visible {
 
 .empire-quest-step-btn[data-done="true"] {
   border-color: var(--mw-success);
-  background: color-mix(in srgb, var(--mw-success) 16%, var(--mw-card));
+  background: color-mix(in srgb, var(--mw-success) 16%, var(--mw-surface));
 }
 
 /* World 06: Crayon Sticker & Poster Canvas Studio */
@@ -7680,7 +7680,7 @@ a:focus-visible {
   gap: 0.4rem;
   padding: 0.65rem;
   border: 1.5px solid var(--mw-border-subtle);
-  background: var(--mw-card);
+  background: var(--mw-surface);
 }
 
 /* Admin Analytics, AI Triage & JSON Import (MW9 & MW10) */
@@ -7836,7 +7836,7 @@ a:focus-visible {
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: var(--mw-z-sticky);
+    z-index: var(--mw-layer-sticky);
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     height: 3rem;

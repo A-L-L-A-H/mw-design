@@ -6,7 +6,19 @@ import type { PixelFxProp } from "../pixelfx-registry.js";
 import { cn } from "../utils.js";
 
 export const DropdownMenu = RadixDropdown.Root;
-export const DropdownMenuTrigger = RadixDropdown.Trigger;
+
+export function DropdownMenuTrigger({
+  className,
+  ...props
+}: ComponentProps<typeof RadixDropdown.Trigger>) {
+  return (
+    <RadixDropdown.Trigger
+      data-slot="dropdown-menu-trigger"
+      className={cn("mw-ui-dropdown-trigger", className)}
+      {...props}
+    />
+  );
+}
 
 export function DropdownMenuContent({
   className,

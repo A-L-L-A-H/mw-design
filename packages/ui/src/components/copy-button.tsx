@@ -5,7 +5,9 @@ import { copyToClipboard } from "../utils.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";
 
 export interface CopyButtonProps {
-  value: string;
+  value: string | (() => string);
+  timeoutMs?: number;
+  onCopied?: (value: string) => void;
   label?: string;
   copiedLabel?: string;
   size?: ButtonSize;
@@ -24,6 +26,8 @@ export const CopyButton = forwardRef<
     copiedLabel = "Copied",
     size = "sm",
     variant = "outline",
+    timeoutMs = 1800,
+    onCopied,
     fx = "success-bloom",
     className,
   },
@@ -32,9 +36,11 @@ export const CopyButton = forwardRef<
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
-    await copyToClipboard(value);
+    const resolvedValue = typeof value === "function" ? value() : value;
+    await copyToClipboard(resolvedValue);
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    onCopied?.(resolvedValue);
+    window.setTimeout(() => setCopied(false), timeoutMs);
   }
 
   return (
@@ -47,6 +53,7 @@ export const CopyButton = forwardRef<
       data-copied={copied ? "true" : "false"}
       data-slot="copy-button"
       onClick={handleCopy}
+      type="button"
     >
       {copied ? copiedLabel : label}
     </Button>

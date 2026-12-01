@@ -24,6 +24,10 @@ export type LogConsoleProps = {
   copyStatus?: "idle" | "copied" | "error";
   emptyMessage?: string;
   loading?: boolean;
+  defaultLevel?: "all" | LogConsoleLevel;
+  defaultSource?: string;
+  defaultSearch?: string;
+  defaultDisplayMode?: "compact" | "terminal";
   onRefresh?: () => void;
   onClear?: () => void;
   onCopyForAi?: (visible: readonly LogConsoleEntry[]) => void;
@@ -49,6 +53,10 @@ export function LogConsole({
   copyStatus = "idle",
   emptyMessage = "No diagnostic log entries match the active filter.",
   loading = false,
+  defaultLevel = "all",
+  defaultSource,
+  defaultSearch = "",
+  defaultDisplayMode = "compact",
   onRefresh,
   onClear,
   onCopyForAi,
@@ -56,8 +64,10 @@ export function LogConsole({
   fx = "auto",
   className = "",
 }: LogConsoleProps) {
-  const [levelFilter, setLevelFilter] = useState<"all" | LogConsoleLevel>("all");
-  const [terminalMode, setTerminalMode] = useState(false);
+  const [levelFilter, setLevelFilter] = useState<"all" | LogConsoleLevel>(defaultLevel);
+  const [sourceFilter, setSourceFilter] = useState(defaultSource ?? "all");
+  const [search, setSearch] = useState(defaultSearch);
+  const [terminalMode, setTerminalMode] = useState(defaultDisplayMode === "terminal");
   const pfx = useComponentPixelFx({
     kind: "log-console",
     fx,
@@ -66,14 +76,26 @@ export function LogConsole({
 
   const visibleEntries = useMemo(
     () =>
-      levelFilter === "all"
-        ? entries
-        : entries.filter((entry) => entry.level === levelFilter),
-    [entries, levelFilter],
+      entries.filter((entry) => {
+        if (levelFilter !== "all" && entry.level !== levelFilter) return false;
+        if (sourceFilter !== "all" && entry.source !== sourceFilter) return false;
+        const needle = search.trim().toLowerCase();
+        return !needle ||
+          `${entry.message} ${entry.detail ?? ""}`.toLowerCase().includes(needle);
+      }),
+    [entries, levelFilter, sourceFilter, search],
   );
+  const sources = useMemo(
+    () => [...new Set(entries.map((entry) => entry.source))].sort(),
+    [entries],
+  );
+  const errorCount = entries.filter((entry) => entry.level === "error").length;
+  const warnCount = entries.filter((entry) => entry.level === "warn").length;
 
   return (
     <section
+      data-slot="log-console"
+      data-display-mode={terminalMode ? "terminal" : "compact"}
       className={cn("mw-ui-log-console", className)}
       {...pfx.dataAttributes}
       {...pfx.handlers}
@@ -100,6 +122,10 @@ export function LogConsole({
       >
         <div>
           <h4 style={{ margin: 0, fontSize: "0.96rem" }}>{title}</h4>
+          <div style={{ display: "flex", gap: "0.5rem", fontSize: "0.8rem" }}>
+            <span>{errorCount} err</span>
+            <span>{warnCount} warn</span>
+          </div>
           {description ? (
             <small
               style={{
@@ -118,31 +144,59 @@ export function LogConsole({
               key={level}
               size="xs"
               variant={levelFilter === level ? "default" : "outline"}
+              aria-label={level === "all" ? "Filter by log level" : undefined}
+              type="button"
               onClick={() => setLevelFilter(level)}
             >
               {level.toUpperCase()}
             </Button>
           ))}
+          <label>
+            <span className="mw-ui-sr-only">Filter by log source</span>
+            <select
+              aria-label="Filter by log source"
+              value={sourceFilter}
+              onChange={(event) => setSourceFilter(event.target.value)}
+            >
+              <option value="all">All sources</option>
+              {sources.map((source) => (
+                <option key={source} value={source}>{source}</option>
+              ))}
+            </select>
+          </label>
+          <input
+            type="search"
+            aria-label="Search logs"
+            placeholder="Search logs"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
           <Button
             size="xs"
             variant="outline"
-            onClick={() => setTerminalMode((v) => !v)}
+            type="button"
+            onClick={() => {
+              setTerminalMode((v) => {
+                onToggleTerminal?.(!v);
+                return !v;
+              });
+            }}
           >
             {terminalMode ? "Compact view" : "Terminal view"}
           </Button>
           {onRefresh ? (
-            <Button size="xs" variant="outline" onClick={onRefresh}>
+            <Button size="xs" variant="outline" type="button" aria-label="Refresh logs" onClick={onRefresh}>
               Refresh
             </Button>
           ) : null}
           {onClear ? (
-            <Button size="xs" variant="outline" onClick={onClear}>
+            <Button size="xs" variant="outline" type="button" aria-label="Clear logs" onClick={onClear}>
               Clear
             </Button>
           ) : null}
           {onCopyForAi ? (
-            <Button size="xs" variant="magenta" onClick={() => onCopyForAi(visibleEntries)}>
-              {copyStatus === "copied" ? "Copied log" : "Copy for AI"}
+            <Button size="xs" variant="magenta" type="button" onClick={() => onCopyForAi(visibleEntries)}>
+              {copyStatus === "copied" ? "Copied for AI" : "Copy for AI"}
             </Button>
           ) : null}
         </div>
@@ -150,7 +204,7 @@ export function LogConsole({
 
       {visibleEntries.length === 0 ? (
         <p style={{ margin: 0, fontSize: "0.82rem", opacity: 0.75 }}>
-          No diagnostic log entries match the active filter.
+          {loading ? "Loading log entries…" : emptyMessage}
         </p>
       ) : (
         <ul
@@ -191,7 +245,10 @@ export function LogConsole({
                 <span style={{ opacity: 0.72 }}>{entry.source}</span>
                 <span style={{ opacity: 0.6 }}>{entry.timestamp}</span>
               </div>
-              <div>{entry.message}</div>
+              <div>
+                {terminalMode ? `[${entry.level}] [${entry.source}] ` : null}
+                {entry.message}
+              </div>
               {entry.detail ? (
                 <small style={{ opacity: 0.75 }}>{entry.detail}</small>
               ) : null}

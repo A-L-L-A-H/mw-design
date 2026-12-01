@@ -2,6 +2,11 @@
 import { useState, type ReactNode } from "react";
 import { PixelFxComponentLayer } from "../pixelfx.js";
 import { resolveComponentPixelFx } from "../pixelfx-registry.js";
+import {
+  STATE_ILLUSTRATIONS,
+  getStateIllustration,
+  type StateIllustrationSlug,
+} from "../lib/asset-registry.js";
 
 export type EmptyStateProps = {
   title: string;
@@ -11,14 +16,21 @@ export type EmptyStateProps = {
   fx?: boolean | "auto";
   className?: string;
   role?: string;
-  illustration?: string;
+  illustration?: StateIllustrationSlug | string | ReactNode;
+  basePath?: string;
   headingLevel?: 1 | 2 | 3 | 4;
 };
+
+function isStateIllustrationSlug(value: unknown): value is StateIllustrationSlug {
+  return typeof value === "string" && (STATE_ILLUSTRATIONS as readonly string[]).includes(value);
+}
 
 export function EmptyState({
   title,
   description,
   icon,
+  illustration,
+  basePath = "",
   action,
   fx = "auto",
   className = "",
@@ -27,6 +39,9 @@ export function EmptyState({
   const [hovered, setHovered] = useState(false);
   const fxEnabled = fx !== false;
   const resolvedFx = resolveComponentPixelFx("empty-state");
+  const resolvedIllustration = isStateIllustrationSlug(illustration)
+    ? getStateIllustration(illustration, { basePath })
+    : null;
 
   return (
     <div
@@ -51,7 +66,15 @@ export function EmptyState({
         />
       ) : null}
       <div className="mw-ui-empty-state-inner">
-        {icon ? (
+        {resolvedIllustration ? (
+          <div aria-hidden="true" className="mw-ui-empty-state-illustration">
+            <img src={resolvedIllustration.src} alt="" decoding="async" />
+          </div>
+        ) : illustration ? (
+          <div aria-hidden="true" className="mw-ui-empty-state-illustration">
+            {illustration}
+          </div>
+        ) : icon ? (
           <div aria-hidden="true" className="mw-ui-empty-state-icon">
             {icon}
           </div>

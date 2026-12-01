@@ -1,99 +1,130 @@
-'use client';
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { PixelFxCanvas } from "../pixelfx.js";
 import {
   resolveSceneTransitionFx,
-  type ComicTransitionVariantKey,
   type EmpirePaletteId,
 } from "../pixelfx-registry.js";
+import { cn } from "../lib/cn.js";
+import { useReducedMotion } from "../lib/use-reduced-motion.js";
 
-export type ComicTransitionVariant = ComicTransitionVariantKey;
+export type ComicTransitionVariant =
+  "ink-wipe" | "panel-reveal" | "cut-impact" | "soft";
+export type ComicTransitionState =
+  "idle" | "entering" | "entered" | "cancelled";
 
-export type ComicSceneTransitionProps = {
-  variant: ComicTransitionVariant;
-  active: boolean;
-  durationMs?: number;
-  paletteId?: EmpirePaletteId;
-  reducedMotion?: boolean;
-  onComplete?: () => void;
-  style?: CSSProperties;
-  className?: string;
-  children?: ReactNode;
-};
+export interface SceneTransitionProps {
+  readonly variant?: ComicTransitionVariant;
+  readonly active?: boolean;
+  readonly durationMs?: number;
+  readonly reducedMotion?: boolean;
+  readonly onComplete?: () => void;
+  readonly children: ReactNode;
+  readonly paletteId?: EmpirePaletteId;
+  readonly className?: string;
+  readonly style?: CSSProperties;
+}
 
 export function ComicSceneTransition({
-  variant,
-  active,
-  durationMs = 360,
-  paletteId,
-  reducedMotion = false,
+  variant = "panel-reveal",
+  active = true,
+  durationMs = 280,
+  reducedMotion,
   onComplete,
-  style,
-  className = "",
   children,
-}: ComicSceneTransitionProps) {
-  const triggerCountRef = useRef(0);
-  if (active) {
-    triggerCountRef.current += 1;
-  }
-
-  const resolved = resolveSceneTransitionFx(variant);
+  paletteId,
+  className,
+  style,
+}: SceneTransitionProps) {
+  const effectiveReducedMotion = useReducedMotion(reducedMotion);
+  const resolvedFx = resolveSceneTransitionFx(variant);
+  const [state, setState] = useState<ComicTransitionState>(
+    effectiveReducedMotion || !active ? "entered" : "entering",
+  );
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onCompleteRef = useRef(onComplete);
 
   useEffect(() => {
-    if (!active) return;
-    if (reducedMotion) {
-      onComplete?.();
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  const cancel = useCallback(() => {
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    setState("entered");
+  }, []);
+
+  useEffect(() => {
+    if (effectiveReducedMotion || !active || durationMs <= 0) {
+      setState("entered");
+      onCompleteRef.current?.();
       return;
     }
-    const timer = window.setTimeout(() => {
-      onComplete?.();
-    }, durationMs);
-    return () => window.clearTimeout(timer);
-  }, [active, durationMs, reducedMotion, onComplete]);
+    setState("entering");
+    timerRef.current = setTimeout(
+      () => {
+        timerRef.current = null;
+        setState("entered");
+        onCompleteRef.current?.();
+      },
+      Math.min(durationMs, 1500),
+    );
+    return () => {
+      if (timerRef.current !== null) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [active, durationMs, effectiveReducedMotion]);
 
   return (
     <div
-      className={`mw-ui-scene-transition ${className}`.trim()}
-      data-variant={variant}
-      data-active={active ? "true" : "false"}
-      data-reduced-motion={reducedMotion ? "true" : "false"}
-      data-pixelfx={resolved.effectId}
-      style={style}
+      className={cn("mw-ui-comic-transition", className)}
+      data-transition-variant={variant}
+      data-transition-state={state}
+      data-reduced-motion={effectiveReducedMotion ? "true" : "false"}
+      data-pixelfx={
+        effectiveReducedMotion || state === "entered" ? "none" : resolvedFx.effectId
+      }
+      data-pixelfx-ready="true"
+      onPointerDown={state === "entering" ? cancel : undefined}
+      onKeyDown={state === "entering" ? cancel : undefined}
+      style={{
+        opacity: 1,
+        visibility: "visible",
+        transition: effectiveReducedMotion
+          ? "none"
+          : `transform ${Math.min(durationMs, 1500)}ms ease-out`,
+        ...style,
+      }}
     >
-      <div
-        className="mw-ui-scene-transition-content"
-        style={{
-          transition: reducedMotion
-            ? "none"
-            : `transform ${durationMs}ms var(--mw-motion-ease), opacity ${durationMs}ms var(--mw-motion-ease)`,
-          transform:
-            active && !reducedMotion
-              ? variant === "cut-impact"
-                ? "scale(1.06)"
-                : "translateX(8px)"
-              : "none",
-          opacity: active && !reducedMotion && variant === "soft" ? 0.55 : 1,
-        }}
-      >
-        {children}
-      </div>
-      {active && !reducedMotion ? (
+      {!effectiveReducedMotion && state === "entering" ? (
         <div className="mw-ui-scene-transition-fx" aria-hidden="true">
           <PixelFxCanvas
-            effectId={resolved.effectId}
-            paletteId={paletteId ?? resolved.paletteId}
+            effectId={resolvedFx.effectId}
+            paletteId={resolvedFx.paletteId}
             layer="all"
-            loop={false}
-            active={active}
-            reducedMotion={reducedMotion}
-            speed={resolved.speed}
-            seed={triggerCountRef.current + 1}
-            triggerKey={triggerCountRef.current}
-            lightK={resolved.lightK}
+            active
+            reducedMotion={effectiveReducedMotion}
+            speed={resolvedFx.speed}
+            seed={Math.max(1, Math.round(durationMs))}
+            triggerKey={Math.max(1, Math.round(durationMs))}
+            lightK={resolvedFx.lightK}
             className="mw-ui-scene-transition-fx-canvas"
           />
         </div>
       ) : null}
+      {children}
     </div>
   );
 }

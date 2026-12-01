@@ -155,6 +155,76 @@ describe("empireDb", () => {
     expect(reset.worldItems.length).toBe(36);
   });
 
+  it("ISS-0027: a stored database with ten worlds reloads without being wiped", () => {
+    const storage = createMemoryStorage();
+    const seed = createSeedDatabase();
+    const tenthWorld = {
+      id: "tenth-world",
+      num: "10",
+      name: "TENTH WORLD",
+      accent: "violet" as const,
+      status: "live" as const,
+      tagline: "Custom world persisted beyond the seed set",
+      summaryEn: "A tenth world added to the Empire database.",
+      summaryId: "Dunia kesepuluh yang ditambahkan ke basis data Empire.",
+      workspaceTitle: "Tenth World Workspace",
+      itemNoun: "Entry",
+      categories: ["Custom"],
+      memberCount: 12,
+      sectionId: "foundations",
+      sectionLabel: "Foundations",
+    };
+    saveEmpireDb({ ...seed, worlds: [...seed.worlds, tenthWorld] }, storage);
+
+    const reloaded = loadEmpireDb(storage);
+    expect(reloaded.worlds.length).toBe(10);
+    expect(reloaded.worlds[9].id).toBe("tenth-world");
+    expect(reloaded.worlds[9].name).toBe("TENTH WORLD");
+    expect(reloaded.worlds[9].accent).toBe("violet");
+
+    // Export/import must round-trip the same ten worlds instead of rejecting
+    // the snapshot with the old "exactly 9" guard.
+    const snapshot = exportEmpireSnapshot(reloaded);
+    const imported = validateAndImportEmpireSnapshot(snapshot);
+    expect(imported.ok).toBe(true);
+    if (!imported.ok) return;
+    expect(imported.db.worlds.length).toBe(10);
+    expect(imported.db.worlds[9].id).toBe("tenth-world");
+  });
+
+  it("ISS-0027: malformed world records are repaired instead of discarding the database", () => {
+    const storage = createMemoryStorage();
+    const raw = JSON.parse(JSON.stringify(createSeedDatabase())) as {
+      worlds: Array<Record<string, unknown>>;
+    };
+    raw.worlds[0].accent = "chartreuse";
+    raw.worlds[0].memberCount = "many";
+    raw.worlds[0].categories = "not-an-array";
+    raw.worlds[0].name = "";
+    raw.worlds.push({ id: "custom-world" });
+    raw.worlds.push({ name: "entry without an id" });
+    storage.setItem(EMPIRE_DB_STORAGE_KEY, JSON.stringify(raw));
+
+    const reloaded = loadEmpireDb(storage);
+    expect(reloaded.worlds.length).toBe(10);
+    expect(reloaded.worlds.some((w) => w.name === "entry without an id")).toBe(false);
+
+    const moonwitness = reloaded.worlds[0];
+    expect(moonwitness.id).toBe("moonwitness");
+    expect(moonwitness.name).toBe("MOONWITNESS");
+    expect(moonwitness.accent).toBe("yellow");
+    expect(moonwitness.memberCount).toBe(1420);
+    expect(moonwitness.categories.length).toBe(4);
+
+    const custom = reloaded.worlds.find((w) => w.id === "custom-world");
+    expect(custom).toBeDefined();
+    expect(custom?.num).toBe("10");
+    expect(custom?.accent).toBe("yellow");
+    expect(custom?.status).toBe("live");
+    expect(custom?.sectionId).toBe("foundations");
+    expect(custom?.memberCount).toBe(0);
+  });
+
   it("Community post, comment, profile edit, and flag-to-Admin moderation sync end-to-end", () => {
     const loginMember = loginAsRole(createSeedDatabase(), "member");
     expect(loginMember.ok).toBe(true);

@@ -153,7 +153,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         "data-loading": loading ? "true" : undefined,
         "aria-disabled": isBlocked ? "true" : undefined,
         "aria-busy": loading ? "true" : undefined,
-        tabIndex: isBlocked ? -1 : child.props.tabIndex,
+        // Only set tabIndex when NOT blocked (disabled) to allow keyboard navigation
+        // when enabled, preserve child's tabIndex when not blocked
+        ...(isBlocked ? {} : { tabIndex: child.props.tabIndex }),
+        "data-slot": "button",
         onClick: (event: MouseEvent) => {
           if (isBlocked) {
             event.preventDefault();
@@ -195,9 +198,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         type={type}
         className={mergedClass}
+        data-treatment={effectiveTreatment}
         data-variant={variant}
         data-size={size}
-        data-treatment={effectiveTreatment}
         data-fx={typeof fx === "string" ? fx : fx ? "auto" : undefined}
         data-fx-mode={lifecycle ? effectiveFxMode : "none"}
         data-fx-state={fxState}

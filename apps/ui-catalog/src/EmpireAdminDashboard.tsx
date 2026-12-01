@@ -27,6 +27,7 @@ import {
 } from "./empireDb.js";
 import { useEmpireStore } from "./EmpireStoreContext.js";
 import { EmpireShellHeader } from "./EmpireShellHeader.js";
+import { SkipLink } from "./SkipLink.js";
 import {
   requestModerationTriage,
   type AiTriageResult,
@@ -187,10 +188,11 @@ export function EmpireAdminDashboard({
 
   return (
     <div className="empire-app-page" data-testid="empire-admin-dashboard">
+      <SkipLink targetId="admin-main">Skip to main content</SkipLink>
       <EmpireShellHeader currentView="admin" onNavigate={onNavigate} />
 
       {!isAdmin ? (
-        <main className="empire-app-container empire-admin-gate">
+        <main id="admin-main" tabIndex={-1} className="empire-app-container empire-admin-gate">
           <EmptyState
             title="Administrator Access Required"
             description={
@@ -261,7 +263,7 @@ export function EmpireAdminDashboard({
             </div>
           </aside>
 
-          <main className="empire-admin-main">
+          <main id="admin-main" tabIndex={-1} className="empire-admin-main">
             <div className="empire-admin-topbar">
               <div className="empire-meta-row">
                 <span>Admin</span>

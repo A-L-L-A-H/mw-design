@@ -1487,13 +1487,105 @@ function enrichWorldItemsWithStudioMeta(
   });
 }
 
+const WORLD_ACCENT_VALUES: readonly WorldAccent[] = [
+  "yellow",
+  "blue",
+  "gold",
+  "cyan",
+  "magenta",
+  "amber",
+  "sky",
+  "violet",
+  "white",
+];
+
+const WORLD_STATUS_VALUES: readonly WorldOperationalStatus[] = [
+  "live",
+  "featured",
+  "maintenance",
+];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function asNonEmptyString(value: unknown, fallback: string): string {
+  return typeof value === "string" && value.trim().length > 0 ? value : fallback;
+}
+
+/**
+ * ISS-0027: the old persistence guard discarded any stored database whose
+ * worlds array did not have exactly nine entries — a latent demo-data wipe the
+ * moment a world is added or a record is corrupted. Instead of rejecting the
+ * database, repair each world entry field-by-field: known ids fall back to
+ * PURE_WORLD_SEEDS / WORLD_WORKSPACE_META values, unknown ids (future or custom
+ * worlds) receive safe defaults, and entries without a usable id are dropped.
+ */
+export function repairEmpireWorlds(rawWorlds: readonly unknown[]): EmpireWorldRecord[] {
+  const seen = new Set<string>();
+  const repaired: EmpireWorldRecord[] = [];
+  for (const [index, raw] of rawWorlds.entries()) {
+    if (!isRecord(raw)) continue;
+    const id = asNonEmptyString(raw.id, "");
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+
+    const seed = PURE_WORLD_SEEDS.find((world) => world.id === id);
+    const meta = WORLD_WORKSPACE_META[id];
+    const name = asNonEmptyString(raw.name, seed?.name ?? id);
+    const accent = WORLD_ACCENT_VALUES.includes(raw.accent as WorldAccent)
+      ? (raw.accent as WorldAccent)
+      : (seed?.accent ?? "yellow");
+    const status = WORLD_STATUS_VALUES.includes(raw.status as WorldOperationalStatus)
+      ? (raw.status as WorldOperationalStatus)
+      : (meta?.status ?? "live");
+    const memberCount =
+      typeof raw.memberCount === "number" &&
+      Number.isFinite(raw.memberCount) &&
+      raw.memberCount >= 0
+        ? raw.memberCount
+        : (meta?.memberCount ?? 0);
+
+    repaired.push({
+      id,
+      num: asNonEmptyString(
+        raw.num,
+        seed?.num ?? String(index + 1).padStart(2, "0"),
+      ),
+      name,
+      accent,
+      status,
+      tagline: asNonEmptyString(raw.tagline, meta?.tagline ?? ""),
+      summaryEn: asNonEmptyString(raw.summaryEn, seed?.summaryEn ?? ""),
+      summaryId: asNonEmptyString(raw.summaryId, seed?.summaryId ?? ""),
+      workspaceTitle: asNonEmptyString(
+        raw.workspaceTitle,
+        meta?.workspaceTitle ?? name,
+      ),
+      itemNoun: asNonEmptyString(raw.itemNoun, meta?.itemNoun ?? "Entry"),
+      categories: Array.isArray(raw.categories)
+        ? raw.categories.filter((category): category is string => typeof category === "string")
+        : meta
+          ? [...meta.categories]
+          : [],
+      memberCount,
+      sectionId: asNonEmptyString(raw.sectionId, seed?.sectionId ?? "foundations"),
+      sectionLabel: asNonEmptyString(
+        raw.sectionLabel,
+        seed?.sectionLabel ?? "Foundations",
+      ),
+    });
+  }
+  return repaired;
+}
+
 export function migrateEmpireDbV1ToV2(rawV1: Partial<EmpireDatabase>): EmpireDatabase {
   const seed = createSeedDatabase();
-  if (
-    !Array.isArray(rawV1.users) ||
-    !Array.isArray(rawV1.worlds) ||
-    rawV1.worlds.length !== 9
-  ) {
+  if (!Array.isArray(rawV1.users) || !Array.isArray(rawV1.worlds)) {
+    return seed;
+  }
+  const worlds = repairEmpireWorlds(rawV1.worlds);
+  if (worlds.length === 0) {
     return seed;
   }
 
@@ -1501,7 +1593,7 @@ export function migrateEmpireDbV1ToV2(rawV1: Partial<EmpireDatabase>): EmpireDat
     version: EMPIRE_DB_VERSION,
     activeUserId: typeof rawV1.activeUserId === "string" ? rawV1.activeUserId : null,
     users: rawV1.users,
-    worlds: rawV1.worlds,
+    worlds,
     worldItems: Array.isArray(rawV1.worldItems)
       ? enrichWorldItemsWithStudioMeta(rawV1.worldItems)
       : seed.worldItems,
@@ -1536,11 +1628,13 @@ export function loadEmpireDb(storage?: StorageLike | null): EmpireDatabase {
     const rawV2 = storage.getItem(EMPIRE_DB_STORAGE_KEY);
     if (rawV2) {
       const parsed = JSON.parse(rawV2) as Partial<EmpireDatabase>;
+      // ISS-0027: accept any non-empty worlds array; migrateEmpireDbV1ToV2
+      // repairs individual world records instead of discarding the database.
       if (
         parsed.version === EMPIRE_DB_VERSION &&
         Array.isArray(parsed.users) &&
         Array.isArray(parsed.worlds) &&
-        parsed.worlds.length === 9
+        parsed.worlds.length >= 1
       ) {
         return migrateEmpireDbV1ToV2(parsed);
       }
@@ -2723,8 +2817,14 @@ export function validateAndImportEmpireSnapshot(
   ) {
     return { ok: false, error: "Snapshot must contain 1–200 valid user records." };
   }
-  if (!Array.isArray(candidate.worlds) || candidate.worlds.length !== 9) {
-    return { ok: false, error: "Snapshot must contain all 9 Empire Worlds." };
+  if (
+    !Array.isArray(candidate.worlds) ||
+    repairEmpireWorlds(candidate.worlds).length === 0
+  ) {
+    return {
+      ok: false,
+      error: "Snapshot must contain at least one valid Empire World.",
+    };
   }
   if (
     !Array.isArray(candidate.worldItems) ||

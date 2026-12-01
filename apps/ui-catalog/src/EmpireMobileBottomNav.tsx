@@ -10,7 +10,7 @@ export function EmpireMobileBottomNav({
   activeView,
   onNavigate,
 }: EmpireMobileBottomNavProps) {
-  const { openCommandPalette, t } = useEmpireStore();
+  const { t } = useEmpireStore();
 
   return (
     <nav
@@ -72,14 +72,14 @@ export function EmpireMobileBottomNav({
       <button
         type="button"
         className="empire-mobile-tab"
-        data-active="false"
-        onClick={openCommandPalette}
+        data-active={activeView === "docs" ? "true" : "false"}
+        onClick={() => onNavigate({ view: "docs", sectionId: "foundations" })}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" />
+          <path d="M4 19.5V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2z" />
+          <path d="M8 7h7M8 11h7" />
         </svg>
-        <span>{t("nav.searchShortcut")}</span>
+        <span>{t("nav.docs")}</span>
       </button>
     </nav>
   );

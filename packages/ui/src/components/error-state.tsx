@@ -15,6 +15,7 @@ export type ErrorStateProps = {
   onRetry?: () => void;
   retryLabel?: string;
   primaryAction?: ReactNode;
+  secondaryAction?: ReactNode;
   fx?: PixelFxProp;
   className?: string;
   role?: string;
@@ -32,6 +33,7 @@ export function ErrorState({
   onRetry,
   retryLabel = "Try again",
   primaryAction,
+  secondaryAction,
   fx = "auto",
   className = "",
   role = "alert",
@@ -41,7 +43,9 @@ export function ErrorState({
 }: ErrorStateProps) {
   const Heading = `h${headingLevel}` as const;
   const safeBase = basePath.endsWith("/") ? basePath : `${basePath}/`;
-  const artSrc = `${safeBase}illustrations/error-signal-lost.webp`;
+  const artSrc = stateSlug
+    ? `${safeBase}illustrations/riot-universe/states/state-${stateSlug}.webp`
+    : `${safeBase}illustrations/error-signal-lost.webp`;
   const pfx = useComponentPixelFx({
     kind: "error-state",
     fx,
@@ -54,6 +58,7 @@ export function ErrorState({
       aria-label={ariaLabel}
       data-state-slug={stateSlug}
       data-slot="error-state"
+      aria-busy={retrying ? "true" : undefined}
       className={cn("mw-ui-error-state", className)}
       {...pfx.dataAttributes}
       {...pfx.handlers}
@@ -114,14 +119,15 @@ export function ErrorState({
               {description}
             </p>
           ) : null}
-          {(onRetry || primaryAction) ? (
+          {(onRetry || primaryAction || secondaryAction) ? (
             <div style={{ marginTop: "0.25rem", display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
               {onRetry ? (
-                <Button size="sm" variant="default" onClick={onRetry} disabled={retrying}>
+                <Button size="sm" variant="default" type="button" onClick={onRetry} disabled={retrying}>
                   {retryLabel}
                 </Button>
               ) : null}
               {primaryAction}
+              {secondaryAction}
             </div>
           ) : null}
         </div>

@@ -65,7 +65,7 @@ export function FilterFacetBar({
           {onFacetRemove ? (
             <button
               type="button"
-              aria-label={`Remove filter ${facet.label}: ${facet.value}`}
+              aria-label={`Remove ${facet.label}: ${facet.value}`}
               onClick={(e) => {
                 pfx.triggerBurst(e);
                 onFacetRemove(facet.id);

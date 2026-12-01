@@ -57,7 +57,7 @@ export function AccordionTrigger({
         {...props}
       >
         <span>{children}</span>
-        <span aria-hidden="true">▾</span>
+        <span aria-hidden="true" className="mw-ui-accordion-chevron" />
         {pfx.layer}
       </RadixAccordion.Trigger>
     </RadixAccordion.Header>

@@ -13,6 +13,7 @@ export type PageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title"> & {
   breadcrumbs?: ReactNode;
   actions?: ReactNode;
   treatment?: PageHeaderTreatment;
+  scale?: "default" | "hero";
   headingLevel?: 1 | 2 | 3 | 4;
   fx?: PixelFxProp;
 };
@@ -31,6 +32,7 @@ export function PageHeader({
   description,
   actions,
   treatment = "display",
+  scale = "default",
   headingLevel = 1,
   fx = "auto",
   className = "",
@@ -47,6 +49,7 @@ export function PageHeader({
   return (
     <header
       className={cn("mw-ui-page-header", className)}
+      data-scale={scale}
       data-treatment={treatment}
       {...pfx.dataAttributes}
       {...pfx.handlers}
