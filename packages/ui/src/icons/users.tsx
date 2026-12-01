@@ -1,16 +1,13 @@
-import { forwardRef, useId, type SVGProps } from "react";
+import { forwardRef, useId, type SVGProps } from 'react';
 
-export type UsersIconProps = Omit<
-  SVGProps<SVGSVGElement>,
-  "children" | "title"
-> & {
+export type UsersIconProps = Omit<SVGProps<SVGSVGElement>, 'children' | 'title'> & {
   title?: string;
   size?: number | string;
 };
 
 const UsersIcon = forwardRef<SVGSVGElement, UsersIconProps>(function UsersIcon(
   { size = 24, title, ...props },
-  ref,
+  ref
 ) {
   const titleId = useId();
   return (
@@ -19,7 +16,7 @@ const UsersIcon = forwardRef<SVGSVGElement, UsersIconProps>(function UsersIcon(
       aria-hidden={title ? undefined : true}
       aria-labelledby={title ? titleId : undefined}
       height={size}
-      role={title ? "img" : undefined}
+      role={title ? 'img' : undefined}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -37,6 +34,6 @@ const UsersIcon = forwardRef<SVGSVGElement, UsersIconProps>(function UsersIcon(
   );
 });
 
-UsersIcon.displayName = "UsersIcon";
+UsersIcon.displayName = 'UsersIcon';
 
 export { UsersIcon };

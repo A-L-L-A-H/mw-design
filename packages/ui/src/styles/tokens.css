@@ -37,7 +37,7 @@
   --mw-on-accent: #0d0d0d;
   --mw-on-magenta: #0d0d0d;
   --mw-on-violet: #0d0d0d;
-  --mw-halftone-dot: rgb(13 13 13 / 13%);
+  --mw-halftone-dot: color-mix(in srgb, #0d0d0d 13%, transparent);
 
   /* Semantic colors */
   --mw-highlight: #ffffff;
@@ -45,6 +45,8 @@
   --mw-foreground: var(--mw-ink);
   --mw-surface: var(--mw-paper-raised);
   --mw-surface-foreground: var(--mw-ink);
+  --mw-surface-muted: var(--mw-muted);
+  --mw-surface-elevated: var(--mw-paper-raised);
   --mw-popover: var(--mw-paper-raised);
   --mw-popover-foreground: var(--mw-ink);
   --mw-primary: var(--mw-yellow);
@@ -64,7 +66,9 @@
   --mw-border-subtle: color-mix(in srgb, var(--mw-ink) 35%, var(--mw-paper));
   --mw-input: var(--mw-ink);
   --mw-focus: var(--mw-ink);
-  --mw-backdrop: rgb(13 13 13 / 50%);
+  --mw-backdrop: color-mix(in srgb, #0d0d0d 50%, transparent);
+  /* Hover accent hook for .mw-ui-interactive-surface; consumers may override per instance. */
+  --mw-interactive-accent: var(--mw-magenta);
   --mw-success: #166534;
   --mw-on-success: #fffdf6;
   --mw-warning: #facc15;
@@ -73,6 +77,8 @@
   --mw-success-readable: #166534;
   --mw-info: #175cd3;
   --mw-on-info: #fffdf6;
+  --mw-error-readable: var(--mw-error);
+  --mw-font-size-base: 1rem;
 
   /* Charts use color plus labels, shape, or line style; color is never the sole cue. */
   --mw-chart-1: #476a2a;
@@ -107,6 +113,7 @@
   --mw-space-2: 0.5rem;
   --mw-space-3: 0.75rem;
   --mw-space-4: 1rem;
+  --mw-space-5: 1.25rem;
   --mw-space-6: 1.5rem;
   --mw-space-8: 2rem;
   --mw-panel-gap-compact: 0.375rem;
@@ -116,19 +123,23 @@
   --mw-frame-width: 2px;
   --mw-torn-safe-inset: 0.75rem;
   --mw-decorative-rotation: 1.5deg;
+  --mw-radius-xs: 2px;
   --mw-radius-sm: 0.125rem;
   --mw-radius-md: 0.25rem;
   --mw-radius-lg: 0.5rem;
   --mw-radius-full: 9999px;
   --mw-shadow-ink: 3px 3px 0 0 var(--mw-ink);
+  --mw-shadow-ink-sm: 2px 2px 0 0 var(--mw-ink);
   --mw-shadow-ink-lg: 6px 6px 0 0 var(--mw-ink);
+  --mw-shadow-accent-cyan: 4px 4px 0 var(--mw-cyan);
+  --mw-shadow-accent-magenta: 4px 4px 0 var(--mw-magenta);
   --mw-comic-border-width: 2px;
   --mw-comic-gutter: 0.75rem;
   --mw-shadow-comic: 4px 4px 0 0 var(--mw-ink);
   --mw-dna-skew: -8deg;
   --mw-dna-halftone-size: 7px;
   --mw-dna-halftone-opacity: 0.16;
-  --mw-dna-cel-highlight: rgb(255 255 255 / 38%);
+  --mw-dna-cel-highlight: color-mix(in srgb, #ffffff 38%, transparent);
   --mw-dna-border-heavy: 3px;
   --mw-dna-speedline-opacity: 0.22;
   --mw-dna-chromatic-x: 3px;
@@ -149,6 +160,7 @@
   --mw-motion-anime-slash: 360ms;
   --mw-motion-anime-burst: 480ms;
   --mw-motion-grunge-jitter: 900ms;
+  --mw-motion-ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --mw-shadow-anime-impact:
     4px 4px 0 0 var(--mw-ink), 7px 7px 0 0 var(--mw-magenta);
   --mw-grunge-grain-opacity: 0.14;
@@ -321,7 +333,7 @@
   --mw-ink: #f3efe4;
   --mw-ink-soft: #c9c5b8;
   --mw-ink-faint: #9b988f;
-  --mw-halftone-dot: rgb(243 239 228 / 9%);
+  --mw-halftone-dot: color-mix(in srgb, #f3efe4 9%, transparent);
   --mw-muted: #232327;
   --mw-error: #fda29b;
   --mw-on-error: #0d0d0d;
@@ -426,7 +438,7 @@
   --mw-shadow-ink-lg: 7px 7px 0 0 #0a0a0c;
   --mw-shadow-comic: 4px 4px 0 0 #0a0a0c;
   --mw-shadow-anime-impact: 4px 4px 0 0 #0a0a0c, 8px 8px 0 0 #ff2e88;
-  --mw-halftone-dot: rgb(10 10 12 / 18%);
+  --mw-halftone-dot: color-mix(in srgb, #0a0a0c 18%, transparent);
   --mw-grunge-grain-opacity: 0.2;
   --mw-dna-skew: -10deg;
   --mw-dna-halftone-size: 6px;
@@ -460,7 +472,7 @@
   --mw-shadow-ink-lg: 7px 7px 0 0 #ff2e88;
   --mw-shadow-comic: 4px 4px 0 0 #000000;
   --mw-shadow-anime-impact: 4px 4px 0 0 #000000, 8px 8px 0 0 #00b8f0;
-  --mw-halftone-dot: rgb(245 239 223 / 14%);
+  --mw-halftone-dot: color-mix(in srgb, #f5efdf 14%, transparent);
   --mw-grunge-grain-opacity: 0.22;
 }
 
@@ -515,7 +527,7 @@
   --mw-violet-readable: #d8b4fe;
   --mw-warning-readable: var(--mw-yellow);
   --mw-success-readable: #4ade80;
-  --mw-halftone-dot: rgb(255 255 255 / 16%);
+  --mw-halftone-dot: color-mix(in srgb, #ffffff 16%, transparent);
   --mw-frame-width: 3px;
   --mw-comic-border-width: 3px;
   --mw-shadow-ink: 3px 3px 0 0 #ffffff;
@@ -658,9 +670,9 @@
   --mw-radius-md: 0.625rem;
   --mw-radius-lg: 0.875rem;
   --mw-frame-width: 1px;
-  --mw-shadow-ink: 0 2px 8px rgb(15 23 42 / 10%);
-  --mw-shadow-ink-lg: 0 10px 24px rgb(15 23 42 / 14%);
-  --mw-shadow-comic: 0 4px 12px rgb(15 23 42 / 10%);
+  --mw-shadow-ink: 0 2px 8px color-mix(in srgb, #0f172a 10%, transparent);
+  --mw-shadow-ink-lg: 0 10px 24px color-mix(in srgb, #0f172a 14%, transparent);
+  --mw-shadow-comic: 0 4px 12px color-mix(in srgb, #0f172a 10%, transparent);
 }
 
 :root[data-theme="dark"] [data-skin="clean-motion"],
@@ -683,8 +695,8 @@
   --mw-cyan-readable: #38bdf8;
   --mw-yellow-readable: #fde047;
   --mw-violet-readable: #c4b5fd;
-  --mw-shadow-ink: 0 2px 10px rgb(0 0 0 / 45%);
-  --mw-shadow-ink-lg: 0 12px 28px rgb(0 0 0 / 55%);
+  --mw-shadow-ink: 0 2px 10px color-mix(in srgb, #000000 45%, transparent);
+  --mw-shadow-ink-lg: 0 12px 28px color-mix(in srgb, #000000 55%, transparent);
 }
 
 /* Skin: cozy-rpg (warm parchment & tabletop adventure) */
@@ -832,4 +844,27 @@
     --mw-motion-anime-burst: 0ms;
     --mw-motion-grunge-jitter: 0ms;
   }
+}
+
+:root {
+  --mw-anime-ink: #111116;
+  --mw-anime-face: #f8ece0;
+  --mw-anime-highlight: #ffffff;
+  --mw-fx-flash: color-mix(in srgb, #ffffff 35%, transparent);
+  --mw-fx-chromatic-pulse: linear-gradient(
+    90deg,
+    color-mix(in srgb, #ff2e88 22%, transparent),
+    transparent 45%,
+    color-mix(in srgb, #00d4ff 22%, transparent)
+  );
+  --mw-fx-speedlines-burst: radial-gradient(
+    circle,
+    transparent 42%,
+    color-mix(in srgb, #ff2e88 28%, transparent) 100%
+  );
+  --mw-fx-vignette: radial-gradient(
+    circle,
+    transparent 50%,
+    color-mix(in srgb, #0a0a10 45%, transparent) 100%
+  );
 }

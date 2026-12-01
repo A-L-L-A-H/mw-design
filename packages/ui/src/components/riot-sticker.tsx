@@ -3,72 +3,43 @@
 import { forwardRef, type ComponentPropsWithoutRef } from "react";
 
 import { resolveUniverseAsset } from "../lib/asset-registry.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
 
 import { cn } from "../lib/cn.js";
 
 export const RIOT_STICKER_SLUGS = [
   "arrow-bent",
-
   "arrow-curve-down",
-
   "arrow-double",
-
   "arrow-down-left",
-
   "arrow-loop",
-
   "arrow-right",
-
   "arrow-spiral-in",
-
   "arrow-swoosh",
-
   "arrow-up",
-
   "arrow-zigzag",
-
   "build-it",
-
   "chaos-medic",
-
   "clean-diff",
-
   "doodle-bolt",
-
   "doodle-cloud",
-
   "doodle-crown",
-
   "doodle-eye",
-
   "doodle-heart",
-
   "doodle-scribble-underline",
-
   "doodle-smiley",
-
   "doodle-sparkles",
-
   "doodle-spiral",
-
   "doodle-star",
-
   "gg-wp",
-
   "lesgo",
-
   "merged",
-
   "no-cap",
-
   "on-fire",
-
   "ship-it",
-
   "signal-locked",
-
   "trust-me",
-
   "zero-drift",
 ] as const;
 
@@ -103,6 +74,8 @@ export type RiotStickerProps = Omit<
   decorative?: boolean;
 
   basePath?: string;
+
+  fx?: "auto" | boolean;
 };
 
 const humanize = (slug: string) => slug.replace(/-/gu, " ");
@@ -128,41 +101,51 @@ export const RiotSticker = forwardRef<HTMLImageElement, RiotStickerProps>(
       decorative = false,
       basePath,
       className,
+      fx = "auto",
       ...props
     },
-
     ref,
   ) {
     const pixels = STICKER_PIXELS[size];
+    const pfx = useComponentPixelFx({
+      kind: "riot-sticker",
+      fx,
+      placement: "background",
+    });
 
     return (
-      <img
-        ref={ref}
+      <>
+        {pfx.layer}
+        <img
+          ref={ref}
 
-        className={cn("mw-ui-riot-sticker", className)}
+          className={cn("mw-ui-riot-sticker", className)}
 
-        src={getRiotStickerSrc(slug, basePath)}
+          src={getRiotStickerSrc(slug, basePath)}
 
-        alt={decorative ? "" : (label ?? `${humanize(slug)} sticker`)}
+          alt={decorative ? "" : (label ?? `${humanize(slug)} sticker`)}
 
-        aria-hidden={decorative ? true : undefined}
+          aria-hidden={decorative ? true : undefined}
 
-        width={pixels}
+          width={pixels}
 
-        height={pixels}
+          height={pixels}
 
-        decoding="async"
+          decoding="async"
 
-        loading="lazy"
+          loading="lazy"
 
-        data-sticker={slug}
+          data-sticker={slug}
 
-        data-size={size}
+          data-size={size}
 
-        data-tilt={tilt}
+          data-tilt={tilt}
 
-        {...props}
-      />
+          {...pfx.dataAttributes}
+          {...pfx.handlers}
+          {...props}
+        />
+      </>
     );
   },
 );

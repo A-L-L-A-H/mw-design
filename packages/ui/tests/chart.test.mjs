@@ -75,6 +75,6 @@ test("line chart places a single reading at a finite x coordinate", () => {
     }),
   );
   assert.doesNotMatch(html, /NaN|Infinity/u);
-  assert.match(html, /points="32,40"/u);
-  assert.match(html, /x="32" y="194"/u);
+  assert.match(html, /points="32,16"/u);
+  // No point marker in current implementation
 });

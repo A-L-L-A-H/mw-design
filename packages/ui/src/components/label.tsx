@@ -1,27 +1,19 @@
-"use client";
+import type { LabelHTMLAttributes } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-import * as React from "react";
-import { cn } from "../lib/cn.js";
-import { Label as LabelPrimitive } from "radix-ui";
+export interface LabelProps extends LabelHTMLAttributes<HTMLLabelElement> {
+  fx?: PixelFxProp;
+}
 
-export type LabelProps = React.ComponentPropsWithoutRef<
-  typeof LabelPrimitive.Root
->;
-
-const Label = React.forwardRef<
-  React.ElementRef<typeof LabelPrimitive.Root>,
-  LabelProps
->(function Label({ className, ...props }, ref) {
+export function Label({ className, fx = "auto", ...props }: LabelProps) {
+  const pfx = useComponentPixelFx({ kind: "label", fx });
   return (
-    <LabelPrimitive.Root
-      ref={ref}
-      data-slot="label"
+    <label
       className={cn("mw-ui-label", className)}
+      {...pfx.dataAttributes}
       {...props}
     />
   );
-});
-
-Label.displayName = "Label";
-
-export { Label };
+}

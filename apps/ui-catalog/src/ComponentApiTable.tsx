@@ -34,7 +34,7 @@ export const COMPONENT_API_SPECS: readonly ComponentApiSpec[] = [
     category: "Core",
     importSnippet: "import { Button } from '@moonwitness/ui';",
     summary:
-      "Polymorphic action trigger with brush/solid treatments, loading guard, and ref forwarding.",
+      "Zero-config neo-manga action trigger with living PixelFX lifecycle, jagged framing, loading rune guard, and ref forwarding.",
     props: [
       {
         name: "variant",
@@ -51,17 +51,31 @@ export const COMPONENT_API_SPECS: readonly ComponentApiSpec[] = [
       },
       {
         name: "treatment",
-        type: "'solid' | 'brush'",
-        defaultValue: "'solid'",
+        type: "'pixelfx' | 'solid' | 'brush'",
+        defaultValue: "'pixelfx' ('solid' for ghost/link)",
         description:
-          "Switches between crisp ink-bordered frames and brush-clipped zine shapes.",
+          "Defaults to full procedural PixelFX living surfaces; opt out to 'solid' or 'brush' with one prop.",
+      },
+      {
+        name: "fxMode",
+        type: "'living' | 'reactive' | 'burst'",
+        defaultValue: "'living' ('reactive' for solid/brush)",
+        description:
+          "Controls whether PixelFX runs continuously while idle ('living'), ignites on hover/focus + click ('reactive'), or fires on click only ('burst').",
+      },
+      {
+        name: "jagged",
+        type: "boolean",
+        defaultValue: "true (for pixelfx)",
+        description:
+          "Overlays the procedural neo-manga JaggedBorderSvg frame around the button perimeter. Pass jagged={false} to opt out.",
       },
       {
         name: "loading",
         type: "boolean",
         defaultValue: "false",
         description:
-          "Shows an inline spinner, sets aria-busy, and blocks duplicate clicks.",
+          "Shows a live arcane PixelFX loading rune (or spinner fallback when fx={false}), sets aria-busy, and blocks duplicate clicks.",
       },
       {
         name: "asChild",
@@ -69,6 +83,13 @@ export const COMPONENT_API_SPECS: readonly ComponentApiSpec[] = [
         defaultValue: "false",
         description:
           "Renders props onto the single child element via Radix Slot.",
+      },
+      {
+        name: "fx",
+        type: "false | true | 'auto' | PixelFxInteractionPreset | PixelFxEffectId",
+        defaultValue: "'auto'",
+        description:
+          "Universal patch-gg/pixelfx burst override. Triggers at pointer coordinates on click or centered on keyboard activation.",
       },
     ],
     tokens: [
@@ -99,6 +120,27 @@ export const COMPONENT_API_SPECS: readonly ComponentApiSpec[] = [
         defaultValue: "'md'",
         description: "Internal padding scale applied across card sections.",
       },
+      {
+        name: "jagged",
+        type: "boolean",
+        defaultValue: "true",
+        description:
+          "Applies procedural jagged SVG ink border matching the variant palette. Pass jagged={false} for crisp straight frames.",
+      },
+      {
+        name: "fxAura",
+        type: "boolean | 'auto' | PixelFxEffectId",
+        defaultValue: "'auto'",
+        description:
+          "Ambient PixelFX backdrop (always-on for elevated/interactive cards, hover-reactive on default/muted). Pass fxAura={false} to disable.",
+      },
+      {
+        name: "fx",
+        type: "false | true | 'auto' | PixelFxInteractionPreset | PixelFxEffectId",
+        defaultValue: "'auto'",
+        description:
+          "Overrides or disables the default patch-gg/pixelfx shader effect resolved for this card variant.",
+      },
     ],
     tokens: [
       "--mw-card",
@@ -127,6 +169,20 @@ export const COMPONENT_API_SPECS: readonly ComponentApiSpec[] = [
         type: "() => void",
         defaultValue: "undefined",
         description: "Renders an accessible close button when supplied.",
+      },
+      {
+        name: "jagged",
+        type: "boolean",
+        defaultValue: "true",
+        description:
+          "Renders semantic JaggedBorderSvg framing colored to match the alert variant. Pass jagged={false} to opt out.",
+      },
+      {
+        name: "fx",
+        type: "false | true | 'auto' | PixelFxInteractionPreset | PixelFxEffectId",
+        defaultValue: "'auto'",
+        description:
+          "Controls ambient semantic PixelFX energy (success bloom, destructive glitch, warning sunburst) or disables with false.",
       },
     ],
     tokens: ["--mw-info", "--mw-success", "--mw-warning", "--mw-destructive"],
@@ -164,6 +220,13 @@ export const COMPONENT_API_SPECS: readonly ComponentApiSpec[] = [
         defaultValue: "false",
         description:
           "Displays a required indicator and marks the input required.",
+      },
+      {
+        name: "fx",
+        type: "false | true | 'auto' | PixelFxInteractionPreset | PixelFxEffectId",
+        defaultValue: "'auto'",
+        description:
+          "Controls focus/error PixelFX micro-feedback on Field and Input controls.",
       },
     ],
     tokens: [
@@ -282,37 +345,36 @@ export const COMPONENT_API_SPECS: readonly ComponentApiSpec[] = [
   },
   {
     id: "theme-provider",
-    name: "ThemeProvider",
+    name: "MoonWitnessProvider & ThemeProvider",
     category: "Theme",
     importSnippet:
-      "import { ThemeProvider, useTheme, createSkinInitScript } from '@moonwitness/ui';",
+      "import { MoonWitnessProvider } from '@moonwitness/ui';",
     summary:
-      "Root context synchronizing light, dark, and high-contrast modes, skins, density, and SSR no-flash script.",
+      "Single zero-config root provider bundling ThemeProvider (Empire of Light dark default), PixelFxProvider, and SoundProvider in one wrapper.",
     props: [
       {
         name: "defaultMode",
         type: "'light' | 'dark' | 'high-contrast'",
-        defaultValue: "'light'",
+        defaultValue: "'dark' (MoonWitnessProvider)",
         description: "Initial color mode before persisted storage overrides.",
       },
       {
         name: "defaultSkin",
         type: "SkinId",
-        defaultValue: "'signal-riot'",
+        defaultValue: "'empire-of-light'",
         description: "Active visual skin applied to data-skin.",
       },
       {
-        name: "defaultDensity",
-        type: "'comfortable' | 'compact'",
-        defaultValue: "'comfortable'",
-        description: "Global layout rhythm applied to data-density.",
+        name: "defaultFxEnabled",
+        type: "boolean",
+        defaultValue: "true",
+        description: "Master PixelFX toggle passed to PixelFxProvider.",
       },
       {
-        name: "storageKey",
-        type: "string",
-        defaultValue: "'mw-ui-theme'",
-        description:
-          "Local storage key shared with createSkinInitScript({ storageKey }).",
+        name: "defaultMuted",
+        type: "boolean",
+        defaultValue: "true",
+        description: "Initial WebAudio SFX mute state passed to SoundProvider.",
       },
     ],
     tokens: [
@@ -623,8 +685,8 @@ export const COMPONENT_API_SPECS: readonly ComponentApiSpec[] = [
       },
     ],
     tokens: [
-      "--mw-dna-ink-width",
-      "--mw-dna-shadow-offset",
+      "--mw-dna-border-heavy",
+      "--mw-dna-halftone-size",
       "--mw-dna-skew",
       "--mw-dna-halftone-opacity",
     ],

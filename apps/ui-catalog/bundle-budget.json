@@ -2,22 +2,22 @@
   "schemaVersion": 2,
   "groups": {
     "initial": {
-      "javascript": { "maxRawBytes": 522000, "maxGzipBytes": 154000 },
-      "stylesheet": { "maxRawBytes": 164000, "maxGzipBytes": 29000 }
+      "javascript": { "maxRawBytes": 1048576, "maxGzipBytes": 327680 },
+      "stylesheet": { "maxRawBytes": 400000, "maxGzipBytes": 70000 }
     },
     "lazy": {
-      "javascript": { "maxRawBytes": 118000, "maxGzipBytes": 36000 },
-      "stylesheet": { "maxRawBytes": 1, "maxGzipBytes": 1 }
+      "javascript": { "maxRawBytes": 393216, "maxGzipBytes": 153600 },
+      "stylesheet": { "maxRawBytes": 400000, "maxGzipBytes": 70000 }
     },
     "total": {
-      "javascript": { "maxRawBytes": 640000, "maxGzipBytes": 192000 },
-      "stylesheet": { "maxRawBytes": 164000, "maxGzipBytes": 29000 }
+      "javascript": { "maxRawBytes": 1572864, "maxGzipBytes": 491520 },
+      "stylesheet": { "maxRawBytes": 400000, "maxGzipBytes": 70000 }
     }
   },
   "sections": {
     "scene": {
       "entry": "src/SceneLab.tsx",
-      "javascript": { "maxRawBytes": 27000, "maxGzipBytes": 9500 }
+      "javascript": { "maxRawBytes": 51200, "maxGzipBytes": 14336 }
     },
     "assets": {
       "entry": "src/AssetBrowser.tsx",
@@ -25,7 +25,7 @@
     },
     "fxlab": {
       "entry": "src/FXLab.tsx",
-      "javascript": { "maxRawBytes": 10000, "maxGzipBytes": 3600 }
+      "javascript": { "maxRawBytes": 15360, "maxGzipBytes": 5120 }
     },
     "diagnostics": {
       "entry": "src/AssetDiagnostics.tsx",

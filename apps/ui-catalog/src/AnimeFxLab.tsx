@@ -23,6 +23,11 @@ import {
   type ScreenFXKind,
 } from "@moonwitness/ui/motion";
 import { SpeedLines } from "@moonwitness/ui/components/effects";
+import { PixelFxCanvas, usePixelFx } from "@moonwitness/ui/pixelfx";
+import type {
+  EmpirePaletteId,
+  PixelFxEffectId,
+} from "@moonwitness/ui/pixelfx-registry";
 import {
   CAMERA_QUICK_PRESET_IDS,
   FLASH_MODE_OPTIONS,
@@ -66,6 +71,17 @@ const BACKDROP_OPTIONS: ReadonlyArray<{
   { id: "manga-halftone", label: "Manga Halftone" },
   { id: "speedlines", label: "Action Speedlines" },
 ];
+
+const BURST_TO_PIXELFX: Record<
+  ParticleBurstKind,
+  { readonly effectId: PixelFxEffectId; readonly paletteId: EmpirePaletteId }
+> = {
+  sparks: { effectId: "explosions/cartoon-pow", paletteId: "empire-yellow" },
+  volt: { effectId: "lightning/tesla-coil", paletteId: "cyber-cyan" },
+  sakura: { effectId: "weather/cherry-blossoms", paletteId: "neon-magenta" },
+  stars: { effectId: "ui/level-up", paletteId: "empire-yellow" },
+  ink: { effectId: "melee/double-slash", paletteId: "neon-magenta" },
+};
 
 function renderParticleShape(particle: FxParticle) {
   const progress = Math.min(1, particle.age / Math.max(0.05, particle.lifeSec));
@@ -223,6 +239,14 @@ export function AnimeFxLab() {
     "Ready — trigger a preset or click stage",
   );
   const [triggerCount, setTriggerCount] = useState(0);
+  const pixelFx = usePixelFx();
+  const [pixelFxBurst, setPixelFxBurst] = useState<{
+    effectId: PixelFxEffectId;
+    paletteId: EmpirePaletteId;
+    originXRatio: number;
+    originYRatio: number;
+    key: number;
+  } | null>(null);
   const [burstOrigin, setBurstOrigin] = useState<{ x: number; y: number }>({
     x: STAGE_VIEWBOX_WIDTH / 2,
     y: STAGE_VIEWBOX_HEIGHT / 2,
@@ -598,6 +622,22 @@ export function AnimeFxLab() {
         seed: seedRef.current,
       });
 
+      const mappedFx = BURST_TO_PIXELFX[kind];
+      const burstKey = seedRef.current;
+      if (pixelFx.enabled && !effectiveReduced) {
+        setPixelFxBurst({
+          effectId: mappedFx.effectId,
+          paletteId: mappedFx.paletteId,
+          originXRatio: Math.max(0.08, Math.min(0.92, origin.x / STAGE_VIEWBOX_WIDTH)),
+          originYRatio: Math.max(0.12, Math.min(0.88, origin.y / STAGE_VIEWBOX_HEIGHT)),
+          key: burstKey,
+        });
+        scheduleTimer(
+          () => setPixelFxBurst((curr) => (curr?.key === burstKey ? null : curr)),
+          Math.round(920 / timeScale),
+        );
+      }
+
       if (effectiveReduced) {
         const staticSnapshot = stepParticles(spawned, 0.04, 1);
         particlesRef.current = staticSnapshot;
@@ -622,8 +662,10 @@ export function AnimeFxLab() {
       sfxEnabled,
       pulseCharacterPose,
       effectiveReduced,
+      pixelFx.enabled,
       scheduleTimer,
       ensureLoopRunning,
+      timeScale,
     ],
   );
 
@@ -676,6 +718,21 @@ export function AnimeFxLab() {
         originY: origin.y,
         seed: seedRef.current,
       });
+
+      const mappedFx = BURST_TO_PIXELFX[preset.burstKind];
+      if (pixelFx.enabled && !effectiveReduced) {
+        setPixelFxBurst({
+          effectId: mappedFx.effectId,
+          paletteId: mappedFx.paletteId,
+          originXRatio: 0.5,
+          originYRatio: 0.5,
+          key: comboSeed,
+        });
+        scheduleTimer(
+          () => setPixelFxBurst((curr) => (curr?.key === comboSeed ? null : curr)),
+          Math.round(1050 / timeScale),
+        );
+      }
 
       if (effectiveReduced) {
         const staticSnapshot = stepParticles(spawned, 0.04, 1);
@@ -735,6 +792,7 @@ export function AnimeFxLab() {
     [
       effectiveReduced,
       ensureLoopRunning,
+      pixelFx.enabled,
       pulseCharacterPose,
       scheduleTimer,
       sfxEnabled,
@@ -805,6 +863,7 @@ export function AnimeFxLab() {
     setRigMood("happy");
     setSmearActive(false);
     setSfxCallout(null);
+    setPixelFxBurst(null);
     setTriggerCount(0);
     setLastActionLabel("Stage reset — ready for next trigger");
   }, [clearScheduledTimers, stopLoop]);
@@ -1057,6 +1116,30 @@ export function AnimeFxLab() {
                 ) : null}
                 {particles.map(renderParticleShape)}
               </svg>
+
+              {pixelFx.enabled && !effectiveReduced && pixelFxBurst ? (
+                <div
+                  className="anime-fx-pixelfx-overlay"
+                  aria-hidden="true"
+                  data-testid="anime-fx-pixelfx-overlay"
+                  data-pixelfx-effect={pixelFxBurst.effectId}
+                >
+                  <PixelFxCanvas
+                    effectId={pixelFxBurst.effectId}
+                    paletteId={pixelFxBurst.paletteId}
+                    width={180}
+                    height={110}
+                    loop={false}
+                    active
+                    triggerKey={pixelFxBurst.key}
+                    speed={slowMo ? 0.45 : 1.35}
+                    lightK={1.25}
+                    originXRatio={pixelFxBurst.originXRatio}
+                    originYRatio={pixelFxBurst.originYRatio}
+                    className="anime-fx-pixelfx-canvas"
+                  />
+                </div>
+              ) : null}
 
               <ImpactFlash
                 active={flashPhase.active && flashMode === "whiteout"}

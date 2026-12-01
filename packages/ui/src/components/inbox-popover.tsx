@@ -1,156 +1,145 @@
-"use client";
-
+'use client';
 import type { ReactNode } from "react";
-import { InboxIcon } from "../icons/inbox.js";
-import { NotificationIcon } from "../icons/notification.js";
-import { cn } from "../lib/cn.js";
-import { Button } from "./button.js";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
+import { Button } from "./button.js";
+import { Badge } from "./badge.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
 
 export type InboxPopoverProps = {
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  title: ReactNode;
-  subtitle?: ReactNode;
-  triggerLabel: string;
-  triggerTitle?: string;
+  title: string;
+  subtitle?: string;
   triggerId?: string;
+  triggerLabel?: string;
+  triggerTitle?: string;
   triggerIcon?: ReactNode;
   unreadCount?: number;
+  isEmpty?: boolean;
   unavailable?: boolean;
   loading?: boolean;
   loadingLabel?: string;
   error?: ReactNode;
   onRetry?: () => void;
-  retryLabel?: string;
-  emptyTitle?: ReactNode;
-  emptyDescription?: ReactNode;
+  emptyTitle?: string;
+  emptyDescription?: string;
   emptyIcon?: ReactNode;
-  isEmpty?: boolean;
   headerAction?: ReactNode;
-  footer?: ReactNode;
-  align?: "start" | "center" | "end";
-  className?: string;
-  contentClassName?: string;
+  emptyLabel?: string;
+  fx?: PixelFxProp;
   children?: ReactNode;
+  footer?: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
-/** Shared header inbox popover shell with unread badge, loading, error/retry, and empty states. */
 export function InboxPopover({
-  open,
-  onOpenChange,
   title,
   subtitle,
-  triggerLabel,
-  triggerTitle,
   triggerId,
+  triggerLabel = "Open inbox",
+  triggerTitle,
   triggerIcon,
-  unreadCount,
+  unreadCount = 0,
+  isEmpty = false,
   unavailable = false,
   loading = false,
-  loadingLabel = "Loading…",
+  loadingLabel = "Loading notifications…",
   error,
   onRetry,
-  retryLabel = "Retry",
-  emptyTitle = "You’re all caught up",
+  emptyTitle,
   emptyDescription,
   emptyIcon,
-  isEmpty = false,
   headerAction,
-  footer,
-  align = "end",
-  className,
-  contentClassName,
+  emptyLabel = "All caught up.",
+  fx = "auto",
   children,
+  footer,
+  open,
+  onOpenChange,
 }: InboxPopoverProps) {
-  const badgeText =
-    unreadCount !== undefined && unreadCount > 0
-      ? unreadCount > 9
-        ? "9+"
-        : String(unreadCount)
-      : null;
+  const pfx = useComponentPixelFx({
+    kind: "inbox-popover",
+    fx,
+    placement: "background",
+  });
 
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <Button
-          id={triggerId}
-          type="button"
-          variant="outline"
-          size="icon"
-          className={cn("mw-ui-inbox-trigger", className)}
-          aria-label={triggerLabel}
-          title={triggerTitle ?? triggerLabel}
-          data-slot="inbox-popover-trigger"
-          data-unavailable={unavailable ? "true" : undefined}
-        >
-          {triggerIcon ?? <NotificationIcon size={16} aria-hidden="true" />}
-          {badgeText ? (
-            <span aria-hidden="true" className="mw-ui-inbox-badge">
-              {badgeText}
-            </span>
+            id={triggerId}
+            size="sm"
+            variant="outline"
+            aria-label={triggerLabel}
+            title={triggerTitle}
+            data-slot="inbox-popover-trigger"
+            fx={fx}
+          
+            type="button"
+          >
+          {triggerIcon}
+          <span>{triggerLabel}</span>
+          {unreadCount > 0 ? (
+            <Badge variant="magenta" size="sm">
+              {unreadCount}
+            </Badge>
           ) : null}
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        align={align}
         data-slot="inbox-popover"
-        className={cn("mw-ui-inbox-popover", contentClassName)}
+        align="end"
+        style={{ width: "20rem" }}
+        fx={fx}
+        {...pfx.dataAttributes}
       >
-        <div className="mw-ui-inbox-header">
-          <div className="mw-ui-inbox-heading">
-            <h2 className="mw-ui-inbox-title">{title}</h2>
-            {subtitle ? (
-              <p className="mw-ui-inbox-subtitle">{subtitle}</p>
-            ) : null}
+        <div style={{ display: "grid", gap: "0.55rem", position: "relative", zIndex: 2 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem" }}>
+            <div>
+              <strong style={{ display: "block", fontSize: "0.92rem" }}>
+                {title}
+              </strong>
+              {subtitle ? (
+                <small style={{ color: "var(--mw-muted-foreground)" }}>
+                  {subtitle}
+                </small>
+              ) : null}
+            </div>
+            {headerAction}
           </div>
-          {headerAction ? (
-            <div className="mw-ui-inbox-header-action">{headerAction}</div>
-          ) : null}
-        </div>
-        <div className="mw-ui-inbox-body">
-          {loading && !children ? (
-            <p className="mw-ui-inbox-status" role="status">
-              {loadingLabel}
-            </p>
-          ) : error && !children ? (
-            <div role="alert" className="mw-ui-inbox-error">
-              <p>{error}</p>
+          {unavailable ? (
+            <p role="status" style={{ margin: 0 }}>Notifications are unavailable.</p>
+          ) : loading ? (
+            <p role="status" style={{ margin: 0 }}>{loadingLabel}</p>
+          ) : error ? (
+            <div role="alert" style={{ display: "grid", gap: "0.4rem" }}>
+              <span>{error}</span>
               {onRetry ? (
                 <Button
-                  type="button"
-                  size="xs"
-                  variant="outline"
-                  onClick={onRetry}
-                >
-                  {retryLabel}
+                    size="sm"
+                    variant="outline"
+                    data-slot="inbox-popover-retry"
+                    onClick={onRetry}
+                  
+            type="button"
+          >
+                  Retry
                 </Button>
               ) : null}
             </div>
           ) : isEmpty ? (
-            <div className="mw-ui-inbox-empty">
-              <span className="mw-ui-inbox-empty-icon" aria-hidden="true">
-                {emptyIcon ?? <InboxIcon size={24} aria-hidden="true" />}
-              </span>
-              <p className="mw-ui-inbox-empty-title">{emptyTitle}</p>
-              {emptyDescription ? (
-                <p className="mw-ui-inbox-empty-description">
-                  {emptyDescription}
-                </p>
-              ) : null}
+            <div style={{ display: "grid", gap: "0.25rem" }}>
+              {emptyIcon}
+              {emptyTitle ? <strong>{emptyTitle}</strong> : null}
+              <p style={{ margin: 0, fontSize: "0.84rem", color: "var(--mw-muted-foreground)" }}>
+                {emptyDescription ?? emptyLabel}
+              </p>
             </div>
           ) : (
-            <>
-              {error ? (
-                <p role="status" className="mw-ui-inbox-stale-banner">
-                  {error}
-                </p>
-              ) : null}
-              {children}
-            </>
+            <div style={{ fontSize: "0.86rem" }}>{children}</div>
           )}
+          {footer}
         </div>
-        {footer ? <div className="mw-ui-inbox-footer">{footer}</div> : null}
       </PopoverContent>
     </Popover>
   );

@@ -1,71 +1,101 @@
-"use client";
-
-import { forwardRef, type ComponentPropsWithoutRef } from "react";
-import { cn } from "../lib/cn.js";
-import { Badge } from "./badge.js";
+'use client';
 import { Button } from "./button.js";
-import { ComicPanel } from "./comic-panel.js";
+import { Badge } from "./badge.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-export type EpistemicBranchChoice = "preserve-unknown" | "patch-gap";
+export type EpistemicBranchChoice = "preserve-unknown" | "mark-draft" | "request-source";
 
-export type EpistemicBranchPanelProps = Omit<
-  ComponentPropsWithoutRef<"section">,
-  "children"
-> & {
-  prompt?: string;
+export type EpistemicBranchPanelProps = {
   selectedBranch: EpistemicBranchChoice;
-  gapCount?: number;
+  gapCount: number;
   onSelectBranch: (branch: EpistemicBranchChoice) => void;
+  fx?: PixelFxProp;
+  className?: string;
 };
 
-/**
- * Interactive epistemic branching decision overlay ("Preserve Unknown" vs "Patch the Gap")
- * aligned with MoonWitness epistemic integrity rules.
- */
-export const EpistemicBranchPanel = forwardRef<
-  HTMLElement,
-  EpistemicBranchPanelProps
->(function EpistemicBranchPanel(
+const BRANCH_OPTIONS: ReadonlyArray<{
+  id: EpistemicBranchChoice;
+  label: string;
+  detail: string;
+}> = [
   {
-    prompt = "An unverified signal gap was detected. Choose how the archive records it:",
-    selectedBranch,
-    gapCount = 0,
-    onSelectBranch,
-    className,
-    ...props
+    id: "preserve-unknown",
+    label: "Preserve unknown gap",
+    detail: "Keep missing facts explicit until verified by a primary witness.",
   },
-  ref,
-) {
+  {
+    id: "mark-draft",
+    label: "Mark working draft",
+    detail: "Flag the panel as tentative while waiting for editorial sign-off.",
+  },
+  {
+    id: "request-source",
+    label: "Request primary source",
+    detail: "Attach a verification ticket before publishing.",
+  },
+];
+
+export function EpistemicBranchPanel({
+  selectedBranch,
+  gapCount,
+  onSelectBranch,
+  fx = "auto",
+  className = "",
+}: EpistemicBranchPanelProps) {
+  const pfx = useComponentPixelFx({
+    kind: "epistemic-branch-panel",
+    fx,
+    placement: "background",
+  });
   return (
-    <ComicPanel
-      ref={ref}
-      kicker="EPISTEMIC DECISION"
-      title={prompt}
-      surface="ink"
-      frame="scuffed"
-      accent={selectedBranch === "preserve-unknown" ? "cyan" : "magenta"}
-      className={cn("mw-ui-epistemic-branch-panel", className)}
-      actions={<Badge>{gapCount} open gaps</Badge>}
-      {...props}
+    <section
+      className={cn("mw-ui-epistemic-branch", className)}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        display: "grid",
+        gap: "0.75rem",
+        padding: "1rem",
+        border: "2px solid var(--mw-border-strong)",
+        background: "var(--mw-surface-muted)",
+      }}
     >
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 8 }}>
-        <Button
-          type="button"
-          variant={selectedBranch === "preserve-unknown" ? "default" : "ghost"}
-          aria-pressed={selectedBranch === "preserve-unknown"}
-          onClick={() => onSelectBranch("preserve-unknown")}
-        >
-          Preserve Unknown (Witness Rule)
-        </Button>
-        <Button
-          type="button"
-          variant={selectedBranch === "patch-gap" ? "default" : "ghost"}
-          aria-pressed={selectedBranch === "patch-gap"}
-          onClick={() => onSelectBranch("patch-gap")}
-        >
-          Patch the Gap (Speculative)
-        </Button>
+      {pfx.layer}
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "0.5rem",
+        }}
+      >
+        <strong style={{ fontSize: "0.95rem" }}>Epistemic Branch Decision</strong>
+        <Badge variant={gapCount > 0 ? "warning" : "success"} size="sm">
+          {gapCount} open {gapCount === 1 ? "gap" : "gaps"}
+        </Badge>
       </div>
-    </ComicPanel>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+        {BRANCH_OPTIONS.map((option) => (
+          <Button
+            key={option.id}
+            size="sm"
+            variant={selectedBranch === option.id ? "magenta" : "outline"}
+            aria-pressed={selectedBranch === option.id}
+            type="button"
+            onClick={() => onSelectBranch(option.id)}
+          >
+            {option.label}
+          </Button>
+        ))}
+      </div>
+      <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--mw-muted-foreground)" }}>
+        {BRANCH_OPTIONS.find((b) => b.id === selectedBranch)?.detail}
+      </p>
+    </section>
   );
-});
+}

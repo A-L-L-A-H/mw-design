@@ -1,16 +1,13 @@
-import { forwardRef, useId, type SVGProps } from "react";
+import { forwardRef, useId, type SVGProps } from 'react';
 
-export type CodeIconProps = Omit<
-  SVGProps<SVGSVGElement>,
-  "children" | "title"
-> & {
+export type CodeIconProps = Omit<SVGProps<SVGSVGElement>, 'children' | 'title'> & {
   title?: string;
   size?: number | string;
 };
 
 const CodeIcon = forwardRef<SVGSVGElement, CodeIconProps>(function CodeIcon(
   { size = 24, title, ...props },
-  ref,
+  ref
 ) {
   const titleId = useId();
   return (
@@ -19,7 +16,7 @@ const CodeIcon = forwardRef<SVGSVGElement, CodeIconProps>(function CodeIcon(
       aria-hidden={title ? undefined : true}
       aria-labelledby={title ? titleId : undefined}
       height={size}
-      role={title ? "img" : undefined}
+      role={title ? 'img' : undefined}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -35,6 +32,6 @@ const CodeIcon = forwardRef<SVGSVGElement, CodeIconProps>(function CodeIcon(
   );
 });
 
-CodeIcon.displayName = "CodeIcon";
+CodeIcon.displayName = 'CodeIcon';
 
 export { CodeIcon };

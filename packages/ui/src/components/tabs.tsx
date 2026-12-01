@@ -1,44 +1,100 @@
-"use client";
+'use client';
+import { Tabs as RadixTabs } from "radix-ui";
+import type { ComponentProps } from "react";
+import { PixelFxComponentLayer, usePixelFxBurst } from "../pixelfx.js";
+import {
+  resolveComponentPixelFx,
+  type EmpirePaletteId,
+  type PixelFxEffectId,
+} from "../pixelfx-registry.js";
 
-import * as React from "react";
-import { Tabs as Primitive } from "radix-ui";
-import { cn } from "../lib/cn.js";
-
-export function Tabs(props: React.ComponentProps<typeof Primitive.Root>) {
-  return <Primitive.Root data-slot="tabs" {...props} />;
+export function Tabs({
+  className,
+  ...props
+}: ComponentProps<typeof RadixTabs.Root>) {
+  return (
+    <RadixTabs.Root
+      className={className ? `mw-ui-tabs ${className}` : "mw-ui-tabs"}
+      {...props}
+    />
+  );
 }
+
 export function TabsList({
   className,
   ...props
-}: React.ComponentProps<typeof Primitive.List>) {
+}: ComponentProps<typeof RadixTabs.List>) {
   return (
-    <Primitive.List
-      data-slot="tabs-list"
-      className={cn("mw-ui-tabs-list", className)}
+    <RadixTabs.List
+      className={className ? `mw-ui-tabs-list ${className}` : "mw-ui-tabs-list"}
       {...props}
     />
   );
 }
+
+export interface TabsTriggerProps
+  extends ComponentProps<typeof RadixTabs.Trigger> {
+  fx?: PixelFxEffectId | "auto" | false;
+  fxPalette?: EmpirePaletteId;
+}
+
 export function TabsTrigger({
+  fx = "auto",
+  fxPalette,
   className,
+  children,
+  onClick,
   ...props
-}: React.ComponentProps<typeof Primitive.Trigger>) {
+}: TabsTriggerProps) {
+  const burst = usePixelFxBurst();
+  const autoFx = resolveComponentPixelFx("tabs");
+  const resolvedEffectId =
+    fx === false ? null : fx === "auto" ? autoFx.effectId : fx;
+
   return (
-    <Primitive.Trigger
-      data-slot="tabs-trigger"
-      className={cn("mw-ui-tabs-trigger", className)}
+    <RadixTabs.Trigger
+      className={
+        className ? `mw-ui-tabs-trigger ${className}` : "mw-ui-tabs-trigger"
+      }
+      data-pixelfx={resolvedEffectId ?? undefined}
+      data-pixelfx-ready={resolvedEffectId ? "true" : undefined}
+      onClick={(event) => {
+        if (resolvedEffectId) burst.trigger();
+        onClick?.(event);
+      }}
       {...props}
-    />
+    >
+      {children}
+      {resolvedEffectId ? (
+        <PixelFxComponentLayer
+          effectId={resolvedEffectId}
+          paletteId={fxPalette ?? autoFx.paletteId}
+          layer={autoFx.layer}
+          loop={false}
+          active={burst.active}
+          speed={autoFx.speed}
+          seed={autoFx.seed + burst.triggerKey}
+          lightK={autoFx.lightK}
+          triggerKey={burst.triggerKey}
+          placement="burst"
+          width={72}
+          height={48}
+          onComplete={burst.handleComplete}
+        />
+      ) : null}
+    </RadixTabs.Trigger>
   );
 }
+
 export function TabsContent({
   className,
   ...props
-}: React.ComponentProps<typeof Primitive.Content>) {
+}: ComponentProps<typeof RadixTabs.Content>) {
   return (
-    <Primitive.Content
-      data-slot="tabs-content"
-      className={cn("mw-ui-tabs-content", className)}
+    <RadixTabs.Content
+      className={
+        className ? `mw-ui-tabs-content ${className}` : "mw-ui-tabs-content"
+      }
       {...props}
     />
   );

@@ -239,10 +239,10 @@ test("public KanbanBoard and FilterFacetBar specimens expose their interaction c
   await expect(kanban.getByRole("region", { name: "Approved" })).toContainText(
     "No sample stories approved",
   );
-  const card = kanban.getByRole("button", { name: /Opening scene/u });
+  const card = kanban.getByRole("button", { name: /^Opening scene/u });
   await card.focus();
   await page.keyboard.press("Enter");
-  await expect(kanban.getByRole("status")).toContainText(
+  await expect(kanban.getByTestId("kanban-selection-status")).toContainText(
     "Selected sample card: opening-scene · draft",
   );
 
@@ -257,6 +257,48 @@ test("public KanbanBoard and FilterFacetBar specimens expose their interaction c
   await expect(facets.getByRole("status")).toHaveText(
     "2 active sample filters",
   );
+});
+
+test("kanban cards move between lanes with the per-card menu, no dragging (ISS-0050)", async ({
+  page,
+}) => {
+  await page.goto("./#data-display");
+  const kanban = page.getByTestId("kanban-specimen");
+  const draft = kanban.getByRole("region", { name: "Draft" });
+  const review = kanban.getByRole("region", { name: "In review" });
+  const approved = kanban.getByRole("region", { name: "Approved" });
+
+  // Single-pointer path: open the per-card menu and choose a lane.
+  await draft
+    .getByRole("button", { name: "Move Opening scene to another lane" })
+    .click();
+  await page.getByRole("menuitem", { name: "In review" }).click();
+  await expect(
+    review.getByRole("button", { name: /^Opening scene/u }),
+  ).toBeVisible();
+  await expect(
+    draft.getByRole("button", { name: /^Opening scene/u }),
+  ).toHaveCount(0);
+  const moveAnnouncer = kanban.locator(
+    '[data-slot="kanban-board"] [role="status"]',
+  );
+  await expect(moveAnnouncer).toContainText("Moved Opening scene to In review");
+  await expect(draft.locator(".mw-ui-kanban-column-count")).toHaveText("1");
+  await expect(review.locator(".mw-ui-kanban-column-count")).toHaveText("2");
+
+  // Keyboard path: focus the trigger, open with Enter, select the first lane.
+  const closingTrigger = review.getByRole("button", {
+    name: "Move Closing signal to another lane",
+  });
+  await closingTrigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Draft" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(
+    draft.getByRole("button", { name: /^Closing signal/u }),
+  ).toBeVisible();
+  await expect(moveAnnouncer).toContainText("Moved Closing signal to Draft");
+  await expect(approved.locator(".mw-ui-kanban-column-count")).toHaveText("0");
 });
 
 test("AssetBrowser and SceneLab use shared controls with one labeled native range exception", async ({
@@ -333,6 +375,72 @@ test("shared Dialog and Sheet utilities retain viewport-safe computed positionin
     viewport!.width,
   );
   await page.keyboard.press("Escape");
+});
+
+test("auth dialog labels itself as demo authentication (ISS-0024)", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.getByTestId("portal-signin-btn").click();
+  const dialog = page.getByRole("dialog", { name: "Empire Single Sign-On" });
+  await expect(dialog).toBeVisible();
+  const notice = dialog.getByTestId("empire-auth-demo-notice");
+  await expect(notice).toContainText("Demo authentication");
+  await expect(notice).toContainText("localStorage");
+  await expect(notice).toContainText("Never enter a real password");
+});
+
+test("skip links are the first tab stop on every view and move focus without changing the route (ISS-0042)", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  for (const { hash, mainId } of [
+    { hash: "", mainId: "portal-main" },
+    { hash: "#world/moonwitness", mainId: "world-main" },
+    { hash: "#community", mainId: "community-main" },
+    { hash: "#admin", mainId: "admin-main" },
+    { hash: "#foundations", mainId: "catalog-main" },
+  ]) {
+    await page.goto(`./${hash}`);
+    await page.waitForSelector(".skip-link");
+    // Deterministic fresh-load focus: start tabbing from <body>.
+    await page.evaluate(() => {
+      document.body.tabIndex = -1;
+      document.body.focus();
+    });
+    await page.keyboard.press("Tab");
+    const skipLink = page.getByRole("link", { name: /skip to/i });
+    await expect(skipLink, `skip link first tab stop on ${hash || "portal"}`).toBeFocused();
+
+    const before = page.url();
+    await page.keyboard.press("Enter");
+    await expect(
+      page.locator(`#${mainId}`),
+      `skip target focus on ${hash || "portal"}`,
+    ).toBeFocused();
+    expect(page.url(), `skip must not change the route on ${hash || "portal"}`).toBe(before);
+  }
+});
+
+test("mobile bottom navigation exposes Docs and reaches the docs view (ISS-0041)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+
+  const bottomNav = page.getByTestId("empire-mobile-bottom-nav");
+  await expect(bottomNav).toBeVisible();
+  await expect(bottomNav.getByRole("button")).toHaveCount(5);
+
+  await bottomNav.getByRole("button", { name: "DOCS", exact: true }).click();
+
+  await expect(page).toHaveURL(/#foundations$/u);
+  await expect(
+    page.getByRole("heading", { name: "Foundations", exact: true }),
+  ).toBeVisible();
+  await expect(
+    bottomNav.getByRole("button", { name: "DOCS", exact: true }),
+  ).toHaveAttribute("data-active", "true");
 });
 
 test("open Dialog passes axe, contains keyboard focus, closes with Escape, and restores focus", async ({

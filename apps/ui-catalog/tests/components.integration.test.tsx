@@ -93,7 +93,7 @@ describe("ComponentPlayground integration", () => {
     expect(previewButton).not.toBeDisabled();
     expect(previewButton).toHaveAttribute("data-variant", "default");
     expect(within(preview).getByRole("status")).toHaveTextContent("Clicks: 0");
-  });
+  }, 15000);
 
   it("switches to Alert and Progress tabs and renders interactive state transitions", async () => {
     const user = userEvent.setup();

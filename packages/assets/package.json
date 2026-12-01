@@ -54,6 +54,8 @@
     "environments",
     "scenes",
     "manifest.json",
+    "empire-pack.json",
+    "crayon-pack.json",
     "licenses.json",
     "README.md"
   ],
@@ -66,6 +68,8 @@
     "./materials/*": "./materials/*",
     "./sounds/*": "./sounds/*",
     "./manifest.json": "./manifest.json",
+    "./empire-pack.json": "./empire-pack.json",
+    "./crayon-pack.json": "./crayon-pack.json",
     "./licenses.json": "./licenses.json",
     "./animation/*": "./animation/*",
     "./environments/*": "./environments/*",

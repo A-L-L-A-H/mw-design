@@ -1,203 +1,114 @@
-"use client";
-
-import * as React from "react";
-import { cn } from "../lib/cn.js";
+'use client';
+import type { HTMLAttributes } from "react";
+import React from "react";
 import { Button } from "./button.js";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "./dropdown-menu.js";
-import { ChevronRightIcon as ChevronDownIcon } from "../icons/chevron-right.js";
+import { Badge } from "./badge.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-export interface SmartButtonAction {
-  /** Unique action identifier */
+export type SmartActionItem = {
   id: string;
-  /** Button label */
   label: string;
-  /** Optional count badge */
   count?: number;
-  /** Icon name (optional) */
-  icon?: React.ReactNode;
-  /** Button variant */
-  variant?: "default" | "outline" | "secondary" | "ghost" | "destructive";
-  /** Button size */
-  size?: "xs" | "sm" | "default" | "lg" | "icon-sm" | "icon-lg";
-  /** Whether action is disabled */
-  disabled?: boolean;
-  /** Click handler */
-  onClick?: () => void;
-  /** Aria label */
-  ariaLabel?: string;
-  /** Whether this is the primary action */
   primary?: boolean;
-  /** Tooltip / description */
-  description?: string;
-}
+  disabled?: boolean;
+  onClick: () => void;
+  icon?: React.ReactNode;
+  variant?: "default" | "primary" | "outline" | "ghost" | "magenta" | "cyan" | "destructive";
+  ariaLabel?: string;
+};
 
-export interface SmartButtonBoxProps {
-  /** Primary actions (always visible) */
-  primaryActions?: SmartButtonAction[];
-  /** Secondary actions (in dropdown) */
-  secondaryActions?: SmartButtonAction[];
-  /** Single-button shorthand label */
+export type SmartButtonBoxProps = HTMLAttributes<HTMLDivElement> & {
+  primaryActions?: readonly SmartActionItem[];
+  secondaryActions?: readonly SmartActionItem[];
   label?: string;
-  /** Single-button shorthand description */
   description?: string;
-  /** Single-button shorthand count */
   count?: number;
-  /** Single-button pending / busy state */
   pending?: boolean;
-  /** Accessible label override */
-  "aria-label"?: string;
-  /** Whether the dropdown is open */
-  open?: boolean;
-  /** Callback when dropdown opens/closes */
-  onOpenChange?: (open: boolean) => void;
-  /** Custom class name */
-  className?: string;
-  /** Layout direction */
-  direction?: "horizontal" | "vertical";
-  /** Gap between buttons */
-  gap?: number;
-  /** Children (not used, for compatibility) */
-  children?: React.ReactNode;
-}
+  fx?: PixelFxProp;
+};
 
 export function SmartButtonBox({
-  primaryActions,
+  primaryActions = [],
   secondaryActions = [],
   label,
   description,
   count,
-  pending,
-  "aria-label": ariaLabel,
-  open: controlledOpen,
-  onOpenChange,
-  className,
-  direction = "horizontal",
-  gap = 2,
+  pending = false,
+  fx = "auto",
+  className = "",
+  "aria-busy": ariaBusy,
+  ...rest
 }: SmartButtonBoxProps) {
-  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
-  const isControlled =
-    controlledOpen !== undefined && typeof onOpenChange === "function";
-  const open = isControlled ? controlledOpen : uncontrolledOpen;
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (!isControlled) setUncontrolledOpen(nextOpen);
-    onOpenChange?.(nextOpen);
-  };
-
-  const resolvedPrimaryActions: SmartButtonAction[] =
-    primaryActions ??
-    (label
-      ? [
-          {
-            id: "primary",
-            label,
-            description,
-            count,
-            ariaLabel,
-          },
-        ]
-      : []);
-
-  const hasSecondaryActions = secondaryActions.length > 0;
-
+  const pfx = useComponentPixelFx({
+    kind: "smart-button-box",
+    fx,
+    placement: "background",
+  });
   return (
     <div
-      className={cn(
-        "mw-ui-smart-button-box",
-        direction === "vertical" && "mw-ui-smart-button-box--vertical",
-        className,
-      )}
-      data-slot="smart-button-box"
       role="group"
-      aria-label={ariaLabel ?? "Actions"}
-      aria-busy={pending ? "true" : undefined}
-      style={{ gap: `${gap * 0.25}rem` }}
+      aria-busy={ariaBusy ?? (pending ? "true" : undefined)}
+      data-label={label}
+      data-count={count}
+      className={cn("mw-ui-smart-button-box", className)}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: "0.5rem",
+        padding: "0.6rem",
+        border: "1.5px solid var(--mw-border)",
+        background: "var(--mw-surface-muted)",
+        ...rest.style,
+      }}
+      {...rest}
     >
-      <div className="mw-ui-smart-button-box-primary">
-        {resolvedPrimaryActions.map((action) => (
+      {pfx.layer}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
+        {primaryActions.map((action) => (
           <Button
-            key={action.id}
+              key={action.id}
+              size="sm"
+              variant={action.primary ? "default" : "outline"}
+              disabled={action.disabled}
+              onClick={action.onClick}
+            
             type="button"
-            variant={action.variant || (action.primary ? "default" : "outline")}
-            size={action.size || "default"}
-            disabled={action.disabled}
-            onClick={action.onClick}
-            aria-label={action.ariaLabel}
-            className="mw-ui-smart-button"
           >
-            {action.icon && (
-              <span className="mw-ui-smart-button-box-icon" aria-hidden="true">
-                {action.icon}
-              </span>
-            )}
-            <span className="mw-ui-smart-button-content">
-              <span className="mw-ui-smart-button-label">{action.label}</span>
-              {action.description ? (
-                <span className="mw-ui-smart-button-description">
-                  {action.description}
-                </span>
-              ) : null}
-            </span>
-            {action.count !== undefined && action.count > 0 && (
-              <span
-                className="mw-ui-smart-button-count"
-                aria-label={action.count + " items"}
-              >
-                {action.count > 99 ? "99+" : action.count}
-              </span>
-            )}
+            {action.icon}
+            <span>{action.label}</span>
+            {typeof action.count === "number" ? (
+              <Badge size="sm" variant={action.primary ? "magenta" : "default"}>
+                {action.count}
+              </Badge>
+            ) : null}
           </Button>
         ))}
       </div>
-
-      {hasSecondaryActions && (
-        <div className="mw-ui-smart-button-box-secondary">
-          <DropdownMenu open={open} onOpenChange={handleOpenChange}>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                size="default"
-                aria-label="More actions"
-                className="mw-ui-smart-button"
-              >
-                <span className="mw-ui-smart-button-label">More</span>
-                <ChevronDownIcon aria-hidden="true" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="mw-ui-smart-button-box-dropdown">
-              {secondaryActions.map((action) => (
-                <DropdownMenuItem
-                  key={action.id}
-                  disabled={action.disabled}
-                  aria-label={action.ariaLabel}
-                  onSelect={() => action.onClick?.()}
-                  className="mw-ui-smart-button"
-                >
-                  {action.icon && <span aria-hidden="true">{action.icon}</span>}
-                  <span className="mw-ui-smart-button-label">
-                    {action.label}
-                  </span>
-                  {action.count !== undefined && action.count > 0 && (
-                    <span className="mw-ui-smart-button-count">
-                      {action.count > 99 ? "99+" : action.count}
-                    </span>
-                  )}
-                  {action.description && (
-                    <span className="mw-ui-smart-button-description">
-                      {action.description}
-                    </span>
-                  )}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+      {secondaryActions.length > 0 ? (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
+          {secondaryActions.map((action) => (
+            <Button
+                key={action.id}
+                size="sm"
+                variant="ghost"
+                disabled={action.disabled}
+                onClick={action.onClick}
+              
+            type="button"
+          >
+              {action.label}
+            </Button>
+          ))}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

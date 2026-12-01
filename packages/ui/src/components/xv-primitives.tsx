@@ -2,6 +2,8 @@
 
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "../lib/cn.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
 
 export type XvBadgeTone =
   "yellow" | "magenta" | "cyan" | "ok" | "err" | "cream" | "neutral";
@@ -90,6 +92,7 @@ export interface StageHeroBannerProps {
   tone?: XvBadgeTone;
   actions?: ReactNode;
   className?: string;
+  fx?: PixelFxProp;
 }
 export function StageHeroBanner({
   sceneCode,
@@ -99,9 +102,20 @@ export function StageHeroBanner({
   tone = "yellow",
   actions,
   className,
+  fx = "auto",
 }: StageHeroBannerProps) {
+  const pfx = useComponentPixelFx({
+    kind: "xv-primitives",
+    fx,
+    placement: "background",
+  });
   return (
-    <section className={cn("mw-ui-xv-stage-hero", className)}>
+    <section
+      className={cn("mw-ui-xv-stage-hero", className)}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
+    >
+      {pfx.layer}
       <div className="mw-ui-xv-stage-hero-content">
         <div>
           <div className="mw-ui-xv-stage-hero-labels">

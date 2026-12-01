@@ -8,6 +8,8 @@ import {
   useState,
   type CSSProperties,
 } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
 import { createSpriteSequenceAdapter } from "../lib/character-adapter.js";
 import { cn } from "../lib/cn.js";
 import {
@@ -54,6 +56,7 @@ export interface SpritePlayerProps {
   readonly style?: CSSProperties;
   readonly frameStyle?: CSSProperties;
   readonly onFrameChange?: (frameIndex: number) => void;
+  readonly fx?: PixelFxProp;
 }
 
 const DEFAULT_SPRITE_FPS = 12;
@@ -196,6 +199,7 @@ export function SpritePlayer({
   style,
   frameStyle,
   onFrameChange,
+  fx = "auto",
 }: SpritePlayerProps) {
   const harness = getActiveSceneHarness();
   const atlas = isValidSpriteSheet(spriteSheet) ? spriteSheet : undefined;
@@ -212,6 +216,11 @@ export function SpritePlayer({
     [sourceClip, atlasSrc, atlasFrameCount],
   );
   const effectiveReducedMotion = useReducedMotion(reducedMotion);
+  const pfx = useComponentPixelFx({
+    kind: "sprite-player",
+    fx: effectiveReducedMotion ? false : fx,
+    placement: "background",
+  });
   const effectivePinnedFrame = pinnedFrame ?? harness?.fixedFrame;
   const effectivePaused = Boolean(paused || harness?.paused === true);
   const fixedTimeMs = harness?.fixedTimeMs;
@@ -361,6 +370,8 @@ export function SpritePlayer({
       data-sprite-clip={clip.id}
       data-sprite-frame={String(resolved.frameIndex)}
       data-sprite-state={spriteState}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
       style={{
         display: "inline-block",
         width: `min(100%, ${scaledWidth}px)`,
@@ -371,6 +382,7 @@ export function SpritePlayer({
         ...style,
       }}
     >
+      {pfx.layer}
       {atlas ? (
         <SpriteSheetFrame
           atlas={atlas}

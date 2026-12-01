@@ -94,9 +94,9 @@ test("date picker associates label, description, and error with native controls"
     }),
   );
 
-  assert.match(html, /<label[^>]*for="started"[^>]*>Started/u);
-  assert.match(html, /id="started"[^>]*type="date"[^>]*value="2026-11-22"/u);
-  assert.match(html, /type="time"[^>]*value="10:30"/u);
+  assert.match(html, /<label[^>]*for="started-date"[^>]*>Started/u);
+  assert.match(html, /id="started-date"[^>]*type="date"[^>]*value="2026-11-22"/u);
+  assert.match(html, /id="started-time"[^>]*type="time"[^>]*value="10:30"/u);
   assert.match(html, /aria-invalid="true"/u);
   assert.match(html, /aria-describedby="started-description started-error"/u);
   assert.match(html, /role="alert"/u);
@@ -131,7 +131,7 @@ test("tag input renders keyboard-accessible removable tags", () => {
 
   assert.match(html, /aria-label="Remove moon"/u);
   assert.match(html, /aria-label="Remove ink"/u);
-  assert.match(html, /<li class="mw-ui-tag">/u);
+  assert.match(html, /<li class="mw-ui-tag"[^>]*>/u);
 });
 
 test("date picker treats undefined as uncontrolled and preserves changes between date and time", async () => {

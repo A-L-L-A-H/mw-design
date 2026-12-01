@@ -1,6 +1,12 @@
 "use client";
 
 import { useMemo, type CSSProperties } from "react";
+import { PixelFxCanvas } from "../pixelfx.js";
+import {
+  resolveSceneParticleFx,
+  type EmpirePaletteId,
+  type SceneParticleIntensityKey,
+} from "../pixelfx-registry.js";
 import { cn } from "../lib/cn.js";
 import { useAnimationVisibility } from "../lib/use-animation-visibility.js";
 import { useReducedMotion } from "../lib/use-reduced-motion.js";
@@ -93,6 +99,7 @@ export interface SceneParticlesProps {
   readonly seed?: number;
   readonly paused?: boolean;
   readonly reducedMotion?: boolean;
+  readonly paletteId?: EmpirePaletteId;
   readonly className?: string;
   readonly style?: CSSProperties;
 }
@@ -104,6 +111,7 @@ export function SceneParticles({
   seed,
   paused = false,
   reducedMotion,
+  paletteId,
   className,
   style,
 }: SceneParticlesProps) {
@@ -115,6 +123,10 @@ export function SceneParticles({
   );
   const staticMode = effectiveReducedMotion || paused;
   const shape = particleShape(preset);
+  const resolvedFx = resolveSceneParticleFx(
+    preset,
+    intensity as SceneParticleIntensityKey,
+  );
 
   return (
     <div
@@ -130,6 +142,8 @@ export function SceneParticles({
       data-particle-count={particles.length}
       data-particle-state={staticMode ? "static" : "active"}
       data-reduced-motion={effectiveReducedMotion ? "true" : "false"}
+      data-pixelfx={staticMode ? "none" : resolvedFx.effectId}
+      data-pixelfx-ready="true"
       style={{
         position: "relative",
         overflow: "hidden",
@@ -138,6 +152,20 @@ export function SceneParticles({
         ...style,
       }}
     >
+      {!staticMode ? (
+        <PixelFxCanvas
+          effectId={resolvedFx.effectId}
+          paletteId={resolvedFx.paletteId}
+          layer={resolvedFx.layer}
+          active={!staticMode}
+          reducedMotion={effectiveReducedMotion}
+          speed={resolvedFx.speed}
+          seed={resolvedFx.seed}
+          lightK={resolvedFx.lightK}
+          className="mw-ui-scene-particles-fx"
+          style={{ opacity: resolvedFx.opacity }}
+        />
+      ) : null}
       {particles.map((particle) => (
         <span
           key={particle.id}

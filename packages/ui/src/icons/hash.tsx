@@ -1,16 +1,13 @@
-import { forwardRef, useId, type SVGProps } from "react";
+import { forwardRef, useId, type SVGProps } from 'react';
 
-export type HashIconProps = Omit<
-  SVGProps<SVGSVGElement>,
-  "children" | "title"
-> & {
+export type HashIconProps = Omit<SVGProps<SVGSVGElement>, 'children' | 'title'> & {
   title?: string;
   size?: number | string;
 };
 
 const HashIcon = forwardRef<SVGSVGElement, HashIconProps>(function HashIcon(
   { size = 24, title, ...props },
-  ref,
+  ref
 ) {
   const titleId = useId();
   return (
@@ -19,7 +16,7 @@ const HashIcon = forwardRef<SVGSVGElement, HashIconProps>(function HashIcon(
       aria-hidden={title ? undefined : true}
       aria-labelledby={title ? titleId : undefined}
       height={size}
-      role={title ? "img" : undefined}
+      role={title ? 'img' : undefined}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -35,6 +32,6 @@ const HashIcon = forwardRef<SVGSVGElement, HashIconProps>(function HashIcon(
   );
 });
 
-HashIcon.displayName = "HashIcon";
+HashIcon.displayName = 'HashIcon';
 
 export { HashIcon };

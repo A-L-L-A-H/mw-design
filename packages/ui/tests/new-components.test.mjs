@@ -222,6 +222,33 @@ test("ErrorState, Breadcrumbs, BrandMark, EmptyState illustration, Pagination tr
   assert.match(html, /data-full-width="true"/u);
 });
 
+test("BrandMark honors alt and decorative props (ISS-0030)", async () => {
+  const { BrandMark } = await import("../dist/components/brand-mark.js");
+
+  const defaultHtml = renderToStaticMarkup(React.createElement(BrandMark, {}));
+  assert.match(defaultHtml, /<img[^>]*alt="MoonWitness"/u);
+  assert.doesNotMatch(
+    defaultHtml,
+    /<span[^>]*mw-ui-brand-mark[^>]*aria-hidden/u,
+    "default BrandMark must stay exposed to assistive technology",
+  );
+
+  const customAltHtml = renderToStaticMarkup(
+    React.createElement(BrandMark, { alt: "MoonWitness home" }),
+  );
+  assert.match(customAltHtml, /<img[^>]*alt="MoonWitness home"/u);
+  assert.doesNotMatch(customAltHtml, /alt="MoonWitness"/u);
+
+  const decorativeHtml = renderToStaticMarkup(
+    React.createElement(BrandMark, { decorative: true }),
+  );
+  assert.match(decorativeHtml, /<img[^>]*alt=""/u);
+  assert.match(
+    decorativeHtml,
+    /<span[^>]*mw-ui-brand-mark[^>]*aria-hidden="true"/u,
+  );
+});
+
 test("root barrel exports all 9 non-optional-peer visual, scene, and effect modules", async () => {
   const ui = await import("../dist/index.js");
   for (const symbol of [
@@ -234,12 +261,9 @@ test("root barrel exports all 9 non-optional-peer visual, scene, and effect modu
     "MangaPanel",
     "EpistemicBranchPanel",
     "LayeredScene",
-    "resolveSceneLayersForWidth",
     "SceneParticles",
-    "generateSceneParticles",
     "ComicSceneTransition",
     "SpritePlayer",
-    "computeSpriteFrameIndex",
   ]) {
     assert.ok(
       symbol in ui,

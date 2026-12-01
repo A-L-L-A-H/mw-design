@@ -1,7 +1,8 @@
-"use client";
-
+'use client';
 import type { ReactNode } from "react";
-import { cn } from "../lib/cn.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
 export type FilterFacet = {
   id: string;
@@ -11,7 +12,8 @@ export type FilterFacet = {
 
 export type FilterFacetBarProps = {
   facets: readonly FilterFacet[];
-  onFacetRemove?: (facetId: string) => void;
+  onFacetRemove?: (id: string) => void;
+  fx?: PixelFxProp;
   children?: ReactNode;
   className?: string;
 };
@@ -19,30 +21,69 @@ export type FilterFacetBarProps = {
 export function FilterFacetBar({
   facets,
   onFacetRemove,
+  fx = "auto",
   children,
-  className,
+  className = "",
 }: FilterFacetBarProps) {
-  if (facets.length === 0 && !children) return null;
+  const pfx = useComponentPixelFx({
+    kind: "filter-facet-bar",
+    fx,
+    placement: "burst",
+  });
 
   return (
     <div
       className={cn("mw-ui-filter-facet-bar", className)}
-      data-slot="filter-facet-bar"
+      {...pfx.dataAttributes}
+      style={{
+        position: "relative",
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        gap: "0.5rem",
+      }}
     >
+      {pfx.layer}
       {facets.map((facet) => (
-        <button
-          aria-label={`Remove ${facet.label}: ${facet.value}`}
-          className="mw-ui-filter-facet"
-          data-slot="filter-facet"
+        <span
           key={facet.id}
-          onClick={() => onFacetRemove?.(facet.id)}
-          type="button"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.4rem",
+            padding: "0.25rem 0.55rem",
+            border: "1.5px solid var(--mw-border-strong)",
+            background: "var(--mw-surface)",
+            fontSize: "0.8rem",
+            fontWeight: 600,
+          }}
         >
-          <span className="mw-ui-filter-facet-label">
-            {facet.label}: {facet.value}
+          <span style={{ color: "var(--mw-muted-foreground)" }}>
+            {facet.label}:
           </span>
-          <span aria-hidden="true">×</span>
-        </button>
+          <span>{facet.value}</span>
+          {onFacetRemove ? (
+            <button
+              type="button"
+              aria-label={`Remove ${facet.label}: ${facet.value}`}
+              onClick={(e) => {
+                pfx.triggerBurst(e);
+                onFacetRemove(facet.id);
+              }}
+              style={{
+                border: "none",
+                background: "transparent",
+                color: "var(--mw-foreground)",
+                cursor: "pointer",
+                fontWeight: 700,
+                padding: "0 0.15rem",
+                lineHeight: 1,
+              }}
+            >
+              ×
+            </button>
+          ) : null}
+        </span>
       ))}
       {children}
     </div>

@@ -1,50 +1,58 @@
-import {
-  forwardRef,
-  type ComponentPropsWithoutRef,
-  type ReactNode,
-} from "react";
-import { cn } from "../lib/cn.js";
+import { forwardRef, type HTMLAttributes } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-export type SeparatorOrientation = "horizontal" | "vertical";
-export type SeparatorVariant = "solid" | "dashed" | "ink";
+export interface SeparatorProps extends HTMLAttributes<HTMLDivElement> {
+  orientation?: "horizontal" | "vertical";
+  variant?: "solid" | "dashed";
+  label?: string;
+  fx?: PixelFxProp;
+}
 
-export type SeparatorProps = ComponentPropsWithoutRef<"div"> & {
-  orientation?: SeparatorOrientation;
-  variant?: SeparatorVariant;
-  decorative?: boolean;
-  label?: ReactNode;
-};
-
-export const Separator = forwardRef<HTMLDivElement, SeparatorProps>(
-  function Separator(
-    {
-      className,
-      orientation = "horizontal",
-      variant = "solid",
-      decorative = false,
-      label,
-      ...props
-    },
-    ref,
-  ) {
-    const ariaProps = decorative
-      ? { "aria-hidden": true as const }
-      : { role: "separator" as const, "aria-orientation": orientation };
-
-    return (
-      <div
-        ref={ref}
-        data-slot="separator"
-        data-orientation={orientation}
-        data-variant={variant}
-        className={cn("mw-ui-separator", className)}
-        {...ariaProps}
-        {...props}
-      >
-        {label && orientation === "horizontal" ? (
-          <span className="mw-ui-separator-label">{label}</span>
-        ) : null}
-      </div>
-    );
+export const Separator = forwardRef<HTMLElement, SeparatorProps>((
+  {
+    orientation = "horizontal",
+    variant = "solid",
+    label,
+    fx = "auto",
+    className,
+    ...props
   },
-);
+  ref,
+) => {
+  const pfx = useComponentPixelFx({ kind: "separator", fx });
+
+  if (orientation === "vertical") {
+    return (
+      <span
+        ref={ref as any}
+        role="separator"
+        aria-orientation="vertical"
+        className={cn("mw-ui-separator", className)}
+        data-orientation="vertical"
+        data-variant={variant}
+        {...pfx.dataAttributes}
+        {...props}
+      />
+    );
+  }
+  return (
+    <div
+      ref={ref as any}
+      role="separator"
+      aria-orientation="horizontal"
+      className={cn("mw-ui-separator", className)}
+      data-orientation="horizontal"
+      data-variant={variant}
+      {...pfx.dataAttributes}
+      {...props}
+    >
+      <hr className="mw-ui-separator-line" />
+      {label ? <span>{label}</span> : null}
+      {label ? <hr className="mw-ui-separator-line" /> : null}
+    </div>
+  );
+});
+
+Separator.displayName = "Separator";

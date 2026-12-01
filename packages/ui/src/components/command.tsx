@@ -1,182 +1,187 @@
-"use client";
-
-import * as React from "react";
-import { Command as CommandPrimitive } from "cmdk";
-import { cn } from "../lib/cn.js";
-import { SearchIcon } from "../icons/search.js";
-
+'use client';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "./dialog.js";
+  createContext,
+  useContext,
+  useState,
+  type HTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+} from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-const Command = React.forwardRef<
-  React.ElementRef<typeof CommandPrimitive>,
-  React.ComponentPropsWithoutRef<typeof CommandPrimitive>
->(function Command({ className, ...props }, ref) {
-  return (
-    <CommandPrimitive
-      ref={ref}
-      data-slot="command"
-      className={cn("mw-ui-command", className)}
-      {...props}
-    />
-  );
-});
-Command.displayName = "Command";
+const CommandContext = createContext<{
+  query: string;
+  setQuery: (q: string) => void;
+  shouldFilter: boolean;
+}>({ query: "", setQuery: () => {}, shouldFilter: true });
 
-function CommandDialog({
-  title = "Command Palette",
-  description = "Search for a command to run...",
-  children,
+export function Command({
   className,
-  showCloseButton = true,
+  defaultValue: _defaultValue,
+  shouldFilter,
+  fx = "auto",
+  children,
   ...props
-}: React.ComponentProps<typeof Dialog> & {
-  title?: string;
-  description?: string;
-  className?: string;
-  showCloseButton?: boolean;
-}) {
+}: HTMLAttributes<HTMLDivElement> & { defaultValue?: string; shouldFilter?: boolean; fx?: PixelFxProp }) {
+  const [query, setQuery] = useState("");
+  const pfx = useComponentPixelFx({
+    kind: "command",
+    fx,
+    placement: "background",
+  });
   return (
-    <Dialog {...props}>
-      <DialogContent
-        className={cn("mw-ui-command-dialog-content", className)}
-        showCloseButton={showCloseButton}
+    <CommandContext.Provider value={{ query, setQuery, shouldFilter: shouldFilter !== false }}>
+      <div
+        data-slot="command"
+        role="dialog"
+        aria-label={props["aria-label"] ?? "Command menu"}
+        className={cn("mw-ui-command", className)}
+        {...pfx.dataAttributes}
+        {...pfx.handlers}
+        {...props}
       >
-        <DialogHeader className="mw-ui-visually-hidden">
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
-        <Command className="mw-ui-command-in-dialog">{children}</Command>
-      </DialogContent>
-    </Dialog>
+        {pfx.layer}
+        {children}
+      </div>
+    </CommandContext.Provider>
   );
 }
 
-const CommandInput = React.forwardRef<
-  React.ElementRef<typeof CommandPrimitive.Input>,
-  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
->(function CommandInput({ className, ...props }, ref) {
+export function CommandInput({
+  className,
+  onChange,
+  onValueChange,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & { onValueChange?: (value: string) => void }) {
+  const { query, setQuery } = useContext(CommandContext);
   return (
-    <div data-slot="command-input-wrapper" className="mw-ui-command-input-wrap">
-      <SearchIcon
-        className="mw-ui-command-search-icon"
-        strokeWidth={2.5}
-        aria-hidden="true"
-      />
-      <CommandPrimitive.Input
-        ref={ref}
-        data-slot="command-input"
-        className={cn("mw-ui-command-input", className)}
-        {...props}
-      />
-    </div>
+    <input
+      type="search"
+      value={query}
+      onChange={(e) => {
+        setQuery(e.target.value);
+        onValueChange?.(e.target.value);
+        onChange?.(e);
+      }}
+      data-slot="command-input"
+      className={cn("mw-ui-input mw-ui-command-input", className)}
+      {...props}
+    />
   );
-});
-CommandInput.displayName = "CommandInput";
+}
 
-const CommandList = React.forwardRef<
-  React.ElementRef<typeof CommandPrimitive.List>,
-  React.ComponentPropsWithoutRef<typeof CommandPrimitive.List>
->(function CommandList({ className, ...props }, ref) {
+export function CommandList({
+  className,
+  children,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
   return (
-    <CommandPrimitive.List
-      ref={ref}
+    <div
       data-slot="command-list"
+      role="listbox"
       className={cn("mw-ui-command-list", className)}
       {...props}
-    />
+    >
+      {children}
+    </div>
   );
-});
-CommandList.displayName = "CommandList";
+}
 
-const CommandEmpty = React.forwardRef<
-  React.ElementRef<typeof CommandPrimitive.Empty>,
-  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Empty>
->(function CommandEmpty({ className, ...props }, ref) {
+export function CommandEmpty({ children }: { children?: ReactNode }) {
+  const { query } = useContext(CommandContext);
+  if (!query.trim()) return null;
+  return <p data-slot="command-empty" className="mw-ui-command-empty">{children}</p>;
+}
+
+export function CommandGroup({
+  heading,
+  children,
+}: {
+  heading?: string;
+  children?: ReactNode;
+}) {
   return (
-    <CommandPrimitive.Empty
-      ref={ref}
-      data-slot="command-empty"
-      className={cn("mw-ui-command-empty", className)}
+    <div data-slot="command-group" role="group" aria-label={heading} className="mw-ui-command-group">
+      {heading ? <div className="mw-ui-dropdown-label">{heading}</div> : null}
+      <div className="mw-ui-command-group-items">{children}</div>
+    </div>
+  );
+}
+
+export function CommandItem({
+  onSelect,
+  value,
+  className,
+  children,
+  ...props
+}: Omit<HTMLAttributes<HTMLButtonElement>, "onSelect"> & {
+  onSelect?: (value: string) => void;
+  value?: string;
+}) {
+  const { query, shouldFilter } = useContext(CommandContext);
+  const text =
+    typeof children === "string"
+      ? children
+      : Array.isArray(children)
+        ? children.map((c) => (typeof c === "string" ? c : "")).join(" ")
+        : "";
+  if (shouldFilter && query.trim() && text && !text.toLowerCase().includes(query.trim().toLowerCase())) {
+    return null;
+  }
+  return (
+    <button
+      type="button"
+      role="option"
+      data-slot="command-item"
+      className={cn("mw-ui-dropdown-item mw-ui-command-item", className)}
+      onClick={() => onSelect?.(value ?? "")}
       {...props}
-    />
+    >
+      {children}
+    </button>
   );
-});
-CommandEmpty.displayName = "CommandEmpty";
+}
 
-const CommandGroup = React.forwardRef<
-  React.ElementRef<typeof CommandPrimitive.Group>,
-  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Group>
->(function CommandGroup({ className, ...props }, ref) {
+export function CommandSeparator({
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
   return (
-    <CommandPrimitive.Group
-      ref={ref}
-      data-slot="command-group"
-      className={cn("mw-ui-command-group", className)}
-      {...props}
-    />
-  );
-});
-CommandGroup.displayName = "CommandGroup";
-
-const CommandSeparator = React.forwardRef<
-  React.ElementRef<typeof CommandPrimitive.Separator>,
-  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Separator>
->(function CommandSeparator({ className, ...props }, ref) {
-  return (
-    <CommandPrimitive.Separator
-      ref={ref}
+    <div
       data-slot="command-separator"
+      role="separator"
       className={cn("mw-ui-command-separator", className)}
       {...props}
     />
   );
-});
-CommandSeparator.displayName = "CommandSeparator";
+}
 
-const CommandItem = React.forwardRef<
-  React.ElementRef<typeof CommandPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Item>
->(function CommandItem({ className, ...props }, ref) {
-  return (
-    <CommandPrimitive.Item
-      ref={ref}
-      data-slot="command-item"
-      className={cn("mw-ui-command-item", className)}
-      {...props}
-    />
-  );
-});
-CommandItem.displayName = "CommandItem";
-
-const CommandShortcut = React.forwardRef<
-  HTMLSpanElement,
-  React.ComponentPropsWithoutRef<"span">
->(function CommandShortcut({ className, ...props }, ref) {
+export function CommandShortcut({
+  className,
+  ...props
+}: HTMLAttributes<HTMLSpanElement>) {
   return (
     <span
-      ref={ref}
       data-slot="command-shortcut"
       className={cn("mw-ui-command-shortcut", className)}
       {...props}
     />
   );
-});
-CommandShortcut.displayName = "CommandShortcut";
+}
 
-export {
-  Command,
-  CommandDialog,
-  CommandInput,
-  CommandList,
-  CommandEmpty,
-  CommandGroup,
-  CommandItem,
-  CommandShortcut,
-  CommandSeparator,
+export type CommandDialogProps = HTMLAttributes<HTMLDivElement> & {
+  defaultValue?: string;
+  shouldFilter?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  fx?: PixelFxProp;
 };
+export function CommandDialog({
+  open: _open,
+  onOpenChange: _onOpenChange,
+  ...props
+}: CommandDialogProps) {
+  return <Command {...props} />;
+}

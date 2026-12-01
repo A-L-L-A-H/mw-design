@@ -1,81 +1,139 @@
-import {
-  forwardRef,
-  type ComponentPropsWithoutRef,
-  type ReactNode,
-} from "react";
-import { getBadgeAsset, type GameAssetSlug } from "../lib/asset-registry.js";
-import { cn } from "../lib/cn.js";
+'use client';
+import { useState, forwardRef, type HTMLAttributes } from "react";
+import { Badge } from "./badge.js";
+import { Progress } from "./progress.js";
+import { PixelFxComponentLayer } from "../pixelfx.js";
+import { resolveComponentPixelFx } from "../pixelfx-registry.js";
 
-export type QuestStatus = "locked" | "active" | "completed";
+export type QuestStatus = "active" | "completed" | "locked";
 
-export type QuestCardProps = Omit<
-  ComponentPropsWithoutRef<"article">,
-  "children" | "title"
-> & {
-  title: ReactNode;
-  description?: ReactNode;
+export type RewardBadgeEntry = {
+  id: string;
+  label: string;
+  icon?: React.ReactNode;
+  rarity?: "common" | "rare" | "epic" | "legendary";
+};
+
+export type RewardPanelProps = {
+  title: string;
+  description?: string;
+  completedCount?: number;
+  totalCount?: number;
+  headingLevel?: number;
+  entries?: RewardBadgeEntry[];
+  badges?: Array<{ badgeId: string; title: string; rank: string; unlocked: boolean }>;
+  fx?: boolean | "auto";
+  className?: string;
+} & HTMLAttributes<HTMLDivElement>;
+
+export const RewardPanel = forwardRef<HTMLDivElement, RewardPanelProps>(
+  function RewardPanel(
+    {
+      title,
+      entries = [],
+      completedCount,
+      totalCount,
+      badges = [],
+      fx = "auto",
+      className = "",
+    },
+    ref
+  ) {
+    const [hovered, setHovered] = useState(false);
+    const fxEnabled = fx !== false;
+    const resolvedFx = resolveComponentPixelFx("quest-card");
+    const unlockedCount = badges.filter((b) => b.unlocked).length;
+
+    return (
+      <section
+        ref={ref}
+        className={`mw-ui-reward-panel ${className}`.trim()}
+        data-pixelfx={fxEnabled ? resolvedFx.effectId : "none"}
+        data-pixelfx-ready="true"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        style={{
+          position: "relative",
+          overflow: "hidden",
+          display: "grid",
+          gap: "0.65rem",
+          padding: "1rem",
+          border: "2px solid var(--mw-border-strong)",
+          background: "var(--mw-surface)",
+          boxShadow: "var(--mw-shadow-ink)",
+        }}
+      >
+        {fxEnabled ? (
+          <PixelFxComponentLayer
+            effectId={resolvedFx.effectId}
+            paletteId={resolvedFx.paletteId}
+            layer={resolvedFx.layer}
+            loop
+            active={hovered}
+            speed={resolvedFx.speed}
+            seed={resolvedFx.seed}
+            lightK={resolvedFx.lightK}
+            placement="background"
+          />
+        ) : null}
+        <div
+          style={{
+            position: "relative",
+            zIndex: 2,
+            display: "grid",
+            gap: "0.5rem",
+          }}
+        >
+          <strong style={{ fontSize: "0.95rem" }}>{title}</strong>
+          {completedCount !== undefined && totalCount !== undefined ? (
+            <small style={{ color: "var(--mw-muted-foreground)", fontWeight: 600 }}>
+              {completedCount}/{totalCount} complete · {unlockedCount} unlocked
+            </small>
+          ) : null}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+            {entries.map((entry) => (
+              <Badge
+                key={entry.id}
+                variant={
+                  entry.rarity === "legendary"
+                    ? "magenta"
+                    : entry.rarity === "epic"
+                    ? "magenta"
+                    : entry.rarity === "rare"
+                    ? "magenta"
+                    : "default"
+                }
+                size="sm"
+              >
+                {entry.icon ? <span>{entry.icon}</span> : entry.label}
+              </Badge>
+            ))}
+            {badges.map((badge) => (
+              <span key={badge.badgeId} style={{ fontSize: "0.75rem", color: "var(--mw-muted-foreground)" }}>
+                {badge.badgeId}.png
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+);
+
+export type QuestCardProps = {
+  title: string;
+  description?: string;
   completedSteps: number;
   totalSteps: number;
   status?: QuestStatus;
-  rewardLabel?: ReactNode;
-  badgeId?: GameAssetSlug;
+  badgeId?: string;
+  rewardLabel?: string;
   basePath?: string;
-  action?: ReactNode;
-  headingLevel?: 2 | 3 | 4;
-};
+  fx?: boolean | "auto";
+  className?: string;
+} & HTMLAttributes<HTMLDivElement>;
 
-const STATUS_LABELS: Record<QuestStatus, string> = {
-  locked: "Locked",
-  active: "Active",
-  completed: "Completed",
-};
-
-function clampStepProgress(completed: number, total: number) {
-  const safeTotal = Number.isFinite(total) && total > 0 ? Math.trunc(total) : 1;
-  const safeCompleted = Number.isFinite(completed)
-    ? Math.min(safeTotal, Math.max(0, Math.trunc(completed)))
-    : 0;
-  return {
-    safeCompleted,
-    safeTotal,
-    percent: Math.round((safeCompleted / safeTotal) * 100),
-  };
-}
-
-function StepBar({
-  wrapClass,
-  fillClass,
-  label,
-  completed,
-  total,
-  percent,
-  text,
-}: {
-  wrapClass: string;
-  fillClass: string;
-  label: string;
-  completed: number;
-  total: number;
-  percent: number;
-  text: string;
-}) {
-  return (
-    <div
-      className={wrapClass}
-      role="progressbar"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={total}
-      aria-valuenow={completed}
-      aria-valuetext={text}
-    >
-      <span className={fillClass} style={{ width: `${percent}%` }} />
-    </div>
-  );
-}
-
-/** Quest progression card with non-color status text, step progressbar, and optional reward badge. */
-export const QuestCard = forwardRef<HTMLElement, QuestCardProps>(
+export const QuestCard = forwardRef<HTMLDivElement, QuestCardProps>(
   function QuestCard(
     {
       title,
@@ -84,228 +142,178 @@ export const QuestCard = forwardRef<HTMLElement, QuestCardProps>(
       totalSteps,
       status = "active",
       rewardLabel,
-      badgeId,
-      basePath = "",
-      action,
-      headingLevel = 3,
-      className,
-      ...props
+      fx = "auto",
+      className = "",
     },
-    ref,
+    ref
   ) {
-    const Heading = `h${headingLevel}` as const;
-    const { safeCompleted, safeTotal, percent } = clampStepProgress(
-      completedSteps,
-      totalSteps,
-    );
+    const [hovered, setHovered] = useState(false);
+    const pct = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
+    const fxEnabled = fx !== false;
+    const resolvedFx = resolveComponentPixelFx("quest-card", status);
 
     return (
       <article
         ref={ref}
-        className={cn(
-          "mw-ui-comic-panel",
-          "mw-ui-panel",
-          "mw-ui-quest-card",
-          className,
-        )}
+        className={`mw-ui-quest-card ${className}`.trim()}
+        data-pixelfx={fxEnabled ? resolvedFx.effectId : "none"}
+        data-pixelfx-ready="true"
         data-status={status}
-        {...props}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        style={{
+          position: "relative",
+          overflow: "hidden",
+          display: "grid",
+          gap: "0.65rem",
+          padding: "1rem",
+          border: "2px solid var(--mw-border-strong)",
+          background: "var(--mw-surface)",
+          boxShadow: "var(--mw-shadow-ink)",
+        }}
       >
-        <header className="mw-ui-panel-header mw-ui-comic-panel-header mw-ui-quest-card-header">
-          <div className="mw-ui-comic-panel-meta mw-ui-quest-card-heading">
-            {badgeId ? (
-              <img
-                src={getBadgeAsset(badgeId, { basePath }).src}
-                alt=""
-                aria-hidden="true"
-                className="mw-ui-quest-card-badge-img"
-                decoding="async"
-              />
-            ) : null}
-            <div>
-              <Heading className="mw-ui-panel-title mw-ui-comic-panel-title mw-ui-quest-card-title">
-                {title}
-              </Heading>
-              {description ? (
-                <p className="mw-ui-quest-card-desc">{description}</p>
-              ) : null}
-            </div>
+        {fxEnabled ? (
+          <PixelFxComponentLayer
+            effectId={resolvedFx.effectId}
+            paletteId={resolvedFx.paletteId}
+            layer={resolvedFx.layer}
+            loop
+            active={hovered}
+            speed={resolvedFx.speed}
+            seed={resolvedFx.seed}
+            lightK={resolvedFx.lightK}
+            placement="background"
+          />
+        ) : null}
+        <div
+          style={{
+            position: "relative",
+            zIndex: 2,
+            display: "grid",
+            gap: "0.65rem",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "0.5rem",
+            }}
+          >
+            <strong style={{ fontSize: "1rem" }}>{title}</strong>
+            <Badge variant={status === "completed" ? "success" : "magenta"} size="sm">
+              {status.toUpperCase()} · {completedSteps}/{totalSteps}
+            </Badge>
           </div>
-          <span className="mw-ui-comic-panel-kicker mw-ui-quest-card-status">
-            {STATUS_LABELS[status]}
-          </span>
-        </header>
-        <StepBar
-          wrapClass="mw-ui-quest-card-progress"
-          fillClass="mw-ui-quest-card-fill"
-          label="Quest step progress"
-          completed={safeCompleted}
-          total={safeTotal}
-          percent={percent}
-          text={`${safeCompleted} of ${safeTotal} steps (${percent}%)`}
-        />
-        <footer className="mw-ui-comic-panel-header mw-ui-quest-card-footer">
-          <span className="mw-ui-comic-panel-kicker mw-ui-quest-card-steps">
-            {safeCompleted}/{safeTotal} steps ({percent}%)
-          </span>
+          {description ? (
+            <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--mw-muted-foreground)" }}>
+              {description}
+            </p>
+          ) : null}
+          <Progress 
+            value={completedSteps} 
+            max={totalSteps}
+            variant="magenta" 
+            size="md" 
+            label={`${title} · ${completedSteps}/${totalSteps} steps (${pct}%)`}
+          />
           {rewardLabel ? (
-            <span className="mw-ui-comic-panel-kicker mw-ui-quest-card-reward">
+            <small style={{ color: "var(--mw-muted-foreground)", fontWeight: 600 }}>
               {rewardLabel}
-            </span>
+            </small>
           ) : null}
-          {action ? (
-            <div className="mw-ui-quest-card-action">{action}</div>
-          ) : null}
-        </footer>
+        </div>
       </article>
     );
-  },
+  }
 );
 
-export type AchievementBadgeProps = Omit<
-  ComponentPropsWithoutRef<"div">,
-  "children" | "title"
-> & {
-  badgeId: GameAssetSlug;
-  title: ReactNode;
-  unlocked?: boolean;
+export type AchievementBadgeProps = {
+  badgeId: string;
+  title: string;
   rank?: string;
+  unlocked?: boolean;
   basePath?: string;
-};
+  fx?: boolean | "auto";
+  className?: string;
+} & HTMLAttributes<HTMLDivElement>;
 
-/** Achievement badge item displaying canonical game artwork alongside explicit lock state text. */
-export const AchievementBadge = forwardRef<
-  HTMLDivElement,
-  AchievementBadgeProps
->(function AchievementBadge(
-  {
-    badgeId,
-    title,
-    unlocked = false,
-    rank,
-    basePath = "",
-    className,
-    ...props
-  },
-  ref,
-) {
-  return (
-    <div
-      ref={ref}
-      className={cn("mw-ui-achievement-badge", className)}
-      data-badge={badgeId}
-      data-unlocked={unlocked ? "true" : "false"}
-      {...props}
-    >
-      <img
-        src={getBadgeAsset(badgeId, { basePath }).src}
-        alt=""
-        aria-hidden="true"
-        className="mw-ui-achievement-badge-icon"
-        decoding="async"
-      />
-      <div className="mw-ui-achievement-badge-meta">
-        <span className="mw-ui-achievement-badge-title">{title}</span>
-        <span className="mw-ui-achievement-badge-state">
-          {rank ? `${rank} · ` : ""}
-          {unlocked ? "Unlocked" : "Locked"}
-        </span>
-      </div>
-    </div>
-  );
-});
-
-export interface RewardBadgeEntry {
-  readonly badgeId: GameAssetSlug;
-  readonly title: ReactNode;
-  readonly unlocked?: boolean;
-  readonly rank?: string;
-}
-
-export type RewardPanelProps = Omit<
-  ComponentPropsWithoutRef<"section">,
-  "children" | "title"
-> & {
-  title?: ReactNode;
-  description?: ReactNode;
-  completedCount: number;
-  totalCount: number;
-  unlockedCount?: number;
-  badges?: readonly RewardBadgeEntry[];
-  basePath?: string;
-  headingLevel?: 2 | 3 | 4;
-};
-
-/** Summarizes verified completion progress and unlocked achievement badges. */
-export const RewardPanel = forwardRef<HTMLElement, RewardPanelProps>(
-  function RewardPanel(
+export const AchievementBadge = forwardRef<HTMLDivElement, AchievementBadgeProps>(
+  function AchievementBadge(
     {
-      title = "Mission Progress",
-      description,
-      completedCount,
-      totalCount,
-      unlockedCount,
-      badges = [],
-      basePath = "",
-      headingLevel = 2,
-      className,
-      ...props
+      title,
+      rank,
+      unlocked = true,
+      fx = "auto",
+      className = "",
     },
-    ref,
+    ref
   ) {
-    const Heading = `h${headingLevel}` as const;
-    const { safeCompleted, safeTotal, percent } = clampStepProgress(
-      completedCount,
-      totalCount,
-    );
-    const resolvedUnlocked =
-      unlockedCount ?? badges.filter((entry) => Boolean(entry.unlocked)).length;
+    const [hovered, setHovered] = useState(false);
+    const fxEnabled = fx !== false && unlocked;
+    const resolvedFx = resolveComponentPixelFx("achievement-toast");
 
     return (
-      <section
+      <div
         ref={ref}
-        className={cn(
-          "mw-ui-comic-panel",
-          "mw-ui-panel",
-          "mw-ui-reward-panel",
-          className,
-        )}
-        {...props}
+        className={`mw-ui-achievement-badge ${className}`.trim()}
+        data-unlocked={unlocked ? "true" : "false"}
+        data-pixelfx={fxEnabled ? resolvedFx.effectId : "none"}
+        data-pixelfx-ready="true"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        style={{
+          position: "relative",
+          overflow: "hidden",
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "0.6rem",
+          padding: "0.55rem 0.85rem",
+          border: "2px solid var(--mw-border-strong)",
+          background: unlocked ? "var(--mw-surface)" : "var(--mw-surface-muted)",
+          opacity: unlocked ? 1 : 0.6,
+          boxShadow: unlocked ? "var(--mw-shadow-ink)" : "none",
+        }}
       >
-        <header className="mw-ui-panel-header mw-ui-comic-panel-header mw-ui-reward-panel-header">
-          <div>
-            <Heading className="mw-ui-panel-title mw-ui-comic-panel-title mw-ui-reward-panel-title">
-              {title}
-            </Heading>
-            {description ? (
-              <p className="mw-ui-reward-panel-desc">{description}</p>
-            ) : null}
-          </div>
-          <span className="mw-ui-comic-panel-kicker mw-ui-reward-panel-summary">
-            {safeCompleted}/{safeTotal} complete · {resolvedUnlocked} unlocked
-          </span>
-        </header>
-        <StepBar
-          wrapClass="mw-ui-reward-panel-bar"
-          fillClass="mw-ui-reward-panel-fill"
-          label="Overall progression"
-          completed={safeCompleted}
-          total={safeTotal}
-          percent={percent}
-          text={`${safeCompleted} of ${safeTotal} completed (${percent}%)`}
-        />
-        {badges.length > 0 ? (
-          <div className="mw-ui-reward-panel-badges">
-            {badges.map((badge) => (
-              <AchievementBadge
-                key={badge.badgeId}
-                {...badge}
-                basePath={basePath}
-              />
-            ))}
-          </div>
+        {fxEnabled ? (
+          <PixelFxComponentLayer
+            effectId={resolvedFx.effectId}
+            paletteId={resolvedFx.paletteId}
+            layer={resolvedFx.layer}
+            loop
+            active={hovered}
+            speed={resolvedFx.speed}
+            seed={resolvedFx.seed}
+            lightK={resolvedFx.lightK}
+            placement="background"
+          />
         ) : null}
-      </section>
+        <span
+          aria-hidden="true"
+          style={{
+            position: "relative",
+            zIndex: 2,
+            width: "2rem",
+            height: "2rem",
+            display: "grid",
+            placeItems: "center",
+            background: unlocked ? "var(--mw-yellow)" : "var(--mw-border)",
+            color: "var(--mw-on-accent)",
+            fontWeight: 800,
+            border: "1.5px solid var(--mw-ink)",
+          }}
+        >
+          {unlocked ? "★" : "🔒"}
+        </span>
+        <div style={{ position: "relative", zIndex: 2, display: "grid" }}>
+          <strong style={{ fontSize: "0.86rem" }}>{title}</strong>
+          <small style={{ fontSize: "0.74rem", color: "var(--mw-muted-foreground)" }}>
+            {rank ?? "Badge"} · {unlocked ? "Unlocked" : "Locked"}
+          </small>
+        </div>
+      </div>
     );
-  },
+  }
 );

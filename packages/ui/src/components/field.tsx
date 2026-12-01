@@ -1,77 +1,96 @@
 import {
   cloneElement,
-  forwardRef,
-  type ComponentProps,
+  isValidElement,
   type ReactElement,
   type ReactNode,
 } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-type DescribedControlProps = {
-  id?: string;
-  required?: boolean;
-  "aria-describedby"?: string;
-  "aria-invalid"?: boolean | "true" | "false";
-  "aria-required"?: boolean | "true" | "false";
-};
-
-export type FieldProps = Omit<ComponentProps<"div">, "children"> & {
-  label: ReactNode;
+export interface FieldProps {
   htmlFor: string;
-  description?: ReactNode;
-  error?: ReactNode;
+  label: string;
+  description?: string;
+  error?: string;
   required?: boolean;
-  children: ReactElement<DescribedControlProps>;
-};
+  fx?: PixelFxProp;
+  className?: string;
+  children: ReactNode;
+}
 
-export const Field = forwardRef<HTMLDivElement, FieldProps>(function Field(
-  {
-    label,
-    htmlFor,
-    description,
-    error,
-    required = false,
-    children,
-    className,
-    ...props
-  },
-  ref,
-) {
-  const descriptionId = description ? `${htmlFor}-description` : undefined;
-  const errorId = error ? `${htmlFor}-error` : undefined;
-  const describedBy =
-    [descriptionId, errorId].filter(Boolean).join(" ") || undefined;
-  const childProps = children.props as DescribedControlProps;
-  const control = cloneElement(children, {
-    id: htmlFor,
-    required: required || childProps.required,
-    "aria-describedby":
-      [childProps["aria-describedby"], describedBy].filter(Boolean).join(" ") ||
-      undefined,
-    "aria-invalid": error ? true : childProps["aria-invalid"],
-    "aria-required": required ? true : childProps["aria-required"],
+export function Field({
+  htmlFor,
+  label,
+  description,
+  error,
+  required = false,
+  fx = "auto",
+  className,
+  children,
+}: FieldProps) {
+  const descId = description ? `${htmlFor}-description` : undefined;
+  const errId = error ? `${htmlFor}-error` : undefined;
+  const describedBy = [descId, errId].filter(Boolean).join(" ") || undefined;
+  const pfx = useComponentPixelFx({
+    kind: "field",
+    variant: error ? "error" : "default",
+    fx,
   });
+
+  const enhancedChild = isValidElement(children)
+    ? cloneElement(children as ReactElement<Record<string, unknown>>, {
+        id: htmlFor,
+        "aria-describedby":
+          (() => {
+            const childAria = (children as ReactElement<Record<string, unknown>>).props[
+              "aria-describedby"
+            ];
+            const parts = [
+              childAria,
+              descId,
+              errId,
+            ].filter(Boolean);
+            return parts.length > 0 ? parts.join(" ") : undefined;
+          })(),
+        "aria-invalid":
+          (children as ReactElement<Record<string, unknown>>).props["aria-invalid"] ??
+          (error ? true : undefined),
+        "aria-required":
+          (children as ReactElement<Record<string, unknown>>).props["aria-required"] ??
+          (required ? true : undefined),
+        required:
+          (children as ReactElement<Record<string, unknown>>).props.required ??
+          (required || undefined),
+      })
+    : children;
 
   return (
     <div
-      ref={ref}
-      className={["mw-ui-field", className].filter(Boolean).join(" ")}
-      {...props}
+      className={cn("mw-ui-field", className)}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
     >
-      <label className="mw-ui-field-label" htmlFor={htmlFor}>
-        {label}
-        {required ? <span aria-hidden="true"> *</span> : null}
+      {pfx.layer}
+      <label className="mw-ui-label" htmlFor={htmlFor}>
+        <span>{label}</span>
+        {required ? (
+          <span aria-hidden="true" style={{ color: "var(--mw-destructive)" }}>
+            *
+          </span>
+        ) : null}
       </label>
-      {control}
+      {enhancedChild}
       {description ? (
-        <div className="mw-ui-field-description" id={descriptionId}>
+        <p id={descId} className="mw-ui-field-description">
           {description}
-        </div>
+        </p>
       ) : null}
       {error ? (
-        <div className="mw-ui-field-error" id={errorId} role="alert">
+        <p id={errId} role="alert" className="mw-ui-field-error">
           {error}
-        </div>
+        </p>
       ) : null}
     </div>
   );
-});
+}

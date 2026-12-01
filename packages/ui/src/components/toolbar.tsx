@@ -1,23 +1,36 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-export type ToolbarProps = ComponentProps<"div"> & {
+export type ToolbarProps = HTMLAttributes<HTMLDivElement> & {
   filters?: ReactNode;
   actions?: ReactNode;
+  fx?: PixelFxProp;
 };
 
 export function Toolbar({
   filters,
   actions,
+  fx = "auto",
+  className = "",
   children,
-  className,
-  ...props
+  ...rest
 }: ToolbarProps) {
+  const pfx = useComponentPixelFx({
+    kind: "toolbar",
+    fx,
+    placement: "background",
+  });
   return (
     <div
-      className={["mw-ui-toolbar", className].filter(Boolean).join(" ")}
       role="toolbar"
-      {...props}
+      className={cn("mw-ui-toolbar", className)}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
+      {...rest}
     >
+      {pfx.layer}
       {filters ? <div className="mw-ui-toolbar-filters">{filters}</div> : null}
       {children}
       {actions ? <div className="mw-ui-toolbar-actions">{actions}</div> : null}

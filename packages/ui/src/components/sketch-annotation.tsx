@@ -7,6 +7,8 @@ import {
 } from "react";
 import { cn } from "../lib/cn.js";
 import { useReducedMotion } from "../lib/use-reduced-motion.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
 
 export type SketchAnnotationMark = "underline" | "circle" | "bracket";
 export type SketchAnnotationTone = "yellow" | "magenta" | "cyan" | "violet";
@@ -20,6 +22,7 @@ export type SketchAnnotationProps = Omit<
   /** Handwritten margin note. Rendered as real text, so it stays readable and translatable. */
   note?: ReactNode;
   reducedMotion?: boolean;
+  fx?: "auto" | boolean;
   children: ReactNode;
 };
 
@@ -42,11 +45,18 @@ export const SketchAnnotation = forwardRef<
     reducedMotion,
     children,
     className,
+    fx = "auto",
     ...props
   },
   ref,
 ) {
   const isReducedMotion = useReducedMotion(reducedMotion);
+  const pfx = useComponentPixelFx({
+    kind: "sketch-annotation",
+    fx,
+    placement: "background",
+  });
+
   return (
     <span
       ref={ref}
@@ -54,8 +64,11 @@ export const SketchAnnotation = forwardRef<
       data-mark={mark}
       data-tone={tone}
       data-reduced-motion={isReducedMotion ? "true" : undefined}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
       {...props}
     >
+      {pfx.layer}
       <span className="mw-ui-sketch-annotation-content">{children}</span>
       <svg
         className="mw-ui-sketch-annotation-mark"

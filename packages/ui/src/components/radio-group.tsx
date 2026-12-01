@@ -1,46 +1,50 @@
-"use client";
+'use client';
+import { forwardRef } from "react";
+import { RadioGroup as RadixRadioGroup } from "radix-ui";
+import type { ComponentProps } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-import * as React from "react";
-import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
-import { cn } from "../lib/cn.js";
-
-export type RadioGroupProps = React.ComponentPropsWithoutRef<
-  typeof RadioGroupPrimitive.Root
->;
-
-export const RadioGroup = React.forwardRef<
-  React.ComponentRef<typeof RadioGroupPrimitive.Root>,
-  RadioGroupProps
->(function RadioGroup({ className, ...props }, ref) {
+export const RadioGroup = forwardRef<
+  React.ElementRef<typeof RadixRadioGroup.Root>,
+  ComponentProps<typeof RadixRadioGroup.Root> & { fx?: PixelFxProp }
+>(({ className, fx = "auto", ...props }, ref) => {
+  const pfx = useComponentPixelFx({ kind: "radio-group", fx });
   return (
-    <RadioGroupPrimitive.Root
+    <RadixRadioGroup.Root
       ref={ref}
-      data-slot="radio-group"
       className={cn("mw-ui-radio-group", className)}
+      {...pfx.dataAttributes}
       {...props}
     />
   );
 });
+RadioGroup.displayName = "RadioGroup";
 
-export type RadioGroupItemProps = React.ComponentPropsWithoutRef<
-  typeof RadioGroupPrimitive.Item
->;
-
-export const RadioGroupItem = React.forwardRef<
-  React.ComponentRef<typeof RadioGroupPrimitive.Item>,
-  RadioGroupItemProps
->(function RadioGroupItem({ className, ...props }, ref) {
+export const RadioGroupItem = forwardRef<
+  React.ElementRef<typeof RadixRadioGroup.Item>,
+  ComponentProps<typeof RadixRadioGroup.Item> & { fx?: PixelFxProp }
+>(({ className, fx = "auto", onClick, ...props }, ref) => {
+  const pfx = useComponentPixelFx({
+    kind: "radio-group",
+    fx,
+    placement: "burst",
+  });
   return (
-    <RadioGroupPrimitive.Item
+    <RadixRadioGroup.Item
       ref={ref}
-      data-slot="radio-group-item"
       className={cn("mw-ui-radio-item", className)}
+      {...pfx.dataAttributes}
+      onClick={(e) => {
+        pfx.triggerBurst(e);
+        onClick?.(e);
+      }}
       {...props}
     >
-      <RadioGroupPrimitive.Indicator
-        data-slot="radio-group-indicator"
-        className="mw-ui-radio-indicator"
-      />
-    </RadioGroupPrimitive.Item>
+      <RadixRadioGroup.Indicator className="mw-ui-radio-indicator" />
+      {pfx.layer}
+    </RadixRadioGroup.Item>
   );
 });
+RadioGroupItem.displayName = "RadioGroupItem";

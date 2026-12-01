@@ -1,7 +1,5 @@
-"use client";
-
+'use client';
 import type { ReactNode } from "react";
-import { Button } from "./button.js";
 import {
   Dialog,
   DialogContent,
@@ -10,9 +8,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./dialog.js";
-import { LoadingSpinner } from "./effects.js";
-import { WarningIcon } from "../icons/warning.js";
-import { cn } from "../lib/cn.js";
+import { Button } from "./button.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
 
 export type ConfirmDialogProps = {
   open: boolean;
@@ -26,12 +24,11 @@ export type ConfirmDialogProps = {
   destructive?: boolean;
   busy?: boolean;
   error?: ReactNode;
+  fx?: PixelFxProp;
   onConfirm: () => void;
   onCancel?: () => void;
-  className?: string;
 };
 
-/** Shared confirmation dialog with busy guard, consequence notice, warning banner, and alert error slot. */
 export function ConfirmDialog({
   open,
   onOpenChange,
@@ -44,84 +41,86 @@ export function ConfirmDialog({
   destructive = false,
   busy = false,
   error,
+  fx = "auto",
   onConfirm,
   onCancel,
-  className,
 }: ConfirmDialogProps) {
-  const handleClose = () => {
-    if (busy) return;
-    onOpenChange?.(false);
-    onCancel?.();
-  };
+  const pfx = useComponentPixelFx({
+    kind: "confirm-dialog",
+    variant: destructive ? "destructive" : "default",
+    fx,
+    forceActive: open,
+  });
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(nextOpen) => {
-        if (nextOpen) {
-          onOpenChange?.(true);
-          return;
-        }
-        handleClose();
-      }}
-    >
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         data-slot="confirm-dialog"
-        data-destructive={destructive ? "true" : "false"}
-        className={cn("mw-ui-confirm-dialog", className)}
-        showCloseButton={!busy}
-        onEscapeKeyDown={(event) => {
-          if (busy) event.preventDefault();
-        }}
-        onPointerDownOutside={(event) => {
-          if (busy) event.preventDefault();
-        }}
+        data-destructive={destructive ? "true" : undefined}
+        aria-busy={busy ? "true" : undefined}
+        {...pfx.dataAttributes}
       >
+        {pfx.layer}
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description ? (
             <DialogDescription>{description}</DialogDescription>
           ) : null}
         </DialogHeader>
-
-        {warningBanner ? (
-          <div
-            className="mw-ui-confirm-dialog-warning"
-            data-destructive={destructive ? "true" : "false"}
-          >
-            <WarningIcon size={16} aria-hidden="true" />
-            <div>{warningBanner}</div>
-          </div>
-        ) : null}
-
-        {consequence ? (
-          <div className="mw-ui-confirm-dialog-consequence">{consequence}</div>
-        ) : null}
-
         {error ? (
-          <div role="alert" className="mw-ui-confirm-dialog-error">
+          <div role="alert" style={{ color: "var(--mw-destructive)" }}>
             {error}
           </div>
         ) : null}
-
+        {warningBanner ? (
+          <div
+            role="note"
+            style={{
+              padding: "0.65rem 0.8rem",
+              border: "1.5px solid var(--mw-warning)",
+              background: "color-mix(in srgb, var(--mw-warning) 14%, var(--mw-surface))",
+              fontSize: "0.84rem",
+              fontWeight: 600,
+            }}
+          >
+            {warningBanner}
+          </div>
+        ) : null}
+        {consequence ? (
+          <p
+            style={{
+              margin: 0,
+              fontSize: "0.84rem",
+              color: "var(--mw-muted-foreground)",
+            }}
+          >
+            {consequence}
+          </p>
+        ) : null}
         <DialogFooter>
           <Button
-            type="button"
-            variant="outline"
-            onClick={handleClose}
-            disabled={busy}
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              type="button"
+              onClick={() => {
+              if (busy) return;
+              onCancel?.();
+              onOpenChange?.(false);
+            }}
           >
             {cancelLabel}
           </Button>
           <Button
-            type="button"
-            variant={destructive ? "destructive" : "default"}
-            onClick={onConfirm}
-            disabled={busy}
-            aria-busy={busy || undefined}
+              size="sm"
+              variant={destructive ? "destructive" : "default"}
+              disabled={busy}
+              type="button"
+              onClick={() => {
+              if (!busy) onConfirm();
+            }}
           >
-            {busy ? <LoadingSpinner /> : null}
-            <span>{confirmLabel}</span>
+            {confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,183 +1,301 @@
-import {
-  createElement,
-  forwardRef,
-  type ComponentPropsWithoutRef,
-  type ReactNode,
-  type Ref,
-} from "react";
-import { cn } from "../lib/cn.js";
+'use client';
+import { forwardRef, useState, type ReactNode } from "react";
+import { PixelFxComponentLayer } from "../pixelfx.js";
+import { resolveComponentPixelFx } from "../pixelfx-registry.js";
 
-export type ComicSurface = "paper" | "ink" | "default";
-export type ComicFrame = "comic" | "torn" | "scuffed" | "pencil-sketch";
-export type ComicTreatment = "none" | "funky-zine" | "cinematic-noir";
-export type ComicAccent = "yellow" | "magenta" | "cyan" | "violet";
-
-export type ComicPanelProps = Omit<
-  ComponentPropsWithoutRef<"section">,
-  "children" | "title"
-> & {
-  panelNumber?: string | number;
-  kicker?: ReactNode;
-  title?: ReactNode;
-  surface?: ComicSurface;
-  frame?: ComicFrame;
-  treatment?: ComicTreatment;
-  accent?: ComicAccent;
+export type ComicPanelProps = {
+  panelNumber?: string;
+  kicker?: string;
+  title?: string;
+  surface?: "paper" | "ink" | "default";
+  frame?: string;
+  accent?: "magenta" | "cyan" | "yellow";
   halftone?: boolean;
-  headingLevel?: 2 | 3 | 4;
   actions?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
+  fx?: boolean | "auto";
+  className?: string;
 };
 
-export type MangaFrameProps = Omit<
-  ComponentPropsWithoutRef<"div">,
-  "children" | "title"
-> & {
-  panelNumber?: string | number;
-  kicker?: ReactNode;
-  title?: ReactNode;
-  surface?: ComicSurface;
-  frame?: ComicFrame;
-  treatment?: ComicTreatment;
-  accent?: ComicAccent;
-  halftone?: boolean;
-  headingLevel?: 2 | 3 | 4;
-  actions?: ReactNode;
-  children: ReactNode;
-};
-
-type PanelShellProps = Omit<ComicPanelProps, "headingLevel"> & {
-  headingLevel: 2 | 3 | 4;
-  surface: ComicSurface;
-  frame: ComicFrame;
-  treatment: ComicTreatment;
-  accent: ComicAccent;
-  halftone: boolean;
-};
-
-function renderComicShell(
-  tag: "section" | "div",
-  extraClass: string | undefined,
-  {
-    panelNumber,
-    kicker,
-    title,
-    surface,
-    frame,
-    treatment,
-    accent,
-    halftone,
-    headingLevel,
-    actions,
-    children,
-    className,
-    ...props
-  }: PanelShellProps,
-  ref: Ref<HTMLElement>,
-) {
-  const Heading = `h${headingLevel}` as const;
-  const hasHeader =
-    panelNumber !== undefined ||
-    kicker !== undefined ||
-    title !== undefined ||
-    actions !== undefined;
-
-  return createElement(
-    tag,
-    {
-      ref,
-      className: cn("mw-ui-comic-panel", extraClass, "mw-ui-panel", className),
-      "data-accent": accent,
-      "data-frame": frame,
-      "data-halftone": halftone ? "true" : "false",
-      "data-surface": surface,
-      "data-treatment": treatment,
-      ...props,
-    },
-    hasHeader ? (
-      <header className="mw-ui-panel-header mw-ui-comic-panel-header">
-        <div className="mw-ui-comic-panel-meta">
-          {panelNumber !== undefined ? (
-            <span className="mw-ui-comic-panel-num">{panelNumber}</span>
-          ) : null}
-          {kicker ? (
-            <span className="mw-ui-comic-panel-kicker">{kicker}</span>
-          ) : null}
-          {title ? (
-            <Heading className="mw-ui-panel-title mw-ui-comic-panel-title">
-              {title}
-            </Heading>
-          ) : null}
-        </div>
-        {actions ? (
-          <div className="mw-ui-panel-actions mw-ui-comic-panel-actions">
-            {actions}
-          </div>
-        ) : null}
-      </header>
-    ) : null,
-    <div className="mw-ui-comic-panel-body">{children}</div>,
-  );
-}
-
-/** Editorial comic panel with gutter-safe framing, panel numbering, and halftone surface option. */
 export const ComicPanel = forwardRef<HTMLElement, ComicPanelProps>(
   function ComicPanel(
     {
-      surface = "default",
-      frame = "comic",
-      treatment = "none",
-      accent = "yellow",
-      halftone = true,
-      headingLevel = 3,
-      ...rest
+      panelNumber,
+      kicker,
+      title,
+      surface = "paper",
+      frame,
+      accent = "magenta",
+      halftone = false,
+      actions,
+      children,
+      fx = "auto",
+      className = "",
     },
-    ref,
+    ref
   ) {
-    return renderComicShell(
-      "section",
-      undefined,
-      { surface, frame, treatment, accent, halftone, headingLevel, ...rest },
-      ref,
-    );
-  },
-);
+    const [hovered, setHovered] = useState(false);
+  const fxEnabled = fx !== false;
+  const resolvedFx = resolveComponentPixelFx(
+    "panel",
+    surface === "ink" ? "ink" : accent,
+  );
+  const accentColor =
+    accent === "cyan"
+      ? "var(--mw-cyan)"
+      : accent === "yellow"
+        ? "var(--mw-yellow)"
+        : "var(--mw-magenta)";
+  const bg =
+    surface === "ink"
+      ? "var(--mw-night)"
+      : surface === "paper"
+        ? "var(--mw-paper)"
+        : "var(--mw-surface)";
+  const fg = surface === "ink" ? "var(--mw-moon)" : "var(--mw-ink)";
 
-/** High-contrast manga frame container with ink-heavy accent offset and comic header slots. */
-export const MangaFrame = forwardRef<HTMLDivElement, MangaFrameProps>(
+  return (
+    <section
+      ref={ref}
+      className={`mw-ui-comic-panel ${className}`.trim()}
+      data-pixelfx={fxEnabled ? resolvedFx.effectId : "none"}
+      data-pixelfx-ready="true"
+      data-surface={surface}
+      data-frame={frame}
+      data-accent={accent}
+      data-halftone={halftone ? "true" : undefined}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        display: "grid",
+        gap: "0.85rem",
+        padding: "1.1rem",
+        border: "2.5px solid var(--mw-border-strong)",
+        background: bg,
+        color: fg,
+        boxShadow: `5px 5px 0 0 ${accentColor}`,
+      }}
+    >
+      {fxEnabled ? (
+        <PixelFxComponentLayer
+          effectId={resolvedFx.effectId}
+          paletteId={resolvedFx.paletteId}
+          layer={resolvedFx.layer}
+          loop
+          active={hovered}
+          speed={resolvedFx.speed}
+          seed={resolvedFx.seed}
+          lightK={resolvedFx.lightK}
+          placement="background"
+        />
+      ) : null}
+      <header
+        style={{
+          position: "relative",
+          zIndex: 2,
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "0.65rem",
+          borderBottom: "1.5px solid currentColor",
+          paddingBottom: "0.55rem",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+          {panelNumber ? (
+            <span
+              style={{
+                padding: "0.15rem 0.45rem",
+                background: accentColor,
+                color:
+                  accent === "magenta"
+                    ? "var(--mw-on-magenta)"
+                    : "var(--mw-on-accent)",
+                fontFamily: "var(--mw-font-mono)",
+                fontWeight: 700,
+                fontSize: "0.75rem",
+                className: "mw-ui-comic-panel-num",
+              } as React.CSSProperties}
+            >
+              {panelNumber}
+            </span>
+          ) : null}
+          <div>
+            {kicker ? (
+              <div
+                style={{
+                  fontSize: "0.7rem",
+                  letterSpacing: "0.1em",
+                  fontWeight: 700,
+                  opacity: 0.78,
+                }}
+              >
+                {kicker}
+              </div>
+            ) : null}
+            {title ? (
+              <h4
+                style={{
+                  margin: 0,
+                  fontFamily: "var(--mw-font-display)",
+                  fontSize: "1.2rem",
+                  letterSpacing: "0.03em",
+                }}
+              >
+                {title}
+              </h4>
+            ) : null}
+          </div>
+        </div>
+        {actions}
+      </header>
+      <div style={{ position: "relative", zIndex: 2 }}>{children}</div>
+    </section>
+  );
+}
+
+);
+export const MangaFrame = forwardRef<HTMLDivElement, ComicPanelProps>(
   function MangaFrame(
     {
-      surface = "ink",
-      frame = "comic",
-      treatment = "none",
+      panelNumber,
+      kicker,
+      title,
+      surface = "paper",
+      frame,
       accent = "magenta",
-      halftone = true,
-      headingLevel = 3,
-      ...rest
+      halftone = false,
+      actions,
+      children,
+      fx = "auto",
+      className = "",
     },
-    ref,
+    ref
   ) {
-    return renderComicShell(
-      "div",
-      "mw-ui-manga-frame",
-      {
-        ...(rest as Omit<
-          PanelShellProps,
-          | "surface"
-          | "frame"
-          | "treatment"
-          | "accent"
-          | "halftone"
-          | "headingLevel"
-        >),
-        surface,
-        frame,
-        treatment,
-        accent,
-        halftone,
-        headingLevel,
-      },
-      ref,
+    const [hovered, setHovered] = useState(false);
+    const fxEnabled = fx !== false;
+    const resolvedFx = resolveComponentPixelFx(
+      "panel",
+      surface === "ink" ? "ink" : accent,
     );
-  },
+    const accentColor =
+      accent === "cyan"
+        ? "var(--mw-cyan)"
+        : accent === "yellow"
+          ? "var(--mw-yellow)"
+          : "var(--mw-magenta)";
+    const bg =
+      surface === "ink"
+        ? "var(--mw-night)"
+        : surface === "paper"
+          ? "var(--mw-paper)"
+          : "var(--mw-surface)";
+    const fg = surface === "ink" ? "var(--mw-moon)" : "var(--mw-ink)";
+
+    return (
+      <div
+        ref={ref}
+        className={`mw-ui-comic-panel mw-ui-manga-frame ${className}`.trim()}
+        data-pixelfx={fxEnabled ? resolvedFx.effectId : "none"}
+        data-pixelfx-ready="true"
+        data-surface={surface}
+        data-frame={frame}
+        data-accent={accent}
+        data-halftone={halftone ? "true" : undefined}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        style={{
+          position: "relative",
+          overflow: "hidden",
+          display: "grid",
+          gap: "0.85rem",
+          padding: "1.1rem",
+          border: "2.5px solid var(--mw-border-strong)",
+          background: bg,
+          color: fg,
+          boxShadow: `5px 5px 0 0 ${accentColor}`,
+        }}
+      >
+        {fxEnabled ? (
+          <PixelFxComponentLayer
+            effectId={resolvedFx.effectId}
+            paletteId={resolvedFx.paletteId}
+            layer={resolvedFx.layer}
+            loop
+            active={hovered}
+            speed={resolvedFx.speed}
+            seed={resolvedFx.seed}
+            lightK={resolvedFx.lightK}
+            placement="background"
+          />
+        ) : null}
+        <header
+          style={{
+            position: "relative",
+            zIndex: 2,
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "0.65rem",
+            borderBottom: "1.5px solid currentColor",
+            paddingBottom: "0.55rem",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+            {panelNumber ? (
+              <span
+                className="mw-ui-comic-panel-num"
+                style={{
+                  padding: "0.15rem 0.45rem",
+                  background: accentColor,
+                  color:
+                    accent === "magenta"
+                      ? "var(--mw-on-magenta)"
+                      : "var(--mw-on-accent)",
+                  fontFamily: "var(--mw-font-mono)",
+                  fontWeight: 700,
+                  fontSize: "0.75rem",
+                }}
+              >
+                {panelNumber}
+              </span>
+            ) : null}
+            <div>
+              {kicker ? (
+                <div
+                  style={{
+                    fontSize: "0.7rem",
+                    letterSpacing: "0.1em",
+                    fontWeight: 700,
+                    opacity: 0.78,
+                  }}
+                >
+                  {kicker}
+                </div>
+              ) : null}
+              {title ? (
+                <h4
+                  style={{
+                    margin: 0,
+                    fontFamily: "var(--mw-font-display)",
+                    fontSize: "1.2rem",
+                    letterSpacing: "0.03em",
+                  }}
+                >
+                  {title}
+                </h4>
+              ) : null}
+            </div>
+          </div>
+          {actions}
+        </header>
+        <div style={{ position: "relative", zIndex: 2 }}>{children}</div>
+      </div>
+    );
+  }
 );
+export type MangaFrameProps = ComicPanelProps;

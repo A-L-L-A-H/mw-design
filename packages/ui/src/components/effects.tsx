@@ -7,6 +7,8 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
+import { PixelFxCanvas, useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
 import { cn } from "../lib/cn.js";
 import { useAnimationVisibility } from "../lib/use-animation-visibility.js";
 import { useReducedMotion } from "../lib/use-reduced-motion.js";
@@ -575,14 +577,23 @@ export function AnimeImpactBurst({
   animate = true,
   className,
   style,
+  fx = "auto",
+  liveFx = false,
 }: {
   variant?: "impact" | "spark" | "slash";
   animate?: boolean;
   className?: string;
   style?: CSSProperties;
+  fx?: PixelFxProp;
+  liveFx?: boolean;
 }) {
   const motion = useAnimationVisibility<SVGSVGElement>();
   const reduced = useReducedMotion();
+  const pfx = useComponentPixelFx({
+    kind: "effects",
+    variant,
+    fx: reduced || !liveFx ? false : fx,
+  });
   const shapes: Record<typeof variant, ReactNode> = {
     impact: (
       <polygon
@@ -625,8 +636,23 @@ export function AnimeImpactBurst({
       )}
       data-reduced-motion={reduced ? "true" : undefined}
       data-variant={variant}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
       style={style}
     >
+      {pfx.layer}
+      {liveFx ? (
+        <PixelFxCanvas
+          effectId={variant === "slash" ? "melee/double-slash" : "explosions/cartoon-pow"}
+          paletteId={variant === "slash" ? "cyber-cyan" : "neon-magenta"}
+          layer="all"
+          loop
+          active={!reduced}
+          speed={1.2}
+          seed={variant === "slash" ? 14 : 5}
+          lightK={1.25}
+        />
+      ) : null}
       {shapes[variant]}
     </svg>
   );
@@ -877,6 +903,7 @@ export function MangaPanel({
   speedDirection = "diagonal",
   badge,
   className,
+  fx = "auto",
 }: {
   children: ReactNode;
   surface?: "ink" | "paper";
@@ -885,9 +912,16 @@ export function MangaPanel({
   speedDirection?: "diagonal" | "horizontal" | "radial";
   badge?: ReactNode;
   className?: string;
+  fx?: PixelFxProp;
 }) {
   const motion = useAnimationVisibility<HTMLDivElement>();
   const reduced = useReducedMotion();
+  const pfx = useComponentPixelFx({
+    kind: "effects",
+    variant: accent,
+    fx: reduced ? false : fx,
+    placement: "background",
+  });
   return (
     <div
       ref={motion.ref}
@@ -899,7 +933,10 @@ export function MangaPanel({
       data-accent={accent}
       data-reduced-motion={reduced ? "true" : undefined}
       data-surface={surface}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
     >
+      {pfx.layer}
       {actionLines ? (
         <AnimeActionLines
           direction={speedDirection}
@@ -931,6 +968,8 @@ export function SpeechBubble({
   return (
     <CanonicalSpeechBubble
       ref={motion.ref}
+      variant="speech"
+      tail="bottom"
       className={cn(
         reduced ? "mw-ui-motion-paused" : motion.visibilityClass,
         className,
@@ -940,6 +979,14 @@ export function SpeechBubble({
     </CanonicalSpeechBubble>
   );
 }
+
+/**
+ * @deprecated Alias for the effects-module `SpeechBubble` wrapper; retained for
+ * callers that use the explicit effects name.
+ */
+export const EffectsSpeechBubble = SpeechBubble;
+
+export type { SpeechBubbleProps } from "./speech-bubble.js";
 
 /** Real-state live status indicator; pulses only while active, visible, and motion-enabled. */
 export function LiveIndicator({

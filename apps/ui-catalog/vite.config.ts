@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import { defineConfig, type PluginOption } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { VitePWA } from "vite-plugin-pwa";
+import { handleEmpireAiRoute } from "../../server/empireAiHandler";
 
 const appDirectory = path.dirname(fileURLToPath(import.meta.url));
 const assetsDirectory = path.resolve(appDirectory, "../../packages/assets");
@@ -30,10 +32,20 @@ const serveWorkspaceAssetsPlugin: PluginOption = {
   configureServer(server) {
     server.middlewares.use((req, res, next) => {
       const urlPath = req.url?.split("?")[0];
-      if (
-        !urlPath ||
-        !ASSET_PREFIXES.some((prefix) => urlPath.startsWith(prefix))
-      ) {
+      if (!urlPath) {
+        next();
+        return;
+      }
+      if (urlPath.startsWith("/api/ai/")) {
+        void handleEmpireAiRoute(req, res, urlPath).catch(() => {
+          if (!res.writableEnded) {
+            res.statusCode = 500;
+            res.end(JSON.stringify({ error: "Internal AI proxy error." }));
+          }
+        });
+        return;
+      }
+      if (!ASSET_PREFIXES.some((prefix) => urlPath.startsWith(prefix))) {
         next();
         return;
       }
@@ -53,11 +65,100 @@ const serveWorkspaceAssetsPlugin: PluginOption = {
       fs.createReadStream(fullPath).pipe(res);
     });
   },
+  configurePreviewServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const urlPath = req.url?.split("?")[0];
+      if (urlPath && urlPath.startsWith("/api/ai/")) {
+        void handleEmpireAiRoute(req, res, urlPath).catch(() => {
+          if (!res.writableEnded) {
+            res.statusCode = 500;
+            res.end(JSON.stringify({ error: "Internal AI proxy error." }));
+          }
+        });
+        return;
+      }
+      next();
+    });
+  },
 };
 
 const plugins: PluginOption[] = [
   react() as unknown as PluginOption,
   tailwindcss() as unknown as PluginOption,
+  VitePWA({
+    registerType: "autoUpdate",
+    includeAssets: ["icon.svg", "apple-touch-icon.png"],
+    manifest: {
+      id: "/",
+      name: "A-L-L-A-H.COM — Empire of Light",
+      short_name: "EmpireLight",
+      description:
+        "Single-door ecosystem platform uniting the Empire of Light Portal, 9 Signature World Studios, Community, Admin Console, and MoonWitness UI SDK.",
+      theme_color: "#05060b",
+      background_color: "#05060b",
+      display: "standalone",
+      start_url: "/",
+      scope: "/",
+      icons: [
+        {
+          src: "/pwa-192x192.png",
+          sizes: "192x192",
+          type: "image/png",
+          purpose: "any",
+        },
+        {
+          src: "/pwa-512x512.png",
+          sizes: "512x512",
+          type: "image/png",
+          purpose: "any",
+        },
+        {
+          src: "/pwa-maskable-512x512.png",
+          sizes: "512x512",
+          type: "image/png",
+          purpose: "maskable",
+        },
+      ],
+    },
+    workbox: {
+      maximumFileSizeToCacheInBytes: 500 * 1024,
+      globPatterns: ["**/*.{html,ico}", "**/*.svg", "**/*.woff2"],
+      runtimeCaching: [
+        {
+          urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+          handler: "CacheFirst",
+          options: {
+            cacheName: "google-fonts-cache",
+            expiration: {
+              maxEntries: 10,
+              maxAgeSeconds: 60 * 60 * 24 * 365,
+            },
+            cacheableResponse: {
+              statuses: [0, 200],
+            },
+          },
+        },
+        {
+          urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+          handler: "CacheFirst",
+          options: {
+            cacheName: "gstatic-fonts-cache",
+            expiration: {
+              maxEntries: 10,
+              maxAgeSeconds: 60 * 60 * 24 * 365,
+            },
+            cacheableResponse: {
+              statuses: [0, 200],
+            },
+          },
+        },
+      ],
+    },
+    devOptions: {
+      enabled: true,
+      type: "module",
+    },
+  }) as unknown as PluginOption,
   serveWorkspaceAssetsPlugin,
 ];
 
@@ -69,6 +170,9 @@ export default defineConfig({
     host: "0.0.0.0",
     port: 3000,
     allowedHosts: true,
+    fs: {
+      allow: [path.resolve(appDirectory, "../..")],
+    },
   },
   preview: {
     host: "0.0.0.0",
@@ -78,7 +182,25 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: true,
-    assetsInlineLimit: 0,
+    assetsInlineLimit: 4096,
     manifest: true,
+    rollupOptions: {
+      output: {
+        manualChunks: (id) => {
+          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
+            return 'vendor-react';
+          }
+          if (id.includes('@radix-ui/react-dialog') || id.includes('@radix-ui/react-dropdown-menu') || id.includes('@radix-ui/react-tooltip')) {
+            return 'vendor-radix';
+          }
+          if (id.includes('@moonwitness/ui')) {
+            return 'vendor-ui';
+          }
+          if (id.includes('@moonwitness/design-tokens')) {
+            return 'vendor-tokens';
+          }
+        },
+      },
+    },
   },
 });

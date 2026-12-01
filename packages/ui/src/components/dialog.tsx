@@ -1,154 +1,164 @@
-"use client";
+'use client';
+import { Dialog as RadixDialog } from "radix-ui";
+import { useEffect, type ComponentProps, type HTMLAttributes } from "react";
+import {
+  JaggedBorderSvg,
+  PixelFxComponentLayer,
+  usePixelFxBurst,
+} from "../pixelfx.js";
+import { cn } from "../utils.js";
+import {
+  resolveComponentPixelFx,
+  type EmpirePaletteId,
+  type PixelFxEffectId,
+} from "../pixelfx-registry.js";
 
-import * as React from "react";
-import { Dialog as Primitive } from "radix-ui";
-import { Button } from "./button.js";
-import { cn } from "../lib/cn.js";
+export const Dialog = RadixDialog.Root;
 
-export function Dialog(props: React.ComponentProps<typeof Primitive.Root>) {
-  return <Primitive.Root data-slot="dialog" {...props} />;
-}
-
-export const DialogTrigger = React.forwardRef<
-  React.ElementRef<typeof Primitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof Primitive.Trigger>
->(function DialogTrigger(props, ref) {
-  return <Primitive.Trigger ref={ref} data-slot="dialog-trigger" {...props} />;
-});
-DialogTrigger.displayName = "DialogTrigger";
-
-export function DialogPortal(
-  props: React.ComponentProps<typeof Primitive.Portal>,
-) {
-  return <Primitive.Portal data-slot="dialog-portal" {...props} />;
-}
-
-export const DialogClose = React.forwardRef<
-  React.ElementRef<typeof Primitive.Close>,
-  React.ComponentPropsWithoutRef<typeof Primitive.Close>
->(function DialogClose(props, ref) {
-  return <Primitive.Close ref={ref} data-slot="dialog-close" {...props} />;
-});
-DialogClose.displayName = "DialogClose";
-
-export const DialogOverlay = React.forwardRef<
-  React.ElementRef<typeof Primitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof Primitive.Overlay>
->(function DialogOverlay({ className, ...props }, ref) {
+export function DialogTrigger({
+  className,
+  ...props
+}: ComponentProps<typeof RadixDialog.Trigger>) {
   return (
-    <Primitive.Overlay
-      ref={ref}
-      data-slot="dialog-overlay"
-      className={cn("mw-ui-dialog-overlay", className)}
+    <RadixDialog.Trigger
+      data-slot="dialog-trigger"
+      className={cn("mw-ui-dialog-trigger", className)}
       {...props}
     />
   );
-});
-DialogOverlay.displayName = "DialogOverlay";
+}
 
-export const DialogContent = React.forwardRef<
-  React.ElementRef<typeof Primitive.Content>,
-  React.ComponentPropsWithoutRef<typeof Primitive.Content> & {
-    showCloseButton?: boolean;
-  }
->(function DialogContent(
-  { className, children, showCloseButton = true, ...props },
-  ref,
-) {
+export function DialogClose({
+  className,
+  ...props
+}: ComponentProps<typeof RadixDialog.Close>) {
   return (
-    <DialogPortal>
-      <DialogOverlay />
-      <Primitive.Content
-        ref={ref}
-        data-slot="dialog-content"
-        className={cn("mw-ui-dialog-content", className)}
+    <RadixDialog.Close
+      data-slot="dialog-close"
+      className={cn("mw-ui-dialog-close", className)}
+      {...props}
+    />
+  );
+}
+
+export interface DialogContentProps
+  extends ComponentProps<typeof RadixDialog.Content> {
+  jagged?: boolean;
+  fx?: PixelFxEffectId | "auto" | false;
+  fxPalette?: EmpirePaletteId;
+  side?: "left" | "right" | "top" | "bottom";
+  showCloseButton?: boolean;
+}
+
+export function DialogContent({
+  jagged = true,
+  fx = "auto",
+  fxPalette,
+  className,
+  children,
+  ...props
+}: DialogContentProps) {
+  const burst = usePixelFxBurst();
+  const autoFx = resolveComponentPixelFx("dialog");
+  const resolvedEffectId =
+    fx === false ? null : fx === "auto" ? autoFx.effectId : fx;
+
+  useEffect(() => {
+    if (resolvedEffectId) {
+      burst.trigger();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resolvedEffectId]);
+
+  return (
+    <RadixDialog.Portal>
+      <RadixDialog.Overlay className="mw-ui-overlay" />
+      <RadixDialog.Content
+        className={
+          className
+            ? `mw-ui-dialog-content ${className}`
+            : "mw-ui-dialog-content"
+        }
+        data-jagged={jagged ? "true" : undefined}
+        data-pixelfx={resolvedEffectId ?? undefined}
+        data-pixelfx-ready={resolvedEffectId ? "true" : undefined}
         {...props}
       >
-        <div className="mw-ui-dialog-body">{children}</div>
-        {showCloseButton && (
-          <Primitive.Close
-            type="button"
-            data-slot="dialog-close"
-            className="mw-ui-dialog-close"
-          >
-            <span aria-hidden="true">×</span>
-            <span className="mw-ui-visually-hidden">Close</span>
-          </Primitive.Close>
-        )}
-      </Primitive.Content>
-    </DialogPortal>
+        {jagged ? <JaggedBorderSvg color="var(--mw-magenta)" /> : null}
+        {resolvedEffectId ? (
+          <PixelFxComponentLayer
+            effectId={resolvedEffectId}
+            paletteId={fxPalette ?? autoFx.paletteId}
+            layer={autoFx.layer}
+            loop={false}
+            active={burst.active}
+            speed={autoFx.speed}
+            seed={autoFx.seed + burst.triggerKey}
+            lightK={autoFx.lightK}
+            triggerKey={burst.triggerKey}
+            placement="background"
+            onComplete={burst.handleComplete}
+          />
+        ) : null}
+        {children}
+      </RadixDialog.Content>
+    </RadixDialog.Portal>
   );
-});
-DialogContent.displayName = "DialogContent";
+}
 
-export const DialogHeader = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentPropsWithoutRef<"div">
->(function DialogHeader({ className, ...props }, ref) {
+export function DialogHeader({
+  style,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div style={{ display: "grid", gap: "0.35rem", ...style }} {...props} />
+  );
+}
+
+export function DialogFooter({
+  style,
+  showCloseButton: _showCloseButton,
+  ...props
+}: HTMLAttributes<HTMLDivElement> & { showCloseButton?: boolean }) {
   return (
     <div
-      ref={ref}
-      data-slot="dialog-header"
-      className={cn("mw-ui-dialog-header", className)}
+      style={{
+        display: "flex",
+        justifyContent: "flex-end",
+        gap: "0.5rem",
+        flexWrap: "wrap",
+        ...style,
+      }}
       {...props}
     />
   );
-});
-DialogHeader.displayName = "DialogHeader";
+}
 
-export const DialogFooter = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentPropsWithoutRef<"div"> & { showCloseButton?: boolean }
->(function DialogFooter(
-  { className, showCloseButton = false, children, ...props },
-  ref,
-) {
+export function DialogTitle({
+  style,
+  ...props
+}: ComponentProps<typeof RadixDialog.Title>) {
   return (
-    <div
-      ref={ref}
-      data-slot="dialog-footer"
-      className={cn("mw-ui-dialog-footer", className)}
-      {...props}
-    >
-      {children}
-      {showCloseButton && (
-        <Primitive.Close asChild>
-          <Button type="button" variant="outline">
-            Close
-          </Button>
-        </Primitive.Close>
-      )}
-    </div>
-  );
-});
-DialogFooter.displayName = "DialogFooter";
-
-export const DialogTitle = React.forwardRef<
-  React.ElementRef<typeof Primitive.Title>,
-  React.ComponentPropsWithoutRef<typeof Primitive.Title>
->(function DialogTitle({ className, ...props }, ref) {
-  return (
-    <Primitive.Title
-      ref={ref}
-      data-slot="dialog-title"
-      className={cn("mw-ui-dialog-title", className)}
+    <RadixDialog.Title
+      style={{ margin: 0, fontSize: "1.08rem", fontWeight: 700, ...style }}
       {...props}
     />
   );
-});
-DialogTitle.displayName = "DialogTitle";
+}
 
-export const DialogDescription = React.forwardRef<
-  React.ElementRef<typeof Primitive.Description>,
-  React.ComponentPropsWithoutRef<typeof Primitive.Description>
->(function DialogDescription({ className, ...props }, ref) {
+export function DialogDescription({
+  style,
+  ...props
+}: ComponentProps<typeof RadixDialog.Description>) {
   return (
-    <Primitive.Description
-      ref={ref}
-      data-slot="dialog-description"
-      className={cn("mw-ui-dialog-description", className)}
+    <RadixDialog.Description
+      style={{
+        margin: 0,
+        fontSize: "0.86rem",
+        color: "var(--mw-muted-foreground)",
+        ...style,
+      }}
       {...props}
     />
   );
-});
-DialogDescription.displayName = "DialogDescription";
+}

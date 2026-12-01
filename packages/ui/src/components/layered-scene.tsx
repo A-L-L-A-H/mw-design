@@ -11,6 +11,8 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
 import { cn } from "../lib/cn.js";
 import {
   computeLayerParallax,
@@ -92,6 +94,7 @@ export interface LayeredSceneProps {
   readonly enablePointerParallax?: boolean;
   readonly scrollProgress?: number;
   readonly maxParallaxShiftPx?: number;
+  readonly fx?: PixelFxProp;
   readonly className?: string;
   readonly style?: CSSProperties;
 }
@@ -267,6 +270,7 @@ export function LayeredScene({
   enablePointerParallax = true,
   scrollProgress,
   maxParallaxShiftPx = 24,
+  fx = "auto",
   className,
   style,
 }: LayeredSceneProps) {
@@ -370,6 +374,11 @@ export function LayeredScene({
   const isReduced = effectiveReducedMotion || playback.snapshot.reducedMotion;
   const isStaticFallback =
     forceStatic || isReduced || resolvedLayers.length === 0;
+  const pfx = useComponentPixelFx({
+    kind: "layered-scene",
+    fx: isStaticFallback ? false : fx,
+    placement: "background",
+  });
   const sceneState = isStaticFallback
     ? "static"
     : playback.snapshot.effectiveState;
@@ -441,6 +450,8 @@ export function LayeredScene({
       onKeyDown={enableKeyboardCamera ? handleKeyDown : undefined}
       onPointerMove={enablePointerParallax ? handlePointerMove : undefined}
       onPointerLeave={enablePointerParallax ? handlePointerLeave : undefined}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
       style={{
         position: "relative",
         overflow: "hidden",
@@ -448,6 +459,7 @@ export function LayeredScene({
         ...style,
       }}
     >
+      {pfx.layer}
       {isStaticFallback ? (
         <img
           className="mw-ui-layered-scene-fallback"

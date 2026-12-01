@@ -3,16 +3,13 @@
   "version": "1.0.0-rc.1",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.5",
   "description": "MoonWitness Design System (@moonwitness/ui, @moonwitness/assets, @moonwitness/design-tokens, ui-catalog)",
-  "workspaces": [
-    "packages/*",
-    "apps/*"
-  ],
+  "workspaces": ["packages/*", "apps/*"],
   "scripts": {
     "dev": "npm run build --workspace=@moonwitness/ui && npm run dev --workspace=@moonwitness/ui-catalog",
+    "start": "node server.ts",
     "build": "npm run build --workspace=@moonwitness/ui && npm run build:built --workspace=@moonwitness/ui-catalog",
-    "lint": "node scripts/lint-repo.mjs",
+    "lint": "bun run scripts/lint-repo.mjs",
     "typecheck": "npm run build --workspace=@moonwitness/ui && tsc -p packages/tokens/tsconfig.json --noEmit && tsc -p apps/ui-catalog/tsconfig.json --noEmit",
     "test:ui": "npm run test --workspace=@moonwitness/ui",
     "test:tokens": "npm run test --workspace=@moonwitness/design-tokens",
@@ -31,5 +28,10 @@
     "jsdom": "^31.0.1",
     "typescript": "~5.7.3",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "pixelfx": "github:patch-gg/pixelfx",
+    "vite-plugin-pwa": "^2.0.0"
   }
 }

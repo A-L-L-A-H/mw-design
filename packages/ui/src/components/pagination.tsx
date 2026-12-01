@@ -1,52 +1,83 @@
-"use client";
+'use client';
+import { Button } from "./button.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-import type { ComponentProps, ReactNode } from "react";
-
-export type PaginationProps = Omit<ComponentProps<"nav">, "children"> & {
+export type PaginationProps = {
   page: number;
   pageCount: number;
   onPageChange: (page: number) => void;
-  label?: string;
-  formatPage?: (page: number, pageCount: number) => ReactNode;
-  trailing?: ReactNode;
+  fx?: PixelFxProp;
+  className?: string;
+  trailing?: React.ReactNode;
 };
 
 export function Pagination({
   page,
   pageCount,
   onPageChange,
-  label = "Pagination",
-  formatPage = (current, total) => `Page ${current} of ${total}`,
+  fx = "auto",
+  className = "",
   trailing,
-  className,
-  ...props
 }: PaginationProps) {
-  const safePageCount = Math.max(1, Math.floor(pageCount));
-  const currentPage = Math.min(safePageCount, Math.max(1, Math.floor(page)));
+  const safeCount = Math.max(1, pageCount);
+  const safePage = Math.min(Math.max(1, page), safeCount);
+  const pages = Array.from({ length: safeCount }, (_, i) => i + 1);
+  const pfx = useComponentPixelFx({ kind: "pagination", fx });
+
   return (
     <nav
-      aria-label={label}
-      className={["mw-ui-pagination", className].filter(Boolean).join(" ")}
-      {...props}
+      aria-label="Pagination"
+      className={cn("mw-ui-pagination", className)}
+      {...pfx.dataAttributes}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "0.35rem",
+        flexWrap: "wrap",
+      }}
     >
-      <button
+      <Button
+        size="xs"
+        variant="outline"
+        className="mw-ui-pagination-btn"
+        fx={fx}
         type="button"
-        onClick={() => onPageChange(currentPage - 1)}
-        disabled={currentPage <= 1}
+        disabled={safePage <= 1}
+        onClick={() => onPageChange(safePage - 1)}
       >
         Previous
-      </button>
-      <span aria-live="polite">{formatPage(currentPage, safePageCount)}</span>
-      <button
+      </Button>
+      {pages.map((p) => (
+        <Button
+          key={p}
+          size="xs"
+          variant={p === safePage ? "default" : "outline"}
+          className="mw-ui-pagination-btn"
+          fx={fx}
+          aria-current={p === safePage ? "page" : undefined}
+          type="button"
+          onClick={() => onPageChange(p)}
+        >
+          {p}
+        </Button>
+      ))}
+      <Button
+        size="xs"
+        variant="outline"
+        className="mw-ui-pagination-btn"
+        fx={fx}
         type="button"
-        onClick={() => onPageChange(currentPage + 1)}
-        disabled={currentPage >= safePageCount}
+        disabled={safePage >= safeCount}
+        onClick={() => onPageChange(safePage + 1)}
       >
         Next
-      </button>
-      {trailing !== undefined && trailing !== null ? (
-        <div className="mw-ui-pagination-trailing">{trailing}</div>
+      </Button>
+      {trailing ? (
+        <span className="mw-ui-pagination-trailing">{trailing}</span>
       ) : null}
+      <span className="mw-ui-pagination-info">Page {safePage} of {safeCount}</span>
     </nav>
   );
 }

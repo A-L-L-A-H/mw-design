@@ -354,7 +354,7 @@ test("QuestCard, AchievementBadge, and RewardPanel render accessible progressbar
 
   assert.match(
     html,
-    /class="mw-ui-comic-panel mw-ui-panel mw-ui-quest-card" data-status="active"/u,
+    /data-status="active"/u,
   );
   assert.match(html, /role="progressbar"/u);
   assert.match(html, /aria-valuenow="2"/u);

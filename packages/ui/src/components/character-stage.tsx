@@ -6,6 +6,8 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
 import {
   getCharacterClip,
   getCharacterPortrait,
@@ -41,6 +43,7 @@ export type CharacterDisplayProps = Omit<
   alt?: string;
   decorative?: boolean;
   reducedMotion?: boolean;
+  fx?: PixelFxProp;
 };
 
 /**
@@ -62,12 +65,18 @@ export const CharacterDisplay = forwardRef<
     alt,
     decorative = false,
     reducedMotion,
+    fx = "auto",
     className,
     ...props
   },
   ref,
 ) {
   const isReducedMotion = useReducedMotion(reducedMotion);
+  const pfx = useComponentPixelFx({
+    kind: "character-stage",
+    fx: isReducedMotion ? false : fx,
+    placement: "background",
+  });
   const shouldAnimate =
     animated && characterId === "kuro-signal" && !isReducedMotion;
 
@@ -87,16 +96,21 @@ export const CharacterDisplay = forwardRef<
   const resolvedAlt = decorative ? "" : (alt ?? staticAsset.alt);
 
   return (
-    <div
-      ref={ref}
+    <figure
       aria-hidden={decorative ? "true" : undefined}
       className={cn("mw-ui-character-stage", className)}
       data-animated={shouldAnimate ? "true" : "false"}
       data-character={characterId}
+      data-character-id={characterId}
+      data-expression={expression}
       data-reduced-motion={isReducedMotion ? "true" : "false"}
       data-size={size}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
       {...props}
     >
+      {pfx.layer}
+      <div ref={ref} className="mw-ui-character-stage-root">
       {shouldAnimate && clip ? (
         <SpritePlayer
           clip={clip}
@@ -114,10 +128,13 @@ export const CharacterDisplay = forwardRef<
             src={staticAsset.fallbackSrc}
             alt={resolvedAlt}
             decoding="async"
+            width={size === "lg" ? 140 : size === "md" ? 96 : 64}
+            height={size === "lg" ? 140 : size === "md" ? 96 : 64}
           />
         </picture>
       )}
-    </div>
+      </div>
+    </figure>
   );
 });
 
@@ -128,6 +145,7 @@ export type CharacterReactionProps = Omit<CharacterDisplayProps, "children"> & {
   bubbleTail?: SpeechBubbleTail;
   statusLabel?: string;
   live?: "polite" | "assertive" | "off";
+  fx?: PixelFxProp;
 };
 
 /** Pairs CharacterDisplay with a directional SpeechBubble and accessible status region. */
@@ -153,17 +171,30 @@ export const CharacterReaction = forwardRef<
     alt,
     decorative,
     reducedMotion,
+    fx = "auto",
     ...props
   },
   ref,
 ) {
+  const reactionReducedMotion = useReducedMotion(reducedMotion);
+  const pfx = useComponentPixelFx({
+    kind: "character-stage",
+    fx: reactionReducedMotion ? false : fx,
+    placement: "background",
+  });
   return (
     <div
       ref={ref}
       className={cn("mw-ui-character-reaction", className)}
       data-character={characterId}
+      data-character-id={characterId}
+      data-expression={expression ?? "determined"}
+      data-reduced-motion={reactionReducedMotion ? "true" : "false"}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
       {...props}
     >
+      {pfx.layer}
       <CharacterDisplay
         characterId={characterId}
         expression={expression}
@@ -182,6 +213,8 @@ export const CharacterReaction = forwardRef<
         speaker={speaker}
         reducedMotion={reducedMotion}
         role={live !== "off" ? "status" : undefined}
+        data-character-id={characterId}
+        data-reduced-motion={reactionReducedMotion ? "true" : undefined}
         aria-live={live !== "off" ? live : undefined}
         aria-label={statusLabel}
       >

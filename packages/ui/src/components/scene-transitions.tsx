@@ -8,6 +8,11 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { PixelFxCanvas } from "../pixelfx.js";
+import {
+  resolveSceneTransitionFx,
+  type EmpirePaletteId,
+} from "../pixelfx-registry.js";
 import { cn } from "../lib/cn.js";
 import { useReducedMotion } from "../lib/use-reduced-motion.js";
 
@@ -23,6 +28,7 @@ export interface SceneTransitionProps {
   readonly reducedMotion?: boolean;
   readonly onComplete?: () => void;
   readonly children: ReactNode;
+  readonly paletteId?: EmpirePaletteId;
   readonly className?: string;
   readonly style?: CSSProperties;
 }
@@ -34,10 +40,12 @@ export function ComicSceneTransition({
   reducedMotion,
   onComplete,
   children,
+  paletteId,
   className,
   style,
 }: SceneTransitionProps) {
   const effectiveReducedMotion = useReducedMotion(reducedMotion);
+  const resolvedFx = resolveSceneTransitionFx(variant);
   const [state, setState] = useState<ComicTransitionState>(
     effectiveReducedMotion || !active ? "entered" : "entering",
   );
@@ -85,6 +93,10 @@ export function ComicSceneTransition({
       data-transition-variant={variant}
       data-transition-state={state}
       data-reduced-motion={effectiveReducedMotion ? "true" : "false"}
+      data-pixelfx={
+        effectiveReducedMotion || state === "entered" ? "none" : resolvedFx.effectId
+      }
+      data-pixelfx-ready="true"
       onPointerDown={state === "entering" ? cancel : undefined}
       onKeyDown={state === "entering" ? cancel : undefined}
       style={{
@@ -96,6 +108,22 @@ export function ComicSceneTransition({
         ...style,
       }}
     >
+      {!effectiveReducedMotion && state === "entering" ? (
+        <div className="mw-ui-scene-transition-fx" aria-hidden="true">
+          <PixelFxCanvas
+            effectId={resolvedFx.effectId}
+            paletteId={resolvedFx.paletteId}
+            layer="all"
+            active
+            reducedMotion={effectiveReducedMotion}
+            speed={resolvedFx.speed}
+            seed={Math.max(1, Math.round(durationMs))}
+            triggerKey={Math.max(1, Math.round(durationMs))}
+            lightK={resolvedFx.lightK}
+            className="mw-ui-scene-transition-fx-canvas"
+          />
+        </div>
+      ) : null}
       {children}
     </div>
   );

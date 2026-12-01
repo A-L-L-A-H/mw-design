@@ -1,0 +1,104 @@
+{
+  "pack": "crayon-pack",
+  "version": "1.0.0",
+  "items": [
+    {
+      "id": "crayon-lockup-dark",
+      "kind": "brand",
+      "path": "illustrations/crayon-pack/brand/crayon-lockup-dark.webp",
+      "importPath": "@moonwitness/assets/illustrations/crayon-pack/brand/crayon-lockup-dark.webp",
+      "sourcePath": "source/crayon-pack/brand/crayon-lockup-dark.png"
+    },
+    {
+      "id": "crayon-lockup-light",
+      "kind": "brand",
+      "path": "illustrations/crayon-pack/brand/crayon-lockup-light.webp",
+      "importPath": "@moonwitness/assets/illustrations/crayon-pack/brand/crayon-lockup-light.webp",
+      "sourcePath": "source/crayon-pack/brand/crayon-lockup-light.png"
+    },
+    {
+      "id": "bg-crayon-classroom",
+      "kind": "background",
+      "path": "illustrations/crayon-pack/backgrounds/bg-crayon-classroom.webp",
+      "importPath": "@moonwitness/assets/illustrations/crayon-pack/backgrounds/bg-crayon-classroom.webp",
+      "sourcePath": "source/crayon-pack/backgrounds/bg-crayon-classroom.png"
+    },
+    {
+      "id": "bg-crayon-sketchbook",
+      "kind": "background",
+      "path": "illustrations/crayon-pack/backgrounds/bg-crayon-sketchbook.webp",
+      "importPath": "@moonwitness/assets/illustrations/crayon-pack/backgrounds/bg-crayon-sketchbook.webp",
+      "sourcePath": "source/crayon-pack/backgrounds/bg-crayon-sketchbook.png"
+    },
+    {
+      "id": "bg-crayon-playground",
+      "kind": "background",
+      "path": "illustrations/crayon-pack/backgrounds/bg-crayon-playground.webp",
+      "importPath": "@moonwitness/assets/illustrations/crayon-pack/backgrounds/bg-crayon-playground.webp",
+      "sourcePath": "source/crayon-pack/backgrounds/bg-crayon-playground.png"
+    },
+    {
+      "id": "bg-crayon-exhibition",
+      "kind": "background",
+      "path": "illustrations/crayon-pack/backgrounds/bg-crayon-exhibition.webp",
+      "importPath": "@moonwitness/assets/illustrations/crayon-pack/backgrounds/bg-crayon-exhibition.webp",
+      "sourcePath": "source/crayon-pack/backgrounds/bg-crayon-exhibition.png"
+    },
+    {
+      "id": "mascot-bu-guru",
+      "kind": "character",
+      "path": "illustrations/crayon-pack/characters/mascot-bu-guru.webp",
+      "importPath": "@moonwitness/assets/illustrations/crayon-pack/characters/mascot-bu-guru.webp",
+      "sourcePath": "source/crayon-pack/characters/mascot-bu-guru.png"
+    },
+    {
+      "id": "kid-crayon-red",
+      "kind": "character",
+      "path": "illustrations/crayon-pack/characters/kid-crayon-red.webp",
+      "importPath": "@moonwitness/assets/illustrations/crayon-pack/characters/kid-crayon-red.webp",
+      "sourcePath": "source/crayon-pack/characters/kid-crayon-red.png"
+    },
+    {
+      "id": "kid-crayon-cyan",
+      "kind": "character",
+      "path": "illustrations/crayon-pack/characters/kid-crayon-cyan.webp",
+      "importPath": "@moonwitness/assets/illustrations/crayon-pack/characters/kid-crayon-cyan.webp",
+      "sourcePath": "source/crayon-pack/characters/kid-crayon-cyan.png"
+    },
+    {
+      "id": "kid-crayon-yellow",
+      "kind": "character",
+      "path": "illustrations/crayon-pack/characters/kid-crayon-yellow.webp",
+      "importPath": "@moonwitness/assets/illustrations/crayon-pack/characters/kid-crayon-yellow.webp",
+      "sourcePath": "source/crayon-pack/characters/kid-crayon-yellow.png"
+    },
+    {
+      "id": "boss-kertas-raksasa",
+      "kind": "sticker",
+      "path": "illustrations/crayon-pack/stickers/boss-kertas-raksasa.webp",
+      "importPath": "@moonwitness/assets/illustrations/crayon-pack/stickers/boss-kertas-raksasa.webp",
+      "sourcePath": "source/crayon-pack/stickers/boss-kertas-raksasa.png"
+    },
+    {
+      "id": "stamp-bintang-100",
+      "kind": "sticker",
+      "path": "illustrations/crayon-pack/stickers/stamp-bintang-100.webp",
+      "importPath": "@moonwitness/assets/illustrations/crayon-pack/stickers/stamp-bintang-100.webp",
+      "sourcePath": "source/crayon-pack/stickers/stamp-bintang-100.png"
+    },
+    {
+      "id": "sticker-dalam-garis",
+      "kind": "sticker",
+      "path": "illustrations/crayon-pack/stickers/sticker-dalam-garis.webp",
+      "importPath": "@moonwitness/assets/illustrations/crayon-pack/stickers/sticker-dalam-garis.webp",
+      "sourcePath": "source/crayon-pack/stickers/sticker-dalam-garis.png"
+    },
+    {
+      "id": "state-empty-sketchbook",
+      "kind": "illustration",
+      "path": "illustrations/crayon-pack/states/state-empty-sketchbook.webp",
+      "importPath": "@moonwitness/assets/illustrations/crayon-pack/states/state-empty-sketchbook.webp",
+      "sourcePath": "source/crayon-pack/states/state-empty-sketchbook.png"
+    }
+  ]
+}

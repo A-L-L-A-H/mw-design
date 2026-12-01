@@ -188,7 +188,7 @@ test("component CSS contains no global element or ID selectors", async () => {
     undefined,
     `Unexpected global component selector: ${invalidSelector}`,
   );
-  assert.match(componentCss, /^@layer components\s*\{/u);
+  assert.match(componentCss, /^(?:@import "[^"]+";\s*)*@layer components\s*\{/u);
 });
 
 test("semantic text pairs meet WCAG AA in both theme mappings", () => {

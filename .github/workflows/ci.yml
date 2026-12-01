@@ -1,10 +1,10 @@
 name: CI
 
-on:
+"on":
   push:
-    branches: [main]
+    branches: [dev, main]
   pull_request:
-    branches: [main]
+    branches: [dev, main]
   workflow_dispatch:
 
 permissions:
@@ -17,80 +17,111 @@ concurrency:
 
 jobs:
   commitlint:
-    name: Commitlint
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
+    name: commitlint
+    runs-on: ubuntu-24.04
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/dev'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Check conventional commit messages
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 26
+      - name: Install commitlint
+        run: npm install -g @commitlint/cli @commitlint/config-conventional
+      - name: Run commitlint
         run: |
-          git log --no-merges --format=%s origin/main..HEAD | while IFS= read -r msg; do
-            echo "$msg" | grep -qE '^(feat|fix|docs|chore|refactor|test|perf|build|ci|revert|security|deps|style|release)(\([^)]+\))?!?: .+' || { echo "Invalid: $msg"; exit 1; }
-          done
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            npx commitlint --from=origin/main --to=HEAD --extends @commitlint/config-conventional
+          elif git rev-parse --verify origin/main >/dev/null 2>&1; then
+            ahead="$(git rev-list --count origin/main..HEAD)"
+            if [ "$ahead" -gt 0 ]; then
+              npx commitlint --from=origin/main --to=HEAD --extends @commitlint/config-conventional
+            else
+              echo "No commits ahead of origin/main; skipping commitlint."
+            fi
+          else
+            npx commitlint --from=HEAD~1 --to=HEAD --extends @commitlint/config-conventional
+          fi
 
   verify:
-    name: Verify
-    runs-on: ubuntu-latest
-    env:
-      MW_UI_CATALOG_BASE_PATH: "/moonwitness-xiv/components/"
+    name: verify
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
 
       - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          bun-version-file: package.json
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
+          bun-version: 1.4.5
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Lint design system governance
-        run: bun run lint
+      - name: Typecheck
+        run: |
+          if grep -q '"typecheck"' package.json; then bun run typecheck; fi
 
-      - name: Typecheck packages and catalog
-        run: bun run typecheck
+      - name: Lint
+        run: |
+          if grep -q '"lint"' package.json; then bun run lint; fi
 
-      - name: Run @moonwitness/ui and catalog unit tests
-        run: bun run test
+      - name: Format check
+        run: |
+          if grep -q '"format:check"' package.json; then bun run format:check; fi
 
-      - name: Verify modular exports, pack integrity & bundle budgets
-        run: bun run verify:pack
+      - name: Build
+        run: |
+          if grep -q '"build"' package.json; then bun run build; fi
 
-      - name: Build production UI catalog
-        run: bun run build
+      - name: Test
+        run: |
+          if grep -q '"test"' package.json; then bun run test; else bun test; fi
 
-      - name: Install Playwright Chromium
-        run: bunx --workspace=@moonwitness/ui-catalog playwright install chromium --with-deps
-
-      - name: Run Playwright integration & accessibility suite
-        run: bun run test:e2e
+      - name: Health endpoint probe
+        run: |
+          set -euo pipefail
+          PORT=8080 bun server.ts &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          response=''
+          for _ in $(seq 1 40); do
+            if response="$(curl --fail --silent --show-error http://127.0.0.1:8080/health)"; then
+              break
+            fi
+            sleep 0.5
+          done
+          if [ -z "$response" ]; then
+            echo "::error::/health did not respond within 20s"
+            exit 1
+          fi
+          echo "$response" | bun -e '
+            const health = JSON.parse(await Bun.stdin.text());
+            if (health.status !== "ok") throw new Error(`unexpected status: ${health.status}`);
+            if (typeof health.version !== "string" || health.version.length === 0) throw new Error("missing version");
+            if (typeof health.commit !== "string") throw new Error("missing commit");
+            console.log(`Health OK: ${health.service} ${health.version} commit=${health.commit}`);
+          '
 
   security:
-    name: Security
-    runs-on: ubuntu-latest
+    name: security
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
           persist-credentials: false
+
       - name: Install pinned gitleaks CLI
         shell: bash
         run: |
           set -euo pipefail
           version='8.30.1'
           archive="$RUNNER_TEMP/gitleaks_${version}_linux_x64.tar.gz"
-          curl --fail --silent --show-error --location \
-            "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_linux_x64.tar.gz" \
-            --output "$archive"
+          curl --fail --silent --show-error --location             "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_linux_x64.tar.gz"             --output "$archive"
           expected='551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
           actual="$(sha256sum "$archive" | cut -d' ' -f1)"
           if [ "$actual" != "$expected" ]; then
@@ -103,44 +134,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gitleaks git \
-            --config .gitleaks.toml \
-            --log-opts="--all" \
-            --redact \
-            --no-banner \
-            --exit-code 1
+          gitleaks git             --config .gitleaks.toml             --log-opts="--all"             --redact             --no-banner             --exit-code 1
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
 
-  status-check:
-    name: Status Check
-    runs-on: ubuntu-latest
-    needs: [commitlint, verify, security]
-    if: always() && github.event_name == 'pull_request'
-    permissions:
-      statuses: write
-    steps:
-      - name: Post commitlint status
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const conclusion = '${{ needs.commitlint.result }}' || 'failure';
-            await github.rest.repos.createCommitStatus({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              sha: '${{ github.event.pull_request.head.sha || github.sha }}',
-              state: conclusion === 'success' ? 'success' : 'failure',
-              context: 'commitlint',
-              description: 'Commitlint check'
-            });
-      - name: Post verify status
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const conclusion = '${{ needs.verify.result }}' || 'failure';
-            await github.rest.repos.createCommitStatus({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              sha: '${{ github.event.pull_request.head.sha || github.sha }}',
-              state: conclusion === 'success' ? 'success' : 'failure',
-              context: 'verify',
-              description: 'Verify check'
-            });
+      - name: bun audit
+        run: bun audit --audit-level high

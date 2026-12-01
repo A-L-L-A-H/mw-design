@@ -1,3 +1,4 @@
+@import "./xv-primitives.css";
 @layer components {
   /* Sonner ships 400ms motion by default; keep toast feedback in the shared motion scale. */
   /* Sonner injects its theme variables at runtime with the same specificity,
@@ -181,7 +182,8 @@
     mask-repeat: no-repeat;
   }
   .mw-ui-button:not([data-treatment="brush"])::before {
-    --mw-btn-chalk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M0.5 1L38 0.2 88 1.4 144 0.2 199.5 1 199 59 148 59.8 82 58.6 0.5 59Z' fill='none' stroke='%23000' stroke-width='2.2' vector-effect='non-scaling-stroke' stroke-dasharray='16 3 7 2 24 3'/%3E%3C/svg%3E");
+    /* Chalk texture is a mask (alpha channel only); the visible color comes from background: var(--mw-ink). */
+    --mw-btn-chalk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M0.5 1L38 0.2 88 1.4 144 0.2 199.5 1 199 59 148 59.8 82 58.6 0.5 59Z' fill='none' stroke='currentColor' stroke-width='2.2' vector-effect='non-scaling-stroke' stroke-dasharray='16 3 7 2 24 3'/%3E%3C/svg%3E");
     background: var(--mw-ink);
     opacity: 0.42;
     -webkit-mask-image: var(--mw-btn-chalk);
@@ -1957,6 +1959,38 @@
     text-align: start;
     width: 100%;
   }
+  .mw-ui-kanban-card-main {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    flex: 1 1 auto;
+    font: inherit;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0;
+    text-align: start;
+  }
+  .mw-ui-kanban-card-move {
+    align-items: center;
+    background: var(--mw-surface);
+    border: 1.5px solid var(--mw-border);
+    border-radius: var(--mw-grunge-radius-hand);
+    color: var(--mw-foreground);
+    cursor: pointer;
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 1.75rem;
+    justify-content: center;
+    padding: 0;
+    width: 1.75rem;
+  }
+  .mw-ui-kanban-card-move svg {
+    height: 0.875rem;
+    width: 0.875rem;
+  }
   .mw-ui-chart {
     min-width: 0;
     color: var(--mw-foreground);
@@ -2357,7 +2391,8 @@
   .mw-ui-pagination button:focus-visible,
   .mw-ui-tag-remove:focus-visible,
   .mw-ui-smart-button:focus-visible,
-  .mw-ui-kanban-card:focus-visible,
+  .mw-ui-kanban-card-main:focus-visible,
+  .mw-ui-kanban-card-move:focus-visible,
   .mw-ui-filter-facet:focus-visible,
   .mw-ui-dialog-close:focus-visible,
   .mw-ui-sheet-close:focus-visible,
@@ -6963,7 +6998,7 @@
     border: var(--mw-dna-border-heavy, 3px) solid var(--mw-border-strong);
     background-color: var(--mw-ink-panel);
     color: var(--mw-paper-cream);
-    box-shadow: var(--mw-shadow-anime-impact, var(--mw-shadow-ink-lg));
+    box-shadow: var(--mw-shadow-anime-impact);
   }
   .mw-ui-anime-cutin-speedlines {
     position: absolute;
@@ -7177,7 +7212,7 @@
     );
     background-size: var(--mw-dna-halftone-size, 7px)
       var(--mw-dna-halftone-size, 7px);
-    box-shadow: var(--mw-shadow-anime-impact, var(--mw-shadow-ink));
+    box-shadow: var(--mw-shadow-anime-impact);
   }
   .mw-ui-episode-card-bar {
     display: flex;
@@ -7583,7 +7618,7 @@
     border: var(--mw-dna-border-heavy, 3px) solid var(--mw-border-strong);
     border-radius: var(--mw-radius-md);
     background-color: var(--mw-surface);
-    box-shadow: var(--mw-shadow-anime-impact, var(--mw-shadow-ink));
+    box-shadow: var(--mw-shadow-anime-impact);
   }
   .mw-ui-trophy-toast-icon {
     display: inline-grid;
@@ -7969,3 +8004,4 @@
     }
   }
 }
+

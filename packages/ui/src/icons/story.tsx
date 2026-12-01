@@ -1,16 +1,13 @@
-import { forwardRef, useId, type SVGProps } from "react";
+import { forwardRef, useId, type SVGProps } from 'react';
 
-export type StoryIconProps = Omit<
-  SVGProps<SVGSVGElement>,
-  "children" | "title"
-> & {
+export type StoryIconProps = Omit<SVGProps<SVGSVGElement>, 'children' | 'title'> & {
   title?: string;
   size?: number | string;
 };
 
 const StoryIcon = forwardRef<SVGSVGElement, StoryIconProps>(function StoryIcon(
   { size = 24, title, ...props },
-  ref,
+  ref
 ) {
   const titleId = useId();
   return (
@@ -19,7 +16,7 @@ const StoryIcon = forwardRef<SVGSVGElement, StoryIconProps>(function StoryIcon(
       aria-hidden={title ? undefined : true}
       aria-labelledby={title ? titleId : undefined}
       height={size}
-      role={title ? "img" : undefined}
+      role={title ? 'img' : undefined}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -35,6 +32,6 @@ const StoryIcon = forwardRef<SVGSVGElement, StoryIconProps>(function StoryIcon(
   );
 });
 
-StoryIcon.displayName = "StoryIcon";
+StoryIcon.displayName = 'StoryIcon';
 
 export { StoryIcon };

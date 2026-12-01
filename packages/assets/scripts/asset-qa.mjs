@@ -43,6 +43,14 @@ export const RUNTIME_BUDGET_BYTES = {
 export const SPECIFIC_PATH_BUDGETS = {
   "illustrations/home-hero-mobile.webp": 220 * 1024,
   "illustrations/story-workbench-masthead.webp": 180 * 1024,
+  "illustrations/reference-vault/media_1796029418825_5f4b5cdc.jpg": 700 * 1024,
+  "illustrations/reference-vault/media_1796029477092_595dde23.jpg": 700 * 1024,
+  "illustrations/reference-vault/media_1796029512228_4765bfcd.jpg": 700 * 1024,
+  "illustrations/reference-vault/media_1796029531924_7a7062a4.jpg": 700 * 1024,
+  "illustrations/reference-vault/media_1796029541920_aeb63dcc.jpg": 700 * 1024,
+  "illustrations/reference-vault/media_1796029548861_097fc7a0.jpg": 700 * 1024,
+  "illustrations/reference-vault/media_1796029556015_998e1f7e.jpg": 700 * 1024,
+  "illustrations/reference-vault/media_1796029589926_fd140636.jpg": 700 * 1024,
 };
 
 export const DOCUMENTED_DUPLICATE_EXCEPTIONS = new Map([
@@ -61,6 +69,14 @@ export const DOCUMENTED_DUPLICATE_EXCEPTIONS = new Map([
   [
     "brand/moonwitness-wordmark-mono-light.svg",
     "Symmetric variant export: mono-light matches pure ink light wordmark.",
+  ],
+  [
+    "illustrations/reference-vault/media_1796029477092_595dde23.jpg",
+    "User-provided reference vault images - duplicate content with media_1796029531924_7a7062a4.jpg (both are user uploads from same session)",
+  ],
+  [
+    "illustrations/reference-vault/media_1796029531924_7a7062a4.jpg",
+    "User-provided reference vault images - duplicate content with media_1796029477092_595dde23.jpg (both are user uploads from same session)",
   ],
 ]);
 

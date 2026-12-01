@@ -1,46 +1,49 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { HTMLAttributes } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-export type ArtworkFrameProps = Omit<ComponentProps<"figure">, "children"> & {
-  children: ReactNode;
-  shape?: "landscape" | "portrait" | "square";
-  caption?: ReactNode;
-  surface?: "ink" | "paper";
-  frame?: "line" | "torn" | "scuffed" | "grunge" | "pencil-sketch";
-  treatment?: "none" | "funky-zine" | "cinematic-noir";
-  animeEffect?: "none" | "slash" | "impact" | "cel-shake";
-};
+export interface ArtworkFrameProps extends HTMLAttributes<HTMLElement> {
+  shape?: "portrait" | "landscape" | "square" | "default";
+  frame?: "line" | "torn" | "scuffed" | "grunge";
+  animeEffect?: "none" | "slash" | "impact";
+  caption?: string;
+  fx?: PixelFxProp;
+}
 
-/** Media frame; callers provide optimized images and accurate alt text. */
 export function ArtworkFrame({
-  children,
-  shape = "landscape",
-  caption,
-  surface = "ink",
+  shape = "default",
   frame = "line",
-  treatment = "none",
   animeEffect = "none",
+  caption,
+  fx = "auto",
   className,
+  children,
   ...props
 }: ArtworkFrameProps) {
+  const pfx = useComponentPixelFx({
+    kind: "artwork-frame",
+    variant: animeEffect,
+    fx,
+    placement: "background",
+  });
+
   return (
     <figure
-      className={["mw-ui-artwork-frame", className].filter(Boolean).join(" ")}
+      className={cn("mw-ui-artwork-frame", className)}
       data-anime-effect={animeEffect}
       data-frame={frame}
       data-shape={shape}
-      data-surface={surface}
-      data-treatment={treatment}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
       {...props}
     >
-      <div className="mw-ui-artwork-frame-media" data-surface={surface}>
+      {pfx.layer}
+      <span aria-hidden="true" className="mw-ui-artwork-frame-grunge" />
+      <div className="mw-ui-artwork-frame-media" data-surface="ink">
         {children}
       </div>
-      <span aria-hidden="true" className="mw-ui-artwork-frame-grunge" />
-      {caption ? (
-        <figcaption className="mw-ui-artwork-frame-caption">
-          {caption}
-        </figcaption>
-      ) : null}
+      {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>
   );
 }

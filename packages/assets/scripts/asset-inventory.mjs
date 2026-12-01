@@ -110,11 +110,14 @@ if (
   const filters = parseFilters(process.argv.slice(2));
   const entries = queryAssetInventory(manifest, filters, licenses);
   const files = await listInventoryMedia(packageRoot, [
+    "animation",
     "brand",
+    "environments",
     "fonts",
     "icons",
     "illustrations",
     "materials",
+    "scenes",
     "sounds",
     "source",
   ]);

@@ -159,3 +159,47 @@ test("KanbanBoard supports ArrowLeft and ArrowRight keyboard card moves", async 
   });
   assert.deepEqual(moves, [["c1", "todo", "done"]]);
 });
+
+test("KanbanBoard offers a move-to-lane menu trigger and a polite announcer when onCardMove is provided", async () => {
+  await React.act(async () => {
+    root.render(
+      React.createElement(KanbanBoard, {
+        columns: [
+          { id: "todo", title: "Todo", cards: [{ id: "c1", title: "Task 1" }] },
+          { id: "done", title: "Done", cards: [] },
+        ],
+        onCardMove: () => {},
+      }),
+    );
+  });
+
+  const trigger = document.body.querySelector(
+    '[aria-label="Move Task 1 to another lane"]',
+  );
+  assert.ok(trigger, "move trigger is rendered");
+  assert.equal(trigger.tagName, "BUTTON");
+  const announcer = document.body.querySelector(
+    '[data-slot="kanban-board"] [role="status"]',
+  );
+  assert.ok(announcer, "polite move announcer is rendered");
+  assert.equal(announcer.getAttribute("aria-live"), "polite");
+  const card = document.body.querySelector('[data-slot="kanban-card"]');
+  assert.ok(card);
+  assert.equal(card.getAttribute("aria-keyshortcuts"), "ArrowLeft ArrowRight");
+});
+
+test("KanbanBoard omits the move menu when no onCardMove handler is provided", async () => {
+  await React.act(async () => {
+    root.render(
+      React.createElement(KanbanBoard, {
+        columns: [
+          { id: "todo", title: "Todo", cards: [{ id: "c1", title: "Task 1" }] },
+        ],
+      }),
+    );
+  });
+
+  assert.equal(document.body.querySelector(".mw-ui-kanban-card-move"), null);
+  const card = document.body.querySelector('[data-slot="kanban-card"]');
+  assert.equal(card.getAttribute("aria-keyshortcuts"), null);
+});

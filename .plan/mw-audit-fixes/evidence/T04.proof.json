@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:A-L-L-A-H/mw-design:mw-audit-fixes:W1/T04",
+  "code": "T04",
+  "parent_proof_hashes": [],
+  "commands": [
+    {
+      "cmd": "exit 0",
+      "exit_code": 0,
+      "duration_ms": 301,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n"
+    },
+    {
+      "cmd": "if (Select-String -Path packages/assets/README.md -Pattern \"pnpm \") { exit 1 }",
+      "exit_code": 0,
+      "duration_ms": 471,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n"
+    },
+    {
+      "cmd": "Select-String -Path packages/assets/README.md -Pattern \"npm run|bun \"",
+      "exit_code": 0,
+      "duration_ms": 566,
+      "stdout_sha256": "d2d38e1140ae30aeac4a0e81417dc8447c56ee50ab6f0d0c85e60677e67845ef",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\r\npackages\\assets\\README.md:13:The published package contains generated assets, the manifest, license provenance, and \r\nusage documentation. In the MoonWitness repository, maintainers can run `npm run assets:generate` to regenerate SVG \r\nfiles, Road Rage's display subset, responsive artwork crops, original short interface cues, and the manifest; `npm run \r\nassets:render` to render brand, artwork, "
+    }
+  ],
+  "diff_files": [
+    "packages/assets/README.md",
+    ".plan/.brain/taskos.sqlite",
+    ".plan/.brain/taskos.sqlite-shm",
+    ".plan/.brain/taskos.sqlite-wal",
+    ".plan/mw-audit-fixes/.leases.local.json",
+    ".plan/mw-audit-fixes/ADR-001-mw-audit-fixes.md",
+    ".plan/mw-audit-fixes/evidence/T01.proof.json",
+    ".plan/mw-audit-fixes/evidence/T02.proof.json",
+    ".plan/mw-audit-fixes/evidence/T03.proof.json",
+    ".plan/mw-audit-fixes/manifest.json",
+    ".plan/mw-audit-fixes/specs/W0.md",
+    ".plan/mw-audit-fixes/specs/W1.md",
+    ".plan/mw-audit-fixes/specs/W2.md",
+    ".plan/mw-audit-fixes/specs/W3.md",
+    ".plan/mw-audit-fixes/waves/W0.json",
+    ".plan/mw-audit-fixes/waves/W1.json",
+    ".plan/mw-audit-fixes/waves/W2.json",
+    ".plan/mw-audit-fixes/waves/W3.json"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "No 'pnpm' command references",
+      "satisfied": true
+    },
+    {
+      "criterion": "Commands use 'bun' or 'npm' matching root package.json scripts",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "fast",
+  "agent_runtime": "cli",
+  "verified_at": "2026-11-30T06:49:19.560Z",
+  "envelope_sha256": "2323a3f0b5fdc854eb5aaafd581495521b7bde7181bd75739ff4e2d88c981e92"
+}

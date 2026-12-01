@@ -1,156 +1,96 @@
-"use client";
+'use client';
+import { Dialog as RadixDialog } from "radix-ui";
+import type { ComponentProps, HTMLAttributes } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-import * as React from "react";
-import { cn } from "../lib/cn.js";
-import { Dialog as SheetPrimitive } from "radix-ui";
+export const Sheet = RadixDialog.Root;
+export const SheetTrigger = RadixDialog.Trigger;
+export const SheetClose = RadixDialog.Close;
 
-function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />;
-}
-
-const SheetTrigger = React.forwardRef<
-  React.ElementRef<typeof SheetPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Trigger>
->(function SheetTrigger(props, ref) {
-  return (
-    <SheetPrimitive.Trigger ref={ref} data-slot="sheet-trigger" {...props} />
-  );
-});
-SheetTrigger.displayName = "SheetTrigger";
-
-const SheetClose = React.forwardRef<
-  React.ElementRef<typeof SheetPrimitive.Close>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Close>
->(function SheetClose(props, ref) {
-  return <SheetPrimitive.Close ref={ref} data-slot="sheet-close" {...props} />;
-});
-SheetClose.displayName = "SheetClose";
-
-function SheetPortal({
+export function SheetContent({
+  className,
+  children,
+  side = "left",
+  fx = "auto",
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Portal>) {
-  return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
-}
-
-const SheetOverlay = React.forwardRef<
-  React.ElementRef<typeof SheetPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay>
->(function SheetOverlay({ className, ...props }, ref) {
+}: ComponentProps<typeof RadixDialog.Content> & { fx?: PixelFxProp; side?: "left" | "right" | "top" | "bottom" }) {
+  const pfx = useComponentPixelFx({
+    kind: "sheet",
+    fx,
+    placement: "background",
+  });
   return (
-    <SheetPrimitive.Overlay
-      ref={ref}
-      data-slot="sheet-overlay"
-      className={cn("mw-ui-sheet-overlay", className)}
-      {...props}
-    />
-  );
-});
-SheetOverlay.displayName = "SheetOverlay";
-
-const SheetContent = React.forwardRef<
-  React.ElementRef<typeof SheetPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content> & {
-    side?: "top" | "right" | "bottom" | "left";
-    showCloseButton?: boolean;
-  }
->(function SheetContent(
-  { className, children, side = "right", showCloseButton = true, ...props },
-  ref,
-) {
-  return (
-    <SheetPortal>
-      <SheetOverlay />
-      <SheetPrimitive.Content
-        ref={ref}
+    <RadixDialog.Portal>
+      <RadixDialog.Overlay className="mw-ui-overlay" />
+      <RadixDialog.Content
+        className={cn("mw-ui-sheet-content", className)}
         data-slot="sheet-content"
         data-side={side}
-        className={cn("mw-ui-sheet-content", className)}
+        {...pfx.dataAttributes}
+        {...pfx.handlers}
         {...props}
       >
-        <div className="mw-ui-sheet-body">{children}</div>
-        {showCloseButton && (
-          <SheetPrimitive.Close
-            type="button"
-            data-slot="sheet-close"
-            className="mw-ui-sheet-close"
-          >
-            <span aria-hidden="true">×</span>
-            <span className="mw-ui-visually-hidden">Close</span>
-          </SheetPrimitive.Close>
-        )}
-      </SheetPrimitive.Content>
-    </SheetPortal>
+        {pfx.layer}
+        {children}
+      </RadixDialog.Content>
+    </RadixDialog.Portal>
   );
-});
-SheetContent.displayName = "SheetContent";
+}
 
-const SheetHeader = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentPropsWithoutRef<"div">
->(function SheetHeader({ className, ...props }, ref) {
+export function SheetHeader({
+  style,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div style={{ display: "grid", gap: "0.35rem", ...style }} {...props} />
+  );
+}
+
+export function SheetFooter({
+  style,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      ref={ref}
-      data-slot="sheet-header"
-      className={cn("mw-ui-sheet-header", className)}
+      style={{
+        marginTop: "auto",
+        display: "flex",
+        justifyContent: "flex-end",
+        gap: "0.5rem",
+        ...style,
+      }}
       {...props}
     />
   );
-});
-SheetHeader.displayName = "SheetHeader";
+}
 
-const SheetFooter = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentPropsWithoutRef<"div">
->(function SheetFooter({ className, ...props }, ref) {
+export function SheetTitle({
+  style,
+  ...props
+}: ComponentProps<typeof RadixDialog.Title>) {
   return (
-    <div
-      ref={ref}
-      data-slot="sheet-footer"
-      className={cn("mw-ui-sheet-footer", className)}
+    <RadixDialog.Title
+      style={{ margin: 0, fontSize: "1.08rem", fontWeight: 700, ...style }}
       {...props}
     />
   );
-});
-SheetFooter.displayName = "SheetFooter";
+}
 
-const SheetTitle = React.forwardRef<
-  React.ElementRef<typeof SheetPrimitive.Title>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Title>
->(function SheetTitle({ className, ...props }, ref) {
+export function SheetDescription({
+  style,
+  ...props
+}: ComponentProps<typeof RadixDialog.Description>) {
   return (
-    <SheetPrimitive.Title
-      ref={ref}
-      data-slot="sheet-title"
-      className={cn("mw-ui-sheet-title", className)}
+    <RadixDialog.Description
+      style={{
+        margin: 0,
+        fontSize: "0.86rem",
+        color: "var(--mw-muted-foreground)",
+        ...style,
+      }}
       {...props}
     />
   );
-});
-SheetTitle.displayName = "SheetTitle";
-
-const SheetDescription = React.forwardRef<
-  React.ElementRef<typeof SheetPrimitive.Description>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Description>
->(function SheetDescription({ className, ...props }, ref) {
-  return (
-    <SheetPrimitive.Description
-      ref={ref}
-      data-slot="sheet-description"
-      className={cn("mw-ui-sheet-description", className)}
-      {...props}
-    />
-  );
-});
-SheetDescription.displayName = "SheetDescription";
-
-export {
-  Sheet,
-  SheetTrigger,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetFooter,
-  SheetTitle,
-  SheetDescription,
-};
+}

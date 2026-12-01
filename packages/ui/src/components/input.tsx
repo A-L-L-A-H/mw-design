@@ -1,20 +1,24 @@
-import { forwardRef, type ComponentProps } from "react";
+import { forwardRef, type InputHTMLAttributes } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-export type InputProps = ComponentProps<"input"> & {
-  controlSize?: "sm" | "md" | "lg";
-};
+export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size"> {
+  fx?: PixelFxProp;
+  size?: "sm" | "md" | "lg";
+}
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { className, controlSize = "md", ...props },
+  { className, fx = "auto", size = "sm", ...props },
   ref,
 ) {
-  const classes = ["mw-ui-input", className].filter(Boolean).join(" ");
+  const pfx = useComponentPixelFx({ kind: "input", fx });
   return (
     <input
       ref={ref}
-      data-slot="input"
-      data-size={controlSize}
-      className={classes}
+      className={cn("mw-ui-input", className)}
+      data-size={size}
+      {...pfx.dataAttributes}
       {...props}
     />
   );

@@ -1,54 +1,49 @@
-"use client";
+'use client';
+import { Tooltip as RadixTooltip } from "radix-ui";
+import type { ComponentProps } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { PixelFxProp } from "../pixelfx-registry.js";
+import { cn } from "../utils.js";
 
-import * as React from "react";
-import { Tooltip as Primitive } from "radix-ui";
-import { cn } from "../lib/cn.js";
+export const TooltipProvider = RadixTooltip.Provider;
+export const Tooltip = RadixTooltip.Root;
 
-export function TooltipProvider({
-  delayDuration = 0,
+export function TooltipTrigger({
+  className,
   ...props
-}: React.ComponentProps<typeof Primitive.Provider>) {
+}: ComponentProps<typeof RadixTooltip.Trigger>) {
   return (
-    <Primitive.Provider
-      data-slot="tooltip-provider"
-      delayDuration={delayDuration}
+    <RadixTooltip.Trigger
+      data-slot="tooltip-trigger"
+      className={cn("mw-ui-tooltip-trigger", className)}
       {...props}
     />
   );
 }
 
-export function Tooltip(props: React.ComponentProps<typeof Primitive.Root>) {
-  return <Primitive.Root data-slot="tooltip" {...props} />;
-}
-
-export const TooltipTrigger = React.forwardRef<
-  React.ElementRef<typeof Primitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof Primitive.Trigger>
->(function TooltipTrigger(props, ref) {
-  return <Primitive.Trigger ref={ref} data-slot="tooltip-trigger" {...props} />;
-});
-TooltipTrigger.displayName = "TooltipTrigger";
-
-export const TooltipContent = React.forwardRef<
-  React.ElementRef<typeof Primitive.Content>,
-  React.ComponentPropsWithoutRef<typeof Primitive.Content>
->(function TooltipContent(
-  { className, sideOffset = 4, children, ...props },
-  ref,
-) {
+export function TooltipContent({
+  className,
+  sideOffset = 6,
+  fx = "auto",
+  children,
+  ...props
+}: ComponentProps<typeof RadixTooltip.Content> & { fx?: PixelFxProp }) {
+  const pfx = useComponentPixelFx({
+    kind: "tooltip",
+    fx,
+    placement: "compact",
+  });
   return (
-    <Primitive.Portal>
-      <Primitive.Content
-        ref={ref}
-        data-slot="tooltip-content"
+    <RadixTooltip.Portal>
+      <RadixTooltip.Content
         sideOffset={sideOffset}
         className={cn("mw-ui-tooltip-content", className)}
+        {...pfx.dataAttributes}
         {...props}
       >
+        {pfx.layer}
         {children}
-        <Primitive.Arrow className="mw-ui-tooltip-arrow" />
-      </Primitive.Content>
-    </Primitive.Portal>
+      </RadixTooltip.Content>
+    </RadixTooltip.Portal>
   );
-});
-TooltipContent.displayName = "TooltipContent";
+}

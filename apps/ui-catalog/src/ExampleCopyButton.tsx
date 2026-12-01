@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { copyToClipboard } from "@moonwitness/ui/utils";
 
 interface ExampleStyleMeta {
   tokens: readonly string[];
@@ -340,35 +341,6 @@ export function buildExampleStyleSnippet(
   return lines.join("\n");
 }
 
-async function copyTextToClipboard(text: string): Promise<boolean> {
-  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // Fallback below when Clipboard API is blocked in restricted iframes.
-    }
-  }
-  if (typeof document === "undefined") return false;
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.setAttribute("readonly", "");
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  textarea.style.pointerEvents = "none";
-  document.body.appendChild(textarea);
-  textarea.select();
-  let ok = false;
-  try {
-    ok = document.execCommand("copy");
-  } catch {
-    ok = false;
-  } finally {
-    document.body.removeChild(textarea);
-  }
-  return ok;
-}
-
 export function ExampleCopyButton({
   title,
   stageRef,
@@ -389,7 +361,7 @@ export function ExampleCopyButton({
 
   async function handleCopy() {
     const snippet = buildExampleStyleSnippet(title, stageRef.current);
-    const success = await copyTextToClipboard(snippet);
+    const success = await copyToClipboard(snippet);
     if (!success) return;
     setCopied(true);
     if (resetTimerRef.current !== null) {
