@@ -31,7 +31,7 @@ export function PageHeader({
   description,
   actions,
   treatment = "display",
-  headingLevel = 2,
+  headingLevel = 1,
   fx = "auto",
   className = "",
   ...rest

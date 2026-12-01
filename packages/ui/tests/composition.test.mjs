@@ -145,13 +145,13 @@ test("composition parts retain landmarks and semantic table markup", () => {
       }),
     ),
   );
-  assert.match(html, /<h1[^>]*>Users<\/h1>/);
+  assert.match(html, /<h1[^>]*><span>Users<\/span><\/h1>/);
   assert.match(html, /role="toolbar"/);
   assert.match(html, />Filters</);
   assert.match(html, /<button[^>]*>Refresh<\/button>/);
   assert.match(html, />Export</);
   assert.match(html, /<section[^>]*class="mw-ui-panel"/);
-  assert.match(html, /<section[^>]*class="mw-ui-empty-state"/);
+  assert.match(html, /<div[^>]*class="mw-ui-empty-state"/);
   assert.match(html, /aria-hidden="true"/);
   assert.match(html, /<table[^>]*class="mw-ui-table"/);
   assert.match(html, /<th[^>]*scope="col"/);
