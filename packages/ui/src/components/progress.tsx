@@ -1,5 +1,5 @@
 'use client';
-import { useState, type HTMLAttributes } from "react";
+import { forwardRef, useState, type HTMLAttributes } from "react";
 import { PixelFxComponentLayer } from "../pixelfx.js";
 import {
   resolveComponentPixelFx,
@@ -30,22 +30,26 @@ export interface ProgressProps extends HTMLAttributes<HTMLDivElement> {
   fxTrigger?: "hover" | "always";
 }
 
-export function Progress({
-  value = 0,
-  max = 100,
-  label,
-  showValue = false,
-  indeterminate = false,
-  variant = "default",
-  size = "md",
-  fx = "auto",
-  fxPalette,
-  fxTrigger,
-  className,
-  onMouseEnter,
-  onMouseLeave,
-  ...props
-}: ProgressProps) {
+export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
+  (
+    {
+      value = 0,
+      max = 100,
+      label,
+      showValue = false,
+      indeterminate = false,
+      variant = "default",
+      size = "md",
+      fx = "auto",
+      fxPalette,
+      fxTrigger,
+      className,
+      onMouseEnter,
+      onMouseLeave,
+      ...props
+    },
+    ref,
+  ) => {
   const [hovered, setHovered] = useState(false);
   const clamped = Math.max(0, Math.min(max, value));
   const pct = max > 0 ? Math.round((clamped / max) * 100) : 0;
@@ -59,6 +63,7 @@ export function Progress({
 
   return (
     <div
+      ref={ref}
       className={className ? `mw-ui-progress ${className}` : "mw-ui-progress"}
       data-variant={variant}
       data-size={size}
@@ -116,4 +121,7 @@ export function Progress({
       </div>
     </div>
   );
-}
+},
+);
+
+Progress.displayName = "Progress";
