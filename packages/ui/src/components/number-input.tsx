@@ -35,9 +35,18 @@ export function parseNumber(
 ): number | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
-  let parsed = Number(trimmed);
+  // Replace comma decimal separator with dot for European format
+  const normalized = trimmed.replace(/,/g, '.');
+  // Reject leading zeros followed by non-zero digit
+  if (/^0[1-9]/.test(normalized)) return null;
+  let parsed = Number(normalized);
   if (Number.isNaN(parsed)) return null;
-  if (options?.integer) parsed = Math.trunc(parsed);
+  const isInteger = typeof options === 'boolean' ? options : options?.integer;
+  if (isInteger) {
+    // Reject decimal values when integer mode
+    if (normalized.includes('.')) return null;
+    parsed = Math.trunc(parsed);
+  }
   if (typeof options?.min === "number") parsed = Math.max(options.min, parsed);
   if (typeof options?.max === "number") parsed = Math.min(options.max, parsed);
   return parsed;

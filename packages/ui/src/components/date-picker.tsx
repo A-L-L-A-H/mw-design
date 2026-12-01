@@ -73,7 +73,9 @@ export function DatePicker({
             if (!nextDate && !timeVal) {
               onValueChange(null);
             } else {
-              onValueChange({ date: nextDate, time: includeTime ? timeVal : undefined });
+              const changeValue: DatePickerValue = { date: nextDate };
+              if (includeTime && timeVal !== undefined) changeValue.time = timeVal;
+              onValueChange(changeValue);
             }
           }}
         />
@@ -85,7 +87,9 @@ export function DatePicker({
             value={timeVal}
             onChange={(event) => {
               const nextTime = event.currentTarget.value;
-              onValueChange({ date: dateVal, time: nextTime });
+              const changeValue: DatePickerValue = { date: dateVal };
+              changeValue.time = nextTime;
+              onValueChange(changeValue);
             }}
           />
         ) : null}
