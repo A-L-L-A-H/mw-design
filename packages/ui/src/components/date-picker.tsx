@@ -21,6 +21,7 @@ export type DatePickerProps = {
   disabled?: boolean;
   required?: boolean;
   invalid?: boolean;
+  error?: string;
   description?: string;
   fx?: PixelFxProp;
   className?: string;
@@ -32,10 +33,15 @@ export function DatePicker({
   onValueChange,
   includeTime = false,
   description,
+  error,
+  required,
+  invalid,
   fx = "auto",
   className = "",
+  id: providedId,
 }: DatePickerProps) {
-  const id = useId();
+  const generatedId = useId();
+  const id = providedId ?? generatedId;
   const dateVal = value?.date ?? "";
   const timeVal = value?.time ?? "";
   const pfx = useComponentPixelFx({ kind: "date-picker", fx });
@@ -54,6 +60,14 @@ export function DatePicker({
           id={`${id}-date`}
           type="date"
           value={dateVal}
+          required={required}
+          aria-invalid={invalid || error ? "true" : "false"}
+          aria-describedby={[
+            description ? `${id}-description` : null,
+            error ? `${id}-error` : null,
+          ]
+            .filter(Boolean)
+            .join(" ") || undefined}
           onChange={(event) => {
             const nextDate = event.currentTarget.value;
             if (!nextDate && !timeVal) {
@@ -76,11 +90,23 @@ export function DatePicker({
           />
         ) : null}
       </div>
-      {description ? (
-        <small style={{ color: "var(--mw-muted-foreground)", fontSize: "0.78rem" }}>
+      {description && (
+        <small
+          id={`${id}-description`}
+          style={{ color: "var(--mw-muted-foreground)", fontSize: "0.78rem" }}
+        >
           {description}
         </small>
-      ) : null}
+      )}
+      {error && (
+        <div
+          id={`${id}-error`}
+          role="alert"
+          style={{ color: "var(--mw-destructive)", fontSize: "0.78rem" }}
+        >
+          {error}
+        </div>
+      )}
     </div>
   );
 }
