@@ -2,6 +2,13 @@
 
 All notable changes to `mw-design` (`@moonwitness/ui`, `@moonwitness/assets`, `@moonwitness/design-tokens`, and `ui-catalog`) are documented in this file.
 
+## [2.0.2](https://github.com/A-L-L-A-H/mw-design/compare/v2.0.2...v2.0.2) (2026-12-02)
+
+
+### Miscellaneous Chores
+
+* **release:** promote dev to main ([#37](https://github.com/A-L-L-A-H/mw-design/issues/37)) ([d8240dd](https://github.com/A-L-L-A-H/mw-design/commit/d8240dd80cce08572b07577682fd138a03f4ce2f))
+
 ## [2.0.2](https://github.com/A-L-L-A-H/mw-design/compare/v2.0.0...v2.0.2) (2026-12-02)
 
 
