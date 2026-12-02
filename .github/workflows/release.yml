@@ -4,12 +4,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      create_missing_release:
-        description: Create the GitHub release/tag for the version currently in the manifest
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: write
@@ -29,31 +23,27 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Detect or recreate the current GitHub release
+      - name: Detect or create the current GitHub release
         id: prepare
         env:
           GH_TOKEN: ${{ github.token }}
-          MANUAL_RELEASE: ${{ github.event.inputs.create_missing_release || 'false' }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           version="$(node -p "require('./.release-please-manifest.json')['.']")"
           tag="v${version}"
-          if gh release view "$tag" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+          if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then
             echo "release_created=false" >> "$GITHUB_OUTPUT"
             echo "tag_name=$tag" >> "$GITHUB_OUTPUT"
             echo "Release $tag already exists."
             exit 0
           fi
-          if [[ "$MANUAL_RELEASE" != "true" ]]; then
-            echo "::error::Manifest version $version has no GitHub release/tag. Re-run with create_missing_release=true after reviewing the release PR."
-            exit 1
-          fi
 
-          release_pr="$(gh api "repos/${{ github.repository }}/pulls?state=closed&per_page=100" \
+          release_pr="$(gh api "repos/$GH_REPO/pulls?state=closed&per_page=100" \
             --jq "[.[] | select(.state == \"closed\" and .merged_at != null and (.title | test(\"release ${version}\"))) | .number] | max // empty")"
           notes=""
           if [ -n "$release_pr" ]; then
-            notes="$(gh api "repos/${{ github.repository }}/pulls/$release_pr" --jq '.body')"
+            notes="$(gh api "repos/$GH_REPO/pulls/$release_pr" --jq '.body')"
           else
             notes="$(git log --no-merges --pretty=format:'- %s' "${tag}^..HEAD" 2>/dev/null || true)"
           fi
@@ -65,10 +55,10 @@ jobs:
             printf '%s\n' "$notes"
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
-          gh release create "$tag" --repo "${{ github.repository }}" --title "$tag" --notes "$notes" --target "${{ github.sha }}"
+          gh release create "$tag" --repo "$GH_REPO" --title "$tag" --notes "$notes" --target "${{ github.sha }}"
           echo "release_created=true" >> "$GITHUB_OUTPUT"
           echo "tag_name=$tag" >> "$GITHUB_OUTPUT"
-          echo "Recreated missing release $tag."
+          echo "Created missing release $tag."
 
   release-please:
     needs: prepare-release
@@ -90,12 +80,13 @@ jobs:
         if: ${{ needs.prepare-release.outputs.release_created == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG_NAME: ${{ needs.prepare-release.outputs.tag_name }}
           NOTES_FILE: /tmp/release-notes.txt
         run: |
           set -euo pipefail
           printf '%s' "${{ needs.prepare-release.outputs.release_notes }}" > "$NOTES_FILE"
-          gh release edit "$TAG_NAME" --repo "${{ github.repository }}" --notes-file "$NOTES_FILE"
+          gh release edit "$TAG_NAME" --repo "$GH_REPO" --notes-file "$NOTES_FILE"
           echo "release_created=true" >> "$GITHUB_OUTPUT"
           echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
 
