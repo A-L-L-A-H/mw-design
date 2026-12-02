@@ -68,9 +68,32 @@ jobs:
         run: echo "dev_sha=$(git ls-remote origin refs/heads/dev | cut -f1)" >> "$GITHUB_OUTPUT"
       - name: Sync main into dev safely
         env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           EXPECTED_MAIN_SHA: ${{ github.sha }}
           EVENT_REF: ${{ github.ref }}
-        run: node scripts/sync-main-to-dev.mjs
+        run: |
+          set -euo pipefail
+          current_main="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [[ "$current_main" != "$EXPECTED_MAIN_SHA" ]]; then
+            echo "main advanced to $current_main; skipping stale sync."
+            exit 0
+          fi
+          dev_sha="$(git ls-remote origin refs/heads/dev | cut -f1 || true)"
+          if [[ -z "$dev_sha" ]]; then
+            echo "dev branch is missing; creating it from main."
+            git push origin "$EXPECTED_MAIN_SHA:refs/heads/dev"
+            exit 0
+          fi
+          if git merge-base --is-ancestor "$dev_sha" "$EXPECTED_MAIN_SHA"; then
+            git push origin "$EXPECTED_MAIN_SHA:refs/heads/dev"
+            echo "dev fast-forwarded to main $EXPECTED_MAIN_SHA."
+            exit 0
+          fi
+          git checkout -B dev "$dev_sha"
+          git merge --no-edit -m "chore(sync): merge main into dev" "$EXPECTED_MAIN_SHA"
+          git push origin dev:refs/heads/dev
+          echo "dev merged main $EXPECTED_MAIN_SHA."
       - name: Dispatch exact-SHA CI after a sync write
         if: steps.before.outputs.dev_sha != ''
         env:
@@ -86,6 +109,7 @@ jobs:
             exit 0
           fi
           gh workflow run ci.yml --repo "$GH_REPO" --ref dev
-          node scripts/release-await-ci.mjs --sha "$after" --repo "$GH_REPO" \
-            --checks '["ci-gate"]' --timeout-seconds 1800 --interval-seconds 30
+          node .github/scripts/release-await-ci.mjs --sha "$after" --repo "$GH_REPO" \
+            --checks '["verify", "commitlint", "security"]' \
+            --timeout-seconds 1800 --interval-seconds 30
           gh workflow run promote.yml --repo "$GH_REPO" --ref dev -f expected_sha="$after"
