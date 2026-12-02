@@ -2,6 +2,25 @@
 
 All notable changes to `mw-design` (`@moonwitness/ui`, `@moonwitness/assets`, `@moonwitness/design-tokens`, and `ui-catalog`) are documented in this file.
 
+## [3.0.0](https://github.com/A-L-L-A-H/mw-design/compare/v2.0.0...v3.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* Removed Google Fonts CDN dependency, replaced with local fonts.css
+    - Removed preconnect and fonts.googleapis.com CSS from index.html
+    - Added /brand/fonts.css reference in index.html
+    - Added @moonwitness/assets/fonts.css import in main.tsx
+
+### Miscellaneous Chores
+
+* **release:** promote dev to main ([#29](https://github.com/A-L-L-A-H/mw-design/issues/29)) ([25f3d9c](https://github.com/A-L-L-A-H/mw-design/commit/25f3d9ced4a7767c6c6aa77750327ebe3b38ee0f))
+
+
+### Releases
+
+* promote dev to main ([#21](https://github.com/A-L-L-A-H/mw-design/issues/21)) ([adba7e4](https://github.com/A-L-L-A-H/mw-design/commit/adba7e4d8df79f1bc9e145ab05ce3181497e5604))
+
 ## [2.0.0](https://github.com/A-L-L-A-H/mw-design/compare/v1.0.0...v2.0.0) (2026-12-01)
 
 
