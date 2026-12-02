@@ -114,10 +114,10 @@ jobs:
           set -euo pipefail
           number="$(gh pr list --base main --head dev --state open --json number --jq '.[0].number // empty')"
           if [ -z "$number" ]; then
-            url="$(gh pr create --base main --head dev --title "release: promote dev to main" --body "Automated promotion pull request from dev to main.")"
+            url="$(gh pr create --base main --head dev --title "chore(release): promote dev to main" --body "Automated promotion pull request from dev to main.")"
             number="${url##*/}"
           else
-            gh pr edit "$number" --repo "$GH_REPO" --title "release: promote dev to main" --body "Automated promotion pull request from dev to main."
+            gh pr edit "$number" --repo "$GH_REPO" --title "chore(release): promote dev to main" --body "Automated promotion pull request from dev to main."
           fi
           echo "number=$number" >> "$GITHUB_OUTPUT"
 
@@ -153,9 +153,14 @@ jobs:
           if jq -e 'index("approval-required") != null' <<< "$labels" >/dev/null; then
             gh pr edit "$PR_NUMBER" --repo "$GH_REPO" --remove-label approval-required
           fi
-          # Merge with a squash commit so main stays clean; then trigger sync + release.
-          if ! gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --auto --squash --match-head-commit "$EXPECTED_SHA"; then
-            gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --squash --match-head-commit "$EXPECTED_SHA"
+          # Merge with a single-line squash commit so release-please cannot parse
+          # old BREAKING CHANGE footers from the promotion body into a new version.
+          if ! gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --auto --squash \
+              --subject "chore(release): promote dev to main (#$PR_NUMBER)" \
+              --body "" --match-head-commit "$EXPECTED_SHA"; then
+            gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --squash \
+              --subject "chore(release): promote dev to main (#$PR_NUMBER)" \
+              --body "" --match-head-commit "$EXPECTED_SHA"
           fi
           for _ in 1 2 3 4 5 6; do
             pr_state="$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json state --jq .state)"
