@@ -55,6 +55,9 @@ jobs:
             printf '%s\n' "$notes"
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
+          node .github/scripts/release-await-ci.mjs --sha "${{ github.sha }}" --repo "$GH_REPO" \
+            --checks '["verify", "commitlint", "security"]' \
+            --timeout-seconds 2400 --interval-seconds 30
           gh release create "$tag" --repo "$GH_REPO" --title "$tag" --notes "$notes" --target "${{ github.sha }}"
           echo "release_created=true" >> "$GITHUB_OUTPUT"
           echo "tag_name=$tag" >> "$GITHUB_OUTPUT"
