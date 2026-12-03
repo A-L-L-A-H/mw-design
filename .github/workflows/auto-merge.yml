@@ -49,7 +49,7 @@ jobs:
             --checks '["verify", "commitlint", "docker"]' \
             --timeout-seconds 2400 --interval-seconds 20
 
-      - name: Squash-merge when green
+      - name: Merge when green
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -57,8 +57,12 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          # --match-head-commit aborts the merge if a new push landed while CI
-          # was running; the fresh synchronize event re-runs this workflow.
-          gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --squash \
+          # Use a merge commit (not squash) so the original commit authors stay
+          # attributed on dev. A squash commit is authored by the bot, and the
+          # 'require_extra_approval_for_unattributed_changes' rule on main
+          # would then block the next dev→main promotion.
+          # --match-head-commit aborts if a new push landed while CI was running;
+          # the fresh synchronize event re-runs this workflow.
+          gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --merge \
             --auto --match-head-commit "$HEAD_SHA"
           echo "Merged PR #$PR_NUMBER at $HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"

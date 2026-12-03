@@ -17,7 +17,8 @@
     "test:social": "node --test tests/social-card-compiler.test.ts",
     "test:catalog": "npm run test:unit --workspace=@moonwitness/ui-catalog",
     "test:server": "bun test server/*.test.ts",
-    "test": "npm run test:ui && npm run test:tokens && npm run test:assets && npm run test:social && npm run test:catalog && npm run test:server",
+    "test:release": "bun test tests/release",
+    "test": "npm run test:ui && npm run test:tokens && npm run test:assets && npm run test:social && npm run test:catalog && npm run test:server && npm run test:release",
     "test:e2e": "npm run test:e2e --workspace=@moonwitness/ui-catalog",
     "verify:pack": "node scripts/verify-consumer-pack.mjs",
     "catalog:build": "npm run build --workspace=@moonwitness/ui-catalog"
