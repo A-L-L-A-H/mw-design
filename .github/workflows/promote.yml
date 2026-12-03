@@ -193,16 +193,9 @@ jobs:
               gh workflow run release.yml --repo "$GH_REPO" --ref main || true
               break
             fi
-            # The first CI run on a GITHUB_TOKEN-opened PR needs an explicit
-            # check-suite approval. Approve it ourselves so promotion never
-            # waits for a human.
-            if [ "$attempt" -ge 3 ]; then
-              pending_runs="$(gh api "repos/$GH_REPO/actions/runs?per_page=100" \
-                --jq ".workflow_runs[] | select(.head_sha == \"$EXPECTED_SHA\" and .status == \"action_required\") | .id" || true)"
-              for run_id in $pending_runs; do
-                gh api --method POST "repos/$GH_REPO/actions/runs/$run_id/approve" >/dev/null 2>&1 || true
-              done
-            fi
+            # ci.yml skips jobs on bot-opened dev→main PRs because the dev SHA
+            # already has green checks. GITHUB_TOKEN cannot approve an
+            # action_required run, so no approval loop is attempted here.
             sleep 10
           done
           echo "Auto-merge enabled/completed for PR #$PR_NUMBER at SHA $EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"

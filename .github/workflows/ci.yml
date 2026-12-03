@@ -3,7 +3,11 @@ name: CI
 "on":
   push:
     branches: [dev, main, 'release-please--branches--main']
+  # Bot-opened dev→main promotion PRs would create an action_required run that
+  # GITHUB_TOKEN cannot approve. The dev SHA already has green checks from its
+  # own push/dispatch CI, and checks are attached to the SHA, not the PR.
   pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled]
     branches: [dev, main, 'release-please--branches--main']
   workflow_dispatch:
 
@@ -17,11 +21,12 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
+
 jobs:
   commitlint:
     name: commitlint
     runs-on: ubuntu-24.04
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/release-please--branches--main' || github.ref == 'refs/heads/main'
+    if: (github.event_name != 'pull_request' || github.base_ref != 'main' || github.head_ref != 'dev') && (github.event_name == 'pull_request' || github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/release-please--branches--main' || github.ref == 'refs/heads/main')
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -51,6 +56,7 @@ jobs:
 
   verify:
     name: verify
+    if: (github.event_name != 'pull_request' || github.base_ref != 'main' || github.head_ref != 'dev')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -127,6 +133,7 @@ jobs:
   # used to surface only at release time. Build and smoke-test it on every PR.
   docker:
     name: docker
+    if: (github.event_name != 'pull_request' || github.base_ref != 'main' || github.head_ref != 'dev')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -159,6 +166,7 @@ jobs:
 
   security:
     name: security
+    if: (github.event_name != 'pull_request' || github.base_ref != 'main' || github.head_ref != 'dev')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
