@@ -1,0 +1,112 @@
+{
+  "pack": "doodlebook-pack",
+  "version": "1.0.0",
+  "style": "Funky Grunge / Neo-Brutalist manga-zine",
+  "palette": {
+    "ink": "#0d0d0d",
+    "yellow": "#ffe031",
+    "cyan": "#00e5ff",
+    "magenta": "#ff2e88",
+    "green": "#39ff88"
+  },
+  "items": [
+    {
+      "id": "doodlebook-logo-mark",
+      "path": "illustrations/doodlebook/doodlebook-logo-mark.svg",
+      "category": "brand",
+      "alt": "Chunky graffiti doodlebook logo mark with a neon star and thick ink outline",
+      "tags": ["logo", "brand", "manga-zine", "neo-brutalist"]
+    },
+    {
+      "id": "crayon-mascot-cyan",
+      "path": "illustrations/doodlebook/crayon-mascot-cyan.svg",
+      "category": "mascot",
+      "alt": "Cheerful cyan crayon mascot with a thick ink outline and a playful face",
+      "tags": ["mascot", "crayon", "cyan", "funky-grunge"]
+    },
+    {
+      "id": "crayon-mascot-yellow",
+      "path": "illustrations/doodlebook/crayon-mascot-yellow.svg",
+      "category": "mascot",
+      "alt": "Bright yellow crayon mascot grinning with a thick ink outline",
+      "tags": ["mascot", "crayon", "yellow", "funky-grunge"]
+    },
+    {
+      "id": "crayon-mascot-magenta",
+      "path": "illustrations/doodlebook/crayon-mascot-magenta.svg",
+      "category": "mascot",
+      "alt": "Bold magenta crayon mascot striking an expressive pose",
+      "tags": ["mascot", "crayon", "magenta", "funky-grunge"]
+    },
+    {
+      "id": "crayon-mascot-green",
+      "path": "illustrations/doodlebook/crayon-mascot-green.svg",
+      "category": "mascot",
+      "alt": "Electric green crayon mascot with a wide smile and thick ink outline",
+      "tags": ["mascot", "crayon", "green", "funky-grunge"]
+    },
+    {
+      "id": "crayon-mascot-purple",
+      "path": "illustrations/doodlebook/crayon-mascot-purple.svg",
+      "category": "mascot",
+      "alt": "Violet crayon mascot with sketchy manga-zine energy",
+      "tags": ["mascot", "crayon", "purple", "funky-grunge"]
+    },
+    {
+      "id": "crayon-mascot-king",
+      "path": "illustrations/doodlebook/crayon-mascot-king.svg",
+      "category": "mascot",
+      "alt": "Crayon mascot wearing a crooked neon crown and a confident grin",
+      "tags": ["mascot", "crayon", "king", "crown", "funky-grunge"]
+    },
+    {
+      "id": "teacher-desk-mascot",
+      "path": "illustrations/doodlebook/teacher-desk-mascot.svg",
+      "category": "character",
+      "alt": "Crayon mascot seated at a teacher desk with a stack of papers",
+      "tags": ["teacher", "desk", "character", "classroom"]
+    },
+    {
+      "id": "star-stamp-verified",
+      "path": "illustrations/doodlebook/star-stamp-verified.svg",
+      "category": "sticker",
+      "alt": "Neon verified star stamp with a thick jagged ink outline",
+      "tags": ["stamp", "verified", "star", "sticker"]
+    },
+    {
+      "id": "sticker-ready-to-color",
+      "path": "illustrations/doodlebook/sticker-ready-to-color.svg",
+      "category": "sticker",
+      "alt": "Blank ready-to-color sticker bursting with sketchy rays",
+      "tags": ["sticker", "ready", "coloring", "manga-zine"]
+    },
+    {
+      "id": "sticker-on-the-easel",
+      "path": "illustrations/doodlebook/sticker-on-the-easel.svg",
+      "category": "sticker",
+      "alt": "Sticker proudly displayed on a wooden art easel",
+      "tags": ["sticker", "easel", "art", "classroom"]
+    },
+    {
+      "id": "sticker-needs-help",
+      "path": "illustrations/doodlebook/sticker-needs-help.svg",
+      "category": "sticker",
+      "alt": "Wobbly sticker with a worried face asking for help",
+      "tags": ["sticker", "help", "worried", "manga-zine"]
+    },
+    {
+      "id": "empty-classroom",
+      "path": "illustrations/doodlebook/empty-classroom.svg",
+      "category": "illustration",
+      "alt": "Empty classroom with blank desks and a chalkboard under neon light",
+      "tags": ["empty-state", "classroom", "desks", "illustration"]
+    },
+    {
+      "id": "empty-star-wall",
+      "path": "illustrations/doodlebook/empty-star-wall.svg",
+      "category": "illustration",
+      "alt": "Empty star reward wall with dashed outlines waiting for stickers",
+      "tags": ["empty-state", "stars", "wall", "illustration"]
+    }
+  ]
+}

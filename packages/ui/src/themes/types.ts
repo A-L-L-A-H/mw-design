@@ -12,7 +12,8 @@ export type BuiltinSkinId =
   | "cartoon-pop"
   | "arcade-neon"
   | "clean-motion"
-  | "cozy-rpg";
+  | "cozy-rpg"
+  | "doodlebook";
 
 export type SkinId = BuiltinSkinId | (string & {});
 
