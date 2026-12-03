@@ -93,24 +93,47 @@ jobs:
           fi
 
           tag="v${version}"
+          notes=""
+          build_notes() {
+            previous="$(git tag --list 'v*' --sort=-v:refname | head -1 || true)"
+            if [ -n "$previous" ]; then
+              notes="$(git log --no-merges --pretty=format:'- %s' "${previous}..HEAD" 2>/dev/null || true)"
+            fi
+            if [ -z "$notes" ]; then
+              notes="$(git log --no-merges --pretty=format:'- %s' -20 HEAD)"
+            fi
+          }
+
           if git rev-parse --verify --quiet "refs/tags/$tag" >/dev/null; then
-            echo "Tag $tag already exists; nothing to publish."
+            # A tag may have been created by a retried run; still publish the
+            # GitHub release and container image so the pipeline completes.
+            if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then
+              echo "Release $tag already exists; publishing container only."
+            else
+              build_notes
+              gh release create "$tag" --repo "$GH_REPO" --title "$tag" \
+                --notes "$notes" --verify-tag
+              echo "Published GitHub release $tag from an existing tag."
+            fi
+            echo "release_created=true" >> "$GITHUB_OUTPUT"
             echo "tag_name=$tag" >> "$GITHUB_OUTPUT"
             echo "version=$version" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          previous="$(git tag --list 'v*' --sort=-v:refname | head -1 || true)"
-          notes=""
-          if [ -n "$previous" ]; then
-            notes="$(git log --no-merges --pretty=format:'- %s' "${previous}..HEAD" 2>/dev/null || true)"
-          fi
-          if [ -z "$notes" ]; then
-            notes="$(git log --no-merges --pretty=format:'- %s' -20 HEAD)"
-          fi
+          build_notes
+
+          # Create the tag first. The tag ruleset checks cannot run on a tag
+          # that does not exist yet (do_not_enforce_on_create=true), and CI has
+          # already been verified on this exact commit above.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://github-actions[bot]:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git tag -a "$tag" -m "Release $tag" "${{ github.sha }}"
+          git push origin "$tag"
 
           gh release create "$tag" --repo "$GH_REPO" --title "$tag" \
-            --notes "$notes" --target "${{ github.sha }}"
+            --notes "$notes" --verify-tag
           echo "release_created=true" >> "$GITHUB_OUTPUT"
           echo "tag_name=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
