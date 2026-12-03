@@ -4,6 +4,15 @@
   "private": true,
   "type": "module",
   "description": "MoonWitness Design System UI primitives, themes, motion, cartoon, game HUD, and templates.",
+  "files": [
+    "dist",
+    "src",
+    "styles.css",
+    "scripts",
+    "README.md",
+    "CHANGELOG.md",
+    "TOKENS.md"
+  ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "sideEffects": [
