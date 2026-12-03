@@ -7,7 +7,8 @@ export type GenreDnaPresetId =
   | "shonen-anime"
   | "arcade-fighter"
   | "cozy-jrpg"
-  | "saturday-cartoon";
+  | "saturday-cartoon"
+  | "doodlebook-funky-grunge";
 
 export interface GenreDnaPreset {
   readonly id: GenreDnaPresetId;
@@ -81,6 +82,18 @@ export const GENRE_DNA_PRESETS: readonly GenreDnaPreset[] = Object.freeze([
     density: "comfortable",
     motionProfile: "cartoon",
     dnaAttribute: "saturday-cartoon",
+  }),
+  Object.freeze({
+    id: "doodlebook-funky-grunge",
+    label: "Doodlebook Funky Grunge",
+    badge: "DOODLE",
+    description:
+      "Classroom activity-book energy with chunky ink, bright doodles, and playful zine motion.",
+    skin: "doodlebook",
+    mode: "light",
+    density: "comfortable",
+    motionProfile: "cartoon",
+    dnaAttribute: "doodlebook-funky-grunge",
   }),
 ]);
 

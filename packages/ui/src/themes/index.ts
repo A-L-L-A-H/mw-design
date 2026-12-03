@@ -168,6 +168,22 @@ export const BUILTIN_SKINS: readonly SkinMetadata[] = Object.freeze([
       accent: "#d97706",
     }),
   }),
+  Object.freeze({
+    id: "doodlebook",
+    label: "Doodlebook",
+    description:
+      "Classroom and activity-book funky-grunge zine skin with warm paper, bold ink, and playful neon accents.",
+    supportedModes: Object.freeze(["light", "dark"] as const),
+    supportedDensities: Object.freeze(["comfortable", "compact"] as const),
+    defaultMode: "light",
+    defaultDensity: "comfortable",
+    swatch: Object.freeze({
+      background: "#fff4d6",
+      surface: "#fffaf0",
+      foreground: "#17120c",
+      accent: "#ffed00",
+    }),
+  }),
 ]);
 
 function validateSkinMetadata(skin: SkinMetadata): void {
