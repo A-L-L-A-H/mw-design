@@ -1,26 +1,62 @@
 {
   "name": "@moonwitness/design-tokens",
   "version": "1.0.0",
-  "description": "Canonical framework-agnostic MoonWitness design tokens, CSS/W3C/Tailwind exporters, and adoption helpers",
   "type": "module",
-  "engines": {
-    "bun": ">=1.2.0",
-    "node": ">=22.0.0"
+  "description": "Canonical framework-agnostic MoonWitness design tokens, CSS/W3C/Tailwind exporters, and adoption helpers. Zero React.",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
   },
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/A-L-L-A-H/mw-design.git",
+    "directory": "packages/tokens"
+  },
+  "homepage": "https://github.com/A-L-L-A-H/mw-design/tree/main/packages/tokens#readme",
+  "bugs": {
+    "url": "https://github.com/A-L-L-A-H/mw-design/issues"
+  },
+  "keywords": [
+    "design-tokens",
+    "design-system",
+    "css-variables",
+    "w3c-design-tokens",
+    "tailwind",
+    "themes",
+    "moonwitness",
+    "framework-agnostic"
+  ],
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "import": "./src/index.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./riot-palette": {
-      "types": "./src/riot-palette.ts",
-      "import": "./src/riot-palette.ts"
+      "types": "./dist/riot-palette.d.ts",
+      "import": "./dist/riot-palette.js",
+      "default": "./dist/riot-palette.js"
     }
   },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
-    "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "bun test"
+    "sync": "node scripts/sync-token-sources.mjs",
+    "prebuild": "node scripts/sync-token-sources.mjs",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "node scripts/sync-token-sources.mjs && tsc -p tsconfig.json --noEmit",
+    "test": "bun test",
+    "prepack": "npm run build",
+    "pretest": "node scripts/sync-token-sources.mjs"
   }
 }

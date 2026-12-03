@@ -3,26 +3,27 @@
   "version": "1.0.0-rc.1",
   "description": "Framework-independent MoonWitness brand and visual assets",
   "type": "module",
-  "license": "ISC",
+  "license": "MIT",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/MoonWitness/moonwitness-design.git",
+    "url": "https://github.com/A-L-L-A-H/mw-design.git",
     "directory": "packages/assets"
   },
-  "homepage": "https://github.com/MoonWitness/moonwitness-design#readme",
+  "homepage": "https://github.com/A-L-L-A-H/mw-design/tree/main/packages/assets#readme",
   "bugs": {
-    "url": "https://github.com/MoonWitness/moonwitness-design/issues"
+    "url": "https://github.com/A-L-L-A-H/mw-design/issues"
   },
   "keywords": [
-    "moonwitness",
-    "design-system",
     "assets",
-    "icons",
+    "illustrations",
     "fonts",
-    "brand"
+    "icons",
+    "design-system",
+    "moonwitness",
+    "doodlebook"
   ],
   "engines": {
     "node": ">=22"
@@ -58,7 +59,8 @@
     "crayon-pack.json",
     "doodlebook-pack.json",
     "licenses.json",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "exports": {
     "./brand/*": "./brand/*",

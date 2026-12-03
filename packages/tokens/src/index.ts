@@ -1,9 +1,12 @@
 /**
  * Framework-agnostic entry point for the MoonWitness design tokens.
  *
- * This package owns no token values. The single source of truth is `packages/ui`
- * (`src/styles/tokens.css` and `src/token-exporter.ts`, checked for parity at build time),
- * and everything below re-exports its built `dist/token-exporter.js`. Build `@moonwitness/ui` first.
+ * This package owns no token values. The single source of truth is
+ * `packages/ui` (`src/styles/tokens.css` and `src/token-exporter.ts`, checked
+ * for parity at build time). `scripts/sync-token-sources.mjs` copies the
+ * React-free token modules into `src/generated/` before every build, so this
+ * package publishes as a self-contained tarball with no path escaping its
+ * directory and no dependency on `@moonwitness/ui` (and therefore no React).
  */
 export {
   BUILTIN_SKINS,
@@ -32,4 +35,6 @@ export {
   type TokenCategory,
   type TokenParityReport,
   type W3cDesignTokenNode,
-} from "../../ui/dist/token-exporter.js";
+} from "./generated/index.js";
+
+export { RIOT_PALETTE, type RiotPalette } from "./riot-palette.js";

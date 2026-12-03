@@ -1,7 +1,6 @@
 {
   "name": "@moonwitness/ui",
   "version": "1.0.0-rc.1",
-  "private": true,
   "type": "module",
   "description": "MoonWitness Design System UI primitives, themes, motion, cartoon, game HUD, and templates.",
   "files": [
@@ -11,7 +10,8 @@
     "scripts",
     "README.md",
     "CHANGELOG.md",
-    "TOKENS.md"
+    "TOKENS.md",
+    "LICENSE"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -476,6 +476,11 @@
       "types": "./dist/components/xv-primitives.d.ts",
       "import": "./dist/components/xv-primitives.js",
       "default": "./dist/components/xv-primitives.js"
+    },
+    "./skin-catalog": {
+      "types": "./dist/skin-catalog.d.ts",
+      "import": "./dist/skin-catalog.js",
+      "default": "./dist/skin-catalog.js"
     }
   },
   "scripts": {
@@ -518,5 +523,24 @@
   },
   "engines": {
     "node": ">=22"
-  }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/A-L-L-A-H/mw-design.git",
+    "directory": "packages/ui"
+  },
+  "homepage": "https://github.com/A-L-L-A-H/mw-design/tree/main/packages/ui#readme",
+  "bugs": {
+    "url": "https://github.com/A-L-L-A-H/mw-design/issues"
+  },
+  "keywords": [
+    "design-system",
+    "react",
+    "ui",
+    "moonwitness",
+    "tokens",
+    "themes",
+    "tailwind"
+  ]
 }

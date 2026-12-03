@@ -4,13 +4,16 @@
   "private": true,
   "type": "module",
   "description": "MoonWitness Design System (@moonwitness/ui, @moonwitness/assets, @moonwitness/design-tokens, ui-catalog)",
-  "workspaces": ["packages/*", "apps/*"],
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
     "dev": "npm run build --workspace=@moonwitness/ui && npm run dev --workspace=@moonwitness/ui-catalog",
     "start": "node server.ts",
-    "build": "npm run build --workspace=@moonwitness/ui && npm run build:built --workspace=@moonwitness/ui-catalog",
+    "build": "npm run build --workspace=@moonwitness/ui && npm run build --workspace=@moonwitness/design-tokens && npm run build:built --workspace=@moonwitness/ui-catalog",
     "lint": "bun run scripts/lint-repo.mjs",
-    "typecheck": "npm run build --workspace=@moonwitness/ui && tsc -p packages/tokens/tsconfig.json --noEmit && tsc -p apps/ui-catalog/tsconfig.json --noEmit",
+    "typecheck": "npm run build --workspace=@moonwitness/ui && npm run typecheck --workspace=@moonwitness/design-tokens && tsc -p apps/ui-catalog/tsconfig.json --noEmit",
     "test:ui": "npm run test --workspace=@moonwitness/ui",
     "test:tokens": "npm run test --workspace=@moonwitness/design-tokens",
     "test:assets": "node --test packages/assets/tests/*.test.mjs",
@@ -21,6 +24,9 @@
     "test": "npm run test:ui && npm run test:tokens && npm run test:assets && npm run test:social && npm run test:catalog && npm run test:server && npm run test:release",
     "test:e2e": "npm run test:e2e --workspace=@moonwitness/ui-catalog",
     "verify:pack": "node scripts/verify-consumer-pack.mjs",
+    "verify:purity": "node scripts/verify-token-purity.mjs",
+    "verify:publishable": "node scripts/verify-publishable.mjs",
+    "verify:release": "npm run build --workspace=@moonwitness/ui && npm run build --workspace=@moonwitness/design-tokens && npm run verify:purity && npm run verify:publishable",
     "catalog:build": "npm run build --workspace=@moonwitness/ui-catalog"
   },
   "devDependencies": {
