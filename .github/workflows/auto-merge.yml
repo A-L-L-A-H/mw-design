@@ -61,3 +61,11 @@ jobs:
           gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --squash \
             --auto --match-head-commit "$HEAD_SHA"
           echo "Merged PR #$PR_NUMBER at $HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+          # GITHUB_TOKEN merges don't trigger workflows; dispatch CI and promotion
+          # for the exact new dev head so the autonomous chain continues.
+          gh workflow run ci.yml --repo "$GH_REPO" --ref dev
+          node .github/scripts/release-await-ci.mjs --sha "$HEAD_SHA" --repo "$GH_REPO" \
+            --checks '["verify", "commitlint", "security", "docker"]' \
+            --timeout-seconds 1800 --interval-seconds 30
+          gh workflow run promote.yml --repo "$GH_REPO" --ref dev -f expected_sha="$HEAD_SHA"
+          echo "Dispatched CI and promotion for $HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"

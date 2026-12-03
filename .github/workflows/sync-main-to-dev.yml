@@ -63,6 +63,10 @@ jobs:
             --redact \
             --no-banner \
             --exit-code 1
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Capture current dev head
         id: before
         run: echo "dev_sha=$(git ls-remote origin refs/heads/dev | cut -f1)" >> "$GITHUB_OUTPUT"
