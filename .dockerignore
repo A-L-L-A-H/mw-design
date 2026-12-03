@@ -1,0 +1,21 @@
+# Keep the build context to sources only. Without this, `docker build .`
+# ships node_modules, .git, local builds and Playwright output to the daemon.
+.git
+.github
+.plan
+plan
+audit
+docs
+tests
+**/node_modules
+**/dist
+**/dev-dist
+**/test-results
+**/playwright-report
+**/*.log
+.env
+.env.*
+!.env.example
+coverage
+Dockerfile
+.dockerignore

@@ -7,7 +7,10 @@ import { handleEmpireAiRoute } from "./server/empireAiHandler.ts";
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(rootDir, "apps/ui-catalog/dist");
 const assetsDir = path.resolve(rootDir, "packages/assets");
-const PORT = Number(process.env.PORT ?? 8080);
+// PORT is the platform convention (Docker/CI/Heroku-style); MW_SERVICE_PORT is
+// the documented deployment variable. Accept both so .env.example is honest.
+const PORT = Number(process.env.PORT ?? process.env.MW_SERVICE_PORT ?? 8080);
+const SERVICE_NAME = process.env.MW_SERVICE_NAME?.trim() || "moonwitness-ui-catalog";
 
 // Build info for the /health probe (ISS-0023). Version comes from the root
 // package manifest; the commit is injected by CI/deploy environments.
@@ -76,7 +79,7 @@ const server = http.createServer(async (req, res) => {
     res.end(
       JSON.stringify({
         status: "ok",
-        service: "moonwitness-ui-catalog",
+        service: SERVICE_NAME,
         version: packageVersion,
         commit: commitSha,
         uptimeSeconds: Math.round((Date.now() - serverStartedAt) / 1000),
@@ -120,14 +123,22 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // SPA fallback to index.html
+  // SPA fallback: only for navigation requests. A missing asset must answer
+  // 404 — serving index.html with text/html makes the browser parse HTML as
+  // CSS/JS and hides broken paths (see ISS-0028).
+  const acceptsHtml = (req.headers.accept ?? "").includes("text/html");
+  const looksLikeAsset =
+    path.extname(pathname) !== "" ||
+    (pathname.endsWith("/") && pathname !== "/");
   const indexHtml = path.join(distDir, "index.html");
-  if (fs.existsSync(indexHtml)) {
+  if (!looksLikeAsset && acceptsHtml && fs.existsSync(indexHtml)) {
     serveFile(res, indexHtml);
     return;
   }
 
   res.statusCode = 404;
+  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
   res.end("Not Found");
 });
 
