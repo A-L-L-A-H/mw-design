@@ -12,7 +12,9 @@ permissions:
   security-events: write
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # A push and a workflow_dispatch on the same ref must not cancel each other:
+  # that leaves cancelled checks on the SHA and blocks promotion.
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
