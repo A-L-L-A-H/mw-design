@@ -106,6 +106,18 @@ jobs:
             if (typeof health.commit !== "string") throw new Error("missing commit");
             console.log(`Health OK: ${health.service} ${health.version} commit=${health.commit}`);
           '
+          # Missing assets must 404 (not answer index.html as text/html), while
+          # navigation paths still get the SPA shell.
+          asset_status="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/assets/does-not-exist.css)"
+          if [ "$asset_status" != "404" ]; then
+            echo "::error::missing asset returned $asset_status, expected 404"
+            exit 1
+          fi
+          nav_status="$(curl --silent --output /dev/null --write-out '%{http_code}' -H 'Accept: text/html' http://127.0.0.1:8080/docs/start)"
+          if [ "$nav_status" != "200" ]; then
+            echo "::error::SPA navigation returned $nav_status, expected 200"
+            exit 1
+          fi
 
   security:
     name: security
