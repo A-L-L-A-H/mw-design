@@ -848,13 +848,17 @@ const SECTION_COMPONENTS: Record<string, readonly string[]> = {
 const THEME_TRANSITION_MS = 280;
 
 function CatalogContent() {
-  const [themeMode, setThemeMode] = useState<CatalogThemeMode>("dark");
-  const [skin, setSkin] = useState<SkinId>("empire-of-light");
-  const [density, setDensity] = useState<SkinDensity>("comfortable");
   const [route, setRoute] = useState<EmpireAppRoute>(() => {
-    if (typeof window === "undefined") return { view: "portal" };
+    if (typeof window === "undefined") return { view: "docs", sectionId: "foundations" };
     return parseEmpireHash(window.location.hash);
   });
+  const [themeMode, setThemeMode] = useState<CatalogThemeMode>(() =>
+    route.view === "portal" ? "dark" : "light",
+  );
+  const [skin, setSkin] = useState<SkinId>(() =>
+    route.view === "portal" ? "empire-of-light" : "moonwitness-ink",
+  );
+  const [density, setDensity] = useState<SkinDensity>("comfortable");
   const viewMode = route.view;
 
   useEffect(() => {
@@ -1132,7 +1136,7 @@ function CatalogContent() {
                 onValueChange={(nextSkin) => selectSkin(nextSkin)}
               >
                 <SelectTrigger
-                  aria-label="Skin"
+                  aria-label="Preview skin"
                   style={{
                     minHeight: "2.5rem",
                     height: "2.5rem",
@@ -2036,7 +2040,7 @@ function CatalogContent() {
                 aria-label="Search commands"
                 placeholder="Search workspace commands..."
               />
-              <CommandList>
+              <CommandList aria-label="Workspace commands">
                 <CommandEmpty>No commands found.</CommandEmpty>
                 <CommandGroup heading="Workspace actions">
                   <CommandItem
@@ -2931,7 +2935,7 @@ function CatalogContent() {
                 onValueChange={(nextSkin) => selectSkin(nextSkin)}
               >
                 <SelectTrigger
-                  aria-label="Skin"
+                  aria-label="Switch skin"
                   style={{
                     minHeight: "2.5rem",
                     height: "2.5rem",

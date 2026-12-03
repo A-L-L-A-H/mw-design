@@ -12,7 +12,6 @@
  *   2 — invalid args
  */
 import { execFileSync } from 'node:child_process';
-import { resolve } from 'node:path';
 
 function run(args) {
   try {
@@ -60,7 +59,12 @@ async function main() {
     const runs = json.split('\n').filter(Boolean).map(l => JSON.parse(l));
     const byName = new Map();
     for (const r of runs) {
-      if (!byName.has(r.name) || r.status === 'completed') {
+      const current = byName.get(r.name);
+      // A cancelled run (e.g. superseded by a workflow_dispatch run on the
+      // same SHA) must not hide a later/earlier successful run. Treat any
+      // success as authoritative; otherwise keep the newest completed run.
+      if (!current || r.conclusion === 'success' ||
+          (current.conclusion !== 'success' && r.status === 'completed')) {
         byName.set(r.name, r);
       }
     }

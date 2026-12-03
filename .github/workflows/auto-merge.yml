@@ -1,11 +1,7 @@
 name: Auto-merge
 
-# Opt-in autonomy for pull requests into the integration branch.
-#
-# dev is intentionally left unprotected because sync-main-to-dev.yml pushes to
-# it directly, so GitHub's "required checks" cannot gate merges there. Instead
-# a PR is merged by this workflow only when it carries the "automerge" label
-# and every CI check on its head commit is green. Removing the label stops it.
+# Automatically promote first-party, non-draft pull requests into dev after CI.
+# Fork PRs stay manual: they do not get repository write access.
 on:
   pull_request:
     types: [opened, reopened, synchronize, labeled, ready_for_review, unlabeled]
@@ -15,6 +11,7 @@ permissions:
   contents: write
   pull-requests: write
   checks: read
+  actions: write
 
 concurrency:
   group: automerge-${{ github.event.pull_request.number }}
@@ -25,13 +22,15 @@ jobs:
     name: automerge
     if: >-
       github.event.pull_request.draft == false &&
-      contains(github.event.pull_request.labels.*.name, 'automerge')
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          # IMPORTANT: never check out or execute PR-head code in this privileged
+          # workflow. Wait for checks using the trusted base branch's script.
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
@@ -46,10 +45,10 @@ jobs:
         run: |
           set -euo pipefail
           node .github/scripts/release-await-ci.mjs --sha "$HEAD_SHA" --repo "$GH_REPO" \
-            --checks '["verify", "commitlint", "docker"]' \
+            --checks '["verify", "commitlint", "security", "docker"]' \
             --timeout-seconds 2400 --interval-seconds 20
 
-      - name: Squash-merge when green
+      - name: Merge when green
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -57,8 +56,31 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          # --match-head-commit aborts the merge if a new push landed while CI
-          # was running; the fresh synchronize event re-runs this workflow.
+          # Use a squash commit (repo setting: merge commits disabled).
+          # --match-head-commit aborts if a new push landed while CI was running;
+          # the fresh synchronize event re-runs this workflow.
           gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --squash \
             --auto --match-head-commit "$HEAD_SHA"
           echo "Merged PR #$PR_NUMBER at $HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+          # Wait for the squash merge to land, then use the resulting dev SHA.
+          # The PR-head SHA has checks, but the squash commit on dev does not.
+          for _ in $(seq 1 60); do
+            state="$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json state --jq .state)"
+            if [[ "$state" == "MERGED" ]]; then break; fi
+            sleep 5
+          done
+          if [[ "$state" != "MERGED" ]]; then
+            echo "::error::PR #$PR_NUMBER did not merge"
+            exit 1
+          fi
+          DEV_SHA="$(gh api "repos/$GH_REPO/git/ref/heads/dev" --jq .object.sha)"
+          # GITHUB_TOKEN cannot push-trigger workflows, but it may dispatch them
+          # when the workflow grants actions: write. Run CI on the new dev head,
+          # then promote that exact verified SHA.
+          gh workflow run ci.yml --repo "$GH_REPO" --ref dev
+          node .github/scripts/release-await-ci.mjs --sha "$DEV_SHA" --repo "$GH_REPO" \
+            --checks '["verify", "commitlint", "security", "docker"]' \
+            --timeout-seconds 1800 --interval-seconds 30
+          gh workflow run promote.yml --repo "$GH_REPO" --ref dev \
+            -f expected_sha="$DEV_SHA"
+          echo "Dispatched CI and promotion for $DEV_SHA" >> "$GITHUB_STEP_SUMMARY"
