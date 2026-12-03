@@ -33,7 +33,9 @@ jobs:
       - name: Run commitlint
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            npx commitlint --from=origin/main --to=HEAD --extends @commitlint/config-conventional
+            base_branch="${{ github.event.pull_request.base.ref }}"
+            git fetch --no-tags origin "${base_branch}:refs/remotes/origin/${base_branch}" 2>/dev/null || true
+            npx commitlint --from="origin/${base_branch}" --to=HEAD --extends @commitlint/config-conventional
           elif git rev-parse --verify origin/main >/dev/null 2>&1; then
             ahead="$(git rev-list --count origin/main..HEAD)"
             if [ "$ahead" -gt 0 ]; then
