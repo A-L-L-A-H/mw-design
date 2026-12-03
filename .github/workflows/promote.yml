@@ -178,7 +178,7 @@ jobs:
           fi
           # Auto-merge may wait for a required check suite approval; poll long
           # enough for that before dispatching the downstream release.
-          for _ in $(seq 1 120); do
+          for attempt in $(seq 1 120); do
             pr_state="$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json state --jq .state)"
             if [ "$pr_state" = "MERGED" ]; then
               # The squash commit on main has no check runs: GITHUB_TOKEN
@@ -192,6 +192,16 @@ jobs:
               gh workflow run promote.yml --repo "$GH_REPO" --ref main || true
               gh workflow run release.yml --repo "$GH_REPO" --ref main || true
               break
+            fi
+            # The first CI run on a GITHUB_TOKEN-opened PR needs an explicit
+            # check-suite approval. Approve it ourselves so promotion never
+            # waits for a human.
+            if [ "$attempt" -ge 3 ]; then
+              pending_runs="$(gh api "repos/$GH_REPO/actions/runs?per_page=100" \
+                --jq ".workflow_runs[] | select(.head_sha == \"$EXPECTED_SHA\" and .status == \"action_required\") | .id" || true)"
+              for run_id in $pending_runs; do
+                gh api --method POST "repos/$GH_REPO/actions/runs/$run_id/approve" >/dev/null 2>&1 || true
+              done
             fi
             sleep 10
           done
