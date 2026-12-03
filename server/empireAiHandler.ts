@@ -1,8 +1,16 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 
-const MODEL_NAME = "gemini-4-hydrogen";
+const DEFAULT_MODEL_NAME = "gemini-4-hydrogen";
 const MAX_BODY_BYTES = 32_768;
+
+/**
+ * Model id comes from the deployment (GEMINI_MODEL) so a model rename or a
+ * preview rollout does not require a code change and redeploy.
+ */
+function getModelName(): string {
+  return process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL_NAME;
+}
 
 function getGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -139,7 +147,7 @@ export async function handleEmpireAiRoute(
         .join("\n");
 
       const response = await ai.models.generateContent({
-        model: MODEL_NAME,
+        model: getModelName(),
         contents: `World: ${worldName}\n\nExisting Archive Context:\n${contextBlock || "No entries provided."}\n\nUser Research Prompt:\n${prompt}`,
         config: {
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
@@ -149,7 +157,7 @@ export async function handleEmpireAiRoute(
 
       sendJson(res, 200, {
         text: (response.text ?? "").trim(),
-        model: MODEL_NAME,
+        model: getModelName(),
       });
       return true;
     }
@@ -178,7 +186,7 @@ export async function handleEmpireAiRoute(
               : "Translate and naturally adapt the draft into clear English while keeping technical accuracy.";
 
       const response = await ai.models.generateContent({
-        model: MODEL_NAME,
+        model: getModelName(),
         contents: `World: ${worldName}\nTitle: ${title || "(Untitled)"}\n\nDraft:\n${draft || "(Empty draft)"}`,
         config: {
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
@@ -188,7 +196,7 @@ export async function handleEmpireAiRoute(
 
       sendJson(res, 200, {
         text: (response.text ?? "").trim(),
-        model: MODEL_NAME,
+        model: getModelName(),
       });
       return true;
     }
@@ -207,7 +215,7 @@ export async function handleEmpireAiRoute(
       }
 
       const response = await ai.models.generateContent({
-        model: MODEL_NAME,
+        model: getModelName(),
         contents: `Source Type: ${sourceType}\nWorld: ${worldName}\nReported Title: ${targetTitle}\nReport Reason: ${reason}`,
         config: {
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
@@ -253,7 +261,7 @@ export async function handleEmpireAiRoute(
         summary: sanitizeString(parsed.summary, 400) || "Requires standard moderator inspection.",
         charterCitation:
           sanitizeString(parsed.charterCitation, 160) || "Protection Charter §1 · Civic Clarity",
-        model: MODEL_NAME,
+        model: getModelName(),
       });
       return true;
     }

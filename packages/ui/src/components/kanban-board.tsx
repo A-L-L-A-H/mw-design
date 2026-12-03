@@ -83,6 +83,7 @@ export function KanbanBoard({
     <div
       className={cn("mw-ui-kanban", className)}
       data-slot="kanban-board"
+      role="group"
       {...pfx.dataAttributes}
       {...pfx.handlers}
       style={{ position: "relative", ...style }}
