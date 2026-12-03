@@ -183,8 +183,8 @@ jobs:
       - name: Build publishable packages
         run: |
           set -euo pipefail
-          bun run build --workspace=@moonwitness/ui
-          bun run build --workspace=@moonwitness/design-tokens
+          bun --filter @moonwitness/ui build
+          bun --filter @moonwitness/design-tokens build
 
       - name: Token purity gate (no React in the token graph)
         run: node scripts/verify-token-purity.mjs
