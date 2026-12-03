@@ -81,6 +81,8 @@ export function CommandList({
     <div
       data-slot="command-list"
       role="listbox"
+      aria-label={props["aria-label"] ?? "Command options"}
+      tabIndex={0}
       className={cn("mw-ui-command-list", className)}
       {...props}
     >

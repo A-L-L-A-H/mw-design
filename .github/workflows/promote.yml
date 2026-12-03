@@ -112,12 +112,26 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          current_tag="$(git tag --list 'v*' --sort=-v:refname | head -1)"
+          current_tag="${current_tag:-v0.0.0}"
+          # The release workflow reads this value from the merged PR body. The
+          # squash commit deliberately has an empty body, so the version cannot
+          # be scraped from git history later.
+          release_meta="$(node .github/scripts/next-version.mjs \
+            --current "$current_tag" --range 'origin/main..HEAD')"
+          version="$(printf '%s\n' "$release_meta" | sed -n 's/^version=//p')"
+          bump="$(printf '%s\n' "$release_meta" | sed -n 's/^bump=//p')"
+          if [ "$(printf '%s\n' "$release_meta" | sed -n 's/^release=//p')" != "true" ]; then
+            version='none'
+          fi
+          echo "release_version=$version bump=$bump" >> "$GITHUB_STEP_SUMMARY"
+          body="$(printf 'Automated promotion pull request from dev to main.\n\nRelease-Version: %s\nRelease-Bump: %s\n' "$version" "$bump")"
           number="$(gh pr list --base main --head dev --state open --json number --jq '.[0].number // empty')"
           if [ -z "$number" ]; then
-            url="$(gh pr create --base main --head dev --title "chore(release): promote dev to main" --body "Automated promotion pull request from dev to main.")"
+            url="$(gh pr create --base main --head dev --title "chore(release): promote dev to main" --body "$body")"
             number="${url##*/}"
           else
-            gh pr edit "$number" --repo "$GH_REPO" --title "chore(release): promote dev to main" --body "Automated promotion pull request from dev to main."
+            gh pr edit "$number" --repo "$GH_REPO" --title "chore(release): promote dev to main" --body "$body"
           fi
           echo "number=$number" >> "$GITHUB_OUTPUT"
 
@@ -132,12 +146,12 @@ jobs:
         run: |
           set -euo pipefail
           if node .github/scripts/release-await-ci.mjs --sha "$EXPECTED_SHA" --repo "$GH_REPO" \
-              --checks '["verify", "commitlint", "security"]' \
+              --checks '["verify", "commitlint", "security", "docker"]' \
               --timeout-seconds 2400 --interval-seconds 30; then
             echo "pass=true" >> "$GITHUB_OUTPUT"
           else
             echo "pass=false" >> "$GITHUB_OUTPUT"
-            echo "Required checks (verify, commitlint, security) did not pass on SHA $EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
+            echo "Required checks (verify, commitlint, security, docker) did not pass on SHA $EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Enable auto-merge when all checks pass

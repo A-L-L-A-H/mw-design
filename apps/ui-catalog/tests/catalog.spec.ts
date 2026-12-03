@@ -237,12 +237,14 @@ test("sidebar search filters components by name for quick access and resets clea
   const navigation = page.getByRole("navigation", {
     name: "Component sections",
   });
+  await expect(navigation.getByRole("link").first()).toBeVisible();
   const initialCount = await navigation.getByRole("link").count();
   expect(initialCount).toBeGreaterThan(5);
 
   const searchInput = page.getByRole("searchbox", {
     name: "Filter components",
   });
+  await expect(searchInput).toBeVisible();
   await expect(searchInput).not.toBeFocused();
   await page.keyboard.press("Control+k");
   await expect(searchInput).toBeFocused();

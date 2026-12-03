@@ -2895,7 +2895,10 @@ export type EmpireAppRoute =
 
 export function parseEmpireHash(hash: string): EmpireAppRoute {
   const clean = hash.replace(/^#/, "").trim();
-  if (!clean || clean === "portal" || clean === "top") {
+  if (!clean) {
+    return { view: "docs", sectionId: "foundations" };
+  }
+  if (clean === "portal" || clean === "top") {
     return { view: "portal" };
   }
   if (clean.startsWith("world/")) {
