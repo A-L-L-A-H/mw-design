@@ -1,5 +1,16 @@
 name: Release (Bun / Container)
 
+# Fully automatic release path:
+#   promote.yml merges dev into main and records the intended version in the
+#   promotion pull request body ("Release-Version: X.Y.Z"). This workflow reads
+#   that value, tags the exact main commit that passed CI, publishes the GitHub
+#   release, and pushes the container image.
+#
+# The version comes from the dev commits (see .github/scripts/next-version.mjs),
+# not from .release-please-manifest.json: release-please pulls are opened with
+# GITHUB_TOKEN, so their CI never runs, so their required checks never report,
+# so they can never merge. That left the manifest pinned at 2.0.2 and every
+# later main push stopped at "release already exists".
 on:
   push:
     branches: [main]
@@ -11,120 +22,152 @@ permissions:
   packages: write
   id-token: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   prepare-release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     outputs:
       release_created: ${{ steps.prepare.outputs.release_created }}
       tag_name: ${{ steps.prepare.outputs.tag_name }}
-      release_notes: ${{ steps.prepare.outputs.notes }}
+      version: ${{ steps.prepare.outputs.version }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Detect or create the current GitHub release
+
+      - name: Wait for CI on the exact main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          node .github/scripts/release-await-ci.mjs --sha "${{ github.sha }}" --repo "$GH_REPO" \
+            --checks '["verify", "commitlint", "security"]' \
+            --timeout-seconds 2400 --interval-seconds 30
+
+      - name: Resolve the version for this commit
         id: prepare
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          version="$(node -p "require('./.release-please-manifest.json')['.']")"
-          tag="v${version}"
-          if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then
-            echo "notes=Release $version" >> "$GITHUB_OUTPUT"
-            echo "release_created=false" >> "$GITHUB_OUTPUT"
-            echo "tag_name=$tag" >> "$GITHUB_OUTPUT"
-            echo "Release $tag already exists."
+          echo "release_created=false" >> "$GITHUB_OUTPUT"
+
+          version=""
+          promotion_pr="$(gh api "repos/$GH_REPO/commits/${{ github.sha }}/pulls" \
+            --jq '[.[] | select(.merged_at != null)] | first | .number // empty')"
+          if [ -n "$promotion_pr" ]; then
+            body="$(gh api "repos/$GH_REPO/pulls/$promotion_pr" --jq '.body // ""')"
+            version="$(printf '%s\n' "$body" | sed -n 's/^Release-Version:[[:space:]]*//p' | head -1 | tr -d '[:space:]')"
+            if [ -n "$version" ] && [ "$version" != "none" ] && ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+              echo "::error::promotion PR #$promotion_pr has an invalid Release-Version '$version'"
+              exit 1
+            fi
+          fi
+
+          # Manual pushes and direct edits carry no promotion metadata: derive
+          # the bump from whatever landed, and release nothing when it is all
+          # docs/ci/chore noise.
+          if [ -z "$version" ]; then
+            current="$(git tag --list 'v*' --sort=-v:refname | head -1)"
+            current="${current:-v0.0.0}"
+            derived="$(node .github/scripts/next-version.mjs --current "$current" --range "${current}..HEAD")"
+            if printf '%s\n' "$derived" | grep -qx 'release=false'; then
+              echo "No releasable commits since $current; nothing to publish."
+              echo "tag_name=" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            version="$(printf '%s\n' "$derived" | sed -n 's/^version=//p')"
+          fi
+
+          if [ -z "$version" ] || [ "$version" = "none" ]; then
+            echo "Promotion recorded no release; nothing to publish."
+            echo "tag_name=" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          release_pr="$(gh api "repos/$GH_REPO/pulls?state=closed&per_page=100" \
-            --jq "[.[] | select(.state == \"closed\" and .merged_at != null and (.title | test(\"release ${version}\"))) | .number] | max // empty")"
+          tag="v${version}"
+          if git rev-parse --verify --quiet "refs/tags/$tag" >/dev/null; then
+            echo "Tag $tag already exists; nothing to publish."
+            echo "tag_name=$tag" >> "$GITHUB_OUTPUT"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          previous="$(git tag --list 'v*' --sort=-v:refname | head -1 || true)"
           notes=""
-          if [ -n "$release_pr" ]; then
-            notes="$(gh api "repos/$GH_REPO/pulls/$release_pr" --jq '.body')"
-          else
-            notes="$(git log --no-merges --pretty=format:'- %s' "${tag}^..HEAD" 2>/dev/null || true)"
+          if [ -n "$previous" ]; then
+            notes="$(git log --no-merges --pretty=format:'- %s' "${previous}..HEAD" 2>/dev/null || true)"
           fi
           if [ -z "$notes" ]; then
-            notes="Release $version"
+            notes="$(git log --no-merges --pretty=format:'- %s' -20 HEAD)"
           fi
-          {
-            echo 'notes<<EOF'
-            printf '%s\n' "$notes"
-            echo 'EOF'
-          } >> "$GITHUB_OUTPUT"
-          node .github/scripts/release-await-ci.mjs --sha "${{ github.sha }}" --repo "$GH_REPO" \
-            --checks '["verify", "commitlint", "security"]' \
-            --timeout-seconds 2400 --interval-seconds 30
-          gh release create "$tag" --repo "$GH_REPO" --title "$tag" --notes "$notes" --target "${{ github.sha }}"
+
+          gh release create "$tag" --repo "$GH_REPO" --title "$tag" \
+            --notes "$notes" --target "${{ github.sha }}"
           echo "release_created=true" >> "$GITHUB_OUTPUT"
           echo "tag_name=$tag" >> "$GITHUB_OUTPUT"
-          echo "Created missing release $tag."
-
-  release-please:
-    needs: prepare-release
-    if: needs.prepare-release.outputs.release_created == 'true'
-    runs-on: ubuntu-latest
-    outputs:
-      release_created: ${{ steps.publish.outputs.release_created }}
-      tag_name: ${{ steps.publish.outputs.tag_name }}
-      release_notes: ${{ needs.prepare-release.outputs.release_notes }}
-    steps:
-      - uses: googleapis/release-please-action@v4
-        id: release
-        with:
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
-          skip-github-release: true
-          skip-github-pull-request: true
-      - name: Publish release notes
-        id: publish
-        if: ${{ needs.prepare-release.outputs.release_created == 'true' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG_NAME: ${{ needs.prepare-release.outputs.tag_name }}
-          NOTES_FILE: /tmp/release-notes.txt
-        run: |
-          set -euo pipefail
-          printf '%s' "${{ needs.prepare-release.outputs.release_notes }}" > "$NOTES_FILE"
-          gh release edit "$TAG_NAME" --repo "$GH_REPO" --notes-file "$NOTES_FILE"
-          echo "release_created=true" >> "$GITHUB_OUTPUT"
-          echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Published $tag at ${{ github.sha }}."
 
   container:
-    needs: release-please
-    if: ${{ needs.release-please.outputs.release_created == 'true' }}
-    runs-on: ubuntu-latest
+    needs: prepare-release
+    if: ${{ needs.prepare-release.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build & Push
-        if: hashFiles('Dockerfile') != ''
+
+      - name: Compute image tags
+        id: tags
+        env:
+          TAG_NAME: ${{ needs.prepare-release.outputs.tag_name }}
+        run: |
+          set -euo pipefail
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          {
+            echo 'tags<<EOF'
+            echo "ghcr.io/$owner/mw-design:sha-$GITHUB_SHA"
+            echo "ghcr.io/$owner/mw-design:latest"
+            if [ -n "$TAG_NAME" ]; then
+              echo "ghcr.io/$owner/mw-design:$TAG_NAME"
+            fi
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build and push
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           platforms: linux/amd64,linux/arm64
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/mw-design:${{ needs.release-please.outputs.tag_name }}
-            ghcr.io/${{ github.repository_owner }}/mw-design:latest
-            ghcr.io/${{ github.repository_owner }}/mw-design:${{ github.sha }}
+          tags: ${{ steps.tags.outputs.tags }}
+
       - name: Generate SBOM
+        if: ${{ needs.prepare-release.outputs.release_created == 'true' }}
         uses: anchore/sbom-action@v0
         with:
           format: spdx-json
           output-file: sbom.spdx.json
+
       - name: Upload SBOM to release
+        if: ${{ needs.prepare-release.outputs.release_created == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+          TAG_NAME: ${{ needs.prepare-release.outputs.tag_name }}
         run: gh release upload "$TAG_NAME" sbom.spdx.json --clobber

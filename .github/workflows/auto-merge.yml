@@ -1,11 +1,7 @@
 name: Auto-merge
 
-# Opt-in autonomy for pull requests into the integration branch.
-#
-# dev is intentionally left unprotected because sync-main-to-dev.yml pushes to
-# it directly, so GitHub's "required checks" cannot gate merges there. Instead
-# a PR is merged by this workflow only when it carries the "automerge" label
-# and every CI check on its head commit is green. Removing the label stops it.
+# Automatically promote first-party, non-draft pull requests into dev after CI.
+# Fork PRs stay manual: they do not get repository write access.
 on:
   pull_request:
     types: [opened, reopened, synchronize, labeled, ready_for_review, unlabeled]
@@ -25,13 +21,15 @@ jobs:
     name: automerge
     if: >-
       github.event.pull_request.draft == false &&
-      contains(github.event.pull_request.labels.*.name, 'automerge')
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          # IMPORTANT: never check out or execute PR-head code in this privileged
+          # workflow. Wait for checks using the trusted base branch's script.
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
@@ -46,10 +44,10 @@ jobs:
         run: |
           set -euo pipefail
           node .github/scripts/release-await-ci.mjs --sha "$HEAD_SHA" --repo "$GH_REPO" \
-            --checks '["verify", "commitlint", "docker"]' \
+            --checks '["verify", "commitlint", "security", "docker"]' \
             --timeout-seconds 2400 --interval-seconds 20
 
-      - name: Squash-merge when green
+      - name: Merge when green
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -57,8 +55,9 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          # --match-head-commit aborts the merge if a new push landed while CI
-          # was running; the fresh synchronize event re-runs this workflow.
+          # Use a squash commit (repo setting: merge commits disabled).
+          # --match-head-commit aborts if a new push landed while CI was running;
+          # the fresh synchronize event re-runs this workflow.
           gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --squash \
             --auto --match-head-commit "$HEAD_SHA"
           echo "Merged PR #$PR_NUMBER at $HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"

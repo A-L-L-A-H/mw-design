@@ -321,7 +321,8 @@ describe("empireDb", () => {
   });
 
   it("single-door hash router parses and serializes all 5 top-level views plus MW5 deep-links deterministically", () => {
-    expect(parseEmpireHash("")).toEqual({ view: "portal" });
+    expect(parseEmpireHash("")).toEqual({ view: "docs", sectionId: "foundations" });
+    expect(parseEmpireHash("#portal")).toEqual({ view: "portal" });
     expect(parseEmpireHash("#world/sidra")).toEqual({
       view: "world",
       worldId: "sidra",

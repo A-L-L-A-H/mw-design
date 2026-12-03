@@ -39,14 +39,14 @@ export function SdkQuickstartSection() {
       >
         <div className="empire-sdk-grid">
           <Panel title="1. Install Packages" description="Workspace or npm registry distribution">
-            <pre className="empire-sdk-code">
+            <pre className="empire-sdk-code" tabIndex={0}>
               <code>{INSTALL_SNIPPET}</code>
             </pre>
             <CopyButton value={INSTALL_SNIPPET} label="Copy install command" />
           </Panel>
 
           <Panel title="2. Zero-Config Root Setup" description="Includes Theme, PixelFX, Sound & Tooltips">
-            <pre className="empire-sdk-code">
+            <pre className="empire-sdk-code" tabIndex={0}>
               <code>{QUICKSTART_SNIPPET}</code>
             </pre>
             <CopyButton value={QUICKSTART_SNIPPET} label="Copy quickstart code" />

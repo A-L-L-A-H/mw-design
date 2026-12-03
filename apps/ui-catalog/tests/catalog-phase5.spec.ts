@@ -629,7 +629,7 @@ test("topbar 4-skin switcher and ExtendedControlsLab pass interactive & accessib
   test.setTimeout(45_000);
   await page.goto("./#extended-controls");
   for (const skin of skins) {
-    await page.getByRole("combobox", { name: "Switch skin" }).click();
+    await page.getByRole("combobox", { name: "Preview skin" }).click();
     await page.getByRole("option", { name: skin.label }).click();
     await expect(page.locator("html")).toHaveAttribute("data-skin", skin.id);
   }
