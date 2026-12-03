@@ -636,7 +636,7 @@ test("shared tokens avoid app-specific global styling and external font loading"
   assert.doesNotMatch(cssWithoutInlineDataUris, /(^|\})\s*(html|body|\*)\s*\{/);
 });
 
-test("token exporter matches all tokens.css :root properties, ROCKSOUL crimson, and 8 skins", async () => {
+test("token exporter matches all tokens.css :root properties, ROCKSOUL crimson, and 9 skins", async () => {
   const exporter = await import("../dist/token-exporter.js");
   const rootVars = exporter.parseTokensFromCss(css, ":root");
   const resolveRootVar = (val, seen = new Set()) => {
@@ -670,6 +670,6 @@ test("token exporter matches all tokens.css :root properties, ROCKSOUL crimson, 
   assert.equal(exportedMap.get("--mw-layer-toast")?.value, "60");
 
   const bundle = exporter.exportDesignTokenBundle();
-  assert.equal(bundle.skins.length, 8);
-  assert.equal(Object.keys(bundle.skinTokens ?? {}).length, 8);
+  assert.equal(bundle.skins.length, 9);
+  assert.equal(Object.keys(bundle.skinTokens ?? {}).length, 9);
 });

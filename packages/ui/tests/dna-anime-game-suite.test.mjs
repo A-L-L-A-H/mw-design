@@ -138,10 +138,14 @@ test("Phase 7: 120 typed icons exported including 32 custom anime/game icons and
   assert.match(html, /<svg/);
 });
 
-test("Phase 2 & 3: GENRE_DNA_PRESETS (5 presets) and unified global audio bus", () => {
-  assert.equal(GENRE_DNA_PRESETS.length, 5);
+test("Phase 2 & 3: GENRE_DNA_PRESETS (6 presets) and unified global audio bus", () => {
+  assert.equal(GENRE_DNA_PRESETS.length, 6);
   assert.equal(getGenreDnaPresetById("shonen-anime")?.skin, "moonwitness-ink");
   assert.equal(getGenreDnaPresetById("arcade-fighter")?.skin, "arcade-neon");
+  assert.equal(
+    getGenreDnaPresetById("doodlebook-funky-grunge")?.skin,
+    "doodlebook",
+  );
 
   let observed = null;
   const unsub = subscribeAudioPreference((enabled) => {
