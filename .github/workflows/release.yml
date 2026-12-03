@@ -15,6 +15,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and gate the npm packages without publishing
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -138,6 +143,113 @@ jobs:
           echo "tag_name=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Published $tag at ${{ github.sha }}."
+
+  # Publishes the three npm packages that make up the public design system.
+  # Order matters: consumers of @moonwitness/ui resolve tokens and assets, so
+  # design-tokens goes first and ui last.
+  #
+  # Publishing is idempotent: a version already on the registry is skipped, so a
+  # retried release never fails on "cannot publish over existing version".
+  # Every publish is gated on the purity and publishability checks, so a tarball
+  # that would break on a real `npm install` cannot reach the registry.
+  npm-publish:
+    needs: prepare-release
+    if: ${{ needs.prepare-release.outputs.release_created == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build publishable packages
+        run: |
+          set -euo pipefail
+          bun run build --workspace=@moonwitness/ui
+          bun run build --workspace=@moonwitness/design-tokens
+
+      - name: Token purity gate (no React in the token graph)
+        run: node scripts/verify-token-purity.mjs
+
+      - name: Publishability gate (tarballs install cleanly from npm)
+        run: node scripts/verify-publishable.mjs
+
+      - name: Publish to npm
+        env:
+          RELEASE_VERSION: ${{ needs.prepare-release.outputs.version }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
+            echo "::error::NPM_TOKEN is not configured; cannot publish @moonwitness/* packages."
+            echo "Add an npm automation token as the repository secret NPM_TOKEN."
+            exit 1
+          fi
+
+          published_any=false
+          for pkg_dir in packages/tokens packages/assets packages/ui; do
+            name="$(node -p "require('./$pkg_dir/package.json').name")"
+            version="$(node -p "require('./$pkg_dir/package.json').version")"
+            echo "::group::$name@$version"
+
+            # Align the published version with the release tag, so the registry
+            # version and the GitHub release never disagree.
+            #
+            # `npm pkg set` rather than `npm version`: inside a workspace,
+            # `npm version` fails with "Cannot read properties of null (reading
+            # 'matches')" after writing the file, which would abort this job
+            # under `set -e` even though the version was set.
+            if [ -n "${RELEASE_VERSION:-}" ] && [ "$version" != "$RELEASE_VERSION" ]; then
+              echo "Setting $name version $version -> $RELEASE_VERSION"
+              (cd "$pkg_dir" && npm pkg set "version=$RELEASE_VERSION")
+              version="$RELEASE_VERSION"
+            fi
+
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "$name@$version is already published; skipping."
+              echo "::endgroup::"
+              continue
+            fi
+
+            publish_args=(--access public --provenance)
+            # A prerelease must never take the `latest` tag away from a stable
+            # release, so publish it under its own channel.
+            if printf '%s' "$version" | grep -q -- '-'; then
+              dist_tag="${version#*-}"
+              dist_tag="${dist_tag%%.*}"
+              publish_args+=(--tag "$dist_tag")
+              echo "Prerelease detected; publishing under dist-tag '$dist_tag'."
+            fi
+            if [ "${DRY_RUN:-false}" = "true" ]; then
+              publish_args+=(--dry-run)
+              echo "DRY RUN: would publish $name@$version"
+            fi
+            (cd "$pkg_dir" && npm publish "${publish_args[@]}")
+            published_any=true
+            echo "::endgroup::"
+          done
+
+          if [ "$published_any" = "false" ]; then
+            echo "All package versions already exist on npm; nothing to publish."
+          fi
 
   container:
     needs: prepare-release

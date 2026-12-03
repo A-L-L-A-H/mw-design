@@ -8,3 +8,7 @@ playwright-report/
 .DS_Store
 Thumbs.db
 dev-dist/
+
+# Token sources are generated from packages/ui at build time (single source of truth)
+packages/tokens/src/generated/
+
