@@ -9,4 +9,4 @@ export type {
   SkinSwatchPreview,
   ThemeRegistry,
   UserThemePreferences,
-} from "./themes/index.js";
+} from "./themes/types.js";

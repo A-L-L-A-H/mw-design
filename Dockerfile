@@ -20,6 +20,7 @@ COPY apps/ apps/
 COPY server/ server/
 
 RUN bun --filter @moonwitness/ui build \
+  && bun --filter @moonwitness/design-tokens build \
   && bun --filter @moonwitness/ui-catalog build:built
 
 FROM nginx:alpine AS runtime

@@ -1,9 +1,5 @@
-import {
-  BUILTIN_SKINS,
-  DEFAULT_SKIN_ID,
-  type BuiltinSkinId,
-  type SkinMetadata,
-} from "./themes/index.js";
+import { BUILTIN_SKINS, DEFAULT_SKIN_ID } from "./skin-catalog.js";
+import type { BuiltinSkinId, SkinMetadata } from "./themes/types.js";
 
 export type DesignTokenCategory =
   | "color"
@@ -308,10 +304,7 @@ export const CORE_DESIGN_TOKENS: readonly DesignTokenEntry[] = Object.freeze(
 );
 
 export { BUILTIN_SKINS, DEFAULT_SKIN_ID };
-export type {
-  BuiltinSkinId,
-  SkinMetadata,
-} from "./themes/index.js";
+export type { BuiltinSkinId, SkinMetadata } from "./themes/types.js";
 
 export function resolveW3cType(
   entry: Pick<DesignTokenEntry, "name" | "value" | "category">,

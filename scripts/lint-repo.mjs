@@ -5,11 +5,16 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 
+// On Windows the `bunx`/`bun` shims are `.cmd` files, which `execFileSync`
+// cannot resolve without a shell. Invoke them through cmd.exe explicitly so
+// `npm run lint` works on every developer platform, not only on Linux CI.
 function run(cmd, args) {
-  execFileSync(cmd, args, {
-    cwd: root,
-    stdio: "inherit",
-  });
+  const options = { cwd: root, stdio: "inherit" };
+  if (process.platform === "win32") {
+    execFileSync("cmd.exe", ["/d", "/s", "/c", `${cmd}.cmd`, ...args], options);
+    return;
+  }
+  execFileSync(cmd, args, options);
 }
 
 function readUtf8(relPath) {
