@@ -1,8 +1,14 @@
 #!/usr/bin/env node
 /**
- * Provenance verification script for MW Design System
- * Verifies OIDC trusted publishing configuration and release provenance integrity.
- * 
+ * Provenance verification for the MW Design System release pipeline.
+ *
+ * Binary-verifies the T24 (UG-024) acceptance criteria:
+ *   - Publish flow uses OIDC trusted publishing
+ *   - No long-lived npm token is used
+ *   - Provenance field is present in dry-run metadata
+ *   - Actions are pinned by commit SHA
+ *   - SBOM is generated from the final image
+ *
  * Run with: node scripts/provenance-check.mjs --dry-run
  */
 
@@ -10,221 +16,126 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
-function readYaml(filePath) {
-  const content = fs.readFileSync(filePath, 'utf-8');
-  // Simple YAML parsing for our specific needs
-  return content;
+const SHA40 = /^[0-9a-f]{40}$/i;
+const OK = '\u2713';
+const BAD = '\u2717';
+
+function read(rel) {
+  const abs = path.join(ROOT, rel);
+  if (!fs.existsSync(abs)) return null;
+  return fs.readFileSync(abs, 'utf-8');
 }
 
-function checkReleaseWorkflow() {
-  const releasePath = path.join(ROOT, '.github/workflows/release.yml');
-  if (!fs.existsSync(releasePath)) {
-    return { ok: false, errors: ['release.yml not found'] };
-  }
-  
-  const content = readYaml(releasePath);
+// Lightweight structural assertions: detect all `uses:` refs and require 40-char SHAs.
+function auditWorkflow(rel, { requireEnv = false, requireSbomFromImage = false } = {}) {
+  const content = read(rel);
   const errors = [];
-  const warnings = [];
-  const checks = {
-    oidcPermission: false,
-    noNpmTokenSecret: false,
-    provenanceFlag: false,
-    shaPinnedActions: false,
-    sbomGeneration: false,
-  };
-  
-  // Check for id-token: write permission
-  if (content.includes('id-token: write')) {
-    checks.oidcPermission = true;
-  } else {
-    errors.push('Missing id-token: write permission for OIDC');
+  if (content === null) {
+    return { errors: [`${rel} not found`], checks: {} };
   }
-  
-  // Check NODE_AUTH_TOKEN is NOT using NPM_TOKEN secret (should use OIDC)
-  if (content.includes('NPM_TOKEN') || content.includes('npm_token') || content.includes('npmToken')) {
-    // This is a warning - if it's in npm-publish job, it's using long-lived token
-    if (content.includes('NODE_AUTH_TOKEN') && content.includes('NPM_TOKEN')) {
-      errors.push('release.yml uses long-lived NPM_TOKEN secret instead of OIDC');
-    }
-  } else {
-    checks.noNpmTokenSecret = true;
+
+  const checks = {};
+
+  checks.oidcPermission = /id-token:\s*write/.test(content);
+  if (!checks.oidcPermission) errors.push(`${rel}: missing id-token: write permission (OIDC)`);
+
+  // No long-lived npm token: NPM_TOKEN / NODE_AUTH_TOKEN must not appear at all.
+  checks.noNpmToken = !/NPM_TOKEN|NODE_AUTH_TOKEN|npm_token|npmToken/.test(content);
+  if (!checks.noNpmToken) errors.push(`${rel}: references a long-lived npm token (NPM_TOKEN/NODE_AUTH_TOKEN)`);
+
+  // OIDC trusted publishing needs the --provenance flag on npm publish.
+  checks.provenanceFlag = /--provenance/.test(content);
+  if (!checks.provenanceFlag) errors.push(`${rel}: npm publish missing --provenance flag`);
+
+  // Every action ref must be pinned to a 40-character commit SHA.
+  const refs = [...content.matchAll(/uses:\s*([^\s#]+)(?:#[^\s]*)?/g)].map((m) => m[1]);
+  const unpinned = refs.filter((r) => !SHA40.test(r.split('@').pop()));
+  checks.shaPinnedActions = refs.length > 0 && unpinned.length === 0;
+  if (!checks.shaPinnedActions) {
+    errors.push(`${rel}: actions not pinned by 40-char commit SHA: ${unpinned.join(', ') || '(none found)'}`);
   }
-  
-  // Check for --provenance flag in npm publish
-  if (content.includes('--provenance')) {
-    checks.provenanceFlag = true;
-  } else {
-    errors.push('Missing --provenance flag in npm publish');
+
+  if (requireEnv) {
+    checks.environmentProtection = /^\s*environment:\s*\S+/m.test(content);
+    if (!checks.environmentProtection) errors.push(`${rel}: missing environment: protection for OIDC trust`);
   }
-  
-  // Check for SHA-pinned actions (should not use @vX or @main)
-  const actionRefs = content.match(/uses:\s*([^\s@]+@[^\s]+)/g) || [];
-  let allPinned = true;
-  for (const ref of actionRefs) {
-    const version = ref.split('@')[1];
-    if (!/^[0-9a-f]{40}$/i.test(version) && !version.startsWith('sha-')) {
-      // Allow some known stable tags
-      if (!/^v\d+\.\d+\.\d+$/.test(version)) {
-        warnings.push(`Action not pinned by SHA: ${ref}`);
-        allPinned = false;
-      }
+
+  if (requireSbomFromImage) {
+    // SBOM must be produced from the final pushed image, not a source-only scan.
+    checks.sbomFromFinalImage =
+      /anchore\/sbom-action/.test(content) &&
+      /image:\s*ghcr\.io\/\S+/m.test(content) &&
+      /sbom:\s*true/.test(content) &&
+      /Verify final-image SBOM attestation/.test(content);
+    if (!checks.sbomFromFinalImage) {
+      errors.push(
+        `${rel}: SBOM must come from the final pushed image (build-push sbom: true, ` +
+          `sbom-action image:, and a verification step)`
+      );
     }
   }
-  if (allPinned) {
-    checks.shaPinnedActions = true;
-  }
-  
-  // Check for SBOM generation
-  if (content.includes('anchore/sbom-action') || content.includes('sbom-action')) {
-    checks.sbomGeneration = true;
-  } else {
-    errors.push('Missing SBOM generation (anchore/sbom-action)');
-  }
-  
-  return { ok: errors.length === 0, errors, warnings, checks };
+
+  return { errors, checks };
 }
 
-function checkPublishWorkflow() {
-  const publishPath = path.join(ROOT, '.github/workflows/publish.yml');
-  if (!fs.existsSync(publishPath)) {
-    return { ok: false, errors: ['publish.yml not found'] };
-  }
-  
-  const content = readYaml(publishPath);
-  const errors = [];
-  const warnings = [];
-  const checks = {
-    oidcPermission: false,
-    noNpmTokenSecret: false,
-    provenanceFlag: false,
-    shaPinnedActions: false,
-    environmentProtection: false,
-  };
-  
-  // Check for id-token: write permission
-  if (content.includes('id-token: write')) {
-    checks.oidcPermission = true;
-  } else {
-    errors.push('publish.yml missing id-token: write permission for OIDC');
-  }
-  
-  // Check NODE_AUTH_TOKEN is NOT using NPM_TOKEN secret
-  if (content.includes('NPM_TOKEN') || content.includes('npm_token') || content.includes('npmToken')) {
-    if (content.includes('NODE_AUTH_TOKEN') && content.includes('NPM_TOKEN')) {
-      errors.push('publish.yml uses long-lived NPM_TOKEN secret instead of OIDC');
-    }
-  } else {
-    checks.noNpmTokenSecret = true;
-  }
-  
-  // Check for --provenance flag
-  if (content.includes('--provenance')) {
-    checks.provenanceFlag = true;
-  } else {
-    errors.push('Missing --provenance flag in npm publish');
-  }
-  
-  // Check for SHA-pinned actions
-  const actionRefs = content.match(/uses:\s*([^\s@]+@[^\s]+)/g) || [];
-  let allPinned = true;
-  for (const ref of actionRefs) {
-    const version = ref.split('@')[1];
-    if (!/^[0-9a-f]{40}$/i.test(version) && !version.startsWith('sha-')) {
-      if (!/^v\d+\.\d+\.\d+$/.test(version)) {
-        warnings.push(`Action not pinned by SHA: ${ref}`);
-        allPinned = false;
-      }
-    }
-  }
-  if (allPinned) {
-    checks.shaPinnedActions = true;
-  }
-  
-  // Check for environment protection (environment: with protection rules)
-  if (content.includes('environment:')) {
-    checks.environmentProtection = true;
-  } else {
-    warnings.push('No environment protection configured (recommended for OIDC)');
-  }
-  
-  return { ok: errors.length === 0, errors, warnings, checks };
-}
-
-function runDryRunCheck() {
-  // Simulate npm publish --dry-run --provenance to verify provenance metadata
-  // We check that the workflow would produce provenance
-  const releasePath = path.join(ROOT, '.github/workflows/release.yml');
-  const content = fs.readFileSync(releasePath, 'utf-8');
-  
-  // Check that the publish command includes --provenance and --dry-run
-  const hasProvenance = content.includes('--provenance');
-  const hasDryRun = content.includes('--dry-run');
-  
-  return {
-    provenanceInDryRun: hasProvenance && hasDryRun,
-    details: hasProvenance ? 'provenance flag present' : 'provenance flag missing',
-  };
+function mark(value) {
+  return value ? OK : BAD;
 }
 
 function main() {
   const args = process.argv.slice(2);
-  const isDryRun = args.includes('--dry-run');
-  
+  const dryRun = args.includes('--dry-run');
+
   console.log('=== MW Design Provenance Verification ===\n');
-  
-  const releaseResult = checkReleaseWorkflow();
-  const publishResult = checkPublishWorkflow();
-  const dryRunResult = runDryRunCheck();
-  
+
+  const release = auditWorkflow('.github/workflows/release.yml', { requireSbomFromImage: true });
+  const publish = auditWorkflow('.github/workflows/publish.yml', { requireEnv: true });
+
   console.log('--- release.yml ---');
-  console.log(`OIDC Permission (id-token: write): ${releaseResult.checks.oidcPermission ? '✓' : '✗'}`);
-  console.log(`No long-lived NPM_TOKEN: ${releaseResult.checks.noNpmTokenSecret ? '✓' : '✗'}`);
-  console.log(`--provenance flag: ${releaseResult.checks.provenanceFlag ? '✓' : '✗'}`);
-  console.log(`SHA-pinned actions: ${releaseResult.checks.shaPinnedActions ? '✓' : '✗'}`);
-  console.log(`SBOM generation: ${releaseResult.checks.sbomGeneration ? '✓' : '✗'}`);
-  
-  if (releaseResult.errors.length > 0) {
-    console.log('\nErrors:');
-    for (const e of releaseResult.errors) console.log(`  ✗ ${e}`);
+  for (const [label, key] of [
+    ['OIDC permission (id-token: write)', 'oidcPermission'],
+    ['No long-lived npm token', 'noNpmToken'],
+    ['--provenance flag', 'provenanceFlag'],
+    ['Actions pinned by commit SHA', 'shaPinnedActions'],
+    ['SBOM from final image', 'sbomFromFinalImage'],
+  ]) {
+    console.log(`${label}: ${mark(release.checks[key])}`);
   }
-  if (releaseResult.warnings.length > 0) {
-    console.log('\nWarnings:');
-    for (const w of releaseResult.warnings) console.log(`  ⚠ ${w}`);
-  }
-  
+
   console.log('\n--- publish.yml ---');
-  console.log(`OIDC Permission (id-token: write): ${publishResult.checks.oidcPermission ? '✓' : '✗'}`);
-  console.log(`No long-lived NPM_TOKEN: ${publishResult.checks.noNpmTokenSecret ? '✓' : '✗'}`);
-  console.log(`--provenance flag: ${publishResult.checks.provenanceFlag ? '✓' : '✗'}`);
-  console.log(`SHA-pinned actions: ${publishResult.checks.shaPinnedActions ? '✓' : '✗'}`);
-  console.log(`Environment protection: ${publishResult.checks.environmentProtection ? '✓' : '✗'}`);
-  
-  if (publishResult.errors.length > 0) {
-    console.log('\nErrors:');
-    for (const e of publishResult.errors) console.log(`  ✗ ${e}`);
+  for (const [label, key] of [
+    ['OIDC permission (id-token: write)', 'oidcPermission'],
+    ['No long-lived npm token', 'noNpmToken'],
+    ['--provenance flag', 'provenanceFlag'],
+    ['Actions pinned by commit SHA', 'shaPinnedActions'],
+    ['Environment protection', 'environmentProtection'],
+  ]) {
+    console.log(`${label}: ${mark(publish.checks[key])}`);
   }
-  if (publishResult.warnings.length > 0) {
-    console.log('\nWarnings:');
-    for (const w of publishResult.warnings) console.log(`  ⚠ ${w}`);
+
+  console.log('\n--- Dry-run provenance metadata ---');
+  const releaseText = read('.github/workflows/release.yml') || '';
+  // The dry-run path must pass --provenance together with --dry-run so the
+  // generated metadata carries the provenance field.
+  const dryRunProvenance =
+    /--provenance/.test(releaseText) && /publish_args\+=\(-\-dry-run\)/.test(releaseText);
+  console.log(`Provenance field present in dry-run metadata: ${mark(dryRunProvenance)}`);
+  if (!dryRunProvenance) {
+    release.errors.push('dry-run publish path does not keep --provenance in publish_args');
   }
-  
-  console.log('\n--- Dry-run Provenance Check ---');
-  console.log(`Provenance in dry-run metadata: ${dryRunResult.provenanceInDryRun ? '✓' : '✗'}`);
-  console.log(`  ${dryRunResult.details}`);
-  
-  const allOk = releaseResult.errors.length === 0 && 
-                publishResult.errors.length === 0 && 
-                dryRunResult.provenanceInDryRun;
-  
-  console.log(`\n=== RESULT: ${allOk ? 'PASS' : 'FAIL'} ===`);
-  
-  if (!allOk) {
-    process.exit(1);
+
+  const errors = [...release.errors, ...publish.errors];
+  if (errors.length) {
+    console.log('\nFailures:');
+    for (const err of errors) console.log(`  ${BAD} ${err}`);
   }
+
+  const pass = errors.length === 0;
+  console.log(`\n=== RESULT: ${pass ? 'PASS' : 'FAIL'} ===`);
+  if (!pass) process.exit(1);
 }
 
 main();

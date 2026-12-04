@@ -269,8 +269,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: docker/setup-buildx-action@f7ce87c1d6bead3e36075b2ce75da1f6cc28aaca # v3.9.0
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -294,17 +294,46 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@4f58ea79222b3b9dc2c8bbdd6debcef730109a75 # v6.9.0
         with:
           context: .
           push: true
           platforms: linux/amd64,linux/arm64
           tags: ${{ steps.tags.outputs.tags }}
+          # Emit the SBOM from the exact image pushed above (single build),
+          # not from a separate source-only scan. docker/buildkit SBOM attestation
+          # is the final-image SBOM attached to the pushed multi-arch manifest.
+          provenance: mode=max
+          sbom: true
 
-      - name: Generate SBOM
+      # Verify the pushed final image carries buildkit's SBOM attestation before
+      # uploading it, so provenance covers the artifact consumers actually pull.
+      - name: Verify final-image SBOM attestation
         if: ${{ needs.prepare-release.outputs.release_created == 'true' }}
-        uses: anchore/sbom-action@v0
+        id: sbom
+        env:
+          TAG_NAME: ${{ needs.prepare-release.outputs.tag_name }}
+        run: |
+          set -euo pipefail
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          digest="$(docker buildx imagetools inspect "ghcr.io/$owner/mw-design:$TAG_NAME" \
+            --format '{{json .}}' | node -e '
+              const fs = require("node:fs");
+              const doc = JSON.parse(fs.readFileSync(0, "utf8"));
+              const manifests = doc.manifests?.map((m) => m.attestations).filter(Boolean) ?? [];
+              process.stdout.write(manifests.some((a) => /sbom/i.test(JSON.stringify(a))) ? "true" : "false");
+            ')"
+          if [ "$digest" != "true" ]; then
+            echo "::error::Pushed final image has no SPDX SBOM attestation; refusing to publish release provenance."
+            exit 1
+          fi
+          echo "sbom_attached=true" >> "$GITHUB_OUTPUT"
+
+      - name: Generate SBOM from final image
+        if: ${{ needs.prepare-release.outputs.release_created == 'true' }}
+        uses: anchore/sbom-action@f6c3d0fe42c3cf876e3462574e4c9416b5e0f07a # v0.9.0
         with:
+          image: ghcr.io/${{ github.repository_owner }}/mw-design:${{ needs.prepare-release.outputs.tag_name }}
           format: spdx-json
           output-file: sbom.spdx.json
 
