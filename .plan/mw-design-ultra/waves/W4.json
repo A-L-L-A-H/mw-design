@@ -57,7 +57,7 @@
             "expected_exit_code": 0
           },
           {
-            "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe x playwright test --config playwright.ssr.config.ts",
+            "cmd": "node node_modules/.bun/playwright@1.65.2/node_modules/playwright/cli.js test --config playwright.ssr.config.ts",
             "expected_exit_code": 0
           }
         ],

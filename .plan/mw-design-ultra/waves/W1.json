@@ -179,7 +179,7 @@
       "verification": {
         "commands": [
           {
-            "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe x playwright test tests/visual/visual.spec.ts",
+            "cmd": "node node_modules/.bun/playwright@1.65.2/node_modules/playwright/cli.js test tests/visual/visual.spec.ts",
             "expected_exit_code": 0
           }
         ],
@@ -201,8 +201,8 @@
       "kind": "task",
       "title": "UG-008 AST token purity gate",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "deep",
         "risk_tier": "R2",
         "attempts": 0
@@ -254,7 +254,8 @@
         ]
       },
       "projections": {
-        "taskos_code": "T08"
+        "taskos_code": "T08",
+        "evidence_ref": ".plan/mw-design-ultra/evidence/T08.proof.json"
       }
     },
     {
@@ -264,10 +265,10 @@
       "title": "UG-009 SSR hydration mismatch gate",
       "lifecycle": {
         "status": "todo",
-        "delivery_stage": "local",
-        "model_tier": "standard",
+        "delivery_stage": "na",
+        "model_tier": "flash",
         "risk_tier": "R2",
-        "attempts": 0
+        "attempts": 1
       },
       "governance": {
         "owner_files": [
@@ -303,7 +304,7 @@
       "verification": {
         "commands": [
           {
-            "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe x playwright test --config playwright.ssr.config.ts",
+            "cmd": "node node_modules/.bun/playwright@1.65.2/node_modules/playwright/cli.js test --config playwright.ssr.config.ts",
             "expected_exit_code": 0
           }
         ],
@@ -365,7 +366,7 @@
       "verification": {
         "commands": [
           {
-            "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe x playwright test tests/a11y/a11y.spec.ts",
+            "cmd": "node node_modules/.bun/playwright@1.65.2/node_modules/playwright/cli.js test tests/a11y/a11y.spec.ts",
             "expected_exit_code": 0
           }
         ],

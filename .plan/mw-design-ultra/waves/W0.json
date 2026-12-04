@@ -10,11 +10,11 @@
       "kind": "task",
       "title": "UG-001 Make pixelfx optional at package boundary",
       "lifecycle": {
-        "status": "blocked",
-        "delivery_stage": "na",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "flash",
         "risk_tier": "R2",
-        "attempts": 2
+        "attempts": 0
       },
       "governance": {
         "owner_files": [
@@ -70,7 +70,8 @@
         ]
       },
       "projections": {
-        "taskos_code": "T01"
+        "taskos_code": "T01",
+        "evidence_ref": ".plan/mw-design-ultra/evidence/T01.proof.json"
       }
     },
     {
@@ -79,8 +80,8 @@
       "kind": "task",
       "title": "UG-002 Export built CSS and token artifacts",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "fast",
         "risk_tier": "R1",
         "attempts": 0
@@ -133,7 +134,8 @@
         ]
       },
       "projections": {
-        "taskos_code": "T02"
+        "taskos_code": "T02",
+        "evidence_ref": ".plan/mw-design-ultra/evidence/T02.proof.json"
       }
     },
     {
@@ -143,10 +145,10 @@
       "title": "UG-003 Consolidate version contract",
       "lifecycle": {
         "status": "todo",
-        "delivery_stage": "local",
-        "model_tier": "standard",
+        "delivery_stage": "na",
+        "model_tier": "flash",
         "risk_tier": "R2",
-        "attempts": 0
+        "attempts": 1
       },
       "governance": {
         "owner_files": [
@@ -210,9 +212,9 @@
       "lifecycle": {
         "status": "todo",
         "delivery_stage": "local",
-        "model_tier": "fast",
+        "model_tier": "deep",
         "risk_tier": "R1",
-        "attempts": 0
+        "attempts": 1
       },
       "governance": {
         "owner_files": [
@@ -250,7 +252,7 @@
       "verification": {
         "commands": [
           {
-            "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe test packages/ui/src/skin-catalog.test.ts",
+            "cmd": "node packages/ui/tests/skin-validation.test.mjs",
             "expected_exit_code": 0
           },
           {

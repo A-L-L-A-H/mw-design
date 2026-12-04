@@ -121,7 +121,7 @@
       "verification": {
         "commands": [
           {
-            "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe x playwright test tests/visual/visual.spec.ts",
+            "cmd": "node node_modules/.bun/playwright@1.65.2/node_modules/playwright/cli.js test tests/visual/visual.spec.ts",
             "expected_exit_code": 0
           }
         ],

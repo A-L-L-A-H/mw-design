@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W0/T01",
+  "code": "T01",
+  "parent_proof_hashes": [],
+  "commands": [
+    {
+      "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe pm pack --dry-run",
+      "exit_code": 0,
+      "duration_ms": 749,
+      "stdout_sha256": "d41418b2b90bc5ed6187a605cbb0a285f7ac7f1e8e91c4730b036ceee2025588",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "bun pack v1.4.5 (a7733435c)\n\npacked 2.40KB package.json\npacked 0.55MB .aistudio/artifacts/brain/019c7c74-bfd9-4a84-ad68-318900b89757/.tempmediaStorage/media_1795741899443_4dbc5dba.jpg\npacked 111.1KB .aistudio/artifacts/brain/019c7c74-bfd9-4a84-ad68-318900b89757/.tempmediaStorage/media_1795741901379_f3ea57ef.jpg\npacked 178.21KB .aistudio/artifacts/brain/019c7c74-bfd9-4a84-ad68-318900b89757/.tempmed"
+    },
+    {
+      "cmd": "node packages/ui/scripts/consumer-smoke.mjs",
+      "exit_code": 0,
+      "duration_ms": 2921,
+      "stdout_sha256": "5c52ac472064a18d9deaa26493b46f900b3dcf86497175af7e7aac3de339adb9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "Button import successful: object\nButton rendered: BUTTON\n✓ Fresh install without pixelfx exits 0\n✓ Import of components/button returns function\n✓ No bare pixelfx specifier remains in dist entrypoints\n✓ FX fallback does not throw when pixelfx is absent\n\n"
+    }
+  ],
+  "diff_files": [
+    ".plan/.brain/taskos.sqlite",
+    ".plan/mw-design-ultra/.leases.local.json",
+    ".plan/.brain/taskos.sqlite-shm",
+    ".plan/.brain/taskos.sqlite-wal"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "Fresh install without pixelfx exits 0",
+      "satisfied": true
+    },
+    {
+      "criterion": "Import of components/button returns function",
+      "satisfied": true
+    },
+    {
+      "criterion": "No bare pixelfx specifier remains in dist entrypoints",
+      "satisfied": true
+    },
+    {
+      "criterion": "FX fallback does not throw when pixelfx is absent",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "flash",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-04T00:37:28.230Z",
+  "envelope_sha256": "da46fdb94eb2614bbb55b3477d379bf9f21b5ea22bd505f6cde2a7915e2ca110"
+}
