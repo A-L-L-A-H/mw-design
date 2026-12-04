@@ -1,0 +1,272 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "mw-design-ultra",
+  "wave_id": "W0",
+  "title": "Wave 0: Installable core",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W0/T01",
+      "code": "T01",
+      "kind": "task",
+      "title": "UG-001 Make pixelfx optional at package boundary",
+      "lifecycle": {
+        "status": "blocked",
+        "delivery_stage": "na",
+        "model_tier": "flash",
+        "risk_tier": "R2",
+        "attempts": 2
+      },
+      "governance": {
+        "owner_files": [
+          "packages/ui/src/pixelfx-boundary.ts",
+          "packages/ui/src/pixelfx-registry.ts",
+          "packages/ui/src/pixelfx.tsx"
+        ],
+        "owner_globs": [
+          "packages/ui/package.json",
+          "packages/ui/scripts/consumer-smoke.mjs"
+        ],
+        "invariants": [
+          {
+            "id": "INV-001",
+            "rule": "Missing pixelfx never blocks import of non-FX components"
+          }
+        ],
+        "do_not": [
+          "Do not edit files outside owner_files",
+          "Do not publish packages",
+          "Do not push commits"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-design-ultra/specs/W0.md"
+        ],
+        "adr_files": [
+          ".plan/mw-design-ultra/ADR-001-mw-design-ultra.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe pm pack --dry-run",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "node packages/ui/scripts/consumer-smoke.mjs",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Fresh install without pixelfx exits 0",
+          "Import of components/button returns function",
+          "No bare pixelfx specifier remains in dist entrypoints",
+          "FX fallback does not throw when pixelfx is absent"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T01"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W0/T02",
+      "code": "T02",
+      "kind": "task",
+      "title": "UG-002 Export built CSS and token artifacts",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "packages/ui/package.json",
+          "packages/ui/README.md",
+          "scripts/export-contract.mjs"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-002",
+            "rule": "Every declared export leaf resolves from packed tarball"
+          }
+        ],
+        "do_not": [
+          "Do not edit files outside owner_files",
+          "Do not add unbuilt source paths to exports"
+        ]
+      },
+      "graph": {
+        "depends_on": [
+          "T01"
+        ]
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-design-ultra/specs/W0.md"
+        ],
+        "adr_files": [
+          ".plan/mw-design-ultra/ADR-001-mw-design-ultra.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node scripts/export-contract.mjs",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "tailwind-preset.css resolves through exports",
+          "tokens.generated.css resolves through exports",
+          "skin-tokens.js resolves through exports",
+          "npm pack dry-run includes all three files"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T02"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W0/T03",
+      "code": "T03",
+      "kind": "task",
+      "title": "UG-003 Consolidate version contract",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "standard",
+        "risk_tier": "R2",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "package.json",
+          ".github/scripts/next-version.mjs",
+          ".github/workflows/release.yml"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-003",
+            "rule": "A release has exactly one authoritative version value"
+          }
+        ],
+        "do_not": [
+          "Do not edit files outside owner_files",
+          "Do not create tags",
+          "Do not push commits"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-design-ultra/specs/W0.md"
+        ],
+        "adr_files": [
+          ".plan/mw-design-ultra/ADR-001-mw-design-ultra.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node .github/scripts/next-version.mjs --check",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "node scripts/version-drift-check.mjs",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Only one version source remains active",
+          "Source version matches current release tag in dry run",
+          "CI fails on version drift",
+          "Dead release configs are absent"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T03"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W0/T04",
+      "code": "T04",
+      "kind": "task",
+      "title": "UG-004 Fix shipped skin ID and validation",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "packages/ui/README.md",
+          "packages/ui/src/skin-catalog.ts",
+          "packages/ui/src/theme-provider.tsx"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-004",
+            "rule": "Skin IDs are registry-backed values"
+          }
+        ],
+        "do_not": [
+          "Do not edit files outside owner_files",
+          "Do not add silent fallback for unknown skin ID"
+        ]
+      },
+      "graph": {
+        "depends_on": [
+          "T02"
+        ]
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-design-ultra/specs/W0.md"
+        ],
+        "adr_files": [
+          ".plan/mw-design-ultra/ADR-001-mw-design-ultra.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe test packages/ui/src/skin-catalog.test.ts",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "node scripts/check-doc-skin-ids.mjs",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "README examples only use registered skin IDs",
+          "Unknown skin ID fails validation in unit test",
+          "signal-riot does not appear in shipped README"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T04"
+      }
+    }
+  ]
+}

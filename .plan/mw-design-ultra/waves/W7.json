@@ -1,0 +1,204 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "mw-design-ultra",
+  "wave_id": "W7",
+  "title": "Wave 7: Docs and GTM",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W7/T26",
+      "code": "T26",
+      "kind": "task",
+      "title": "UG-026 Generated docs and versioning",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "mw-docs/apps/docs/astro.config.mjs",
+          "scripts/generate-docs.mjs",
+          "mw-docs/apps/docs/src/content/docs/index.mdx"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-026",
+            "rule": "API docs are generated from registry data"
+          }
+        ],
+        "do_not": [
+          "Do not edit files outside owner_files",
+          "Do not hand write generated API pages"
+        ]
+      },
+      "graph": {
+        "depends_on": [
+          "T11",
+          "T15"
+        ]
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-design-ultra/specs/W7.md"
+        ],
+        "adr_files": [
+          ".plan/mw-design-ultra/ADR-001-mw-design-ultra.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe run docs:build",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "node scripts/check-links.mjs",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "10 canonical components have generated API pages",
+          "SkinSpec schema docs are generated",
+          "Version switcher has v7 and v8 entries",
+          "Link check exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T26"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W7/T27",
+      "code": "T27",
+      "kind": "task",
+      "title": "UG-027 Skin switch showcase",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/ui-catalog/src/skin-switcher.tsx",
+          "apps/ui-catalog/src/url-state.ts",
+          "mw-docs/apps/docs/src/content/docs/showcase.mdx"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-027",
+            "rule": "Skin and DNA are visible in the product surface"
+          }
+        ],
+        "do_not": [
+          "Do not edit files outside owner_files",
+          "Do not add unregistered skin IDs"
+        ]
+      },
+      "graph": {
+        "depends_on": [
+          "T04",
+          "T11"
+        ]
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-design-ultra/specs/W7.md"
+        ],
+        "adr_files": [
+          ".plan/mw-design-ultra/ADR-001-mw-design-ultra.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe x playwright test tests/visual/visual.spec.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "9 skins are selectable",
+          "6 DNA presets are selectable",
+          "Selection survives refresh",
+          "Showcase has golden screenshots"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T27"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W7/T28",
+      "code": "T28",
+      "kind": "task",
+      "title": "UG-028 Opt-in telemetry design",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "standard",
+        "risk_tier": "R2",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "packages/telemetry/src/index.ts",
+          "schemas/telemetry/v1.json",
+          "mw-docs/apps/docs/src/content/docs/privacy.mdx"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-028",
+            "rule": "Telemetry is opt-in and data-minimized"
+          }
+        ],
+        "do_not": [
+          "Do not edit files outside owner_files",
+          "Do not enable telemetry by default"
+        ]
+      },
+      "graph": {
+        "depends_on": [
+          "T27"
+        ]
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-design-ultra/specs/W7.md"
+        ],
+        "adr_files": [
+          ".plan/mw-design-ultra/ADR-001-mw-design-ultra.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe test packages/telemetry/src/index.test.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Telemetry default is off",
+          "Payload validates against v1 schema",
+          "No raw PII field is present",
+          "Sandbox mode emits no network request",
+          "Privacy page lists every field"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T28"
+      }
+    }
+  ]
+}

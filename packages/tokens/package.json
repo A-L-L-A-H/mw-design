@@ -51,12 +51,12 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "sync": "node scripts/sync-token-sources.mjs",
-    "prebuild": "node scripts/sync-token-sources.mjs",
-    "build": "tsc -p tsconfig.json",
-    "typecheck": "node scripts/sync-token-sources.mjs && tsc -p tsconfig.json --noEmit",
+    "sync": "bun run scripts/sync-token-sources.mjs",
+    "prebuild": "bun run scripts/sync-token-sources.mjs",
+    "build": "bunx tsc -p tsconfig.json",
+    "typecheck": "bun run scripts/sync-token-sources.mjs && bunx tsc -p tsconfig.json --noEmit",
     "test": "bun test",
-    "prepack": "npm run build",
-    "pretest": "node scripts/sync-token-sources.mjs"
+    "prepack": "bun run build",
+    "pretest": "bun run scripts/sync-token-sources.mjs"
   }
 }

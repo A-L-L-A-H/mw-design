@@ -11,6 +11,8 @@ export {
   createSkinInitScript,
   createThemeRegistry,
   themeRegistry,
+  validateSkinId,
+  resolveValidSkin,
   type SkinInitScriptOptions,
 } from "../skin-catalog.js";
 

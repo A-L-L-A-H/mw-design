@@ -36,9 +36,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          node-version: '26'
+          bun-version: 1.4.5
 
       - name: Install pinned gitleaks CLI
         shell: bash
@@ -117,7 +117,7 @@ jobs:
           # The release workflow reads this value from the merged PR body. The
           # squash commit deliberately has an empty body, so the version cannot
           # be scraped from git history later.
-          release_meta="$(node .github/scripts/next-version.mjs \
+          release_meta="$(bun .github/scripts/next-version.mjs \
             --current "$current_tag" --range 'origin/main..HEAD')"
           version="$(printf '%s\n' "$release_meta" | sed -n 's/^version=//p')"
           bump="$(printf '%s\n' "$release_meta" | sed -n 's/^bump=//p')"
@@ -145,7 +145,7 @@ jobs:
           EXPECTED_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          if node .github/scripts/release-await-ci.mjs --sha "$EXPECTED_SHA" --repo "$GH_REPO" \
+          if bun .github/scripts/release-await-ci.mjs --sha "$EXPECTED_SHA" --repo "$GH_REPO" \
               --checks '["verify", "commitlint", "security", "docker"]' \
               --timeout-seconds 2400 --interval-seconds 30; then
             echo "pass=true" >> "$GITHUB_OUTPUT"
@@ -186,7 +186,7 @@ jobs:
               # merge commit before the release gate looks for it.
               main_sha="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)"
               gh workflow run ci.yml --repo "$GH_REPO" --ref main
-              node .github/scripts/release-await-ci.mjs --sha "$main_sha" --repo "$GH_REPO" \
+              bun .github/scripts/release-await-ci.mjs --sha "$main_sha" --repo "$GH_REPO" \
                 --checks '["verify", "commitlint", "security", "docker"]' \
                 --timeout-seconds 1800 --interval-seconds 30
               gh workflow run promote.yml --repo "$GH_REPO" --ref main || true
@@ -227,9 +227,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          node-version: '26'
+          bun-version: 1.4.5
 
       - name: Fast-forward dev to main
         env:

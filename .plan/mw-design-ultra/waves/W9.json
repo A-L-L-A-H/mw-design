@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "mw-design-ultra",
+  "wave_id": "W9",
+  "title": "Wave 9: Marketplace scale",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W9/T31",
+      "code": "T31",
+      "kind": "task",
+      "title": "UG-031 Public skin submission pipeline",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "deep",
+        "risk_tier": "R3",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "packages/skin-registry/src/submit.ts",
+          ".github/workflows/skin-review.yml",
+          "docs/marketplace/takedown.md"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-031",
+            "rule": "Marketplace launch requires trust and supply evidence"
+          }
+        ],
+        "do_not": [
+          "Do not edit files outside owner_files",
+          "Do not publish skins automatically"
+        ]
+      },
+      "graph": {
+        "depends_on": [
+          "T23",
+          "T24",
+          "T27",
+          "T28"
+        ]
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-design-ultra/specs/W9.md"
+        ],
+        "adr_files": [
+          ".plan/mw-design-ultra/ADR-001-mw-design-ultra.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node scripts/skin-submission-test.mjs",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Submission requires hash, license, author, and review state",
+          "Takedown command removes index entry in fixture",
+          "Invalid CSS declaration list is rejected",
+          "Deprecation timestamp is required",
+          "20 submission threshold gate is present"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T31"
+      }
+    }
+  ]
+}

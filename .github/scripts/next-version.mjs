@@ -12,7 +12,7 @@
  * computed from the commits themselves.
  */
 
-import { appendFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 const FEATURE = /^feat(?:\([^)]*\))?!?:/;
@@ -20,6 +20,15 @@ const PATCH =
   /^(?:fix|perf|refactor|revert|security|deps|build)(?:\([^)]*\))?!?:/;
 const BREAKING_SUBJECT = /^[a-z]+(?:\([^)]*\))?!:/;
 const RELEASE_NOISE = /^chore\(release\):/;
+
+const ROOT_PACKAGE_JSON = "package.json";
+const DEAD_VERSION_CONFIGS = [
+  ".release-please-manifest.json",
+  ".release-please-manifest-multi.json",
+  "release-please-config.json",
+  "release-please-config-multi.json",
+  ".changeset/config.json",
+];
 
 const RANK = { none: 0, patch: 1, minor: 2, major: 3 };
 
@@ -127,11 +136,76 @@ export function latestTag() {
   return tag && parseTag(tag) ? tag : null;
 }
 
+/** Read the declared package version. The root package is only a mirror of the tag. */
+export function readPackageVersion(path = ROOT_PACKAGE_JSON) {
+  const pkg = JSON.parse(readFileSync(path, "utf8"));
+  return typeof pkg.version === "string" ? pkg.version.trim() : null;
+}
+
+/**
+ * Enforce the one active version source: the current semver tag.
+ * The root package.json version must mirror it; release-please and changeset
+ * configs are retained only as inert historical files and are never read.
+ */
+export function checkVersionDrift(options = {}) {
+  const currentTag = options.currentTag ?? latestTag();
+  if (!currentTag) {
+    return { ok: false, tag: null, version: null, reason: "No semver tag found" };
+  }
+  const parsed = parseTag(currentTag);
+  if (!parsed) {
+    return { ok: false, tag: currentTag, version: null, reason: `Invalid semver tag: ${currentTag}` };
+  }
+  const tagVersion = formatVersion(parsed);
+  const declared = readPackageVersion(options.packagePath ?? ROOT_PACKAGE_JSON);
+  if (declared !== tagVersion) {
+    return {
+      ok: false,
+      tag: currentTag,
+      version: declared,
+      reason: `Version drift: tag ${currentTag} declares ${tagVersion}, package.json declares ${declared ?? "no version"}`,
+    };
+  }
+  return { ok: true, tag: currentTag, version: declared, reason: "OK" };
+}
+
+function printCheck(check, lines) {
+  lines.push(`check=${check.ok ? "ok" : "failed"}`);
+  lines.push(`tag=${check.tag ?? ""}`);
+  lines.push(`version=${check.version ?? ""}`);
+  lines.push(`reason=${check.reason}`);
+  return check.ok;
+}
+
 function main(argv) {
   const args = new Map();
-  for (let index = 0; index < argv.length; index += 2) {
-    args.set(argv[index].replace(/^--/, ""), argv[index + 1]);
+  for (let index = 0; index < argv.length; index += 1) {
+    const token = argv[index];
+    if (!token.startsWith("--")) continue;
+    const key = token.slice(2);
+    if (key === "check" || key === "dry-run") {
+      args.set(key, "true");
+      continue;
+    }
+    args.set(key, argv[index + 1]);
+    index += 1;
   }
+
+  if (args.has("check")) {
+    const check = checkVersionDrift({
+      currentTag: args.get("current") ?? undefined,
+      packagePath: args.get("package") ?? undefined,
+    });
+    const lines = [];
+    if (!printCheck(check, lines)) {
+      for (const line of lines) process.stderr.write(`${line}\n`);
+      process.exitCode = 1;
+      return;
+    }
+    for (const line of lines) process.stdout.write(`${line}\n`);
+    return;
+  }
+
   const current = args.get("current") ?? latestTag();
   if (!current) {
     throw new Error(
@@ -141,6 +215,8 @@ function main(argv) {
   const range = args.get("range") ?? `${current}..HEAD`;
   const commits = readCommits(range);
   const release = nextRelease(current, commits);
+  const currentVersion = formatVersion(parseTag(current));
+  const packageVersion = readPackageVersion();
   const lines = [
     `bump=${release.bump}`,
     `version=${release.version ?? ""}`,
@@ -148,7 +224,26 @@ function main(argv) {
     `commits=${commits.length}`,
     `current=${current}`,
   ];
+  if (args.has("dry-run")) {
+    const driftOK = packageVersion === currentVersion;
+    lines.push(
+      `dry_run=${driftOK ? "ok" : "failed"}`,
+      `source=tag`,
+      `declared_version=${packageVersion ?? ""}`,
+      `expected_version=${currentVersion}`,
+      `active_sources=tag`,
+      `inactive_sources=${DEAD_VERSION_CONFIGS.join(",")}`,
+    );
+    if (!driftOK) {
+      lines.push(
+        `reason=Version drift: tag ${current} declares ${currentVersion}, package.json declares ${packageVersion ?? "no version"}`,
+      );
+    }
+  }
   for (const line of lines) process.stdout.write(`${line}\n`);
+  if (args.has("dry-run") && packageVersion !== currentVersion) {
+    process.exitCode = 1;
+  }
   const outputPath = process.env.GITHUB_OUTPUT;
   if (outputPath) {
     appendFileSync(outputPath, `${lines.join("\n")}\n`);

@@ -18,9 +18,12 @@ import {
   composite,
   createFrame,
   createFx,
+  loadEffectModule,
+  ensurePixelfxLoaded,
+  isPixelfxAvailable,
   type PixelFxInstance,
   type PixelFxModule,
-} from "pixelfx";
+} from "./pixelfx-boundary.js";
 import {
   resolveComponentFxProp,
   resolveEmpirePalette,
@@ -33,47 +36,58 @@ import {
 } from "./pixelfx-registry.js";
 import { cn } from "./utils.js";
 
-const EFFECT_LOADERS: Record<PixelFxEffectId, () => Promise<PixelFxModule>> = {
-  "shadow/eclipse": () => import("pixelfx/fx/shadow/eclipse"),
-  "lightning/tesla-coil": () => import("pixelfx/fx/lightning/tesla-coil"),
-  "holy/blessing": () => import("pixelfx/fx/holy/blessing"),
-  "nature/healing-bloom": () => import("pixelfx/fx/nature/healing-bloom"),
-  "explosions/cartoon-pow": () => import("pixelfx/fx/explosions/cartoon-pow"),
-  "ui/confetti": () => import("pixelfx/fx/ui/confetti"),
-  "arcane/magic-circle-cast": () => import("pixelfx/fx/arcane/magic-circle-cast"),
-  "shadow/hex-sigil": () => import("pixelfx/fx/shadow/hex-sigil"),
-  "holy/feather-burst": () => import("pixelfx/fx/holy/feather-burst"),
-  "weather/shooting-stars": () => import("pixelfx/fx/weather/shooting-stars"),
-  "weather/cherry-blossoms": () => import("pixelfx/fx/weather/cherry-blossoms"),
-  "weather/aurora": () => import("pixelfx/fx/weather/aurora"),
-  "weather/god-rays": () => import("pixelfx/fx/weather/god-rays"),
-  "weather/rain": () => import("pixelfx/fx/weather/rain"),
-  "weather/fireflies": () => import("pixelfx/fx/weather/fireflies"),
-  "holy/halo": () => import("pixelfx/fx/holy/halo"),
-  "holy/sunburst": () => import("pixelfx/fx/holy/sunburst"),
-  "lightning/spark-arc": () => import("pixelfx/fx/lightning/spark-arc"),
-  "lightning/zap-hit": () => import("pixelfx/fx/lightning/zap-hit"),
-  "scifi/hologram": () => import("pixelfx/fx/scifi/hologram"),
-  "scifi/glitch": () => import("pixelfx/fx/scifi/glitch"),
-  "melee/double-slash": () => import("pixelfx/fx/melee/double-slash"),
-  "impacts/impact-frame": () => import("pixelfx/fx/impacts/impact-frame"),
-  "ui/level-up": () => import("pixelfx/fx/ui/level-up"),
-  "transitions/glitch-wipe": () => import("pixelfx/fx/transitions/glitch-wipe"),
-  "transitions/slash-wipe": () => import("pixelfx/fx/transitions/slash-wipe"),
-  "transitions/burn-away": () => import("pixelfx/fx/transitions/burn-away"),
-  "transitions/diamond-wipe": () => import("pixelfx/fx/transitions/diamond-wipe"),
+const EFFECT_LOADERS: Record<PixelFxEffectId, () => Promise<PixelFxModule | null>> = {
+  "shadow/eclipse": () => loadEffectModule("shadow/eclipse"),
+  "lightning/tesla-coil": () => loadEffectModule("lightning/tesla-coil"),
+  "holy/blessing": () => loadEffectModule("holy/blessing"),
+  "nature/healing-bloom": () => loadEffectModule("nature/healing-bloom"),
+  "explosions/cartoon-pow": () => loadEffectModule("explosions/cartoon-pow"),
+  "ui/confetti": () => loadEffectModule("ui/confetti"),
+  "arcane/magic-circle-cast": () => loadEffectModule("arcane/magic-circle-cast"),
+  "shadow/hex-sigil": () => loadEffectModule("shadow/hex-sigil"),
+  "holy/feather-burst": () => loadEffectModule("holy/feather-burst"),
+  "weather/shooting-stars": () => loadEffectModule("weather/shooting-stars"),
+  "weather/cherry-blossoms": () => loadEffectModule("weather/cherry-blossoms"),
+  "weather/aurora": () => loadEffectModule("weather/aurora"),
+  "weather/god-rays": () => loadEffectModule("weather/god-rays"),
+  "weather/rain": () => loadEffectModule("weather/rain"),
+  "weather/fireflies": () => loadEffectModule("weather/fireflies"),
+  "holy/halo": () => loadEffectModule("holy/halo"),
+  "holy/sunburst": () => loadEffectModule("holy/sunburst"),
+  "lightning/spark-arc": () => loadEffectModule("lightning/spark-arc"),
+  "lightning/zap-hit": () => loadEffectModule("lightning/zap-hit"),
+  "scifi/hologram": () => loadEffectModule("scifi/hologram"),
+  "scifi/glitch": () => loadEffectModule("scifi/glitch"),
+  "melee/double-slash": () => loadEffectModule("melee/double-slash"),
+  "impacts/impact-frame": () => loadEffectModule("impacts/impact-frame"),
+  "ui/level-up": () => loadEffectModule("ui/level-up"),
+  "transitions/glitch-wipe": () => loadEffectModule("transitions/glitch-wipe"),
+  "transitions/slash-wipe": () => loadEffectModule("transitions/slash-wipe"),
+  "transitions/burn-away": () => loadEffectModule("transitions/burn-away"),
+  "transitions/diamond-wipe": () => loadEffectModule("transitions/diamond-wipe"),
 };
 
-const moduleCache = new Map<PixelFxEffectId, PixelFxModule>();
+const moduleCache = new Map<PixelFxEffectId, PixelFxModule | null>();
 
 export async function loadPixelFxModule(
   id: PixelFxEffectId,
-): Promise<PixelFxModule> {
+): Promise<PixelFxModule | null> {
   const cached = moduleCache.get(id);
   if (cached) return cached;
-  const mod = await EFFECT_LOADERS[id]();
-  moduleCache.set(id, mod);
-  return mod;
+  
+  const loaded = await ensurePixelfxLoaded();
+  if (!loaded) return null;
+  
+  try {
+    const mod = await EFFECT_LOADERS[id]();
+    if (mod) {
+      moduleCache.set(id, mod);
+      return mod;
+    }
+  } catch {
+    // Effect not available
+  }
+  return null;
 }
 
 const CORE_PRELOAD_EFFECTS: readonly PixelFxEffectId[] = [
@@ -228,7 +242,7 @@ function resolveRuntimePaletteStops(
     return staticStops;
   }
   const skin = document.documentElement.dataset.skin;
-  if (!skin || skin === "empire-of-light" || skin === "moonwitness-ink") {
+  if (!skin || skin === "moonwitness-ink") {
     return staticStops;
   }
   // Dynamically adapt accent peak stop to the active skin's live CSS variable
@@ -441,6 +455,10 @@ export function PixelFxCanvas({
 
     loadPixelFxModule(effectId)
       .then((mod) => {
+        if (!mod) {
+          // pixelfx not available - silently skip effect rendering
+          return;
+        }
         if (cancelled) return;
         const meta = mod.meta ?? {};
         const frameW = width ?? meta.size?.[0] ?? 128;
@@ -489,7 +507,15 @@ export function PixelFxCanvas({
               : {}),
           });
 
-        fx = buildInstance();
+        const fxInstance = buildInstance();
+
+        if (!fxInstance) {
+          // pixelfx not available - silently skip effect rendering
+          return;
+        }
+
+        fx = fxInstance;
+        // TypeScript narrowing: fx is now definitely PixelFxInstance
 
         if (effectiveReducedMotion) {
           const mid = Math.min(0.45, (meta.duration ?? 1) * 0.35);
@@ -515,7 +541,9 @@ export function PixelFxCanvas({
 
           if (fx.done()) {
             if (loop) {
-              fx = buildInstance();
+              const nextFx = buildInstance();
+              if (!nextFx) return;
+              fx = nextFx;
               fx.update(1 / 60);
             } else {
               ctx.clearRect(0, 0, frameW, frameH);

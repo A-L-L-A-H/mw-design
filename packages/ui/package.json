@@ -481,12 +481,15 @@
       "types": "./dist/skin-catalog.d.ts",
       "import": "./dist/skin-catalog.js",
       "default": "./dist/skin-catalog.js"
-    }
+    },
+    "./skin-tokens.js": "./dist/skin-tokens.js",
+    "./tailwind-preset.css": "./dist/tailwind-preset.css",
+    "./tokens.generated.css": "./dist/tokens.generated.css"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "postbuild": "node scripts/generate-token-artifacts.mjs",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "bunx tsc -p tsconfig.json",
+    "postbuild": "bun run scripts/generate-token-artifacts.mjs",
+    "typecheck": "bunx tsc -p tsconfig.json --noEmit",
     "test": "node --test tests/**/*.test.mjs && bun test tests/pixelfx-registry.test.ts"
   },
   "dependencies": {},
@@ -495,7 +498,8 @@
     "react-dom": ">=18",
     "radix-ui": ">=1.6.7",
     "cmdk": ">=1.1.1",
-    "sonner": ">=2"
+    "sonner": ">=2",
+    "pixelfx": ">=0.1.0"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -512,11 +516,15 @@
     },
     "sonner": {
       "optional": true
+    },
+    "pixelfx": {
+      "optional": true
     }
   },
   "devDependencies": {
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.7"
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript-legacy": "npm:typescript@5.9.3"
   },
   "publishConfig": {
     "access": "public"

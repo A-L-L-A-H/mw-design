@@ -33,9 +33,9 @@ jobs:
           token: ${{ steps.app-token.outputs.token || github.token }}
           fetch-depth: 0
           persist-credentials: true
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          node-version: '26'
+          bun-version: 1.4.5
       - name: Install pinned gitleaks CLI
         shell: bash
         run: |
@@ -113,7 +113,7 @@ jobs:
             exit 0
           fi
           gh workflow run ci.yml --repo "$GH_REPO" --ref dev
-          node .github/scripts/release-await-ci.mjs --sha "$after" --repo "$GH_REPO" \
+          bun .github/scripts/release-await-ci.mjs --sha "$after" --repo "$GH_REPO" \
             --checks '["verify", "commitlint", "security"]' \
             --timeout-seconds 1800 --interval-seconds 30
           gh workflow run promote.yml --repo "$GH_REPO" --ref dev -f expected_sha="$after"

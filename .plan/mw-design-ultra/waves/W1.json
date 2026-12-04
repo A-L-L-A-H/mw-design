@@ -1,0 +1,384 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "mw-design-ultra",
+  "wave_id": "W1",
+  "title": "Wave 1: Trust gates",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W1/T05",
+      "code": "T05",
+      "kind": "task",
+      "title": "UG-005 Fresh consumer canary",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          ".github/workflows/consumer-canary.yml",
+          "scripts/consumer-canary.mjs"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-005",
+            "rule": "Consumer install is a release gate"
+          }
+        ],
+        "do_not": [
+          "Do not edit files outside owner_files",
+          "Do not publish packages"
+        ]
+      },
+      "graph": {
+        "depends_on": [
+          "T01",
+          "T02"
+        ]
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-design-ultra/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/mw-design-ultra/ADR-001-mw-design-ultra.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node scripts/consumer-canary.mjs --local",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Nightly schedule is configured",
+          "Node 18, 20, and 22 are covered",
+          "React 18 and 19 are covered",
+          "All export leaves are imported",
+          "Any import failure exits 1"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T05"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W1/T06",
+      "code": "T06",
+      "kind": "task",
+      "title": "UG-006 Lower library Node engine floor",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "packages/ui/package.json",
+          "packages/tokens/package.json",
+          "packages/cli/package.json"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-006",
+            "rule": "Published libraries do not require Node 22 without evidence"
+          }
+        ],
+        "do_not": [
+          "Do not edit files outside owner_files",
+          "Do not lower CLI engine floor"
+        ]
+      },
+      "graph": {
+        "depends_on": [
+          "T01",
+          "T02"
+        ]
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-design-ultra/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/mw-design-ultra/ADR-001-mw-design-ultra.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node scripts/consumer-canary.mjs --local --node 18",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Library engines node is >=18.18",
+          "CLI engines node is >=24",
+          "Node 18 canary exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T06"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W1/T07",
+      "code": "T07",
+      "kind": "task",
+      "title": "UG-007 Visual regression baseline",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "standard",
+        "risk_tier": "R2",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "playwright.config.ts",
+          "tests/visual/visual.spec.ts",
+          "scripts/visual-matrix.mjs"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-007",
+            "rule": "Visual changes require reviewed snapshot updates"
+          }
+        ],
+        "do_not": [
+          "Do not edit files outside owner_files",
+          "Do not upload screenshots to external services"
+        ]
+      },
+      "graph": {
+        "depends_on": [
+          "T01"
+        ]
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-design-ultra/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/mw-design-ultra/ADR-001-mw-design-ultra.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe x playwright test tests/visual/visual.spec.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "toHaveScreenshot call count is greater than 0",
+          "Golden set covers 10 canonical components",
+          "Golden set covers 9 skins",
+          "CI runtime target is under 15 minutes on fixture run",
+          "Visual diff failure exits 1"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T07"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W1/T08",
+      "code": "T08",
+      "kind": "task",
+      "title": "UG-008 AST token purity gate",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "deep",
+        "risk_tier": "R2",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "scripts/check-token-purity.mjs",
+          ".github/workflows/token-purity.yml",
+          "tests/fixtures/token-purity.spec.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-008",
+            "rule": "Token purity is checked with syntax-aware parsing"
+          }
+        ],
+        "do_not": [
+          "Do not edit files outside owner_files",
+          "Do not rely on regex only"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-design-ultra/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/mw-design-ultra/ADR-001-mw-design-ultra.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node scripts/check-token-purity.mjs --self-test",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Static import of react is detected",
+          "Dynamic import of react is detected",
+          "require of react is detected",
+          "Raw hex in CSS fixture is detected",
+          "Gate exits 1 for each negative fixture"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T08"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W1/T09",
+      "code": "T09",
+      "kind": "task",
+      "title": "UG-009 SSR hydration mismatch gate",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "standard",
+        "risk_tier": "R2",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "tests/ssr/theme-smoke.spec.ts",
+          "packages/ui/src/ssr/theme-mismatch-dev.ts",
+          "playwright.ssr.config.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-009",
+            "rule": "Theme state is visible to server and client"
+          }
+        ],
+        "do_not": [
+          "Do not edit files outside owner_files",
+          "Do not suppress hydration warnings"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-design-ultra/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/mw-design-ultra/ADR-001-mw-design-ultra.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe x playwright test --config playwright.ssr.config.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Hydration warning fails the test",
+          "Server html attribute equals client html attribute for fixture cookie",
+          "Two cookie values produce two deterministic server renders"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T09"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W1/T10",
+      "code": "T10",
+      "kind": "task",
+      "title": "UG-010 Accessibility gate WCAG 2.2",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "standard",
+        "risk_tier": "R2",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "tests/a11y/a11y.spec.ts",
+          "scripts/a11y-gates.mjs",
+          ".github/workflows/a11y.yml"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-010",
+            "rule": "A11y gate fails closed on serious and critical findings"
+          }
+        ],
+        "do_not": [
+          "Do not edit files outside owner_files",
+          "Do not disable axe rules to pass"
+        ]
+      },
+      "graph": {
+        "depends_on": [
+          "T07"
+        ]
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/mw-design-ultra/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/mw-design-ultra/ADR-001-mw-design-ultra.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe x playwright test tests/a11y/a11y.spec.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "10 canonical components have axe assertions",
+          "0 serious axe violations on golden states",
+          "0 critical axe violations on golden states",
+          "Missing label fixture fails the gate"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T10"
+      }
+    }
+  ]
+}
