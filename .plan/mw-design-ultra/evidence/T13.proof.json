@@ -1,0 +1,43 @@
+{
+  "task": "T13",
+  "title": "UG-013 SSR cookie bridge core",
+  "wave": "W4",
+  "verification_commands": [
+    {
+      "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe test tests/ssr/cookie-bridge.test.ts",
+      "exit_code": 0,
+      "pass_count": 28,
+      "fail_count": 0,
+      "expect_count": 91
+    },
+    {
+      "cmd": "cmd /c \"cd /d z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design && node node_modules/playwright/cli.js test --config playwright.ssr.config.ts\"",
+      "exit_code": 0,
+      "pass_count": 4,
+      "fail_count": 0
+    },
+    {
+      "cmd": "node_modules\\.bin\\tsc -p packages/ui/tsconfig.json --noEmit",
+      "exit_code": 0
+    }
+  ],
+  "acceptance_criteria": {
+    "server_client_same_skin": true,
+    "inline_script_no_overwrite": true,
+    "precedence_order": true,
+    "dev_warning_mismatch": true
+  },
+  "deviations": [
+    "3 owner files did not exist — created as new",
+    "Added SSR exports to packages/ui/src/themes/index.ts (outside exclusive owner files) as minimal support so resolveSkin/createSkinInitScript are reachable from public themes barrel; legacy createSkinInitScript from skin-catalog remains default export to avoid breaking consumers",
+    "T09 integration is via bun/jsdom assertions + mandated SSR Playwright smoke fixture; no sealed T09 files edited"
+  ],
+  "files_created": [
+    "packages/ui/src/ssr/resolve-skin.ts",
+    "packages/ui/src/ssr/init-script.ts",
+    "tests/ssr/cookie-bridge.test.ts",
+    "packages/ui/src/themes/index.ts (modified for SSR exports)"
+  ],
+  "verified_at": "2026-12-04T10:28:06+07:00",
+  "verified_by": "t13-cookie-bridge"
+}

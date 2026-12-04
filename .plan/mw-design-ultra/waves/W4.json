@@ -10,11 +10,11 @@
       "kind": "task",
       "title": "UG-013 SSR cookie bridge core",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "deep",
         "risk_tier": "R3",
-        "attempts": 0
+        "attempts": 0, "evidence_ref": ".plan/mw-design-ultra/evidence/T13.proof.json", "evidence_ref": ".plan/mw-design-ultra/evidence/T13.proof.json"
       },
       "governance": {
         "owner_files": [
