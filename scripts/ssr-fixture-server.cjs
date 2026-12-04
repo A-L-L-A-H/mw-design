@@ -30,5 +30,7 @@ http.createServer((req, res) => {
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
+  // Set cookie so client can read it from document.cookie
+  res.setHeader('Set-Cookie', 'mw-theme=' + theme + '; Path=/; HttpOnly');
   res.end(html);
 }).listen(4188, '127.0.0.1');
