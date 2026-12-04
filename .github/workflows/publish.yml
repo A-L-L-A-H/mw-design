@@ -78,7 +78,19 @@ jobs:
 
           # Determine which packages to publish
           if [ -n "${TARGET_PACKAGES:-}" ]; then
-            IFS=',' read -ra pkg_dirs <<< "$TARGET_PACKAGES"
+            # Normalize: split by comma, trim whitespace, skip blank,
+            # convert bare names (tokens,assets,ui,etc.) to packages/<name>
+            raw_dirs=()
+            IFS=',' read -ra raw_dirs <<< "$TARGET_PACKAGES"
+            pkg_dirs=()
+            for d in "${raw_dirs[@]}"; do
+              d="$(printf '%s' "$d" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+              [ -z "$d" ] && continue
+              case "$d" in
+                packages/*) pkg_dirs+=("$d") ;;
+                *) pkg_dirs+=("packages/$d") ;;
+              esac
+            done
           else
             pkg_dirs=(packages/tokens packages/assets packages/ui)
           fi

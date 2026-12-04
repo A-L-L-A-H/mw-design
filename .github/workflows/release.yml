@@ -172,6 +172,7 @@ jobs:
     if: ${{ needs.prepare-release.outputs.release_created == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    environment: npm
     permissions:
       contents: read
       id-token: write
@@ -291,6 +292,9 @@ jobs:
               echo "ghcr.io/$owner/mw-design:$TAG_NAME"
             fi
             echo 'EOF'
+            echo 'sbom_image<<EOF'
+            echo "ghcr.io/$owner/mw-design:${TAG_NAME,,}"
+            echo 'EOF'
           } >> "$GITHUB_OUTPUT"
 
       - name: Build and push
@@ -337,9 +341,9 @@ jobs:
 
       - name: Generate SBOM from final image
         if: ${{ needs.prepare-release.outputs.release_created == 'true' }}
-        uses: anchore/sbom-action@f6c3d0fe42c3cf876e3462574e4c9416b5e0f07a # v0.9.0
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
-          image: ghcr.io/${{ github.repository_owner }}/mw-design:${{ needs.prepare-release.outputs.tag_name }}
+          image: ${{ steps.tags.outputs.sbom_image }}
           format: spdx-json
           output-file: sbom.spdx.json
 
