@@ -1,0 +1,47 @@
+---
+title: Privacy & telemetry
+description: What MoonWitness telemetry collects and how to opt in or out.
+---
+
+# Privacy & telemetry
+
+**Telemetry is off by default.** MoonWitness products never collect usage data unless you explicitly opt in. Sandbox and development environments never emit telemetry, even if opt-in is set.
+
+## What we never collect
+
+- Names, emails, phone numbers, account IDs, or user IDs.
+- Free-form text, search queries, URLs, IP addresses, file paths, or device identifiers.
+- Precise location, contacts, browsing history, or content of your work.
+- Cookies for advertising or cross-site tracking.
+
+## Complete field register (v1)
+
+Every field in the v1 payload (`schemas/telemetry/v1.json`) is listed here. The schema is closed: any unlisted field is rejected.
+
+| Field | Required | Purpose | Example |
+| --- | --- | --- | --- |
+| `schemaVersion` | yes | Payload format version | `1` |
+| `eventId` | yes | Opaque random key for duplicate suppression | `a1b2c3d4e5f60718` |
+| `occurredAt` | yes | UTC creation time, millisecond precision | `2026-12-04T03:00:00.000Z` |
+| `eventType` | yes | Aggregate interaction category | `skin.selected` |
+| `app` | yes | Reporting application | `ui-catalog` |
+| `appVersion` | yes | Application release version | `7.1.1` |
+| `skinId` | no | Registered skin identifier | `moonwitness-riot` |
+| `dnaPresetId` | no | Registered genre DNA preset identifier | `arcade-fighter` |
+| `themeMode` | no | Theme mode | `dark` |
+| `density` | no | Layout density | `compact` |
+| `durationMs` | no | Aggregate duration bucket | `1200` |
+| `platform` | yes | Runtime family | `web` |
+| `sdkVersion` | yes | Telemetry package version | `1.0.0` |
+| `consentVersion` | yes | Version of this consent notice | `v1` |
+
+## Opt in and opt out
+
+- **Default:** off. No event is created or sent until you opt in.
+- **Opt in:** set the explicit opt-in flag in app settings; this notice is `consentVersion` `v1`.
+- **Opt out:** clear the flag at any time; `disable()` withdraws consent immediately in the current session.
+- **Sandbox:** always off; no network request is made and no event leaves the process.
+
+## Data handling
+
+The telemetry package performs **no network I/O**. Payloads are handed to an injected sink supplied by the host application; the host is responsible for any transport and retention. Data is used only to understand which registered skins, DNA presets, and pages are used.

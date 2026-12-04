@@ -143,8 +143,8 @@
       "kind": "task",
       "title": "UG-028 Opt-in telemetry design",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "standard",
         "risk_tier": "R2",
         "attempts": 0
@@ -198,7 +198,8 @@
         ]
       },
       "projections": {
-        "taskos_code": "T28"
+        "taskos_code": "T28",
+        "evidence_ref": ".plan/mw-design-ultra/evidence/T28.proof.json"
       }
     }
   ]
