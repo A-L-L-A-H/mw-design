@@ -1,6 +1,6 @@
 {
   "name": "mw-design",
-  "version": "1.0.0-rc.1",
+  "version": "7.1.1",
   "private": true,
   "type": "module",
   "description": "MoonWitness Design System (@moonwitness/ui, @moonwitness/assets, @moonwitness/design-tokens, ui-catalog)",
@@ -9,38 +9,46 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "npm run build --workspace=@moonwitness/ui && npm run dev --workspace=@moonwitness/ui-catalog",
-    "start": "node server.ts",
-    "build": "npm run build --workspace=@moonwitness/ui && npm run build --workspace=@moonwitness/design-tokens && npm run build:built --workspace=@moonwitness/ui-catalog",
+    "dev": "bun --filter @moonwitness/ui build && bun --filter @moonwitness/ui-catalog dev",
+    "start": "bun server.ts",
+    "build": "bun --filter @moonwitness/ui build && bun --filter @moonwitness/design-tokens build && bun --filter @moonwitness/ui-catalog build:built",
     "lint": "bun run scripts/lint-repo.mjs",
-    "typecheck": "npm run build --workspace=@moonwitness/ui && npm run build --workspace=@moonwitness/design-tokens && tsc -p apps/ui-catalog/tsconfig.json --noEmit",
-    "test:ui": "npm run test --workspace=@moonwitness/ui",
-    "test:tokens": "npm run test --workspace=@moonwitness/design-tokens",
-    "test:assets": "node --test packages/assets/tests/*.test.mjs",
-    "test:social": "node --test tests/social-card-compiler.test.ts",
-    "test:catalog": "npm run test:unit --workspace=@moonwitness/ui-catalog",
+    "typecheck": "bun --filter @moonwitness/ui build && bun --filter @moonwitness/design-tokens build && bunx tsc -p apps/ui-catalog/tsconfig.json --noEmit",
+    "test:ui": "bun --filter @moonwitness/ui test",
+    "test:tokens": "bun --filter @moonwitness/design-tokens test",
+    "test:assets": "bun test packages/assets/tests/*.test.mjs",
+    "test:social": "bun test tests/social-card-compiler.test.ts",
+    "test:catalog": "bun --filter @moonwitness/ui-catalog test:unit",
     "test:server": "bun test server/*.test.ts",
     "test:release": "bun test tests/release",
-    "test": "npm run test:ui && npm run test:tokens && npm run test:assets && npm run test:social && npm run test:catalog && npm run test:server && npm run test:release",
-    "test:e2e": "npm run test:e2e --workspace=@moonwitness/ui-catalog",
-    "verify:pack": "node scripts/verify-consumer-pack.mjs",
-    "verify:purity": "node scripts/verify-token-purity.mjs",
-    "verify:publishable": "node scripts/verify-publishable.mjs",
-    "verify:release": "npm run build --workspace=@moonwitness/ui && npm run build --workspace=@moonwitness/design-tokens && npm run verify:purity && npm run verify:publishable",
-    "catalog:build": "npm run build --workspace=@moonwitness/ui-catalog"
-  },
-  "devDependencies": {
-    "@testing-library/jest-dom": "^8.0.0",
-    "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.13",
-    "bun-types": "^1.4.5",
-    "jsdom": "^31.0.1",
-    "typescript": "~5.7.3",
-    "vitest": "^5.1.2"
+    "test": "bun run test:ui && bun run test:tokens && bun run test:assets && bun run test:social && bun run test:catalog && bun run test:server && bun run test:release",
+    "test:e2e": "bun --filter @moonwitness/ui-catalog test:e2e",
+    "verify:pack": "bun run scripts/verify-consumer-pack.mjs",
+    "verify:purity": "bun run scripts/verify-token-purity.mjs",
+    "verify:publishable": "bun run scripts/verify-publishable.mjs",
+    "verify:release": "bun --filter @moonwitness/ui build && bun --filter @moonwitness/design-tokens build && bun run verify:purity && bun run verify:publishable",
+    "catalog:build": "bun --filter @moonwitness/ui-catalog build",
+    "docs:build": "node scripts/generate-docs.mjs"
   },
   "dependencies": {
-    "@google/genai": "^3.6.1",
+    "@google/genai": "3.7.0",
     "pixelfx": "github:patch-gg/pixelfx",
-    "vite-plugin-pwa": "^2.0.0"
+    "vite-plugin-pwa": "2.0.0"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@playwright/test": "1.65.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "14.6.14",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "bun-types": "^1.4.5",
+    "jsdom": "^31.0.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   }
 }
+

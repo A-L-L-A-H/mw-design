@@ -9,7 +9,7 @@ W3C Design Tokens JSON, and Tailwind `theme.extend`.
 any framework (Vue, Svelte, Astro, plain HTML).
 
 ```bash
-npm install @moonwitness/design-tokens
+bun add @moonwitness/design-tokens
 ```
 
 ## Quick start
@@ -97,8 +97,8 @@ imports outside the package directory, and nothing reaches React.
 The build fails if either invariant breaks:
 
 ```bash
-node scripts/verify-token-purity.mjs   # no React anywhere in the token graph
-node scripts/verify-publishable.mjs    # tarball is installable from npm
+bun run scripts/verify-token-purity.mjs   # no React anywhere in the token graph
+bun run scripts/verify-publishable.mjs    # tarball is installable from npm
 ```
 
 ## Licence

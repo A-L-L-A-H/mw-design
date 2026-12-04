@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import type { SkinDensity, SkinId } from "./types.js";
+import { themeRegistry } from "./index.js";
 
 export const DEFAULT_THEME_STORAGE_KEY = "mw-ui-theme";
 
@@ -42,6 +43,16 @@ const DEFAULT_THEME_STATE: ThemeState = {
   skin: "moonwitness-ink",
   density: "comfortable",
 };
+
+function validateSkinProp(skin: SkinId | undefined): SkinId {
+  if (skin !== undefined && !themeRegistry.has(skin)) {
+    const available = themeRegistry.list().map((s) => s.id).join(", ");
+    throw new Error(
+      `Unknown skin ID "${skin}". Available skins: ${available}`,
+    );
+  }
+  return skin ?? DEFAULT_THEME_STATE.skin;
+}
 
 export function applyThemeState(
   state: ThemeState,
@@ -96,10 +107,13 @@ export function ThemeProvider({
   storageKey,
   targetElement,
 }: ThemeProviderProps) {
+  // Validate defaultSkin prop at provider creation time
+  const validatedDefaultSkin = validateSkinProp(defaultSkin);
+
   const [state, setState] = useState<ThemeState>(() =>
     readStoredTheme(storageKey, {
       mode: defaultMode,
-      skin: defaultSkin,
+      skin: validatedDefaultSkin,
       density: defaultDensity,
     }),
   );
@@ -123,6 +137,13 @@ export function ThemeProvider({
   }, []);
 
   const setSkin = useCallback((skin: SkinId) => {
+    // Validate skin at runtime when setting
+    if (!themeRegistry.has(skin)) {
+      const available = themeRegistry.list().map((s) => s.id).join(", ");
+      throw new Error(
+        `Unknown skin ID "${skin}". Available skins: ${available}`,
+      );
+    }
     setState((current) => ({ ...current, skin }));
   }, []);
 

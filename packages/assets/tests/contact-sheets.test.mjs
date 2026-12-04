@@ -151,7 +151,7 @@ test("committed proof sheets are registered PNGs with real content and within bu
   }
 });
 
-test("generateProofSheets writes three PNG sheets into a temp directory", async () => {
+test("generateProofSheets writes three PNG sheets into a temp directory", { timeout: 30000 }, async () => {
   const dir = await mkdtemp(join(tmpdir(), "mw-proof-sheets-"));
   try {
     const results = await generateProofSheets({

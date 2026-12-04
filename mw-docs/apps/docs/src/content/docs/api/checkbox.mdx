@@ -1,0 +1,49 @@
+---
+title: "Checkbox API"
+description: "Binary form control with checked, unchecked and indeterminate states."
+---
+
+# Checkbox API
+
+Binary form control with checked, unchecked and indeterminate states.
+
+> This canonical component has no `design/components/checkbox.dna.json` contract yet. The fields below are derived from the Component DNA v1 schema and the canonical component registry; they will be replaced by the authored contract when one is added.
+
+- Component ID: `checkbox`
+- Category: `form`
+- Contract version: `1` (Component DNA v1)
+
+## Slots
+
+| Slot | Required | Description | Tokens |
+| --- | --- | --- | --- |
+| `root` | yes | Component root element. | — |
+
+## States
+
+- **Default** (`default`) — Initial rendered state.
+
+## Tokens
+
+Token names must match `^--mw-[a-z0-9]+(?:-[a-z0-9]+)*$` and values must satisfy the Component DNA v1 `tokenMap` definition.
+
+## Accessibility
+
+A per-component `a11y` object is required with fields `role`, `focus`, `keyboard`, `announcements`.
+
+## Generator contract
+
+| Artifact | Required |
+| --- | --- |
+| `story` | yes |
+| `test` | yes |
+| `docs` | yes |
+| `types` | yes |
+
+## Related pages
+
+- [Documentation home](/)
+- [Component DNA v1 schema](/schemas/component-dna-v1/)
+- [SkinSpec v2 schema](/schemas/skin-spec-v2/)
+- [DnaSpec v2 schema](/schemas/dna-v2/)
+- [Skin & DNA showcase](/showcase/)

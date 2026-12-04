@@ -38,3 +38,17 @@ export {
 } from "./generated/index.js";
 
 export { RIOT_PALETTE, type RiotPalette } from "./riot-palette.js";
+
+/**
+ * CSS-first exports — pure CSS/JSON, no React runtime required.
+ * Import from `@moonwitness/design-tokens/css` for CSS custom properties,
+ * skin overrides, Tailwind v4 preset, and W3C JSON bundles.
+ */
+export {
+  COMPLETE_TOKENS_CSS,
+  CORE_TOKENS_CSS,
+  CSS_EXPORT_PATHS,
+  SKIN_OVERRIDES_CSS,
+  TAILWIND_PRESET_CSS,
+  type CssExportPaths,
+} from "./css.js";

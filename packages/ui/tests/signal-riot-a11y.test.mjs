@@ -6,7 +6,9 @@ import { fileURLToPath, pathToFileURL, URL } from "node:url";
 import { JSDOM } from "jsdom";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import ts from "typescript";
+// TypeScript 7 (the native compiler) ships no JavaScript compiler API, so this
+// source-scan test uses the last 5.x release under an alias.
+import ts from "typescript-legacy";
 import { createSkinInitScript, themeRegistry } from "../dist/themes/index.js";
 import {
   resetSceneHarness,

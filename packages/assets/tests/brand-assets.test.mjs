@@ -52,16 +52,20 @@ function getExecErrorText(err) {
   return `${code} ${err.message} ${stderr}`;
 }
 
+function readPackedPathsWithNpm(dir) {
+  const stdout = runPackageCmd("npm", ["pack", "--dry-run", "--json"], dir);
+  const rawPacked = JSON.parse(stdout);
+  const packed = Array.isArray(rawPacked) ? rawPacked[0] : rawPacked;
+  const files = Array.isArray(packed?.files) ? packed.files : [];
+  return new Set(files.map(({ path }) => path));
+}
+
 function readPackedPaths(dir) {
   try {
-    const stdout = runPackageCmd("npm", ["pack", "--dry-run", "--json"], dir);
-    const rawPacked = JSON.parse(stdout);
-    const packed = Array.isArray(rawPacked) ? rawPacked[0] : rawPacked;
-    const files = Array.isArray(packed?.files) ? packed.files : [];
-    return new Set(files.map(({ path }) => path));
+    return readPackedPathsWithBun(dir);
   } catch (err) {
     if (/Exit handler never called|ENOENT/iu.test(getExecErrorText(err))) {
-      return readPackedPathsWithBun(dir);
+      return readPackedPathsWithNpm(dir);
     }
     throw err;
   }

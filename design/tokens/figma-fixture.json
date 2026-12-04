@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "skinId": "moonwitness-ink",
+  "label": "MoonWitness Ink",
+  "note": "Offline Figma Variables fixture. No API call, remote variable, or auto-merge is represented.",
+  "tokens": {
+    "--mw-color-background": "#0d0d0d",
+    "--mw-color-surface": "#1a1a1a",
+    "--mw-color-foreground": "#f3efe4",
+    "--mw-color-accent": "#ffe031",
+    "--mw-radius-md": "8px",
+    "--mw-space-md": "16px"
+  },
+  "driftTokens": {
+    "--mw-color-accent": "#ffd400"
+  }
+}

@@ -12,3 +12,8 @@ dev-dist/
 # Token sources are generated from packages/ui at build time (single source of truth)
 packages/tokens/src/generated/
 
+# Local plan-taskos runtime state: never ship leases, local DB churn, or agent episode logs
+.plan/.brain/
+.plan/memory/
+.plan/*/.leases.local.json
+

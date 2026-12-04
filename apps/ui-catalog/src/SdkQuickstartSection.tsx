@@ -1,6 +1,6 @@
 import { Badge, CopyButton, Panel } from "@moonwitness/ui";
 
-const INSTALL_SNIPPET = `npm install @moonwitness/ui @moonwitness/assets`;
+const INSTALL_SNIPPET = `bun add @moonwitness/ui @moonwitness/assets`;
 
 const QUICKSTART_SNIPPET = `import "@moonwitness/ui/styles.css";
 import { MoonWitnessProvider, Button, Panel, Card } from "@moonwitness/ui";
@@ -61,7 +61,7 @@ export function SdkQuickstartSection() {
         <div className="empire-sdk-laws-head">
           <Badge variant="primary">10 / 10 Automated Laws</Badge>
           <span className="empire-meta-line">
-            Verified via npm run lint &amp; npm run verify:pack
+            Verified via bun run lint &amp; bun run verify:pack
           </span>
         </div>
         <ol className="empire-sdk-laws-list">

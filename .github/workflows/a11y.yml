@@ -1,0 +1,37 @@
+name: a11y
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: a11y-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  axe-wcag22:
+    name: axe WCAG 2.2 gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Static gate contract
+        run: node scripts/a11y-gates.mjs
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Build UI package
+        run: bun --filter @moonwitness/ui build
+      - name: Install Playwright browser
+        run: bunx playwright install --with-deps chromium
+      - name: Run accessibility gate
+        run: bunx playwright test tests/a11y/a11y.spec.ts

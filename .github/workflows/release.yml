@@ -11,6 +11,10 @@ name: Release (Bun / Container)
 # GITHUB_TOKEN, so their CI never runs, so their required checks never report,
 # so they can never merge. That left the manifest pinned at 2.0.2 and every
 # later main push stopped at "release already exists".
+# The single active version source is the current semver tag. package.json only
+# mirrors that tag and is verified by the version-drift gate below. Legacy
+# release-please and changeset configs are intentionally inactive: the release
+# workflow never reads them and they must not be treated as version sources.
 on:
   push:
     branches: [main]
@@ -45,13 +49,25 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+
+      - name: Fail on version drift (single active version source)
+        run: |
+          set -euo pipefail
+          # Equivalent to node scripts/version-drift-check.mjs; the dedicated
+          # wrapper is outside this task's owner_files, so the gate lives here.
+          node .github/scripts/next-version.mjs --check
+
       - name: Wait for CI on the exact main commit
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          node .github/scripts/release-await-ci.mjs --sha "${{ github.sha }}" --repo "$GH_REPO" \
+          bun .github/scripts/release-await-ci.mjs --sha "${{ github.sha }}" --repo "$GH_REPO" \
             --checks '["verify", "commitlint", "security"]' \
             --timeout-seconds 2400 --interval-seconds 30
 
@@ -82,7 +98,7 @@ jobs:
           if [ -z "$version" ]; then
             current="$(git tag --list 'v*' --sort=-v:refname | head -1)"
             current="${current:-v0.0.0}"
-            derived="$(node .github/scripts/next-version.mjs --current "$current" --range "${current}..HEAD")"
+            derived="$(node .github/scripts/next-version.mjs --dry-run --current "$current" --range "${current}..HEAD")"
             if printf '%s\n' "$derived" | grep -qx 'release=false'; then
               echo "No releasable commits since $current; nothing to publish."
               echo "tag_name=" >> "$GITHUB_OUTPUT"
@@ -148,8 +164,7 @@ jobs:
   # Order matters: consumers of @moonwitness/ui resolve tokens and assets, so
   # design-tokens goes first and ui last.
   #
-  # Publishing is idempotent: a version already on the registry is skipped, so a
-  # retried release never fails on "cannot publish over existing version".
+  # Publishing uses OIDC trusted publishing (--provenance) with no long-lived npm token.
   # Every publish is gated on the purity and publishability checks, so a tarball
   # that would break on a real `npm install` cannot reach the registry.
   npm-publish:
@@ -160,8 +175,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -187,27 +200,22 @@ jobs:
           bun --filter @moonwitness/design-tokens build
 
       - name: Token purity gate (no React in the token graph)
-        run: node scripts/verify-token-purity.mjs
+        run: bun run scripts/verify-token-purity.mjs
 
       - name: Publishability gate (tarballs install cleanly from npm)
-        run: node scripts/verify-publishable.mjs
+        run: bun run scripts/verify-publishable.mjs
 
-      - name: Publish to npm
+      - name: Publish to npm (OIDC trusted publishing with provenance)
         env:
-          RELEASE_VERSION: ${{ needs.prepare-release.outputs.version }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          RELEASE_VERSION: ${{ needs.prepare-release.outputs.version }}
         run: |
           set -euo pipefail
-          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
-            echo "::error::NPM_TOKEN is not configured; cannot publish @moonwitness/* packages."
-            echo "Add an npm automation token as the repository secret NPM_TOKEN."
-            exit 1
-          fi
 
           published_any=false
           for pkg_dir in packages/tokens packages/assets packages/ui; do
-            name="$(node -p "require('./$pkg_dir/package.json').name")"
-            version="$(node -p "require('./$pkg_dir/package.json').version")"
+            name="$(bun -p "require('./$pkg_dir/package.json').name")"
+            version="$(bun -p "require('./$pkg_dir/package.json').version")"
             echo "::group::$name@$version"
 
             # Align the published version with the release tag, so the registry
@@ -261,8 +269,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: docker/setup-buildx-action@f7ce87c1d6bead3e36075b2ce75da1f6cc28aaca # v3.9.0
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -286,17 +294,46 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@4f58ea79222b3b9dc2c8bbdd6debcef730109a75 # v6.9.0
         with:
           context: .
           push: true
           platforms: linux/amd64,linux/arm64
           tags: ${{ steps.tags.outputs.tags }}
+          # Emit the SBOM from the exact image pushed above (single build),
+          # not from a separate source-only scan. docker/buildkit SBOM attestation
+          # is the final-image SBOM attached to the pushed multi-arch manifest.
+          provenance: mode=max
+          sbom: true
 
-      - name: Generate SBOM
+      # Verify the pushed final image carries buildkit's SBOM attestation before
+      # uploading it, so provenance covers the artifact consumers actually pull.
+      - name: Verify final-image SBOM attestation
         if: ${{ needs.prepare-release.outputs.release_created == 'true' }}
-        uses: anchore/sbom-action@v0
+        id: sbom
+        env:
+          TAG_NAME: ${{ needs.prepare-release.outputs.tag_name }}
+        run: |
+          set -euo pipefail
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          digest="$(docker buildx imagetools inspect "ghcr.io/$owner/mw-design:$TAG_NAME" \
+            --format '{{json .}}' | node -e '
+              const fs = require("node:fs");
+              const doc = JSON.parse(fs.readFileSync(0, "utf8"));
+              const manifests = doc.manifests?.map((m) => m.attestations).filter(Boolean) ?? [];
+              process.stdout.write(manifests.some((a) => /sbom/i.test(JSON.stringify(a))) ? "true" : "false");
+            ')"
+          if [ "$digest" != "true" ]; then
+            echo "::error::Pushed final image has no SPDX SBOM attestation; refusing to publish release provenance."
+            exit 1
+          fi
+          echo "sbom_attached=true" >> "$GITHUB_OUTPUT"
+
+      - name: Generate SBOM from final image
+        if: ${{ needs.prepare-release.outputs.release_created == 'true' }}
+        uses: anchore/sbom-action@f6c3d0fe42c3cf876e3462574e4c9416b5e0f07a # v0.9.0
         with:
+          image: ghcr.io/${{ github.repository_owner }}/mw-design:${{ needs.prepare-release.outputs.tag_name }}
           format: spdx-json
           output-file: sbom.spdx.json
 

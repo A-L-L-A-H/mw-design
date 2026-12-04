@@ -1,0 +1,53 @@
+---
+title: "DnaSpec v2 schema"
+description: "Declarative genre-DNA definition schema for MoonWitness."
+---
+
+# DnaSpec v2 schema
+
+Declarative genre-DNA definition for MoonWitness. Validation only; no code is executed.
+
+Schema identifier: `https://moonwitness.dev/schemas/dna/v2.json`. Source: `schemas/dna/v2.json`.
+
+## Top-level contract
+
+- Type: `object`
+- Additional properties: rejected
+- Required fields: `version`, `id`, `label`, `description`, `badge`, `requires`, `motionProfile`, `overrides`
+
+| Field | Type | Required | Constraints |
+| --- | --- | --- | --- |
+| `version` | const `2` | yes | — |
+| `id` | `string` | yes | maxLength: 64; pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$ |
+| `label` | `string` | yes | minLength: 1; maxLength: 120 |
+| `description` | `string` | yes | maxLength: 4096 |
+| `badge` | `string` | yes | minLength: 1; maxLength: 8 |
+| `requires` | `object` | yes | additionalProperties: false; properties: 3; required: 3 |
+| `motionProfile` | enum `off` | `subtle` | `expressive` | `cartoon` | yes | — |
+| `overrides` | `object` | yes | additionalProperties: false; properties: 3; required: 1 |
+| `css` | `string` | no | maxLength: 65536 |
+
+## Definitions
+
+| Definition | Type | Required | Constraints |
+| --- | --- | --- | --- |
+| `tokenMap` | `object` | 0 | additionalProperties: false |
+
+## Registered DNA presets
+
+These are the live genre DNA presets exported by `packages/ui/dist/themes/dna-presets.js`.
+
+| ID | Label | Required skin | Mode | Density | Motion profile |
+| --- | --- | --- | --- | --- | --- |
+| `signal-riot-zine` | Signal Riot Zine | `moonwitness-riot` | `dark` | `comfortable` | `expressive` |
+| `shonen-anime` | Shonen Anime | `moonwitness-ink` | `light` | `comfortable` | `cartoon` |
+| `arcade-fighter` | Arcade Fighter | `arcade-neon` | `dark` | `compact` | `expressive` |
+| `cozy-jrpg` | Cozy JRPG | `cozy-rpg` | `light` | `comfortable` | `subtle` |
+| `saturday-cartoon` | Saturday Cartoon | `cartoon-pop` | `light` | `comfortable` | `cartoon` |
+| `doodlebook-funky-grunge` | Doodlebook Funky Grunge | `doodlebook` | `light` | `comfortable` | `cartoon` |
+
+
+## Related pages
+
+- [Documentation home](/)
+- [Skin & DNA showcase](/showcase/)

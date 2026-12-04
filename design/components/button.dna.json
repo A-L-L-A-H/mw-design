@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "button",
+  "label": "Button",
+  "description": "Primary action component with keyboard activation and explicit disabled state.",
+  "category": "action",
+  "slots": {
+    "root": {
+      "required": true,
+      "description": "Native button element that receives focus and activation.",
+      "tokens": ["--mw-component-button-background", "--mw-component-button-foreground"]
+    },
+    "label": {
+      "required": true,
+      "description": "Visible action text.",
+      "tokens": ["--mw-component-button-font-size"]
+    },
+    "icon": {
+      "required": false,
+      "description": "Optional leading or trailing icon.",
+      "tokens": ["--mw-component-button-icon-size"]
+    }
+  },
+  "states": [
+    { "id": "default", "label": "Default", "description": "Enabled and idle." },
+    { "id": "hover", "label": "Hover", "description": "Pointer over the button." },
+    { "id": "focus-visible", "label": "Focus visible", "description": "Keyboard focus ring is shown." },
+    { "id": "pressed", "label": "Pressed", "description": "Active while activated." },
+    { "id": "disabled", "label": "Disabled", "description": "Not focusable or activatable." }
+  ],
+  "tokens": {
+    "--mw-component-button-background": "var(--mw-accent)",
+    "--mw-component-button-foreground": "var(--mw-background)",
+    "--mw-component-button-border": "var(--mw-border)",
+    "--mw-component-button-font-size": "0.875rem",
+    "--mw-component-button-icon-size": "1rem",
+    "--mw-component-button-radius": "0.25rem"
+  },
+  "a11y": {
+    "role": "button",
+    "focus": "Native button is focusable when enabled and follows document focus order.",
+    "keyboard": [
+      "Enter activates the button",
+      "Space activates the button on keyup",
+      "Tab moves focus to and from the button"
+    ],
+    "announcements": ["Disabled buttons announce their disabled state"]
+  },
+  "generator": {
+    "story": true,
+    "test": true,
+    "docs": true,
+    "types": true
+  }
+}
