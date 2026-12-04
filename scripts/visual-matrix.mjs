@@ -68,10 +68,12 @@ function fixtureBody(id) {
 function fixtureHtml() {
   const skinRules = themeRegistry.list().map((s) => `html[data-skin="${s.id}"]{--bg:${s.swatch.background};--surface:${s.swatch.surface};--fg:${s.swatch.foreground};--accent:${s.swatch.accent}}`).join("\n");
   const sections = CANONICAL_COMPONENTS.map((c) => `<section class="viz-component" data-component="${c.id}"><div class="viz-kind">${c.name}</div><div class="viz-body">${fixtureBody(c.id)}</div></section>`).join("\n");
-  return `<!doctype html><html lang="en" data-skin="moonwitness-ink" data-theme="light" data-density="comfortable"><head><meta charset="utf-8"><title>Visual Fixture</title><style>
+  return `<!doctype html><html lang="en" data-skin="moonwitness-ink" data-theme="light" data-density="comfortable"><head><meta charset="utf-8"><title>Visual Fixture</title><script>
+(function(){var q=new URLSearchParams(location.search);var h=document.documentElement;var s=q.get("skin");var m=q.get("mode");var d=q.get("density");if(s)h.dataset.skin=s;if(m)h.dataset.theme=m;if(d)h.dataset.density=d;h.classList.toggle("dark",m==="dark");h.classList.toggle("high-contrast",m==="high-contrast");})();
+</script><style>
 *{box-sizing:border-box}html,body{margin:0;padding:0}body{background:var(--bg,#f3efe4);color:var(--fg,#0d0d0d);font:14px/1.5 Arial,sans-serif;padding:16px}
 ${skinRules}
-html[data-theme="dark"]{--bg:#0b0b0d;--fg:#f5f5f5;--surface:#17171b}html[data-density="compact"] body{padding:8px;font-size:12px}
+html[data-theme="dark"]{--bg:#0b0b0d;--fg:#f5f5f5;--surface:#17171b}html[data-theme="high-contrast"]{--bg:#000;--fg:#fff;--surface:#000;--accent:#ffe600}html[data-density="compact"] body{padding:8px;font-size:12px}
 .viz-grid{display:grid;grid-template-columns:repeat(2,minmax(0,420px));gap:12px;max-width:900px}.viz-component{border:2px solid var(--fg);background:var(--surface);padding:12px}.viz-kind{font-weight:700;text-transform:uppercase;margin-bottom:8px;color:var(--accent)}.viz-body{min-height:44px}
 .btn{padding:8px 16px;border:2px solid var(--fg);background:var(--accent);color:#000;font-weight:700}.card{padding:12px;border:1px solid var(--fg)}.input{padding:8px;border:2px solid var(--fg);background:var(--surface)}.input--error{border-color:#d00}
 .check{display:inline-flex;align-items:center;gap:8px;margin-right:12px}.box{width:16px;height:16px;border:2px solid var(--fg);display:inline-block}.box--on{background:var(--accent)}
