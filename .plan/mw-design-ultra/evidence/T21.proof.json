@@ -1,0 +1,31 @@
+{
+  "task": "T21",
+  "title": "UG-021 DNA schema and runtime adapter",
+  "wave": "W2",
+  "verification_command": "& C:/Users/bjo16/.bun/bin/bun.exe test packages/dna-runtime/src/resolve.test.ts",
+  "exit_code": 0,
+  "pass_count": 7,
+  "fail_count": 0,
+  "expect_count": 57,
+  "additional_checks": {
+    "git_diff_check": "clean"
+  },
+  "acceptance_criteria": {
+    "schema_validates_all_6_presets": true,
+    "resolver_no_dom_globals": true,
+    "same_context_same_values": true,
+    "server_react_adapters_match": true
+  },
+  "deviations": [
+    "Created packages/dna-runtime/src/resolve.test.ts as support file (mandated verify target did not exist)",
+    "Completed directly by coordinator after multiple workers hit write-corruption/racing on the same owner files"
+  ],
+  "files_created": [
+    "schemas/dna/v2.json",
+    "packages/dna-runtime/src/resolve.ts",
+    "packages/dna-runtime/src/index.ts",
+    "packages/dna-runtime/src/resolve.test.ts (support)"
+  ],
+  "verified_at": "2026-12-04T11:29:27+07:00",
+  "verified_by": "coordinator"
+}

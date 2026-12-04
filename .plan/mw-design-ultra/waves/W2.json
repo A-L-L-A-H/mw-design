@@ -139,8 +139,8 @@
       "kind": "task",
       "title": "UG-021 DNA schema and runtime adapter",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "standard",
         "risk_tier": "R2",
         "attempts": 0
@@ -193,7 +193,8 @@
         ]
       },
       "projections": {
-        "taskos_code": "T21"
+        "taskos_code": "T21",
+        "evidence_ref": ".plan/mw-design-ultra/evidence/T21.proof.json"
       }
     },
     {
