@@ -10,11 +10,11 @@
       "kind": "task",
       "title": "UG-015 Component DNA schema v1",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "standard",
         "risk_tier": "R2",
-        "attempts": 0
+        "attempts": 0, "evidence_ref": ".plan/mw-design-ultra/evidence/T15.proof.json"
       },
       "governance": {
         "owner_files": [
@@ -73,11 +73,11 @@
       "kind": "task",
       "title": "UG-016 Headless focus core",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "standard",
         "risk_tier": "R2",
-        "attempts": 0
+        "attempts": 0, "evidence_ref": ".plan/mw-design-ultra/evidence/T15.proof.json"
       },
       "governance": {
         "owner_files": [
@@ -141,11 +141,11 @@
       "kind": "task",
       "title": "UG-017 Subpath-first component exports",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "deep",
         "risk_tier": "R3",
-        "attempts": 0
+        "attempts": 0, "evidence_ref": ".plan/mw-design-ultra/evidence/T15.proof.json"
       },
       "governance": {
         "owner_files": [
@@ -210,11 +210,11 @@
       "kind": "task",
       "title": "UG-018 Consolidate duplicate component families",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "deep",
         "risk_tier": "R3",
-        "attempts": 0
+        "attempts": 0, "evidence_ref": ".plan/mw-design-ultra/evidence/T15.proof.json"
       },
       "governance": {
         "owner_files": [
@@ -281,11 +281,11 @@
       "kind": "task",
       "title": "UG-019 Narrow Radix dependency",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "fast",
         "risk_tier": "R1",
-        "attempts": 0
+        "attempts": 0, "evidence_ref": ".plan/mw-design-ultra/evidence/T15.proof.json"
       },
       "governance": {
         "owner_files": [
@@ -343,11 +343,11 @@
       "kind": "task",
       "title": "UG-020 Unified icon registry",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "standard",
         "risk_tier": "R2",
-        "attempts": 0
+        "attempts": 0, "evidence_ref": ".plan/mw-design-ultra/evidence/T15.proof.json"
       },
       "governance": {
         "owner_files": [
