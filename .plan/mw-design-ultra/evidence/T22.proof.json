@@ -1,0 +1,30 @@
+{
+  "task": "T22",
+  "title": "UG-022 DNA visual diff CLI",
+  "wave": "W2",
+  "verification_command": "& C:/Users/bjo16/.bun/bin/bun.exe test tests/dna/diff-fixtures.test.ts",
+  "exit_code": 0,
+  "pass_count": 20,
+  "fail_count": 0,
+  "expect_count": 91,
+  "acceptance_criteria": {
+    "added_token_detected": true,
+    "removed_token_detected": true,
+    "changed_token_detected": true,
+    "contrast_change_marked_breaking": true,
+    "json_output_parses": true
+  },
+  "deviations": [
+    "Created packages/cli/package.json support file for @moonwitness/cli workspace with mw-dna bin",
+    "CLI supports HTML, Markdown, and JSON output formats; exit code 2 for breaking changes"
+  ],
+  "files_created": [
+    "packages/cli/src/dna-diff.ts",
+    "docs/dna-diff.md",
+    "tests/dna/diff-fixtures.test.ts",
+    "packages/cli/package.json (support)"
+  ],
+  "verified_at": "2026-12-04T12:48:50+07:00",
+  "verified_by": "t22-dna-diff",
+  "reverified_by": "coordinator"
+}

@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "id": "custom-dna-2",
+  "label": "Custom DNA 2",
+  "description": "Test DNA 2",
+  "badge": "C2",
+  "requires": { "skin": "moonwitness-riot", "mode": "dark", "density": "comfortable" },
+  "motionProfile": "expressive",
+  "overrides": {
+    "effect": {
+      "--mw-color-primary": "#00ff00",
+      "--mw-dna-skew": "5deg",
+      "--mw-new-token": "new-value"
+    }
+  }
+}
