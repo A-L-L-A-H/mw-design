@@ -164,8 +164,7 @@ jobs:
   # Order matters: consumers of @moonwitness/ui resolve tokens and assets, so
   # design-tokens goes first and ui last.
   #
-  # Publishing is idempotent: a version already on the registry is skipped, so a
-  # retried release never fails on "cannot publish over existing version".
+  # Publishing uses OIDC trusted publishing (--provenance) with no long-lived npm token.
   # Every publish is gated on the purity and publishability checks, so a tarball
   # that would break on a real `npm install` cannot reach the registry.
   npm-publish:
@@ -176,8 +175,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -208,17 +205,12 @@ jobs:
       - name: Publishability gate (tarballs install cleanly from npm)
         run: bun run scripts/verify-publishable.mjs
 
-      - name: Publish to npm
+      - name: Publish to npm (OIDC trusted publishing with provenance)
         env:
-          RELEASE_VERSION: ${{ needs.prepare-release.outputs.version }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          RELEASE_VERSION: ${{ needs.prepare-release.outputs.version }}
         run: |
           set -euo pipefail
-          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
-            echo "::error::NPM_TOKEN is not configured; cannot publish @moonwitness/* packages."
-            echo "Add an npm automation token as the repository secret NPM_TOKEN."
-            exit 1
-          fi
 
           published_any=false
           for pkg_dir in packages/tokens packages/assets packages/ui; do

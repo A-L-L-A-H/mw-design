@@ -41,6 +41,11 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./css": {
+      "types": "./dist/css.d.ts",
+      "import": "./dist/css.js",
+      "default": "./dist/css.js"
+    },
     "./riot-palette": {
       "types": "./dist/riot-palette.d.ts",
       "import": "./dist/riot-palette.js",
@@ -48,15 +53,15 @@
     }
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=18.18"
   },
   "scripts": {
-    "sync": "bun run scripts/sync-token-sources.mjs",
-    "prebuild": "bun run scripts/sync-token-sources.mjs",
-    "build": "bunx tsc -p tsconfig.json",
-    "typecheck": "bun run scripts/sync-token-sources.mjs && bunx tsc -p tsconfig.json --noEmit",
-    "test": "bun test",
-    "prepack": "bun run build",
-    "pretest": "bun run scripts/sync-token-sources.mjs"
+    "sync": "node scripts/sync-token-sources.mjs",
+    "prebuild": "node scripts/sync-token-sources.mjs",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "node scripts/sync-token-sources.mjs && tsc -p tsconfig.json --noEmit",
+    "test": "node --test",
+    "prepack": "npm run build",
+    "pretest": "node scripts/sync-token-sources.mjs"
   }
 }

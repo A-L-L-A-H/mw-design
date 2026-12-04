@@ -1,0 +1,124 @@
+name: Publish (OIDC Trusted Publishing)
+
+# Manual or scheduled publish workflow for release candidates and hotfixes.
+# Uses OIDC trusted publishing with npm --provenance flag.
+# No long-lived npm token is used; authentication is via id-token: write.
+# Requires environment protection on the "npm" environment for OIDC trust.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish (e.g., 1.2.3 or 1.2.3-rc.1)
+        required: true
+        type: string
+      dry_run:
+        description: Run npm publish --dry-run only
+        type: boolean
+        default: true
+      packages:
+        description: Comma-separated package dirs (tokens,assets,ui). Empty = all.
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build publishable packages
+        run: |
+          set -euo pipefail
+          bun --filter @moonwitness/ui build
+          bun --filter @moonwitness/design-tokens build
+
+      - name: Token purity gate (no React in the token graph)
+        run: bun run scripts/verify-token-purity.mjs
+
+      - name: Publishability gate (tarballs install cleanly from npm)
+        run: bun run scripts/verify-publishable.mjs
+
+      - name: Publish to npm (OIDC trusted publishing with provenance)
+        env:
+          DRY_RUN: ${{ inputs.dry_run || 'true' }}
+          TARGET_VERSION: ${{ inputs.version }}
+          TARGET_PACKAGES: ${{ inputs.packages }}
+        run: |
+          set -euo pipefail
+
+          # Determine which packages to publish
+          if [ -n "${TARGET_PACKAGES:-}" ]; then
+            IFS=',' read -ra pkg_dirs <<< "$TARGET_PACKAGES"
+          else
+            pkg_dirs=(packages/tokens packages/assets packages/ui)
+          fi
+
+          published_any=false
+          for pkg_dir in "${pkg_dirs[@]}"; do
+            name="$(bun -p "require('./$pkg_dir/package.json').name")"
+            version="$(bun -p "require('./$pkg_dir/package.json').version")"
+            echo "::group::$name@$version"
+
+            # Align version with target if provided
+            if [ -n "${TARGET_VERSION:-}" ] && [ "$version" != "$TARGET_VERSION" ]; then
+              echo "Setting $name version $version -> $TARGET_VERSION"
+              (cd "$pkg_dir" && npm pkg set "version=$TARGET_VERSION")
+              version="$TARGET_VERSION"
+            fi
+
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "$name@$version is already published; skipping."
+              echo "::endgroup::"
+              continue
+            fi
+
+            publish_args=(--access public --provenance)
+            # Prerelease handling
+            if printf '%s' "$version" | grep -q -- '-'; then
+              dist_tag="${version#*-}"
+              dist_tag="${dist_tag%%.*}"
+              publish_args+=(--tag "$dist_tag")
+              echo "Prerelease detected; publishing under dist-tag '$dist_tag'."
+            fi
+            if [ "${DRY_RUN:-true}" = "true" ]; then
+              publish_args+=(--dry-run)
+              echo "DRY RUN: would publish $name@$version"
+            fi
+            (cd "$pkg_dir" && npm publish "${publish_args[@]}")
+            published_any=true
+            echo "::endgroup::"
+          done
+
+          if [ "$published_any" = "false" ]; then
+            echo "All package versions already exist on npm; nothing to publish."
+          fi

@@ -77,6 +77,7 @@
       },
       "peerDependencies": {
         "cmdk": ">=1.1.1",
+        "pixelfx": ">=0.1.0",
         "radix-ui": ">=1.6.7",
         "react": ">=18",
         "react-dom": ">=18",
@@ -84,6 +85,7 @@
       },
       "optionalPeers": [
         "cmdk",
+        "pixelfx",
         "sonner",
       ],
     },
