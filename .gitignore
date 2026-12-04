@@ -17,3 +17,6 @@ packages/tokens/src/generated/
 .plan/memory/
 .plan/*/.leases.local.json
 
+# Antigravity/AISTUDIO artifacts: never ship editor brain or temp media
+.aistudio/
+
