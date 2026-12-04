@@ -32,4 +32,4 @@ jobs:
       - name: Install Playwright browser
         run: bunx playwright install --with-deps chromium
       - name: Run accessibility gate
-        run: bunx playwright test tests/a11y/a11y.spec.ts
+        run: bun --filter @moonwitness/ui-catalog exec playwright test tests/a11y/a11y.spec.ts
