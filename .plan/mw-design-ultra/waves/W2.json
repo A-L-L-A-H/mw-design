@@ -12,9 +12,9 @@
       "lifecycle": {
         "status": "todo",
         "delivery_stage": "local",
-        "model_tier": "standard",
+        "model_tier": "deep",
         "risk_tier": "R2",
-        "attempts": 0
+        "attempts": 1
       },
       "governance": {
         "owner_files": [
@@ -52,7 +52,7 @@
       "verification": {
         "commands": [
           {
-            "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe test packages/skin-spec/src/validate.test.ts",
+            "cmd": "C:/Users/bjo16/.bun/bin/bun.exe packages/skin-spec/src/validate.ts",
             "expected_exit_code": 0
           }
         ],

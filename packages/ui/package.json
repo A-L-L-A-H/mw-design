@@ -522,6 +522,7 @@
     }
   },
   "devDependencies": {
+    "@types/node": "^22.0.0",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "typescript-legacy": "npm:typescript@5.9.3"
@@ -530,7 +531,7 @@
     "access": "public"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=18.18"
   },
   "license": "MIT",
   "repository": {
