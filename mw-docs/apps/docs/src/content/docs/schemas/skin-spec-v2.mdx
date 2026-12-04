@@ -1,0 +1,60 @@
+---
+title: "SkinSpec v2 schema"
+description: "Declarative skin definition schema for MoonWitness."
+---
+
+# SkinSpec v2 schema
+
+Declarative skin definition for MoonWitness. Validation only; no code is executed.
+
+Schema identifier: `https://moonwitness.dev/schemas/skin-spec/v2.json`. Source: `schemas/skin-spec/v2.json`.
+
+## Top-level contract
+
+- Type: `object`
+- Additional properties: rejected
+- Required fields: `version`, `id`, `label`, `description`, `modes`, `densities`, `defaultMode`, `defaultDensity`, `swatch`, `semanticColors`, `contrast`, `layers`
+
+| Field | Type | Required | Constraints |
+| --- | --- | --- | --- |
+| `version` | const `2` | yes | — |
+| `id` | `string` | yes | maxLength: 64; pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$ |
+| `label` | `string` | yes | minLength: 1; maxLength: 120 |
+| `description` | `string` | yes | — |
+| `inherits` | `array` | no | uniqueItems: true; items: enum `primitive` | `semantic` | `mode` | `density` | `skin` | `dna` |
+| `modes` | `array` | yes | minItems: 1; uniqueItems: true; items: enum `light` | `dark` |
+| `densities` | `array` | yes | minItems: 1; uniqueItems: true; items: enum `comfortable` | `compact` |
+| `defaultMode` | enum `light` | `dark` | yes | — |
+| `defaultDensity` | enum `comfortable` | `compact` | yes | — |
+| `swatch` | `object` | yes | additionalProperties: false; properties: 4; required: 4 |
+| `semanticColors` | `object` | yes | additionalProperties: false; properties: 9; required: 9 |
+| `contrast` | `object` | yes | additionalProperties: false; properties: 1; required: 1 |
+| `layers` | `object` | yes | additionalProperties: false; properties: 6; required: 5 |
+
+## Definitions
+
+| Definition | Type | Required | Constraints |
+| --- | --- | --- | --- |
+| `tokenMap` | `object` | 0 | additionalProperties: false |
+
+## Registered skins
+
+These are the live skins exported by `packages/ui/dist/skin-catalog.js`.
+
+| ID | Label | Modes | Densities | Default mode | Default density |
+| --- | --- | --- | --- | --- | --- |
+| `moonwitness-ink` | MoonWitness Ink | light, dark | comfortable, compact | `light` | `comfortable` |
+| `moonwitness-compact` | MoonWitness Compact | light, dark | compact, comfortable | `light` | `compact` |
+| `moonwitness-high-contrast` | MoonWitness High Contrast | light, dark | comfortable, compact | `light` | `comfortable` |
+| `moonwitness-riot` | MoonWitness Riot | light, dark | comfortable, compact | `dark` | `comfortable` |
+| `cartoon-pop` | Cartoon Pop | light, dark | comfortable, compact | `light` | `comfortable` |
+| `arcade-neon` | Arcade Neon | light, dark | comfortable, compact | `dark` | `compact` |
+| `clean-motion` | Clean Motion | light, dark | comfortable, compact | `light` | `comfortable` |
+| `cozy-rpg` | Cozy RPG | light, dark | comfortable, compact | `light` | `comfortable` |
+| `doodlebook` | Doodlebook | light, dark | comfortable, compact | `light` | `comfortable` |
+
+
+## Related pages
+
+- [Documentation home](/)
+- [Skin & DNA showcase](/showcase/)

@@ -1,0 +1,45 @@
+---
+title: "Component DNA v1 schema"
+description: "Machine-readable per-component contract used to generate component API documentation."
+---
+
+# Component DNA v1 schema
+
+Machine-readable per-component contract for MoonWitness component generation. Validation only; no generated code is executed during validation.
+
+Schema identifier: `https://moonwitness.dev/schemas/component-dna/v1.json`. Source: `schemas/component-dna/v1.json`.
+
+## Top-level contract
+
+- Type: `object`
+- Additional properties: rejected
+- Required fields: `version`, `id`, `label`, `description`, `category`, `slots`, `states`, `tokens`, `a11y`, `generator`
+
+| Field | Type | Required | Constraints |
+| --- | --- | --- | --- |
+| `version` | const `1` | yes | — |
+| `id` | `string` | yes | maxLength: 64; pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$ |
+| `label` | `string` | yes | minLength: 1; maxLength: 120 |
+| `description` | `string` | yes | minLength: 1; maxLength: 4096 |
+| `category` | enum `action` | `container` | `form` | `overlay` | `navigation` | `data-display` | `feedback` | yes | — |
+| `slots` | `object` | yes | minProperties: 1; additionalProperties: false; properties: 14; required: 1 |
+| `states` | `array` | yes | minItems: 1; uniqueItems: true; items: `#/$defs/state` |
+| `tokens` | `#/$defs/tokenMap` | yes | — |
+| `a11y` | `#/$defs/a11y` | yes | — |
+| `generator` | `#/$defs/generator` | yes | — |
+
+## Definitions
+
+| Definition | Type | Required | Constraints |
+| --- | --- | --- | --- |
+| `slot` | `object` | 2 | additionalProperties: false; properties: 3; required: 2 |
+| `state` | `object` | 2 | additionalProperties: false; properties: 3; required: 2 |
+| `tokenName` | `string` | 0 | pattern: ^--mw-[a-z0-9]+(?:-[a-z0-9]+)*$ |
+| `tokenMap` | `object` | 0 | additionalProperties: false |
+| `a11y` | `object` | 4 | additionalProperties: false; properties: 4; required: 4 |
+| `generator` | `object` | 4 | additionalProperties: false; properties: 4; required: 4 |
+
+## Related pages
+
+- [Documentation home](/)
+- [Skin & DNA showcase](/showcase/)

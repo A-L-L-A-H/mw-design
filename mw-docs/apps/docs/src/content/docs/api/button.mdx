@@ -1,0 +1,65 @@
+---
+title: "Button API"
+description: "Primary action component with keyboard activation and explicit disabled state."
+---
+
+# Button API
+
+Primary action component with keyboard activation and explicit disabled state.
+
+Authored contract: `design/components/button.dna.json`.
+
+- Component ID: `button`
+- Category: `action`
+- Contract version: `1` (Component DNA v1)
+
+## Slots
+
+| Slot | Required | Description | Tokens |
+| --- | --- | --- | --- |
+| `root` | yes | Native button element that receives focus and activation. | `--mw-component-button-background`, `--mw-component-button-foreground` |
+| `label` | yes | Visible action text. | `--mw-component-button-font-size` |
+| `icon` | no | Optional leading or trailing icon. | `--mw-component-button-icon-size` |
+
+## States
+
+- **Default** (`default`) — Enabled and idle.
+- **Hover** (`hover`) — Pointer over the button.
+- **Focus visible** (`focus-visible`) — Keyboard focus ring is shown.
+- **Pressed** (`pressed`) — Active while activated.
+- **Disabled** (`disabled`) — Not focusable or activatable.
+
+## Tokens
+
+| Token | Default value |
+| --- | --- |
+| `--mw-component-button-background` | `var(--mw-accent)` |
+| `--mw-component-button-foreground` | `var(--mw-background)` |
+| `--mw-component-button-border` | `var(--mw-border)` |
+| `--mw-component-button-font-size` | `0.875rem` |
+| `--mw-component-button-icon-size` | `1rem` |
+| `--mw-component-button-radius` | `0.25rem` |
+
+## Accessibility
+
+- Role: `button`
+- Focus: Native button is focusable when enabled and follows document focus order.
+- Keyboard: `Enter activates the button`, `Space activates the button on keyup`, `Tab moves focus to and from the button`
+- Announcements: `Disabled buttons announce their disabled state`
+
+## Generator contract
+
+| Artifact | Required |
+| --- | --- |
+| `story` | yes |
+| `test` | yes |
+| `docs` | yes |
+| `types` | yes |
+
+## Related pages
+
+- [Documentation home](/)
+- [Component DNA v1 schema](/schemas/component-dna-v1/)
+- [SkinSpec v2 schema](/schemas/skin-spec-v2/)
+- [DnaSpec v2 schema](/schemas/dna-v2/)
+- [Skin & DNA showcase](/showcase/)

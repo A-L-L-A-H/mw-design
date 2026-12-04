@@ -27,7 +27,8 @@
     "verify:purity": "bun run scripts/verify-token-purity.mjs",
     "verify:publishable": "bun run scripts/verify-publishable.mjs",
     "verify:release": "bun --filter @moonwitness/ui build && bun --filter @moonwitness/design-tokens build && bun run verify:purity && bun run verify:publishable",
-    "catalog:build": "bun --filter @moonwitness/ui-catalog build"
+    "catalog:build": "bun --filter @moonwitness/ui-catalog build",
+    "docs:build": "node scripts/generate-docs.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
