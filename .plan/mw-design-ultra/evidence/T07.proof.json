@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W1/T07",
+  "code": "T07",
+  "parent_proof_hashes": [
+    "da46fdb94eb2614bbb55b3477d379bf9f21b5ea22bd505f6cde2a7915e2ca110"
+  ],
+  "commands": [
+    {
+      "cmd": "cmd /c \"cd /d z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design && node node_modules/playwright/cli.js test tests/visual/visual.spec.ts --reporter=dot\"",
+      "exit_code": 0,
+      "duration_ms": 16256,
+      "stdout_sha256": "8252d621a3f01ea637f38e5e9b0cbf431aac0679179f33086a444fd8b0a5fce3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\nRunning 92 tests using 1 worker\n················································································\n············\n  92 passed (15.6s)\n\n"
+    }
+  ],
+  "diff_files": [
+    ".plan/.brain/taskos.sqlite",
+    ".plan/memory/episodes.jsonl",
+    ".plan/mw-design-ultra/.leases.local.json",
+    ".plan/.brain/taskos.sqlite-shm",
+    ".plan/.brain/taskos.sqlite-wal"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "toHaveScreenshot call count is greater than 0",
+      "satisfied": true
+    },
+    {
+      "criterion": "Golden set covers 10 canonical components",
+      "satisfied": true
+    },
+    {
+      "criterion": "Golden set covers 9 skins",
+      "satisfied": true
+    },
+    {
+      "criterion": "CI runtime target is under 15 minutes on fixture run",
+      "satisfied": true
+    },
+    {
+      "criterion": "Visual diff failure exits 1",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "human",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-04T02:16:16.984Z",
+  "envelope_sha256": "9947b85ec84949efcdabc98ba2f7438ed52223bf52486295a2d4c7d6d73482fb"
+}

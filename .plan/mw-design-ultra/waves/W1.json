@@ -139,8 +139,8 @@
       "kind": "task",
       "title": "UG-007 Visual regression baseline",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "human",
         "risk_tier": "R2",
         "attempts": 1
@@ -194,7 +194,8 @@
         ]
       },
       "projections": {
-        "taskos_code": "T07"
+        "taskos_code": "T07",
+        "evidence_ref": ".plan/mw-design-ultra/evidence/T07.proof.json"
       }
     },
     {
