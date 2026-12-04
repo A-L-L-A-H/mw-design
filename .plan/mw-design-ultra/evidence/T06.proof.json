@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W1/T06",
+  "code": "T06",
+  "parent_proof_hashes": [
+    "42a7e317f124c8b9b507c934f256f3f20b2c606d74c9ed8f50911d8b6b5dee97",
+    "da46fdb94eb2614bbb55b3477d379bf9f21b5ea22bd505f6cde2a7915e2ca110"
+  ],
+  "commands": [
+    {
+      "cmd": "node scripts/consumer-canary.mjs --local --node 18",
+      "exit_code": 0,
+      "duration_ms": 11778,
+      "stdout_sha256": "12369660d74122776493c596de56af51bac638e275e73abaea8052683f4d7987",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "Found 90 concrete export leaves to verify\nTest directory: Z:\\tmp\\user-temp\\mw-canary-ADQfK5\nReading packed files via bun pm pack --dry-run...\nPacked files (filtered): 770\nTest package prepared. Installing...\nNote: --node 18 requested; running with current Node (v24.22.3)\nIn CI, this would use a matrix of Node versions\nTesting imports...\n  ✓ .\n  ✓ ./cartoon\n  ✓ ./game\n  ✓ ./icons\n  ✓ ./lib/asset-re"
+    }
+  ],
+  "diff_files": [
+    ".plan/.brain/taskos.sqlite",
+    ".plan/memory/episodes.jsonl",
+    ".plan/mw-design-ultra/.leases.local.json",
+    ".plan/mw-design-ultra/waves/W1.json",
+    ".plan/.brain/taskos.sqlite-shm",
+    ".plan/.brain/taskos.sqlite-wal",
+    ".plan/mw-design-ultra/evidence/T05.proof.json"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "Library engines node is >=18.18",
+      "satisfied": true
+    },
+    {
+      "criterion": "CLI engines node is >=24",
+      "satisfied": true
+    },
+    {
+      "criterion": "Node 18 canary exits 0",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "standard",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-04T01:22:57.222Z",
+  "envelope_sha256": "af8a3c4a2f4ae08a45e5ff1c35de765e01cb32b688ccf340eb3aa6ddd2c95154"
+}

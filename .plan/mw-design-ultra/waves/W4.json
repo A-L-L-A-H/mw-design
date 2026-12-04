@@ -78,8 +78,8 @@
       "kind": "task",
       "title": "UG-014 CSS-first export entries",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "standard",
         "risk_tier": "R1",
         "attempts": 1
@@ -132,7 +132,8 @@
         ]
       },
       "projections": {
-        "taskos_code": "T14"
+        "taskos_code": "T14",
+        "evidence_ref": ".plan/mw-design-ultra/evidence/T14.proof.json"
       }
     }
   ]
