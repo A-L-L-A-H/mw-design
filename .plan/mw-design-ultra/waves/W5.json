@@ -10,8 +10,8 @@
       "kind": "task",
       "title": "UG-023 Skin registry trust model",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "deep",
         "risk_tier": "R3",
         "attempts": 0
@@ -65,7 +65,8 @@
         ]
       },
       "projections": {
-        "taskos_code": "T23"
+        "taskos_code": "T23",
+        "evidence_ref": ".plan/mw-design-ultra/evidence/T23.proof.json"
       }
     },
     {

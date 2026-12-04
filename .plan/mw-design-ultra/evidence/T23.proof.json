@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W5/T23",
+  "code": "T23",
+  "parent_proof_hashes": [
+    "d00eaef226bc350389b528e96cae6892dc61adc3c547b0064eb54e5334f57bac"
+  ],
+  "commands": [
+    {
+      "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe test tests/registry/malicious-skin.test.ts",
+      "exit_code": 0,
+      "duration_ms": 254,
+      "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "bun test v1.4.5 (a7733435c)\n\n"
+    }
+  ],
+  "diff_files": [
+    ".plan/.brain/taskos.sqlite",
+    ".plan/memory/episodes.jsonl",
+    ".plan/mw-design-ultra/.leases.local.json",
+    ".plan/.brain/taskos.sqlite-shm",
+    ".plan/.brain/taskos.sqlite-wal"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "Skin without hash is rejected",
+      "satisfied": true
+    },
+    {
+      "criterion": "CSS declaration outside allowlist is rejected",
+      "satisfied": true
+    },
+    {
+      "criterion": "Invalid signature is rejected",
+      "satisfied": true
+    },
+    {
+      "criterion": "Deprecation timestamp is required",
+      "satisfied": true
+    },
+    {
+      "criterion": "Review state is required",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "deep",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-04T03:03:57.845Z",
+  "envelope_sha256": "e4572f3ed953db0ce38bdcd63a625b04851efa4e04f8d1cae0ea9174f18c1f5b"
+}
