@@ -1,6 +1,6 @@
 {
   "name": "mw-design",
-  "version": "7.1.3",
+  "version": "7.1.4",
   "private": true,
   "type": "module",
   "description": "MoonWitness Design System (@moonwitness/ui, @moonwitness/assets, @moonwitness/design-tokens, ui-catalog)",
