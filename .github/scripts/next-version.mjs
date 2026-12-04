@@ -19,7 +19,8 @@ const FEATURE = /^feat(?:\([^)]*\))?!?:/;
 const PATCH =
   /^(?:fix|perf|refactor|revert|security|deps|build)(?:\([^)]*\))?!?:/;
 const BREAKING_SUBJECT = /^[a-z]+(?:\([^)]*\))?!:/;
-const RELEASE_NOISE = /^chore\(release\):/;
+const RELEASE_NOISE =
+  /^(?:chore\(release\)|ci(?:\([^)]*\))?:|docs(?:\([^)]*\))?:|test(?:\([^)]*\))?:|style(?:\([^)]*\))?:|chore(?:\([^)]*\))?:)/;
 
 const ROOT_PACKAGE_JSON = "package.json";
 const DEAD_VERSION_CONFIGS = [
