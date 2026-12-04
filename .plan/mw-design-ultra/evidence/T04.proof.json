@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W0/T04",
+  "code": "T04",
+  "parent_proof_hashes": [
+    "42a7e317f124c8b9b507c934f256f3f20b2c606d74c9ed8f50911d8b6b5dee97"
+  ],
+  "commands": [
+    {
+      "cmd": "node packages/ui/tests/skin-validation.test.mjs",
+      "exit_code": 0,
+      "duration_ms": 340,
+      "stdout_sha256": "4f410531c901c45b49385ec9b6e4a60551c73df4e1e0667a1a0d69d1d5f56654",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "All skin-validation tests passed ✓\n✔ themeRegistry exposes all built-in skins (0.7299ms)\n✔ themeRegistry rejects unknown skin IDs (0.1143ms)\n✔ validateSkinId throws for unknown skin IDs (0.365ms)\n✔ validateSkinId passes for registered skin IDs (0.1576ms)\n✔ resolveValidSkin throws for explicit unknown skin IDs (0.1726ms)\n✔ resolveValidSkin returns default for undefined/null (0.0903ms)\n✔ resolveVali"
+    },
+    {
+      "cmd": "node scripts/check-doc-skin-ids.mjs",
+      "exit_code": 0,
+      "duration_ms": 244,
+      "stdout_sha256": "f1d3771e4172362fd4dbfa4f8467e97ecfc08915a91a726f04fc6d9ef3ca0785",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "✅ Registered skin ID found: \"moonwitness-riot\"\n\n✅ All skin IDs in README are registered.\n\n"
+    }
+  ],
+  "diff_files": [
+    ".plan/.brain/taskos.sqlite",
+    ".plan/memory/episodes.jsonl",
+    ".plan/mw-design-ultra/.leases.local.json",
+    ".plan/mw-design-ultra/waves/W0.json",
+    ".plan/.brain/taskos.sqlite-shm",
+    ".plan/.brain/taskos.sqlite-wal",
+    ".plan/mw-design-ultra/evidence/T03.proof.json"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "README examples only use registered skin IDs",
+      "satisfied": true
+    },
+    {
+      "criterion": "Unknown skin ID fails validation in unit test",
+      "satisfied": true
+    },
+    {
+      "criterion": "signal-riot does not appear in shipped README",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "deep",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-04T00:51:55.798Z",
+  "envelope_sha256": "ca3975502bd4f6a251321648a748df0a1abc1d78a6e06532a5e5c63ad021b970"
+}

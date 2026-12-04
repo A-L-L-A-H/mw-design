@@ -144,8 +144,8 @@
       "kind": "task",
       "title": "UG-003 Consolidate version contract",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "na",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "flash",
         "risk_tier": "R2",
         "attempts": 1
@@ -201,7 +201,8 @@
         ]
       },
       "projections": {
-        "taskos_code": "T03"
+        "taskos_code": "T03",
+        "evidence_ref": ".plan/mw-design-ultra/evidence/T03.proof.json"
       }
     },
     {
@@ -210,8 +211,8 @@
       "kind": "task",
       "title": "UG-004 Fix shipped skin ID and validation",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "deep",
         "risk_tier": "R1",
         "attempts": 1
@@ -267,7 +268,8 @@
         ]
       },
       "projections": {
-        "taskos_code": "T04"
+        "taskos_code": "T04",
+        "evidence_ref": ".plan/mw-design-ultra/evidence/T04.proof.json"
       }
     }
   ]

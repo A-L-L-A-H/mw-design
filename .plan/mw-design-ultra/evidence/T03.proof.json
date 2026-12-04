@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W0/T03",
+  "code": "T03",
+  "parent_proof_hashes": [],
+  "commands": [
+    {
+      "cmd": "node .github/scripts/next-version.mjs --check",
+      "exit_code": 0,
+      "duration_ms": 316,
+      "stdout_sha256": "1d4ee605f77f168759a94c8162cdd6ac1aa7ba21b204c0126b0a507ad99d6491",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "check=ok\ntag=v7.1.1\nversion=7.1.1\nreason=OK\n\n"
+    },
+    {
+      "cmd": "node scripts/version-drift-check.mjs",
+      "exit_code": 0,
+      "duration_ms": 429,
+      "stdout_sha256": "1d4ee605f77f168759a94c8162cdd6ac1aa7ba21b204c0126b0a507ad99d6491",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "check=ok\ntag=v7.1.1\nversion=7.1.1\nreason=OK\n\n"
+    }
+  ],
+  "diff_files": [
+    ".plan/.brain/taskos.sqlite",
+    ".plan/memory/episodes.jsonl",
+    ".plan/mw-design-ultra/.leases.local.json",
+    ".plan/.brain/taskos.sqlite-shm",
+    ".plan/.brain/taskos.sqlite-wal"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "Only one version source remains active",
+      "satisfied": true
+    },
+    {
+      "criterion": "Source version matches current release tag in dry run",
+      "satisfied": true
+    },
+    {
+      "criterion": "CI fails on version drift",
+      "satisfied": true
+    },
+    {
+      "criterion": "Dead release configs are absent",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "flash",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-04T00:51:54.999Z",
+  "envelope_sha256": "b6a4a845fb56ae746384f48b37c3e4a6a6270b7afb976afae8cbc0f35315ac3c"
+}
