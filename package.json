@@ -30,20 +30,6 @@
     "catalog:build": "bun --filter @moonwitness/ui-catalog build",
     "docs:build": "node scripts/generate-docs.mjs"
   },
-  "devDependencies": {
-    "@commitlint/cli": "21.3.0",
-    "@commitlint/config-conventional": "21.3.0",
-    "@testing-library/jest-dom": "^8.0.0",
-    "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "14.6.14",
-    "@types/node": "26.6.11",
-    "@types/react": "19.3.3",
-    "@types/react-dom": "19.3.0",
-    "bun-types": "^1.4.5",
-    "jsdom": "^31.0.1",
-    "typescript": "7.0.2",
-    "vitest": "5.1.2"
-  },
   "dependencies": {
     "@google/genai": "3.7.0",
     "pixelfx": "github:patch-gg/pixelfx",
