@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/A-L-L-A-H:mw-design-ultra:W2/T12",
+  "code": "T12",
+  "parent_proof_hashes": [
+    "dc63b9a61d4af117ed51290b6d015c76d51e7dcfd33eac2cb206ea75a5e64919"
+  ],
+  "commands": [
+    {
+      "cmd": "& C:/Users/bjo16/.bun/bin/bun.exe test tests/skin/parity.test.ts",
+      "exit_code": 0,
+      "duration_ms": 210,
+      "stdout_sha256": "b3e72acbeaa96d7965ccd9e73a918c679aad805e9bf2f069ceb4cc6805a00ae8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "bun test v1.4.5 (a7733435c)\n\n"
+    }
+  ],
+  "diff_files": [
+    ".plan/.brain/taskos.sqlite",
+    ".plan/memory/episodes.jsonl",
+    ".plan/mw-design-ultra/.leases.local.json",
+    ".plan/.brain/taskos.sqlite-shm",
+    ".plan/.brain/taskos.sqlite-wal"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "Same input produces byte identical output",
+      "satisfied": true
+    },
+    {
+      "criterion": "Layer order is primitive, semantic, mode, density, skin, brand, user",
+      "satisfied": true
+    },
+    {
+      "criterion": "Input objects are not mutated",
+      "satisfied": true
+    },
+    {
+      "criterion": "All 9 builtin skins keep byte parity with v1 output",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "standard",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-04T02:47:32.963Z",
+  "envelope_sha256": "d00eaef226bc350389b528e96cae6892dc61adc3c547b0064eb54e5334f57bac"
+}

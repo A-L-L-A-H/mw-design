@@ -75,8 +75,8 @@
       "kind": "task",
       "title": "UG-012 Skin composition engine",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "standard",
         "risk_tier": "R2",
         "attempts": 0
@@ -129,7 +129,8 @@
         ]
       },
       "projections": {
-        "taskos_code": "T12"
+        "taskos_code": "T12",
+        "evidence_ref": ".plan/mw-design-ultra/evidence/T12.proof.json"
       }
     },
     {

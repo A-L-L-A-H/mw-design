@@ -328,8 +328,8 @@
       "kind": "task",
       "title": "UG-010 Accessibility gate WCAG 2.2",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "standard",
         "risk_tier": "R2",
         "attempts": 0
@@ -370,7 +370,7 @@
       "verification": {
         "commands": [
           {
-            "cmd": "node node_modules/.bun/playwright@1.65.2/node_modules/playwright/cli.js test tests/a11y/a11y.spec.ts",
+            "cmd": "cmd /c \"cd /d z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design && node node_modules/playwright/cli.js test tests/a11y/a11y.spec.ts\"",
             "expected_exit_code": 0
           }
         ],
@@ -382,7 +382,8 @@
         ]
       },
       "projections": {
-        "taskos_code": "T10"
+        "taskos_code": "T10",
+        "evidence_ref": ".plan/mw-design-ultra/evidence/T10.proof.json"
       }
     }
   ]

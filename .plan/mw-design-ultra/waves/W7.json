@@ -78,8 +78,8 @@
       "kind": "task",
       "title": "UG-027 Skin switch showcase",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "fast",
         "risk_tier": "R1",
         "attempts": 0
@@ -121,7 +121,7 @@
       "verification": {
         "commands": [
           {
-            "cmd": "node node_modules/.bun/playwright@1.65.2/node_modules/playwright/cli.js test tests/visual/visual.spec.ts",
+            "cmd": "cmd /c \"cd /d z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design && node node_modules/playwright/cli.js test tests/visual/visual.spec.ts\"",
             "expected_exit_code": 0
           }
         ],
@@ -133,7 +133,8 @@
         ]
       },
       "projections": {
-        "taskos_code": "T27"
+        "taskos_code": "T27",
+        "evidence_ref": ".plan/mw-design-ultra/evidence/T27.proof.json"
       }
     },
     {
