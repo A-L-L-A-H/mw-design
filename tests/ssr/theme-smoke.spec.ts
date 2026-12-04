@@ -24,11 +24,13 @@ for (const theme of THEME_FIXTURES) {
   test(`server html attribute equals client hydration attribute for cookie=${theme}`, async ({
     browser,
   }) => {
-    const context = await browser.newContext({
-      extraHTTPHeaders: {
-        cookie: `${THEME_COOKIE_NAME}=${theme}`,
-      },
-    });
+    const context = await browser.newContext();
+    await context.addCookies([{
+      name: THEME_COOKIE_NAME,
+      value: theme,
+      domain: "127.0.0.1",
+      path: "/",
+    }]);
     const warnings: string[] = [];
     const page = await context.newPage();
     page.on("console", (message) => {
