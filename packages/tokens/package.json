@@ -60,7 +60,7 @@
     "prebuild": "node scripts/sync-token-sources.mjs",
     "build": "tsc -p tsconfig.json",
     "typecheck": "node scripts/sync-token-sources.mjs && tsc -p tsconfig.json --noEmit",
-    "test": "node --test",
+    "test": "bun test",
     "prepack": "npm run build",
     "pretest": "node scripts/sync-token-sources.mjs"
   }
