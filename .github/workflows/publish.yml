@@ -17,7 +17,7 @@ on:
         type: boolean
         default: true
       packages:
-        description: Comma-separated package dirs (tokens,assets,ui). Empty = all.
+        description: Comma-separated package dirs (tokens,assets,ui,skin-registry,cli,component-dna,dna-runtime,skin-spec). Empty = tokens,assets,ui.
         required: false
         type: string
 
@@ -70,7 +70,7 @@ jobs:
 
       - name: Publish to npm (OIDC trusted publishing with provenance)
         env:
-          DRY_RUN: ${{ inputs.dry_run || 'true' }}
+          DRY_RUN: ${{ inputs.dry_run }}
           TARGET_VERSION: ${{ inputs.version }}
           TARGET_PACKAGES: ${{ inputs.packages }}
         run: |

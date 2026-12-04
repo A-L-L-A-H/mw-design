@@ -71,6 +71,7 @@ jobs:
         id: before
         run: echo "dev_sha=$(git ls-remote origin refs/heads/dev | cut -f1)" >> "$GITHUB_OUTPUT"
       - name: Sync main into dev safely
+        id: sync
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -78,28 +79,61 @@ jobs:
           EVENT_REF: ${{ github.ref }}
         run: |
           set -euo pipefail
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+
           current_main="$(git ls-remote origin refs/heads/main | cut -f1)"
           if [[ "$current_main" != "$EXPECTED_MAIN_SHA" ]]; then
             echo "main advanced to $current_main; skipping stale sync."
             exit 0
           fi
-          dev_sha="$(git ls-remote origin refs/heads/dev | cut -f1 || true)"
-          if [[ -z "$dev_sha" ]]; then
-            echo "dev branch is missing; creating it from main."
-            git push origin "$EXPECTED_MAIN_SHA:refs/heads/dev"
-            exit 0
-          fi
-          if git merge-base --is-ancestor "$dev_sha" "$EXPECTED_MAIN_SHA"; then
-            git push origin "$EXPECTED_MAIN_SHA:refs/heads/dev"
-            echo "dev fast-forwarded to main $EXPECTED_MAIN_SHA."
-            exit 0
-          fi
-          git checkout -B dev "$dev_sha"
-          git merge --no-edit -m "chore(sync): merge main into dev" "$EXPECTED_MAIN_SHA"
-          git push origin dev:refs/heads/dev
-          echo "dev merged main $EXPECTED_MAIN_SHA."
+
+          for attempt in 1 2 3; do
+            dev_sha="$(git ls-remote origin refs/heads/dev | cut -f1 || true)"
+            if [[ -z "$dev_sha" ]]; then
+              if git push origin "$EXPECTED_MAIN_SHA:refs/heads/dev"; then
+                echo "dev branch was missing; created it from main $EXPECTED_MAIN_SHA."
+                echo "changed=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              echo "dev was created concurrently; retrying."
+              sleep 2
+              continue
+            fi
+
+            git fetch --no-tags origin "refs/heads/dev:refs/remotes/origin/dev"
+
+            # Another sync (or a promotion) may already have won the race.
+            if git merge-base --is-ancestor "$EXPECTED_MAIN_SHA" "$dev_sha"; then
+              echo "dev $dev_sha already contains main $EXPECTED_MAIN_SHA; nothing to sync."
+              exit 0
+            fi
+
+            git checkout -B dev "$dev_sha"
+            if git merge-base --is-ancestor "$dev_sha" "$EXPECTED_MAIN_SHA"; then
+              git reset --hard "$EXPECTED_MAIN_SHA"
+              mode="fast-forwarded"
+            else
+              git merge --no-edit -m "chore(sync): merge main into dev" "$EXPECTED_MAIN_SHA"
+              mode="merged"
+            fi
+
+            # --force-with-lease refuses to overwrite a dev move made by another
+            # workflow after we read it. On rejection, re-read and retry instead
+            # of turning a benign race into a red check.
+            if git push --force-with-lease="refs/heads/dev:$dev_sha" origin HEAD:refs/heads/dev; then
+              echo "dev $mode to main $EXPECTED_MAIN_SHA."
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
+            echo "dev moved during sync (attempt $attempt); retrying."
+            sleep 2
+          done
+
+          echo "::error::dev changed concurrently three times; aborting sync."
+          exit 1
       - name: Dispatch exact-SHA CI after a sync write
-        if: steps.before.outputs.dev_sha != ''
+        if: steps.sync.outputs.changed == 'true' && steps.before.outputs.dev_sha != ''
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
