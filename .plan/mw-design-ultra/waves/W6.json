@@ -10,8 +10,8 @@
       "kind": "task",
       "title": "UG-025 MCP contract v1",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "standard",
         "risk_tier": "R2",
         "attempts": 0
@@ -67,7 +67,8 @@
         ]
       },
       "projections": {
-        "taskos_code": "T25"
+        "taskos_code": "T25",
+        "evidence_ref": ".plan/mw-design-ultra/evidence/T25.proof.json"
       }
     }
   ]

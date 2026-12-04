@@ -1,0 +1,31 @@
+{
+  "task": "T25",
+  "title": "UG-025 MCP contract v1",
+  "wave": "W6",
+  "verification_command": "& C:/Users/bjo16/.bun/bin/bun.exe test tests/mcp/contract.test.ts",
+  "exit_code": 0,
+  "pass_count": 58,
+  "fail_count": 0,
+  "expect_count": 700,
+  "acceptance_criteria": {
+    "tool_schemas_validate": true,
+    "responses_deterministic_for_fixtures": true,
+    "no_write_or_publish_tool_exposed": true,
+    "error_codes_stable": true,
+    "token_budget_field_present": true
+  },
+  "deviations": [
+    "Created packages/mcp/package.json and packages/mcp/src/index.ts as support files for @moonwitness/mcp workspace",
+    "component.dna tests use canonical id 'card' (button has a separate dedicated DNA file)"
+  ],
+  "files_created": [
+    "packages/mcp/src/tools.ts",
+    "packages/mcp/src/envelope.ts",
+    "tests/mcp/contract.test.ts",
+    "packages/mcp/package.json (support)",
+    "packages/mcp/src/index.ts (support)"
+  ],
+  "verified_at": "2026-12-04T12:57:06+07:00",
+  "verified_by": "t25-mcp-contract",
+  "reverified_by": "coordinator"
+}
