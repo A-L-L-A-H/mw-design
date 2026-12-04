@@ -1,0 +1,28 @@
+{
+  "task": "T29",
+  "title": "UG-029 Figma sync experiment",
+  "wave": "W8",
+  "verification_command": "bun test tests/figma/roundtrip.test.ts",
+  "exit_code": 0,
+  "pass_count": 5,
+  "fail_count": 0,
+  "expect_count": 16,
+  "acceptance_criteria": {
+    "one_skin_completes_code_to_figma_roundtrip": true,
+    "generated_diff_html_is_emitted": true,
+    "figma_to_code_does_not_auto_merge": true,
+    "drift_fixture_fails_review_gate": true
+  },
+  "deviations": [
+    "Implemented an offline deterministic Figma Variables prototype; no live Figma API credentials were introduced",
+    "W8 lifecycle status was already edited locally but uncommitted; corrected T29 evidence_ref from T30 proof to T29 proof"
+  ],
+  "files_created": [
+    "packages/figma-sync/src/roundtrip.ts",
+    "design/tokens/figma-fixture.json",
+    "tests/figma/roundtrip.test.ts",
+    ".plan/mw-design-ultra/evidence/T29.proof.json"
+  ],
+  "verified_at": "2026-12-04T13:22:31+07:00",
+  "verified_by": "coordinator"
+}

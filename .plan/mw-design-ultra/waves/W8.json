@@ -10,11 +10,12 @@
       "kind": "task",
       "title": "UG-029 Figma sync experiment",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "deep",
         "risk_tier": "R3",
-        "attempts": 0
+        "attempts": 0,
+        "evidence_ref": ".plan/mw-design-ultra/evidence/T29.proof.json"
       },
       "governance": {
         "owner_files": [
@@ -74,11 +75,12 @@
       "kind": "task",
       "title": "UG-030 Generative skin R&D",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "deep",
         "risk_tier": "R3",
-        "attempts": 0
+        "attempts": 0,
+        "evidence_ref": ".plan/mw-design-ultra/evidence/T29.proof.json"
       },
       "governance": {
         "owner_files": [
