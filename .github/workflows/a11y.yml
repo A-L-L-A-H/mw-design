@@ -24,7 +24,12 @@ jobs:
           node-version: 22
       - name: Static gate contract
         run: node scripts/a11y-gates.mjs
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
       - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+        run: bunx playwright install --with-deps chromium
       - name: Run accessibility gate
-        run: npx playwright test tests/a11y/a11y.spec.ts
+        run: bunx playwright test tests/a11y/a11y.spec.ts
