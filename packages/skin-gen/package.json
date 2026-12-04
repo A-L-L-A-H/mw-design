@@ -1,0 +1,23 @@
+{
+  "name": "@moonwitness/skin-gen",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/generate.ts",
+  "exports": {
+    ".": "./src/generate.ts",
+    "./constraints": "./src/constraints.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "test:watch": "bun test --watch"
+  },
+  "devDependencies": {
+    "bun-types": "^1.4.5",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@moonwitness/skin-spec": "workspace:*",
+    "@moonwitness/skin-registry": "workspace:*"
+  }
+}
