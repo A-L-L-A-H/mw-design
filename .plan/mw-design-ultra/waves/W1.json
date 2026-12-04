@@ -141,7 +141,7 @@
       "lifecycle": {
         "status": "todo",
         "delivery_stage": "local",
-        "model_tier": "standard",
+        "model_tier": "deep",
         "risk_tier": "R2",
         "attempts": 0
       },
@@ -181,7 +181,7 @@
       "verification": {
         "commands": [
           {
-            "cmd": "node node_modules/.bun/playwright@1.65.2/node_modules/playwright/cli.js test tests/visual/visual.spec.ts",
+            "cmd": "cmd /c \"node node_modules/.bun/playwright@1.65.2/node_modules/playwright/cli.js test tests/visual/visual.spec.ts --reporter=dot\"",
             "expected_exit_code": 0
           }
         ],
