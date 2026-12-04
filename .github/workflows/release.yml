@@ -164,9 +164,9 @@ jobs:
   # Order matters: consumers of @moonwitness/ui resolve tokens and assets, so
   # design-tokens goes first and ui last.
   #
-  # Publishing uses OIDC trusted publishing (--provenance) with no long-lived npm token.
-  # Every publish is gated on the purity and publishability checks, so a tarball
-  # that would break on a real `npm install` cannot reach the registry.
+  # Publishing uses the organization-scoped NPM_TOKEN for npm registry auth;
+  # npm provenance is still generated from GitHub Actions via --provenance.
+  # Purity and publishability checks gate every package before publication.
   npm-publish:
     needs: prepare-release
     if: ${{ needs.prepare-release.outputs.release_created == 'true' }}
@@ -206,12 +206,17 @@ jobs:
       - name: Publishability gate (tarballs install cleanly from npm)
         run: bun run scripts/verify-publishable.mjs
 
-      - name: Publish to npm (OIDC trusted publishing with provenance)
+      - name: Publish to npm (NPM_TOKEN with provenance)
         env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
           RELEASE_VERSION: ${{ needs.prepare-release.outputs.version }}
         run: |
           set -euo pipefail
+          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
+            echo "::error::NPM_TOKEN secret is not available to this workflow."
+            exit 1
+          fi
 
           published_any=false
           for pkg_dir in packages/tokens packages/assets packages/ui; do
