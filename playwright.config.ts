@@ -14,15 +14,15 @@ const port = Number(process.env.VISUAL_FIXTURE_PORT ?? 4199);
 const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
-  testDir: "./tests/visual",
-  testMatch: "**/visual.spec.ts",
+  testDir: "./tests",
+  testMatch: ["**/visual.spec.ts", "**/a11y.spec.ts"],
   fullyParallel: false,
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
   retries: ci ? 1 : 0,
   reporter: [["list"]],
   outputDir: resolve(import.meta.dirname, "test-results/visual"),
-  snapshotPathTemplate: "{testDir}/snapshots/{arg}{ext}",
+  snapshotPathTemplate: "{testDir}/visual/snapshots/{arg}{ext}",
   timeout: 30_000,
   expect: { timeout: 5_000 },
   use: {
