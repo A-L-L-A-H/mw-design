@@ -10,8 +10,8 @@
       "kind": "task",
       "title": "UG-031 Public skin submission pipeline",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "deep",
         "risk_tier": "R3",
         "attempts": 0
@@ -68,7 +68,8 @@
         ]
       },
       "projections": {
-        "taskos_code": "T31"
+        "taskos_code": "T31",
+        "evidence_ref": ".plan/mw-design-ultra/evidence/T31.proof.json"
       }
     }
   ]
