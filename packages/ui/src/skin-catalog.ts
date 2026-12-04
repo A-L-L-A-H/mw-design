@@ -261,6 +261,42 @@ export interface SkinInitScriptOptions {
   storageKey?: string;
 }
 
+/**
+ * Validates a skin ID against the registry.
+ * Throws if the skin ID is not registered.
+ * Does NOT silently fall back — callers must handle or let it throw.
+ */
+export function validateSkinId(skinId: string, registry: ThemeRegistry = themeRegistry): void {
+  if (!registry.has(skinId)) {
+    const available = registry.list().map((s) => s.id).join(", ");
+    throw new Error(
+      `Unknown skin ID "${skinId}". Available skins: ${available}`,
+    );
+  }
+}
+
+/**
+ * Validates a skin ID and returns the resolved skin metadata.
+ * Throws if the skin ID is not registered.
+ */
+export function resolveValidSkin(
+  skinId?: string | null,
+  registry: ThemeRegistry = themeRegistry,
+): SkinMetadata {
+  if (typeof skinId === "string" && registry.has(skinId)) {
+    return registry.get(skinId)!;
+  }
+  if (skinId !== undefined && skinId !== null) {
+    // Explicit but invalid skin ID — throw, don't silently fall back
+    const available = registry.list().map((s) => s.id).join(", ");
+    throw new Error(
+      `Unknown skin ID "${skinId}". Available skins: ${available}`,
+    );
+  }
+  // No skin specified — use default
+  return registry.get(registry.defaultSkinId)!;
+}
+
 export function createSkinInitScript(
   options: SkinInitScriptOptions = {},
 ): string {

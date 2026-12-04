@@ -1,0 +1,48 @@
+---
+title: Skin & DNA switch showcase
+description: The nine registered skins and six DNA presets, with URL-backed selection state.
+---
+
+# Skin & DNA switch showcase
+
+The catalog exposes **9 registered skins** and **6 registered DNA presets** through the `SkinSwitcher` component (`apps/ui-catalog/src/skin-switcher.tsx`). Selection is encoded in the URL and restored on refresh.
+
+## URL state
+
+| Parameter | Allowed values | Meaning |
+| --- | --- | --- |
+| `skin` | one of the 9 registered skin IDs | Active visual skin |
+| `dna` | one of the 6 registered preset IDs | Active genre DNA preset |
+| `mode` | `light`, `dark`, `high-contrast` | Theme mode |
+| `density` | `comfortable`, `compact` | Layout density |
+
+Unregistered skin or DNA IDs are rejected and fall back to registered defaults — see `apps/ui-catalog/src/url-state.ts`.
+
+## Registered skins
+
+1. `moonwitness-ink`
+2. `moonwitness-compact`
+3. `moonwitness-high-contrast`
+4. `moonwitness-riot`
+5. `cartoon-pop`
+6. `arcade-neon`
+7. `clean-motion`
+8. `cozy-rpg`
+9. `doodlebook`
+
+## DNA presets
+
+1. `signal-riot-zine`
+2. `shonen-anime`
+3. `arcade-fighter`
+4. `cozy-jrpg`
+5. `saturday-cartoon`
+6. `doodlebook-funky-grunge`
+
+## Example
+
+```
+/?skin=arcade-neon&dna=arcade-fighter&mode=dark&density=compact
+```
+
+Use the catalog switcher to change selections; the browser URL updates automatically, and a refresh restores the same state.

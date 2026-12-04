@@ -15,7 +15,7 @@ export function App() {
   return (
     <ThemeProvider
       defaultMode="dark"
-      defaultSkin="signal-riot"
+      defaultSkin="moonwitness-riot"
       defaultDensity="comfortable"
     >
       <Card variant="elevated">
@@ -141,8 +141,8 @@ Use real product copy and data on production pages. Dashboard percentage trends 
 
 ## Checks
 
-- `npm run lint` verifies `'use client'` directives, zero Tailwind leakage in `packages/ui/src/components`, URL sanitization on dynamic links, token hygiene, and `package.json` export parity.
-- `npm run typecheck`, `npm run test`, and `npm run test:e2e` validate TypeScript types, package unit/accessibility contracts, and Playwright browser integration tests.
+- `bun run lint` verifies `'use client'` directives, zero Tailwind leakage in `packages/ui/src/components`, URL sanitization on dynamic links, token hygiene, and `package.json` export parity.
+- `bun run typecheck`, `bun run test`, and `bun run test:e2e` validate TypeScript types, package unit/accessibility contracts, and Playwright browser integration tests.
 - Visual acceptance uses reviewed screenshots and responsive specimens in `apps/ui-catalog`.
 
 See [`TOKENS.md`](./TOKENS.md) for semantic token values, theme behavior, typography, and contrast targets, and [`CHANGELOG.md`](./CHANGELOG.md) for release notes.

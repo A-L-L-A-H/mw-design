@@ -11,8 +11,21 @@ export {
   createSkinInitScript,
   createThemeRegistry,
   themeRegistry,
+  validateSkinId,
+  resolveValidSkin,
   type SkinInitScriptOptions,
 } from "../skin-catalog.js";
+export {
+  THEME_COOKIE_NAME,
+  THEME_HEADER_NAME,
+  resolveSkin,
+  parseSkinCookie,
+  serializeSkinCookie,
+  type ResolvedSkin,
+  type ResolveSkinOptions,
+  type CookieInput,
+} from "../ssr/resolve-skin.js";
+export { createSkinInitScript as createSkinInitScriptSsr, type SkinInitScriptOptionsSsr as SkinInitScriptOptionsSsr } from "../ssr/init-script.js";
 
 export type {
   BuiltinSkinId,

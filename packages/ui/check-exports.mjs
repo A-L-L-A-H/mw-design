@@ -1,0 +1,1 @@
+import("./dist/skin-catalog.js").then(m => console.log("skin-catalog exports:", Object.keys(m)))

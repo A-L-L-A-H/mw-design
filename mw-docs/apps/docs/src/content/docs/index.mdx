@@ -1,0 +1,43 @@
+---
+title: MoonWitness Design documentation
+description: Generated component API references, SkinSpec and DNA schemas, and the skin/DNA showcase.
+---
+
+# MoonWitness Design documentation
+
+This documentation is generated from the repository's schemas and registries. It covers the ten canonical components, the SkinSpec skin format, and the genre DNA contract.
+
+## Version switcher
+
+- **v7** — current generated documentation ([open v7 docs](/))
+- **v8** — next documentation line ([open v8 docs](/?version=v8))
+
+## Component API
+
+Ten canonical components have generated API pages:
+
+- [Button](/api/button/)
+- [Card](/api/card/)
+- [Input](/api/input/)
+- [Select](/api/select/)
+- [Checkbox](/api/checkbox/)
+- [Switch](/api/switch/)
+- [Dialog](/api/dialog/)
+- [Tabs](/api/tabs/)
+- [Table](/api/table/)
+- [Toast](/api/toast/)
+
+Each page lists slots, states, tokens, accessibility requirements and the generator contract. Where a `design/components/<id>.dna.json` file exists, the page is generated from that authored contract; otherwise it is derived from the Component DNA v1 schema and clearly marked as such.
+
+## Schemas
+
+- [SkinSpec v2](/schemas/skin-spec-v2/) — declarative skin definition, with the nine registered skins.
+- [Component DNA v1](/schemas/component-dna-v1/) — per-component contract used to generate the API pages.
+- [DnaSpec v2](/schemas/dna-v2/) — genre DNA definition, with the six registered presets.
+
+## Explore
+
+- [Skin & DNA showcase](/showcase/) — registered skin IDs, DNA preset IDs and URL-backed selection state.
+- [Privacy & telemetry](/privacy/) — telemetry field register and opt-in/opt-out behaviour.
+
+The source of truth lives in `schemas/`, `design/components/`, `packages/ui/dist/skin-catalog.js` and `packages/ui/dist/themes/dna-presets.js`. Re-run `node scripts/generate-docs.mjs` after any of those change.

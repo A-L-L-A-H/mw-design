@@ -41,6 +41,11 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./css": {
+      "types": "./dist/css.d.ts",
+      "import": "./dist/css.js",
+      "default": "./dist/css.js"
+    },
     "./riot-palette": {
       "types": "./dist/riot-palette.d.ts",
       "import": "./dist/riot-palette.js",

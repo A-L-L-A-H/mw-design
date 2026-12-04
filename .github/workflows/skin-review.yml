@@ -1,0 +1,100 @@
+name: Skin review
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skins/**"
+  pull_request:
+    paths:
+      - "skins/**"
+      - "packages/skin-registry/src/submit.ts"
+      - ".github/workflows/skin-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: skin-review-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-submission:
+    name: Validate skin submission
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+
+      - name: Verify submission fixtures
+        run: node scripts/skin-submission-test.mjs
+
+  human-review-gate:
+    name: Human review gate
+    needs: validate-submission
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    environment:
+      name: skin-review-approval
+    steps:
+      - name: Require human approval
+        run: |
+          echo "Skin submissions require approval from a designated reviewer in the skin-review-approval environment."
+          echo "Do not mark an unverified skin as approved until license, author, hash, declarations, and deprecation timestamp are reviewed."
+
+  sign-and-commit:
+    name: Sign registry on merge
+    needs: validate-submission
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+
+      - name: Sign merged registry index
+        env:
+          SKIN_REGISTRY_SECRET: ${{ secrets.SKIN_REGISTRY_SECRET }}
+        run: |
+          if [ -z "${SKIN_REGISTRY_SECRET}" ]; then
+            echo "Missing SKIN_REGISTRY_SECRET" >&2
+            exit 1
+          fi
+          node --input-type=module -e '
+            import { readFileSync, writeFileSync } from "node:fs";
+            import { signSkinRegistryIndex } from "./packages/skin-registry/src/index.ts";
+            const path = "skins/index.json";
+            const index = JSON.parse(readFileSync(path, "utf8"));
+            const signed = signSkinRegistryIndex(index, {
+              secret: process.env.SKIN_REGISTRY_SECRET,
+            });
+            writeFileSync(path, JSON.stringify(signed, null, 2) + "\n");
+          '
+
+      - name: Commit signed index
+        run: |
+          git add skins/index.json
+          if git diff --cached --quiet; then
+            echo "No signature changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(skins): sign merged registry index"
+          git push origin main

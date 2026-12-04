@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moonwitness.dev/schemas/skin-registry/v1.json",
+  "title": "MoonWitness Skin Registry Index v1",
+  "description": "Signed registry index. Entries are declarative data only; third-party skin code is never executed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "entries", "signature"],
+  "properties": {
+    "version": { "const": 1 },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "keyId", "value"],
+      "properties": {
+        "algorithm": { "const": "hmac-sha256" },
+        "keyId": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "value": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "hash", "deprecationTimestamp", "reviewState", "skin"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 64
+        },
+        "hash": {
+          "type": "string",
+          "description": "SHA-256 of the canonical JSON representation of skin.",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "deprecationTimestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Required ISO-8601 UTC timestamp, including for active skins."
+        },
+        "reviewState": { "$ref": "#/$defs/reviewState" },
+        "declarations": { "$ref": "#/$defs/declarations" },
+        "skin": {
+          "type": "object",
+          "description": "Declarative data payload. Functions, import specifiers, and executable text are forbidden.",
+          "properties": {
+            "css": { "$ref": "#/$defs/declarations" },
+            "declarations": { "$ref": "#/$defs/declarations" }
+          },
+          "additionalProperties": true
+        }
+      }
+    },
+    "reviewState": {
+      "type": "string",
+      "enum": ["approved", "review", "blocked", "unverified"]
+    },
+    "declarations": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": { "type": "string" } },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["property", "value"],
+                "properties": {
+                  "property": { "type": "string" },
+                  "value": { "type": "string" }
+                }
+              }
+            ]
+          }
+        },
+        { "type": "string" }
+      ]
+    }
+  }
+}

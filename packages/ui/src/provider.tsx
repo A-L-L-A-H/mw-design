@@ -13,7 +13,7 @@ import {
 export interface MoonWitnessProviderProps {
   /** Color mode. Defaults to `"dark"` (Empire of Light obsidian ink). */
   mode?: ThemeMode;
-  /** Design skin. Defaults to `"empire-of-light"`. */
+  /** Design skin. Defaults to `"moonwitness-ink"`. */
   skin?: SkinId;
   /** Spacing density. Defaults to `"comfortable"`. */
   density?: SkinDensity;
@@ -33,7 +33,7 @@ export interface MoonWitnessProviderProps {
  */
 export function MoonWitnessProvider({
   mode = "dark",
-  skin = "empire-of-light",
+  skin = "moonwitness-ink",
   density = "comfortable",
   fx = true,
   fxPalette = "default",

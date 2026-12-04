@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moonwitness.dev/schemas/dna/v2.json",
+  "title": "DnaSpec v2",
+  "description": "Declarative genre-DNA definition for MoonWitness. Validation only; no code is executed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "id",
+    "label",
+    "description",
+    "badge",
+    "requires",
+    "motionProfile",
+    "overrides"
+  ],
+  "properties": {
+    "version": { "const": 2 },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "description": { "type": "string", "maxLength": 4096 },
+    "badge": { "type": "string", "minLength": 1, "maxLength": 8 },
+    "requires": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skin", "mode", "density"],
+      "properties": {
+        "skin": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 64
+        },
+        "mode": { "type": "string", "enum": ["light", "dark"] },
+        "density": { "type": "string", "enum": ["comfortable", "compact"] }
+      }
+    },
+    "motionProfile": {
+      "type": "string",
+      "enum": ["off", "subtle", "expressive", "cartoon"]
+    },
+    "overrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["effect"],
+      "properties": {
+        "effect": { "$ref": "#/$defs/tokenMap" },
+        "motion": { "$ref": "#/$defs/tokenMap" },
+        "component": { "$ref": "#/$defs/tokenMap" }
+      }
+    },
+    "css": { "type": "string", "maxLength": 65536 }
+  },
+  "$defs": {
+    "tokenMap": {
+      "type": "object",
+      "patternProperties": {
+        "^--mw-[a-z0-9]+(?:-[a-z0-9]+)*$": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[^;{}@]+$"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

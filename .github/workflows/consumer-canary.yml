@@ -1,0 +1,107 @@
+name: Consumer Canary
+
+on:
+  schedule:
+    # Nightly at 03:00 UTC
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      node-version:
+        description: "Node version to test (18, 20, 22)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: consumer-canary-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  canary:
+    name: Consumer Canary (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["18", "20", "22"]
+        # React versions are tested via peer dependency resolution
+        # React 18 and 19 are covered by peerDependencies ">=18"
+        include:
+          - node: "18"
+            react: "18"
+          - node: "20"
+            react: "19"
+          - node: "22"
+            react: "19"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: "npm"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Build UI package
+        run: npm run build --workspace=@moonwitness/ui
+
+      - name: Run consumer canary (local)
+        run: node scripts/consumer-canary.mjs --local
+        env:
+          # Ensure peer deps resolve to React 18/19 as appropriate
+          # React 18 for Node 18, React 19 for Node 20/22
+          REACT_VERSION: ${{ matrix.react }}
+
+      - name: Run consumer canary with explicit node flag (for T06 compatibility)
+        if: matrix.node == '18'
+        run: node scripts/consumer-canary.mjs --local --node 18
+        env:
+          REACT_VERSION: 18
+
+  canary-react-matrix:
+    name: Consumer Canary React Matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: canary
+    strategy:
+      fail-fast: false
+      matrix:
+        react: ["18", "19"]
+        node: ["20"]
+        # Test both React versions on a modern Node
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: "npm"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Build UI package
+        run: npm run build --workspace=@moonwitness/ui
+
+      - name: Run consumer canary (React ${{ matrix.react }})
+        run: node scripts/consumer-canary.mjs --local
+        env:
+          REACT_VERSION: ${{ matrix.react }}
