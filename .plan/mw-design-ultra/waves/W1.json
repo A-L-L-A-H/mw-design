@@ -141,9 +141,9 @@
       "lifecycle": {
         "status": "todo",
         "delivery_stage": "local",
-        "model_tier": "deep",
+        "model_tier": "human",
         "risk_tier": "R2",
-        "attempts": 0
+        "attempts": 1
       },
       "governance": {
         "owner_files": [
@@ -181,7 +181,7 @@
       "verification": {
         "commands": [
           {
-            "cmd": "cmd /c \"node node_modules/.bun/playwright@1.65.2/node_modules/playwright/cli.js test tests/visual/visual.spec.ts --reporter=dot\"",
+            "cmd": "cmd /c \"cd /d z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design && node node_modules/playwright/cli.js test tests/visual/visual.spec.ts --reporter=dot\"",
             "expected_exit_code": 0
           }
         ],
