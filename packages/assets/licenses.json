@@ -69,6 +69,41 @@
       "creator": "MoonWitness contributors (xKiro sensenova-u1.5-lite ornaments + RoadRage/MoonWitnessGrunge canonical composition)",
       "source": "Chroma-keyed from .plan/allah-brand-pack/raw and composed with canonical moonwitness-riot tokens (#0D0D0D, #F3EFE4, #FFE031, #FF2E88, #00B8F0)",
       "license": "ISC"
+    },
+    {
+      "path": "brand/avatar/avatar-mark-standard.svg",
+      "creator": "MoonWitness contributors",
+      "source": "AVATAR 06°S Tactile Press & Telemetry Bench brand system",
+      "license": "ISC",
+      "notes": "Sang Saka Merah #CE1126 top / Perak Kapur #E6E2D8 bottom, obsidian #111214 contour + 22° bar"
+    },
+    {
+      "path": "brand/avatar/avatar-mark-reversed.svg",
+      "creator": "MoonWitness contributors",
+      "source": "AVATAR 06°S Tactile Press & Telemetry Bench brand system",
+      "license": "ISC",
+      "notes": "#E51932 / #ECE8DF, contour #0D0E10, bar #FFFFFF"
+    },
+    {
+      "path": "brand/avatar/avatar-mark-mono-ink.svg",
+      "creator": "MoonWitness contributors",
+      "source": "AVATAR 06°S Tactile Press & Telemetry Bench brand system",
+      "license": "ISC",
+      "notes": "#111214 mono, bar #FAF9F7"
+    },
+    {
+      "path": "brand/avatar/avatar-mark-mono-white.svg",
+      "creator": "MoonWitness contributors",
+      "source": "AVATAR 06°S Tactile Press & Telemetry Bench brand system",
+      "license": "ISC",
+      "notes": "#FFFFFF mono, bar #111214"
+    },
+    {
+      "path": "brand/avatar/avatar-mark-compact.svg",
+      "creator": "MoonWitness contributors",
+      "source": "AVATAR 06°S Tactile Press & Telemetry Bench brand system",
+      "license": "ISC",
+      "notes": "compact bar geometry M14.5 26H37v8H11.5l3-8Z"
     }
   ],
   "fonts": [

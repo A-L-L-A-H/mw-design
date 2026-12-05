@@ -399,6 +399,7 @@ export function createBuiltinSkinSpecs(): readonly SkinSpec[] {
     ["clean-motion", "#f8fafc", "#ffffff", "#0f172a", "#2563eb", "light"],
     ["cozy-rpg", "#f6eedc", "#fdf9ef", "#261b12", "#d97706", "light"],
     ["doodlebook", "#fff4d6", "#fffaf0", "#17120c", "#ffed00", "light"],
+    ["avatar-tactile", "#faf9f7", "#f2f0ec", "#111214", "#ce1126", "light"],
   ] as const;
 
   return builtins.map(
@@ -474,7 +475,7 @@ if (typeof import.meta !== "undefined" && import.meta.url) {
       if (!condition) throw new Error(`SELFTEST FAILED: ${message}`);
     };
     const specs = createBuiltinSkinSpecs();
-    assert(specs.length === 9, "9 migrated builtin skins");
+    assert(specs.length === 10, "10 migrated builtin skins");
     assert(specs.every((spec) => validateSkinSpec(spec).ok), "all builtins validate");
     const invalidId = structuredClone(specs[0]) as unknown as Record<string, unknown>;
     invalidId.id = "Bad ID!";

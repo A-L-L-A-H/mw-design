@@ -2,7 +2,11 @@ import { useComponentPixelFx } from "../pixelfx.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";
 import { cn } from "../utils.js";
 
-export type BrandMarkVariant = "symbol" | "lockup" | "wordmark";
+export type BrandMarkVariant =
+  | "symbol"
+  | "lockup"
+  | "wordmark"
+  | "avatar-split-a";
 export type BrandMarkTone = "dark" | "light";
 
 export type BrandMarkProps = {
@@ -13,6 +17,15 @@ export type BrandMarkProps = {
   className?: string;
   decorative?: boolean;
   alt?: string;
+};
+
+/** AVATAR Split-A mark variants are separate files; MoonWitness marks use tone. */
+const AVATAR_SPLIT_A_FILES: Record<string, string> = {
+  "avatar-split-a": "brand/avatar/avatar-mark-standard.svg",
+  "avatar-split-a-reversed": "brand/avatar/avatar-mark-reversed.svg",
+  "avatar-split-a-mono-ink": "brand/avatar/avatar-mark-mono-ink.svg",
+  "avatar-split-a-mono-white": "brand/avatar/avatar-mark-mono-white.svg",
+  "avatar-split-a-compact": "brand/avatar/avatar-mark-compact.svg",
 };
 
 export function BrandMark({
@@ -43,6 +56,10 @@ export function BrandMark({
       dark: "brand/moonwitness-wordmark-dark.svg",
       light: "brand/moonwitness-wordmark-light.svg",
     },
+    "avatar-split-a": {
+      dark: "brand/avatar/avatar-mark-standard.svg",
+      light: "brand/avatar/avatar-mark-standard.svg",
+    },
   };
 
   return (
@@ -69,5 +86,44 @@ export function BrandMark({
         }}
       />
     </span>
+  );
+}
+
+/**
+ * AVATAR 22° Split-A emblem. Renders one of the canonical AVATAR mark files
+ * registered in `@moonwitness/assets`; it never redraws the geometry in JSX.
+ */
+export function AvatarSplitAMark({
+  variant = "standard",
+  basePath = "/",
+  className = "",
+  decorative = false,
+  alt = "AVATAR Split A mark",
+}: {
+  variant?:
+    | "standard"
+    | "reversed"
+    | "mono-ink"
+    | "mono-white"
+    | "compact";
+  basePath?: string;
+  className?: string;
+  decorative?: boolean;
+  alt?: string;
+}) {
+  const safeBase = basePath.endsWith("/") ? basePath : `${basePath}/`;
+  const file =
+    AVATAR_SPLIT_A_FILES[
+      `avatar-split-a${variant === "standard" ? "" : `-${variant}`}`
+    ];
+  return (
+    <img
+      className={cn("mw-ui-avatar-split-a-mark", className)}
+      src={`${safeBase}${file}`}
+      alt={decorative ? "" : alt}
+      height={32}
+      width={32}
+      style={{ display: "block", width: "auto" }}
+    />
   );
 }

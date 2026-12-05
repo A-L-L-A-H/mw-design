@@ -8,7 +8,8 @@ export type GenreDnaPresetId =
   | "arcade-fighter"
   | "cozy-jrpg"
   | "saturday-cartoon"
-  | "doodlebook-funky-grunge";
+  | "doodlebook-funky-grunge"
+  | "avatar-tactile-bench";
 
 export interface GenreDnaPreset {
   readonly id: GenreDnaPresetId;
@@ -94,6 +95,18 @@ export const GENRE_DNA_PRESETS: readonly GenreDnaPreset[] = Object.freeze([
     density: "comfortable",
     motionProfile: "cartoon",
     dnaAttribute: "doodlebook-funky-grunge",
+  }),
+  Object.freeze({
+    id: "avatar-tactile-bench",
+    label: "AVATAR Tactile Bench",
+    badge: "AVT",
+    description:
+      "06°S editorial hardware instrument: Sang Saka Merah signal, Perak Kapur chalk, obsidian ink, archival paper, 22° Split-A bar, strict 0px radii.",
+    skin: "avatar-tactile",
+    mode: "light",
+    density: "comfortable",
+    motionProfile: "subtle",
+    dnaAttribute: "avatar-tactile-bench",
   }),
 ]);
 

@@ -173,9 +173,9 @@ test("lip sync maps vowels and consonants deterministically and procedural SFX i
   assert.equal(playProceduralSfx("boing", true, true), false);
 });
 
-test("all 9 skins (including cartoon-pop, arcade-neon, clean-motion, cozy-rpg, doodlebook) meet WCAG AA contrast in light and dark modes", () => {
-  assert.equal(BUILTIN_SKINS.length, 9);
-  for (const id of ["cartoon-pop", "arcade-neon", "clean-motion", "cozy-rpg", "doodlebook"]) {
+test("all 10 skins (including cartoon-pop, arcade-neon, clean-motion, cozy-rpg, doodlebook, avatar-tactile) meet WCAG AA contrast in light and dark modes", () => {
+  assert.equal(BUILTIN_SKINS.length, 10);
+  for (const id of ["cartoon-pop", "arcade-neon", "clean-motion", "cozy-rpg", "doodlebook", "avatar-tactile"]) {
     assert.equal(
       themeRegistry.has(id),
       true,
@@ -196,6 +196,7 @@ test("all 9 skins (including cartoon-pop, arcade-neon, clean-motion, cozy-rpg, d
     "clean-motion",
     "cozy-rpg",
     "doodlebook",
+    "avatar-tactile",
   ]) {
     for (const dark of [false, true]) {
       for (const [fgName, bgName] of pairs) {
@@ -350,7 +351,7 @@ test("build generates W3C DTCG tokens, token bundle JSON, and Tailwind v4 @theme
 
   assert.ok(Object.keys(w3c.color).length > 10);
   assert.ok(Object.keys(w3c.motion).length >= 2);
-  assert.equal(bundle.skins.length, 9);
+  assert.equal(bundle.skins.length, 10);
   assert.match(twPreset, /@theme\s*\{/u);
   assert.match(twPreset, /--color-mw-primary:/u);
 });

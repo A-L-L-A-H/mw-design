@@ -299,14 +299,15 @@ describe("MCP Contract v1 - T25", () => {
   // ============================================================================
 
   describe("dna.catalog", () => {
-    it("returns all 6 DNA presets", async () => {
+    it("returns all 7 DNA presets", async () => {
       const response = await dnaCatalog();
       const data = expectSuccess(response);
 
-      expect(data.dnaPresets).toHaveLength(6);
+      expect(data.dnaPresets).toHaveLength(7);
       const ids = data.dnaPresets.map((d) => d.id).sort();
       expect(ids).toEqual([
         "arcade-fighter",
+        "avatar-tactile-bench",
         "cozy-jrpg",
         "doodlebook-funky-grunge",
         "saturday-cartoon",

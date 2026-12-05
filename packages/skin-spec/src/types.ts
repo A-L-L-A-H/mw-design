@@ -27,6 +27,7 @@ export const BUILTIN_SKIN_IDS = [
   "clean-motion",
   "cozy-rpg",
   "doodlebook",
+  "avatar-tactile",
 ] as const;
 export type BuiltinSkinId = (typeof BUILTIN_SKIN_IDS)[number];
 export type SkinId = BuiltinSkinId | (string & {});

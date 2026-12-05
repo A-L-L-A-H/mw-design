@@ -2884,6 +2884,46 @@
       "height": 24
     },
     {
+      "path": "brand/avatar/avatar-mark-standard.svg",
+      "kind": "symbol",
+      "variant": "standard",
+      "format": "svg",
+      "width": 48,
+      "height": 48
+    },
+    {
+      "path": "brand/avatar/avatar-mark-reversed.svg",
+      "kind": "symbol",
+      "variant": "reversed",
+      "format": "svg",
+      "width": 48,
+      "height": 48
+    },
+    {
+      "path": "brand/avatar/avatar-mark-mono-ink.svg",
+      "kind": "symbol",
+      "variant": "mono-ink",
+      "format": "svg",
+      "width": 48,
+      "height": 48
+    },
+    {
+      "path": "brand/avatar/avatar-mark-mono-white.svg",
+      "kind": "symbol",
+      "variant": "mono-white",
+      "format": "svg",
+      "width": 48,
+      "height": 48
+    },
+    {
+      "path": "brand/avatar/avatar-mark-compact.svg",
+      "kind": "symbol",
+      "variant": "compact",
+      "format": "svg",
+      "width": 48,
+      "height": 48
+    },
+    {
       "path": "icons/anime-anger.svg",
       "kind": "icon",
       "variant": "currentColor",
