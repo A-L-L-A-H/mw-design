@@ -1,8 +1,11 @@
+"use client";
+
 import type {
   HTMLAttributes,
   TableHTMLAttributes,
   TdHTMLAttributes,
   ThHTMLAttributes,
+  KeyboardEvent,
 } from "react";
 import { useComponentPixelFx } from "../pixelfx.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";
@@ -14,6 +17,7 @@ export type TableProps = TableHTMLAttributes<HTMLTableElement> & {
   density?: TableDensity;
   scrollLabel?: string;
   fx?: PixelFxProp;
+  keyboardScroll?: boolean;
 };
 
 export function Table({
@@ -22,6 +26,7 @@ export function Table({
   fx = "auto",
   className = "",
   children,
+  keyboardScroll = false,
   ...rest
 }: TableProps) {
   const pfx = useComponentPixelFx({
@@ -29,15 +34,46 @@ export function Table({
     fx,
     placement: "background",
   });
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!keyboardScroll) return;
+    const target = event.currentTarget;
+    const { scrollLeft, scrollWidth, clientWidth } = target;
+    const maxScroll = scrollWidth - clientWidth;
+
+    switch (event.key) {
+      case "ArrowRight":
+        event.preventDefault();
+        target.scrollBy({ left: 100, behavior: "auto" });
+        break;
+      case "ArrowLeft":
+        event.preventDefault();
+        target.scrollBy({ left: -100, behavior: "auto" });
+        break;
+      case "End":
+        event.preventDefault();
+        target.scrollTo({ left: maxScroll, behavior: "auto" });
+        break;
+      case "Home":
+        event.preventDefault();
+        target.scrollTo({ left: 0, behavior: "auto" });
+        break;
+      default:
+        break;
+    }
+  };
+
   return (
     <div
       className="mw-ui-table-wrap"
       data-slot="table-wrap"
+      data-keyboard-scroll={keyboardScroll ? "true" : undefined}
       role={scrollLabel ? "region" : undefined}
       aria-label={scrollLabel}
-      tabIndex={scrollLabel ? 0 : undefined}
+      tabIndex={scrollLabel || keyboardScroll ? 0 : undefined}
       {...pfx.dataAttributes}
       {...pfx.handlers}
+      onKeyDown={handleKeyDown}
       style={{
         position: "relative",
         overflowX: "auto",

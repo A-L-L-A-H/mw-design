@@ -170,7 +170,8 @@ test("component CSS contains no global element or ID selectors", async () => {
     new URL("../src/styles/components.css", import.meta.url),
     "utf8",
   );
-  const selectors = [...componentCss.matchAll(/(^|\})\s*([^@}{][^{]*)\{/gu)]
+  const cssNoComments = componentCss.replace(/\/\*[\s\S]*?\*\//gu, "");
+  const selectors = [...cssNoComments.matchAll(/(^|\})\s*([^@}{][^{]*)\{/gu)]
     .map((match) => match[2].replaceAll("}", "").trim())
     .filter((selector) => !selector.startsWith("@"));
   const invalidSelector = selectors.find((selectorGroup) =>

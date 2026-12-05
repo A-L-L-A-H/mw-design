@@ -227,6 +227,37 @@ for (const [subpath, leaf] of leaves) {
   }
 }
 
+// --- 5. tarball boundary checks (including Windows fallback) ------------------
+for (const rawPath of packed) {
+  const path = String(rawPath).replaceAll("\\", "/");
+  if (path.startsWith("..") || path.includes("node_modules/")) {
+    fail(`tarball includes a file from outside the package: ${path}`);
+  }
+  if (/\.(?:ts|tsx)$/iu.test(path) && !path.endsWith(".d.ts")) {
+    fail(`tarball leaks raw TypeScript source: ${path}`);
+  }
+  if (path === "scripts" || path.startsWith("scripts/")) {
+    fail(`tarball leaks scripts/ path: ${path}`);
+  }
+  if (path.startsWith("src/") && (!path.startsWith("src/styles/") || !path.endsWith(".css"))) {
+    fail(`tarball leaks non-CSS src/ path: ${path}`);
+  }
+}
+
+// --- 6. required export declarations ----------------------------------------
+const REQUIRED_EXPORTS = [
+  ["./styles.css", "./styles.css"],
+  ["./styles/tokens.css", "./src/styles/tokens.css"],
+  ["./styles/visual-universe.css", "./src/styles/visual-universe.css"],
+  ["./components.css", "./src/styles/components.css"],
+];
+for (const [subpath, expected] of REQUIRED_EXPORTS) {
+  const declared = manifest.exports?.[subpath];
+  if (declared !== expected) {
+    fail(`export "${subpath}" must equal "${expected}"`);
+  }
+}
+
 const note = predicted
   ? " (predicted from `files`; npm pack crashed on Windows — CI verifies for real)"
   : "";

@@ -48,6 +48,8 @@ const PACKAGES = [
       "dist/index.d.ts",
       "styles.css",
       "src/styles/tokens.css",
+      "src/styles/components.css",
+      "src/styles/visual-universe.css",
       "README.md",
       "LICENSE",
     ],
@@ -196,6 +198,75 @@ for (const pkg of PACKAGES) {
     fail(pkg.name, "README.md is missing on disk");
   }
 
+  const normalizedAllow = files.map((entry) =>
+    String(entry).replace(/^\.\//u, "").replace(/\/\*\*$/u, "").replaceAll("\\", "/"),
+  );
+  if (pkg.name === "@moonwitness/ui") {
+    if (!normalizedAllow.includes("src/styles")) {
+      fail(pkg.name, "`files` allowlist must include \"src/styles\" (CSS only)");
+    }
+    if (normalizedAllow.includes("src")) {
+      fail(pkg.name, "`files` allowlist must not include broad \"src\"");
+    }
+    if (normalizedAllow.includes("scripts")) {
+      fail(pkg.name, "`files` allowlist must not include \"scripts\"");
+    }
+    const visualExport = manifest.exports?.["./styles/visual-universe.css"];
+    if (visualExport !== "./src/styles/visual-universe.css") {
+      fail(
+        pkg.name,
+        "export \"./styles/visual-universe.css\" must point to \"./src/styles/visual-universe.css\"",
+      );
+    }
+    const stylesPath = join(pkgRoot, "styles.css");
+    if (!existsSync(stylesPath)) {
+      fail(pkg.name, "styles.css is missing on disk");
+    } else {
+      const stylesCss = readFileSync(stylesPath, "utf8");
+      const tokensIdx = stylesCss.indexOf('./src/styles/tokens.css');
+      const componentsIdx = stylesCss.indexOf('./src/styles/components.css');
+      const visualIdx = stylesCss.indexOf('./src/styles/visual-universe.css');
+      if (tokensIdx < 0 || componentsIdx < 0 || visualIdx < 0) {
+        fail(pkg.name, "styles.css must import tokens.css, components.css, and visual-universe.css");
+      } else if (!(tokensIdx < componentsIdx && componentsIdx < visualIdx)) {
+        fail(pkg.name, "styles.css import order must be tokens.css -> components.css -> visual-universe.css");
+      }
+    }
+    const componentsCssPath = join(pkgRoot, "src/styles/components.css");
+    if (!existsSync(componentsCssPath)) {
+      fail(pkg.name, "src/styles/components.css is missing on disk");
+    } else {
+      const componentsCss = readFileSync(componentsCssPath, "utf8");
+      const requiredSelectors = [
+        ".mw-ui-jagged-svg",
+        ".mw-ui-button-fx-ambient",
+        ".mw-ui-button-fx-hover",
+        ".mw-ui-button-fx-loading",
+        ".mw-ui-button-fx",
+        ".mw-ui-pixelfx-layer",
+        ".mw-ui-jagged-frame-top",
+      ];
+      for (const selector of requiredSelectors) {
+        if (!componentsCss.includes(selector)) {
+          fail(pkg.name, `src/styles/components.css missing overlay selector ${selector}`);
+        }
+      }
+    }
+  }
+  if (pkg.name === "@moonwitness/assets") {
+    const requiredAssetExports = [
+      ["./fonts.css", "./fonts.css"],
+      ["./brand/*", "./brand/*"],
+      ["./illustrations/*", "./illustrations/*"],
+      ["./icons/*", "./icons/*"],
+      ["./sounds/*", "./sounds/*"],
+    ];
+    for (const [subpath, target] of requiredAssetExports) {
+      if (manifest.exports?.[subpath] !== target) {
+        fail(pkg.name, `export "${subpath}" must equal "${target}"`);
+      }
+    }
+  }
   // --- 2. export targets ------------------------------------------------
   const targets = [];
   if (manifest.main) targets.push([".", manifest.main]);
@@ -269,12 +340,24 @@ for (const pkg of PACKAGES) {
       fail(pkg.name, `tarball is missing required file: ${required}`);
     }
   }
-  for (const path of packed) {
+  for (const rawPath of packed) {
+    const path = String(rawPath).replaceAll("\\", "/");
     if (path.startsWith("..") || path.includes("node_modules/")) {
       fail(pkg.name, `tarball includes a file from outside the package: ${path}`);
     }
     if (path.startsWith("src/generated/")) {
       fail(pkg.name, `tarball leaks the generated token sources: ${path}`);
+    }
+    if (pkg.name === "@moonwitness/ui") {
+      if (/\.(?:ts|tsx)$/iu.test(path) && !path.endsWith(".d.ts")) {
+        fail(pkg.name, `tarball leaks raw TypeScript source: ${path}`);
+      }
+      if (path === "scripts" || path.startsWith("scripts/")) {
+        fail(pkg.name, `tarball leaks scripts/ path: ${path}`);
+      }
+      if (path.startsWith("src/") && (!path.startsWith("src/styles/") || !path.endsWith(".css"))) {
+        fail(pkg.name, `tarball leaks non-CSS src/ path: ${path}`);
+      }
     }
   }
   const note = predicted
