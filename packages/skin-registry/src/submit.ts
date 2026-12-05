@@ -11,14 +11,14 @@ import {
   canonicalizeJson,
   hashSkin,
   validateSkinRegistryIndex,
-} from "./index.ts";
-import { CSS_PROPERTY_ALLOWLIST } from "./index.ts";
+} from "./index.js";
+import { CSS_PROPERTY_ALLOWLIST } from "./index.js";
 import type {
   SkinRegistryEntry,
   SkinRegistryIndex,
   ValidationIssue,
   ValidationResult,
-} from "./index.ts";
+} from "./index.js";
 
 /** Hard supply gate: never accept a 20th pending public submission. */
 export const SubmissionThreshold = 20 as const;

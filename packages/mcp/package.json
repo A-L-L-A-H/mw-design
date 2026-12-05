@@ -10,7 +10,7 @@
     "./envelope": "./src/envelope.ts"
   },
   "scripts": {
-    "test": "bun test"
+    "test": "bun test ../../tests/mcp/contract.test.ts"
   },
   "dependencies": {
     "@moonwitness/dna-runtime": "workspace:*",

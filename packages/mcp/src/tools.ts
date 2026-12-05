@@ -331,20 +331,6 @@ function toComponentDnaOutput(dna: ComponentDna): ComponentDnaOutput {
   };
 }
 
-function toTokenPurityOutput(report: TokenPurityReport): TokenPurityOutput {
-  return {
-    ok: report.ok,
-    report: {
-      file: report.file,
-      totalTokens: report.totalTokens,
-      allowedTokens: report.allowedTokens,
-      disallowedTokens: report.disallowedTokens,
-      allowedTokenNames: report.allowedTokenNames,
-      disallowedTokenNames: report.disallowedTokenNames,
-    },
-  };
-}
-
 function toValidationOutput(result: SkinSpecValidationResult | ComponentDnaValidationResult): SkinValidateOutput | DnaValidateOutput {
   return {
     validation: {
@@ -903,5 +889,8 @@ export async function dispatchTool<TInput, TOutput>(
     ) as McpResponse<TOutput>;
   }
 
-  return tool.handler(input) as Promise<McpResponse<TOutput>>;
+  const handler = tool.handler as unknown as (
+    value: TInput,
+  ) => Promise<McpResponse<TOutput>>;
+  return handler(input);
 }

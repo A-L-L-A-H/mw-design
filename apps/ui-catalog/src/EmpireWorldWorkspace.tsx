@@ -484,6 +484,7 @@ export function EmpireWorldWorkspace({
                   title={item.title}
                   className="empire-item-card"
                 >
+                  <h4 className="empire-card-heading">{item.title}</h4>
                   <div className="empire-meta-line">
                     <span>{item.category}</span>
                     <span aria-hidden="true">·</span>

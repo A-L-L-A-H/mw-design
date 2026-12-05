@@ -7,6 +7,7 @@ import {
   usePixelFxBurst,
 } from "../pixelfx.js";
 import { cn } from "../utils.js";
+import { CloseIcon } from "../icons/close.js";
 import {
   resolveComponentPixelFx,
   type EmpirePaletteId,
@@ -46,7 +47,6 @@ export interface DialogContentProps
   jagged?: boolean;
   fx?: PixelFxEffectId | "auto" | false;
   fxPalette?: EmpirePaletteId;
-  side?: "left" | "right" | "top" | "bottom";
   showCloseButton?: boolean;
 }
 
@@ -54,6 +54,7 @@ export function DialogContent({
   jagged = true,
   fx = "auto",
   fxPalette,
+  showCloseButton = true,
   className,
   children,
   ...props
@@ -63,12 +64,12 @@ export function DialogContent({
   const resolvedEffectId =
     fx === false ? null : fx === "auto" ? autoFx.effectId : fx;
 
+  const triggerBurst = burst.trigger;
   useEffect(() => {
     if (resolvedEffectId) {
-      burst.trigger();
+      triggerBurst();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resolvedEffectId]);
+  }, [resolvedEffectId, triggerBurst]);
 
   return (
     <RadixDialog.Portal>
@@ -99,6 +100,14 @@ export function DialogContent({
             placement="background"
             onComplete={burst.handleComplete}
           />
+        ) : null}
+        {showCloseButton ? (
+          <RadixDialog.Close
+            className="mw-ui-dialog-close"
+            aria-label="Close dialog"
+          >
+            <CloseIcon aria-hidden="true" />
+          </RadixDialog.Close>
         ) : null}
         {children}
       </RadixDialog.Content>

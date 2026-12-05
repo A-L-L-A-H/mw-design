@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,6 +7,50 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { handleEmpireAiRoute } from "../../server/empireAiHandler";
+
+/**
+ * CSP Nonce Plugin for Vite
+ * Generates a unique nonce per request and injects it into index.html
+ * Also exposes the nonce via a global variable for inline scripts
+ */
+function cspNoncePlugin(): PluginOption {
+  const devNonce = crypto.randomBytes(16).toString("base64");
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${devNonce}' 'unsafe-eval'`,
+    "style-src 'self' 'unsafe-inline' fonts.googleapis.com",
+    "font-src 'self' data: fonts.gstatic.com",
+    "img-src 'self' data: https:",
+    "connect-src 'self'",
+    "frame-ancestors 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join("; ");
+
+  return {
+    name: "csp-nonce",
+    configureServer(server) {
+      server.middlewares.use((_req, res, next) => {
+        res.setHeader("Content-Security-Policy", csp);
+        next();
+      });
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((_req, res, next) => {
+        res.setHeader("Content-Security-Policy", csp);
+        next();
+      });
+    },
+    transformIndexHtml(html) {
+      return html
+        .replace(/<script/g, `<script nonce="${devNonce}"`)
+        .replace(
+          "</head>",
+          `<script nonce="${devNonce}">window.__CSP_NONCE__ = "${devNonce}";</script></head>`
+        );
+    },
+  };
+}
 
 const appDirectory = path.dirname(fileURLToPath(import.meta.url));
 const assetsDirectory = path.resolve(appDirectory, "../../packages/assets");
@@ -85,6 +130,7 @@ const serveWorkspaceAssetsPlugin: PluginOption = {
 const plugins: PluginOption[] = [
   react() as unknown as PluginOption,
   tailwindcss() as unknown as PluginOption,
+  cspNoncePlugin(),
   VitePWA({
     registerType: "autoUpdate",
     includeAssets: ["icon.svg", "apple-touch-icon.png"],

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -61,15 +62,66 @@ function safeDecodeURIComponent(value: string): string | null {
   }
 }
 
-function serveFile(res: http.ServerResponse, filePath: string): void {
+function buildCspHeader(nonce: string): string {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'unsafe-eval'`,
+    "style-src 'self' 'unsafe-inline' fonts.googleapis.com",
+    "font-src 'self' data: fonts.gstatic.com",
+    "img-src 'self' data: https:",
+    "connect-src 'self'",
+    "frame-ancestors 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join("; ");
+}
+
+function serveFile(res: http.ServerResponse, filePath: string, cspNonce?: string): void {
   const ext = path.extname(filePath).toLowerCase();
   res.statusCode = 200;
   res.setHeader("Content-Type", MIME_MAP[ext] ?? "application/octet-stream");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  if (cspNonce) {
+    res.setHeader("Content-Security-Policy", buildCspHeader(cspNonce));
+  }
+
+  // For HTML files, inject CSP nonce
+  if (ext === ".html" && cspNonce) {
+    const html = fs.readFileSync(filePath, "utf8");
+    const injectedHtml = injectCspNonce(html, cspNonce);
+    res.end(injectedHtml);
+    return;
+  }
+
   fs.createReadStream(filePath).pipe(res);
+}
+
+/**
+ * Generates a CSP nonce for the current request
+ */
+function generateCspNonce(): string {
+  return crypto.randomBytes(16).toString("base64");
+}
+
+/**
+ * Injects CSP nonce into HTML response
+ */
+function injectCspNonce(html: string, nonce: string): string {
+  return html
+    .replace(/<script/g, `<script nonce="${nonce}"`)
+    .replace(
+      "</head>",
+      `<script nonce="${nonce}">window.__CSP_NONCE__ = "${nonce}";</script></head>`
+    );
 }
 
 const server = http.createServer(async (req, res) => {
   const pathname = (req.url ?? "/").split("?")[0];
+  // Generate CSP nonce for this request
+  const cspNonce = generateCspNonce();
 
   // Liveness/readiness probe with build info (ISS-0023)
   if (pathname === "/health") {
@@ -121,7 +173,7 @@ const server = http.createServer(async (req, res) => {
     }
     const resolved = path.resolve(assetsDir, decodedAssetPath);
     if (resolved.startsWith(assetsDir + path.sep) && fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
-      serveFile(res, resolved);
+      serveFile(res, resolved, cspNonce);
       return;
     }
   }
@@ -135,7 +187,7 @@ const server = http.createServer(async (req, res) => {
   }
   const target = path.resolve(distDir, cleanDecoded);
   if (target.startsWith(distDir + path.sep) && fs.existsSync(target) && fs.statSync(target).isFile()) {
-    serveFile(res, target);
+    serveFile(res, target, cspNonce);
     return;
   }
 
@@ -148,7 +200,7 @@ const server = http.createServer(async (req, res) => {
     (pathname.endsWith("/") && pathname !== "/");
   const indexHtml = path.join(distDir, "index.html");
   if (!looksLikeAsset && acceptsHtml && fs.existsSync(indexHtml)) {
-    serveFile(res, indexHtml);
+    serveFile(res, indexHtml, cspNonce);
     return;
   }
 
