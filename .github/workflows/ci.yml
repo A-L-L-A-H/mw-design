@@ -155,7 +155,7 @@ jobs:
           docker run --detach --name mw-design-ci --publish 8080:8080 mw-design:ci
           trap 'docker rm --force mw-design-ci >/dev/null 2>&1 || true' EXIT
 
-          for _ in $(seq 1 30); do
+          for _ in $(seq 1 60); do
             if curl --fail --silent http://127.0.0.1:8080/health >/dev/null; then break; fi
             sleep 1
           done
