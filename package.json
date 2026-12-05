@@ -32,6 +32,7 @@
   },
   "dependencies": {
     "@google/genai": "3.7.0",
+    "ioredis": "^6.1.1",
     "pixelfx": "github:patch-gg/pixelfx",
     "vite-plugin-pwa": "2.0.0"
   },
