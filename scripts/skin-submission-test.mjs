@@ -6,15 +6,13 @@
 import assert from "node:assert/strict";
 import {
   SKIN_REGISTRY_SCHEMA_VERSION,
+  SubmissionThreshold,
   hashSkin,
   signSkinRegistryIndex,
-  verifySkinRegistryIndex,
-} from "../packages/skin-registry/src/index.ts";
-import {
-  SubmissionThreshold,
   takedownSkin,
   validateSubmission,
-} from "../packages/skin-registry/src/submit.ts";
+  verifySkinRegistryIndex,
+} from "../packages/skin-registry/src/index.ts";
 
 const results = [];
 let failures = 0;

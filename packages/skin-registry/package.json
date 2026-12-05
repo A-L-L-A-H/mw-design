@@ -9,7 +9,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "test": "bun test src/*.test.ts"
+    "test": "bun test ../../tests/registry/malicious-skin.test.ts && bun ../../scripts/skin-submission-test.mjs"
   },
   "devDependencies": {
     "bun-types": "^1.4.5",

@@ -9,7 +9,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "test": "bun test src/*.test.ts"
+    "test": "bun test ../../tests/skin/parity.test.ts ../../tests/mcp/contract.test.ts"
   },
   "devDependencies": {
     "bun-types": "^1.4.5",

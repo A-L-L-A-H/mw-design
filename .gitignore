@@ -20,3 +20,6 @@ packages/tokens/src/generated/
 # Antigravity/AISTUDIO artifacts: never ship editor brain or temp media
 .aistudio/
 
+# Local audit artifacts (not committed)
+/.audit/
+

@@ -1622,6 +1622,53 @@ export function migrateEmpireDbV1ToV2(rawV1: Partial<EmpireDatabase>): EmpireDat
   };
 }
 
+/**
+ * Checks if the current environment appears to be production-like.
+ * Returns true if we detect indicators that this is not a local development environment.
+ */
+function isProductionLikeEnvironment(): boolean {
+  if (typeof window === "undefined") return false;
+  const hostname = window.location.hostname;
+  // Consider it production-like if not localhost, 127.0.0.1, or local network
+  return !(
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname.startsWith("192.168.") ||
+    hostname.startsWith("10.") ||
+    hostname.endsWith(".local")
+  );
+}
+
+/**
+ * Logs a prominent warning when demo authentication is detected in a
+ * production-like environment. This helps prevent accidental use of
+ * demo credentials in real deployments.
+ */
+function warnIfDemoAuthInProduction(db: EmpireDatabase): void {
+  if (typeof console === "undefined") return;
+  if (!isProductionLikeEnvironment()) return;
+
+  const hasDemoUsers = db.users.some((user) =>
+    DEMO_ACCOUNT_PRESETS.some((preset) => preset.email === user.email)
+  );
+
+  if (hasDemoUsers) {
+    console.warn(
+      "%c⚠️ SECURITY WARNING: Demo authentication detected in production-like environment",
+      "color: var(--mw-magenta); font-size: 14px; font-weight: bold;"
+    );
+    console.warn(
+      "The Empire database contains demo accounts with plaintext passwords. " +
+      "This is acceptable for local development but poses a security risk in production. " +
+      "Consider:\n" +
+      "  • Setting a build-time flag to disable demo auth (VITE_DISABLE_DEMO_AUTH=true)\n" +
+      "  • Implementing proper OIDC/OAuth authentication\n" +
+      "  • Using a real user database with hashed passwords\n" +
+      "See SECURITY.md for migration guidance."
+    );
+  }
+}
+
 export function loadEmpireDb(storage?: StorageLike | null): EmpireDatabase {
   if (!storage) return createSeedDatabase();
   try {
@@ -1636,7 +1683,9 @@ export function loadEmpireDb(storage?: StorageLike | null): EmpireDatabase {
         Array.isArray(parsed.worlds) &&
         parsed.worlds.length >= 1
       ) {
-        return migrateEmpireDbV1ToV2(parsed);
+        const migrated = migrateEmpireDbV1ToV2(parsed);
+        warnIfDemoAuthInProduction(migrated);
+        return migrated;
       }
     }
     const rawV1 = storage.getItem(LEGACY_EMPIRE_DB_STORAGE_KEY);
@@ -1644,11 +1693,16 @@ export function loadEmpireDb(storage?: StorageLike | null): EmpireDatabase {
       const parsedV1 = JSON.parse(rawV1) as Partial<EmpireDatabase>;
       const migrated = migrateEmpireDbV1ToV2(parsedV1);
       saveEmpireDb(migrated, storage);
+      warnIfDemoAuthInProduction(migrated);
       return migrated;
     }
-    return createSeedDatabase();
+    const seed = createSeedDatabase();
+    warnIfDemoAuthInProduction(seed);
+    return seed;
   } catch {
-    return createSeedDatabase();
+    const seed = createSeedDatabase();
+    warnIfDemoAuthInProduction(seed);
+    return seed;
   }
 }
 
