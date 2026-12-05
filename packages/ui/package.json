@@ -5,9 +5,8 @@
   "description": "MoonWitness Design System UI primitives, themes, motion, cartoon, game HUD, and templates.",
   "files": [
     "dist",
-    "src",
+    "src/styles",
     "styles.css",
-    "scripts",
     "README.md",
     "CHANGELOG.md",
     "TOKENS.md",

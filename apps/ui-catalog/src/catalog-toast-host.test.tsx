@@ -1,19 +1,19 @@
 import { render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { toast } from "@moonwitness/ui/components/toast";
 import { Catalog } from "./catalog.js";
 
 describe("catalog toast host (ISS-0039)", () => {
-  beforeEach(() => {
-    window.location.hash = "#foundations";
-  });
-
   afterEach(() => {
     toast.dismiss();
     window.location.hash = "";
+    vi.restoreAllMocks();
   });
 
   it("mounts one global host in the docs view and surfaces fired toasts", async () => {
+    // Ensure hash is set before component renders so initial state picks it up
+    window.location.hash = "#foundations";
+
     render(<Catalog />);
 
     await screen.findByRole("heading", { name: "Foundations" });

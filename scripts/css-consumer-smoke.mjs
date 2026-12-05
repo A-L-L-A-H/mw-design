@@ -238,6 +238,36 @@ async function run() {
     assert.ok(uiCssModule.CSS_EXPORT_PATHS.skinTokens, "Should have skinTokens path");
   });
 
+  // --- 11. CSS Consumer checks for styles.css import order and overlay selectors ---
+  test("styles.css import order is correct", () => {
+    const stylesPath = join(projectRoot, "packages/ui/styles.css");
+    assert.ok(existsSync(stylesPath), "styles.css exists");
+    const content = readFileSync(stylesPath, "utf8");
+    const tokensIdx = content.indexOf("./src/styles/tokens.css");
+    const compIdx = content.indexOf("./src/styles/components.css");
+    const visualIdx = content.indexOf("./src/styles/visual-universe.css");
+    assert.ok(tokensIdx >= 0 && compIdx >= 0 && visualIdx >= 0, "All 3 imports present");
+    assert.ok(tokensIdx < compIdx && compIdx < visualIdx, "Import order: tokens -> components -> visual-universe");
+  });
+
+  test("components.css contains required overlay selectors", () => {
+    const compPath = join(projectRoot, "packages/ui/src/styles/components.css");
+    assert.ok(existsSync(compPath), "components.css exists");
+    const content = readFileSync(compPath, "utf8");
+    const selectors = [
+      ".mw-ui-jagged-svg",
+      ".mw-ui-button-fx-ambient",
+      ".mw-ui-button-fx-hover",
+      ".mw-ui-button-fx-loading",
+      ".mw-ui-button-fx",
+      ".mw-ui-pixelfx-layer",
+      ".mw-ui-jagged-frame-top",
+    ];
+    for (const sel of selectors) {
+      assert.ok(content.includes(sel), `Contains selector ${sel}`);
+    }
+  });
+
   // Summary
   console.log("\n============================");
   console.log(`Results: ${passed} passed, ${failed} failed`);

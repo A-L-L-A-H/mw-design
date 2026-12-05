@@ -1,3 +1,4 @@
 /* MoonWitness Design System — Single Zero-Config Stylesheet Entry */
 @import "./src/styles/tokens.css";
 @import "./src/styles/components.css";
+@import "./src/styles/visual-universe.css";

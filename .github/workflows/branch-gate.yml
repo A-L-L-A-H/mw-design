@@ -1,0 +1,31 @@
+name: Branch gate
+
+# Gate for the dev→main flow: pull requests targeting main must come from the
+# dev branch. verify/commitlint/security/docker skip on pull_request events
+# with base=main and head≠dev, and skipped checks satisfy the ruleset's
+# required-status-checks rule — so without this check any feature→main PR
+# could merge with no running checks at all.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  branch-gate:
+    name: branch-gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require head branch dev
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+          if [ "$HEAD_REF" != "dev" ]; then
+            echo "::error::Pull requests to main must come from 'dev' (dev→main only); got '$HEAD_REF'."
+            exit 1
+          fi
+          echo "head branch is dev: ok"
