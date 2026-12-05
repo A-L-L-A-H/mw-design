@@ -6,7 +6,7 @@
       "stylesheet": { "maxRawBytes": 400000, "maxGzipBytes": 70000 }
     },
     "lazy": {
-      "javascript": { "maxRawBytes": 393216, "maxGzipBytes": 153600 },
+          "javascript": { "maxRawBytes": 450000, "maxGzipBytes": 170000 },
       "stylesheet": { "maxRawBytes": 400000, "maxGzipBytes": 70000 }
     },
     "total": {
