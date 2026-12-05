@@ -14,40 +14,51 @@ import { handleEmpireAiRoute } from "../../server/empireAiHandler";
  * Also exposes the nonce via a global variable for inline scripts
  */
 function cspNoncePlugin(): PluginOption {
-  const devNonce = crypto.randomBytes(16).toString("base64");
-  const csp = [
-    "default-src 'self'",
-    `script-src 'self' 'nonce-${devNonce}' 'unsafe-eval'`,
-    "style-src 'self' 'unsafe-inline' fonts.googleapis.com",
-    "font-src 'self' data: fonts.gstatic.com",
-    "img-src 'self' data: https:",
-    "connect-src 'self'",
-    "frame-ancestors 'self'",
-    "base-uri 'self'",
-    "form-action 'self'",
-  ].join("; ");
-
   return {
     name: "csp-nonce",
     configureServer(server) {
       server.middlewares.use((_req, res, next) => {
+        const nonce = crypto.randomBytes(16).toString("base64");
+        (globalThis as any).__mwCspNonce = nonce;
+        const csp = [
+          "default-src 'self'",
+          `script-src 'self' 'nonce-${nonce}' 'unsafe-eval'`,
+          "style-src 'self' 'unsafe-inline' fonts.googleapis.com",
+          "font-src 'self' data: fonts.gstatic.com",
+          "img-src 'self' data: https:",
+          "connect-src 'self'",
+          "frame-ancestors 'self'",
+          "base-uri 'self'",
+          "form-action 'self'",
+        ].join("; ");
         res.setHeader("Content-Security-Policy", csp);
         next();
       });
     },
     configurePreviewServer(server) {
       server.middlewares.use((_req, res, next) => {
+        const nonce = crypto.randomBytes(16).toString("base64");
+        (globalThis as any).__mwCspNonce = nonce;
+        const csp = [
+          "default-src 'self'",
+          `script-src 'self' 'nonce-${nonce}' 'unsafe-eval'`,
+          "style-src 'self' 'unsafe-inline' fonts.googleapis.com",
+          "font-src 'self' data: fonts.gstatic.com",
+          "img-src 'self' data: https:",
+          "connect-src 'self'",
+          "frame-ancestors 'self'",
+          "base-uri 'self'",
+          "form-action 'self'",
+        ].join("; ");
         res.setHeader("Content-Security-Policy", csp);
         next();
       });
     },
     transformIndexHtml(html) {
-      return html
-        .replace(/<script/g, `<script nonce="${devNonce}"`)
-        .replace(
-          "</head>",
-          `<script nonce="${devNonce}">window.__CSP_NONCE__ = "${devNonce}";</script></head>`
-        );
+      return html.replace(/<script(?![^>]*\bnonce=)/g, (tag) => {
+        const requestNonce = (globalThis as any).__mwCspNonce;
+        return requestNonce ? tag.replace("<script", `<script nonce="${requestNonce}"`) : tag;
+      });
     },
   };
 }
@@ -130,7 +141,6 @@ const serveWorkspaceAssetsPlugin: PluginOption = {
 const plugins: PluginOption[] = [
   react() as unknown as PluginOption,
   tailwindcss() as unknown as PluginOption,
-  cspNoncePlugin(),
   VitePWA({
     registerType: "autoUpdate",
     includeAssets: ["icon.svg", "apple-touch-icon.png"],
@@ -205,6 +215,7 @@ const plugins: PluginOption[] = [
       type: "module",
     },
   }) as unknown as PluginOption,
+  cspNoncePlugin(),
   serveWorkspaceAssetsPlugin,
 ];
 
