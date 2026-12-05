@@ -89,6 +89,22 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // Readiness probe (SEC-11)
+  if (pathname === "/ready") {
+    const hasApiKey = Boolean(process.env.GEMINI_API_KEY?.trim());
+    res.statusCode = hasApiKey ? 200 : 503;
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    res.end(
+      JSON.stringify({
+        status: hasApiKey ? "ready" : "degraded",
+        geminiConfigured: hasApiKey,
+        timestamp: new Date().toISOString(),
+      }),
+    );
+    return;
+  }
+
   // Server-side Gemini AI proxy endpoints (/api/ai/*)
   if (pathname.startsWith("/api/ai/")) {
     await handleEmpireAiRoute(req, res, pathname);
@@ -98,7 +114,7 @@ const server = http.createServer(async (req, res) => {
   // Workspace assets fallback
   if (ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
     const decodedAssetPath = safeDecodeURIComponent(pathname.slice(1));
-    if (decodedAssetPath === null) {
+    if (decodedAssetPath === null || decodedAssetPath.includes("\0")) {
       res.statusCode = 400;
       res.end("Bad Request");
       return;
@@ -112,7 +128,7 @@ const server = http.createServer(async (req, res) => {
 
   // Built static catalog files
   const cleanDecoded = safeDecodeURIComponent(pathname === "/" ? "index.html" : pathname.slice(1));
-  if (cleanDecoded === null) {
+  if (cleanDecoded === null || cleanDecoded.includes("\0")) {
     res.statusCode = 400;
     res.end("Bad Request");
     return;
