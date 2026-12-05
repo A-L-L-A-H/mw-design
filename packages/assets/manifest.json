@@ -12111,6 +12111,127 @@
       "status": "approved",
       "license": "ISC",
       "source": "MoonWitness contributors"
+    },
+    {
+      "path": "source/art/z-arts/allah-promise-bakso-move-along.png",
+      "kind": "source",
+      "variant": "z-arts-source-master",
+      "format": "png",
+      "pack": "z-arts",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "MoonWitness contributors"
+    },
+    {
+      "path": "source/art/z-arts/allah-promise-jamu-kunyit.png",
+      "kind": "source",
+      "variant": "z-arts-source-master",
+      "format": "png",
+      "pack": "z-arts",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "MoonWitness contributors"
+    },
+    {
+      "path": "source/art/z-arts/generated-image-844e6b83b00a.png",
+      "kind": "source",
+      "variant": "z-arts-source-master",
+      "format": "png",
+      "pack": "z-arts",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "MoonWitness contributors"
+    },
+    {
+      "path": "source/art/z-arts/generated-image-86b3da48cffa.png",
+      "kind": "source",
+      "variant": "z-arts-source-master",
+      "format": "png",
+      "pack": "z-arts",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "MoonWitness contributors"
+    },
+    {
+      "path": "source/art/z-arts/image-1.png",
+      "kind": "source",
+      "variant": "z-arts-source-master",
+      "format": "png",
+      "pack": "z-arts",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "MoonWitness contributors"
+    },
+    {
+      "path": "source/art/z-arts/image-2.png",
+      "kind": "source",
+      "variant": "z-arts-source-master",
+      "format": "png",
+      "pack": "z-arts",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "MoonWitness contributors"
+    },
+    {
+      "path": "source/art/z-arts/image-2-alt.png",
+      "kind": "source",
+      "variant": "z-arts-source-master",
+      "format": "png",
+      "pack": "z-arts",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "MoonWitness contributors"
+    },
+    {
+      "path": "source/art/z-arts/image-3.png",
+      "kind": "source",
+      "variant": "z-arts-source-master",
+      "format": "png",
+      "pack": "z-arts",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "MoonWitness contributors"
+    },
+    {
+      "path": "source/art/z-arts/image-gen-2-20261027-002736.png",
+      "kind": "source",
+      "variant": "z-arts-source-master",
+      "format": "png",
+      "pack": "z-arts",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "MoonWitness contributors"
+    },
+    {
+      "path": "source/art/z-arts/image-gen-2.png",
+      "kind": "source",
+      "variant": "z-arts-source-master",
+      "format": "png",
+      "pack": "z-arts",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "MoonWitness contributors"
+    },
+    {
+      "path": "source/art/z-arts/image.png",
+      "kind": "source",
+      "variant": "z-arts-source-master",
+      "format": "png",
+      "pack": "z-arts",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "MoonWitness contributors"
     }
   ]
 }

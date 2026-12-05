@@ -1,6 +1,6 @@
 {
   "packages/ui": "1.0.0-rc.1",
-  "packages/assets": "1.0.0-rc.1",
+  "packages/assets": "1.0.0-rc.2",
   "packages/tokens": "1.0.0",
   "apps/ui-catalog": "1.0.0-rc.1"
 }

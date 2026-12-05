@@ -1177,6 +1177,105 @@
       "modifications": "Resized and encoded to WebP (illustrations/crayon-pack/states/state-empty-sketchbook.webp) via scripts/sync-crayon-pack.mjs.",
       "status": "approved",
       "distribution": "distributable under ISC package license"
+    },
+    {
+      "path": "source/art/z-arts/allah-promise-bakso-move-along.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original artwork collected from the local Z: art workspace (Z:/data/downloads/mw/ARTS/ALLAH-PROMISE/Bakso-Move Along.png) and adopted into the canonical asset owner.",
+      "license": "ISC",
+      "modifications": "None; filename normalised to the repository path convention. Source master retained at full resolution.",
+      "status": "review",
+      "distribution": "source-only pending visual acceptance and derivative export"
+    },
+    {
+      "path": "source/art/z-arts/allah-promise-jamu-kunyit.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original artwork collected from the local Z: art workspace (Z:/data/downloads/mw/ARTS/ALLAH-PROMISE/Jamu Kunyit.png) and adopted into the canonical asset owner.",
+      "license": "ISC",
+      "modifications": "None; filename normalised to the repository path convention. Source master retained at full resolution.",
+      "status": "review",
+      "distribution": "source-only pending visual acceptance and derivative export"
+    },
+    {
+      "path": "source/art/z-arts/generated-image-844e6b83b00a.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original artwork collected from the local Z: art workspace (Z:/data/downloads/mw/ARTS/generated-image-844e6b83b00a.png) and adopted into the canonical asset owner.",
+      "license": "ISC",
+      "modifications": "None; filename normalised to the repository path convention. Source master retained at full resolution.",
+      "status": "review",
+      "distribution": "source-only pending visual acceptance and derivative export"
+    },
+    {
+      "path": "source/art/z-arts/generated-image-86b3da48cffa.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original artwork collected from the local Z: art workspace (Z:/data/downloads/mw/ARTS/generated-image-86b3da48cffa.png) and adopted into the canonical asset owner.",
+      "license": "ISC",
+      "modifications": "None; filename normalised to the repository path convention. Source master retained at full resolution.",
+      "status": "review",
+      "distribution": "source-only pending visual acceptance and derivative export"
+    },
+    {
+      "path": "source/art/z-arts/image-1.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original artwork collected from the local Z: art workspace (Z:/data/downloads/mw/ARTS/image(1).png) and adopted into the canonical asset owner.",
+      "license": "ISC",
+      "modifications": "None; filename normalised to the repository path convention. Source master retained at full resolution.",
+      "status": "review",
+      "distribution": "source-only pending visual acceptance and derivative export"
+    },
+    {
+      "path": "source/art/z-arts/image-2.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original artwork collected from the local Z: art workspace (Z:/data/downloads/mw/ARTS/image(2).png) and adopted into the canonical asset owner.",
+      "license": "ISC",
+      "modifications": "None; filename normalised to the repository path convention. Source master retained at full resolution.",
+      "status": "review",
+      "distribution": "source-only pending visual acceptance and derivative export"
+    },
+    {
+      "path": "source/art/z-arts/image-2-alt.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original artwork collected from the local Z: art workspace (Z:/data/downloads/mw/ARTS/image (2).png) and adopted into the canonical asset owner.",
+      "license": "ISC",
+      "modifications": "None; filename normalised to the repository path convention and suffixed to disambiguate from the sibling image-2 master.",
+      "status": "review",
+      "distribution": "source-only pending visual acceptance and derivative export"
+    },
+    {
+      "path": "source/art/z-arts/image-3.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original artwork collected from the local Z: art workspace (Z:/data/downloads/mw/ARTS/image(3).png) and adopted into the canonical asset owner.",
+      "license": "ISC",
+      "modifications": "None; filename normalised to the repository path convention. Source master retained at full resolution.",
+      "status": "review",
+      "distribution": "source-only pending visual acceptance and derivative export"
+    },
+    {
+      "path": "source/art/z-arts/image-gen-2-20261027-002736.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original artwork collected from the local Z: art workspace (Z:/data/downloads/mw/ARTS/image-gen-2(20261027-002736).png) and adopted into the canonical asset owner.",
+      "license": "ISC",
+      "modifications": "None; filename normalised to the repository path convention. Source master retained at full resolution.",
+      "status": "review",
+      "distribution": "source-only pending visual acceptance and derivative export"
+    },
+    {
+      "path": "source/art/z-arts/image-gen-2.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original artwork collected from the local Z: art workspace (Z:/data/downloads/mw/ARTS/image-gen-2.png) and adopted into the canonical asset owner.",
+      "license": "ISC",
+      "modifications": "None; filename normalised to the repository path convention. Source master retained at full resolution.",
+      "status": "review",
+      "distribution": "source-only pending visual acceptance and derivative export"
+    },
+    {
+      "path": "source/art/z-arts/image.png",
+      "creator": "MoonWitness contributors",
+      "source": "Original artwork collected from the local Z: art workspace (Z:/data/downloads/mw/ARTS/image.png) and adopted into the canonical asset owner.",
+      "license": "ISC",
+      "modifications": "None; filename normalised to the repository path convention. Source master retained at full resolution.",
+      "status": "review",
+      "distribution": "source-only pending visual acceptance and derivative export"
     }
   ],
   "originalFonts": [
