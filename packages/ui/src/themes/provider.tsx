@@ -39,10 +39,12 @@ export interface ThemeProviderProps {
 }
 
 const DEFAULT_THEME_STATE: ThemeState = {
-  mode: "light",
+  mode: "dark",
   skin: "moonwitness-ink",
   density: "comfortable",
 };
+
+const VALID_MODES = new Set<ThemeMode>(["light", "dark", "high-contrast"]);
 
 function validateSkinProp(skin: SkinId | undefined): SkinId {
   if (skin !== undefined && !themeRegistry.has(skin)) {
@@ -89,10 +91,14 @@ function readStoredTheme(
       parsed.density === "compact" || parsed.density === "comfortable"
         ? parsed.density
         : fallback.density;
-    const skin: SkinId =
-      typeof parsed.skin === "string" && parsed.skin
-        ? parsed.skin
-        : fallback.skin;
+    // Unknown skin fallback: validate against registry, fallback to default
+    let skin: SkinId = fallback.skin;
+    if (typeof parsed.skin === "string" && parsed.skin) {
+      if (themeRegistry.has(parsed.skin)) {
+        skin = parsed.skin;
+      }
+      // else keep fallback.skin (unknown skin fallback)
+    }
     return { mode, skin, density };
   } catch {
     return fallback;
@@ -133,6 +139,11 @@ export function ThemeProvider({
   }, [state, storageKey, targetElement]);
 
   const setMode = useCallback((mode: ThemeMode) => {
+    // Validate against VALID_MODES
+    if (!VALID_MODES.has(mode)) {
+      console.warn(`[MoonWitness Theme] Invalid mode "${mode}". Valid modes: light, dark, high-contrast`);
+      return;
+    }
     setState((current) => ({ ...current, mode }));
   }, []);
 
