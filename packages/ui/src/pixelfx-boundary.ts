@@ -180,7 +180,7 @@ export async function loadEffectModule(effectId: string): Promise<PixelFxModule 
 
   try {
     // Dynamic import of the specific effect
-    const mod = await import(`pixelfx/fx/${effectId}`);
+    const mod = await import(`pixelfx/fx/${effectId}.js`);
     return mod.default as PixelFxModule;
   } catch {
     return null;
