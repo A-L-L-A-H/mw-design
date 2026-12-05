@@ -2,6 +2,19 @@
 
 All notable changes to `@moonwitness/ui` are documented in this file.
 
+## 11.0.0 (Published Release)
+
+### Production CSS, Overlays & SSR
+
+- Shipped the W1–W3 production fixes in the published `@moonwitness/ui@11.0.0` tarball: scoped `.mw-ui-*` overlay styles (jagged SVG, button FX, PixelFX layer, jagged frame), `styles.css` import order, and the `visual-universe` stylesheet.
+- Restored the disabled `asChild` button tab semantics (`aria-disabled="true"`, no `tabindex="-1"` for slotted children) and kept `data-slot="button"` on every branch.
+- Replaced an undefined grunge-radius custom property with the defined `--mw-grunge-radius-hand` token so the repository lint gate stays green.
+
+### Packaging & Release Gates
+
+- Published tarball contains zero `.ts`/`.tsx` sources and zero `scripts/` entries: 516 files, with `styles.css`, `src/styles/components.css`, and `src/styles/visual-universe.css` present and exported.
+- `verify-publishable.mjs`, `css-consumer-smoke.mjs`, and `export-contract.mjs` enforce the tarball boundary, required CSS exports, overlay selectors, and `@moonwitness/assets` export parity.
+
 ## 1.0.0-rc.1
 
 ### Security & SSR
