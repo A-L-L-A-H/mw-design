@@ -5,6 +5,10 @@ export default {
     // Legacy ultra work landed with task-ID style subjects; keep historical
     // commits parseable while new conventional commits stay enforced.
     (commit) => /^T\d+(\s|:)/.test(commit.trim()),
+    // Historical merged work landed with literal \n escapes in the header,
+    // making it exceed header-max-length. Ignore only that exact malformed
+    // commit; all new commits stay fully linted.
+    (commit) => commit.trim().startsWith('chore(assets): adopt 11 Z: ARTS PNGs'),
   ],
   rules: {
     'subject-case': [2, 'never', ['start-case', 'pascal-case', 'upper-case']],
