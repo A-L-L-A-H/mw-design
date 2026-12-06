@@ -271,6 +271,21 @@
       "import": "./dist/components/avatar.js",
       "default": "./dist/components/avatar.js"
     },
+    "./components/avatar-glyphs": {
+      "types": "./dist/components/avatar-glyphs.d.ts",
+      "import": "./dist/components/avatar-glyphs.js",
+      "default": "./dist/components/avatar-glyphs.js"
+    },
+    "./components/avatar-primitives": {
+      "types": "./dist/components/avatar-primitives.d.ts",
+      "import": "./dist/components/avatar-primitives.js",
+      "default": "./dist/components/avatar-primitives.js"
+    },
+    "./avatar-tokens": {
+      "types": "./dist/avatar-tokens.d.ts",
+      "import": "./dist/avatar-tokens.js",
+      "default": "./dist/avatar-tokens.js"
+    },
     "./components/badge": {
       "types": "./dist/components/badge.d.ts",
       "import": "./dist/components/badge.js",

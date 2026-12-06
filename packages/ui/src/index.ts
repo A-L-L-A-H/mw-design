@@ -1,3 +1,4 @@
+export * from "./avatar-tokens.js";
 export * from "./characters.js";
 export * from "./lib/sanitize-url.js";
 export * from "./pixelfx-registry.js";
@@ -12,6 +13,8 @@ export * from "./components/alert.js";
 export * from "./components/appearance-menu.js";
 export * from "./components/artwork-frame.js";
 export * from "./components/audio.js";
+export * from "./components/avatar-glyphs.js";
+export * from "./components/avatar-primitives.js";
 export * from "./components/avatar.js";
 export * from "./components/badge.js";
 export * from "./components/brand-mark.js";
