@@ -26,6 +26,10 @@ RUN bun --filter @moonwitness/ui build \
 FROM nginx:alpine AS runtime
 
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+# nginx.conf `include security-headers.conf;` resolves relative to the
+# prefix (usually /etc/nginx). Without this copy nginx aborts at startup
+# with "open() /etc/nginx/security-headers.conf failed (2)".
+COPY deploy/security-headers.conf /etc/nginx/security-headers.conf
 
 COPY --from=builder /app/apps/ui-catalog/dist /usr/share/nginx/html
 # Only the published asset trees are image content; scripts, tests,
