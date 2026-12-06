@@ -18,12 +18,27 @@ const assetByPath = new Map(
 
 function runPackageCmd(bin, args, cwd) {
   if (isWindows) {
-    return execFileSync("cmd.exe", ["/d", "/s", "/c", `${bin}.cmd`, ...args], {
-      cwd,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-      windowsHide: true,
-    });
+    // Prefer a real `${bin}.exe` / `${bin}.cmd` shim when present; the Bun
+    // standalone install on Windows ships `bun.exe` with no `bun.cmd`, so
+    // fall back to the bare name which cmd.exe resolves via PATHEXT.
+    const shim = `${bin}.cmd`;
+    try {
+      return execFileSync("cmd.exe", ["/d", "/s", "/c", shim, ...args], {
+        cwd,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        windowsHide: true,
+      });
+    } catch (err) {
+      const text = `${err?.code ?? ""} ${err?.message ?? ""} ${err?.stderr ?? ""}`;
+      if (!/is not recognized|cannot find/iu.test(text)) throw err;
+      return execFileSync("cmd.exe", ["/d", "/s", "/c", bin, ...args], {
+        cwd,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        windowsHide: true,
+      });
+    }
   }
   return execFileSync(bin, args, {
     cwd,
