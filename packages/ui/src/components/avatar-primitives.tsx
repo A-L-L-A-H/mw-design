@@ -1,4 +1,8 @@
+"use client";
+
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { ComponentFxKind, PixelFxProp } from "../pixelfx-registry.js";
 
 /**
  * AVATAR 06°S shared operational primitives.
@@ -188,6 +192,7 @@ export interface AvatarButtonProps extends ButtonHTMLAttributes<HTMLButtonElemen
   loadingLabel?: string;
   children?: ReactNode;
   type?: "button" | "reset" | "submit";
+  fx?: PixelFxProp;
 }
 
 export function AvatarButton({
@@ -198,6 +203,7 @@ export function AvatarButton({
   className = "",
   children,
   type = "button",
+  fx = "auto",
   ...rest
 }: AvatarButtonProps) {
   const toneClass =
@@ -209,12 +215,21 @@ export function AvatarButton({
           ? "button-merah"
           : "button-dark";
 
+  const pfx = useComponentPixelFx({
+    kind: "avatar",
+    variant: tone,
+    fx,
+    placement: "inline",
+  });
+
   return (
     <button
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={`button ${toneClass} ${loading ? "is-loading" : ""} ${className}`.trim()}
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
       {...rest}
     >
       {loading ? (

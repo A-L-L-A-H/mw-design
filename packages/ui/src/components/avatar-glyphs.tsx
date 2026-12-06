@@ -1,4 +1,8 @@
+"use client";
+
 import { AVATAR_BRAND_HEX } from "../avatar-tokens.js";
+import { useComponentPixelFx } from "../pixelfx.js";
+import type { ComponentFxKind, PixelFxProp } from "../pixelfx-registry.js";
 
 /**
  * AVATAR 06°S editorial glyph set.
@@ -17,6 +21,7 @@ export interface AvatarMarkGlyphProps {
   variant?: AvatarMarkVariant;
   idPrefix?: string;
   label?: string;
+  fx?: PixelFxProp;
 }
 
 /**
@@ -30,6 +35,7 @@ export function AvatarMarkGlyph({
   variant = "standard",
   idPrefix,
   label = "AVATAR Split A mark",
+  fx = "auto",
 }: AvatarMarkGlyphProps) {
   const isReversed = variant === "reversed";
   const isMonoInk = variant === "mono-ink";
@@ -76,6 +82,12 @@ export function AvatarMarkGlyph({
 
   const clipKey = idPrefix ? `av-${idPrefix}-${variant}` : `av-split-${variant}`;
 
+  const pfx = useComponentPixelFx({
+    kind: "avatar",
+    fx,
+    placement: "inline",
+  });
+
   return (
     <svg
       aria-label={label}
@@ -85,6 +97,8 @@ export function AvatarMarkGlyph({
       height={size}
       viewBox="0 0 48 48"
       fill="none"
+      {...pfx.dataAttributes}
+      {...pfx.handlers}
     >
       <defs>
         <clipPath id={`${clipKey}-top`}>
@@ -137,6 +151,7 @@ export function AvatarMarkGlyph({
         height={isCompact ? "8" : "6.8"}
         fill={tipAccent}
       />
+      {pfx.layer}
     </svg>
   );
 }
