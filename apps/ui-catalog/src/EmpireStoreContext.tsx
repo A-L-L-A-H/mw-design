@@ -194,7 +194,6 @@ export function EmpireStoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        if (document.querySelector(".catalog-shell")) return;
         event.preventDefault();
         setCommandPaletteOpen((open) => !open);
       }

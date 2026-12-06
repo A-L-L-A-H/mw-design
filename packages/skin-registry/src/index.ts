@@ -577,3 +577,5 @@ export function getLoadableSkins(index: SkinRegistryIndex, now: Date = new Date(
 // Compatibility aliases for consumers that use shorter names.
 export const validateSkinRegistry = validateSkinRegistryIndex;
 export const verifySkinRegistry = verifySkinRegistryIndex;
+
+export * from "./submit.ts";

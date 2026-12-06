@@ -167,6 +167,22 @@ export const BUILTIN_SKINS: readonly SkinMetadata[] = Object.freeze([
       accent: "#ffed00",
     }),
   }),
+  Object.freeze({
+    id: "avatar-tactile",
+    label: "AVATAR Tactile",
+    description:
+      "06°S editorial hardware instrument: Sang Saka Merah signal, Perak Kapur chalk, obsidian ink, archival paper, and the 22° Split-A bar.",
+    supportedModes: Object.freeze(["light", "dark"] as const),
+    supportedDensities: Object.freeze(["comfortable", "compact"] as const),
+    defaultMode: "light",
+    defaultDensity: "comfortable",
+    swatch: Object.freeze({
+      background: "#faf9f7",
+      surface: "#f2f0ec",
+      foreground: "#111214",
+      accent: "#ce1126",
+    }),
+  }),
 ]);
 
 function validateSkinMetadata(skin: SkinMetadata): void {

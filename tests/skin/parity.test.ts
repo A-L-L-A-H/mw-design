@@ -16,6 +16,7 @@ const V1_GOLDEN_BYTES: Readonly<Record<string, string>> = {
   "clean-motion": "--mw-accent=#2563eb\n--mw-background=var(--mw-paper)\n--mw-foreground=var(--mw-ink)\n--mw-ink=#0f172a\n--mw-paper=#f8fafc\n--mw-skin-id=#000000\n--mw-space=1rem",
   "cozy-rpg": "--mw-accent=#d97706\n--mw-background=var(--mw-paper)\n--mw-foreground=var(--mw-ink)\n--mw-ink=#261b12\n--mw-paper=#f6eedc\n--mw-skin-id=#000000\n--mw-space=1rem",
   "doodlebook": "--mw-accent=#ffed00\n--mw-background=var(--mw-paper)\n--mw-foreground=var(--mw-ink)\n--mw-ink=#17120c\n--mw-paper=#fff4d6\n--mw-skin-id=#000000\n--mw-space=1rem",
+  "avatar-tactile": "--mw-accent=#ce1126\n--mw-background=var(--mw-paper)\n--mw-foreground=var(--mw-ink)\n--mw-ink=#111214\n--mw-paper=#faf9f7\n--mw-skin-id=#000000\n--mw-space=1rem",
 };
 
 describe("T12 Skin composition engine", () => {
@@ -31,10 +32,10 @@ describe("T12 Skin composition engine", () => {
     ]);
   });
 
-  it("keeps byte parity with v1 output for all 9 builtin skins", () => {
+  it("keeps byte parity with v1 output for all 10 builtin skins", () => {
     const specs = createBuiltinSkinSpecs();
-    expect(specs.length).toBe(9);
-    expect(BUILTIN_SKIN_IDS.length).toBe(9);
+    expect(specs.length).toBe(10);
+    expect(BUILTIN_SKIN_IDS.length).toBe(10);
     for (const spec of specs) {
       expect(validateSkinSpec(spec).ok).toBe(true);
       expect(composeSkin(spec).bytes).toBe(V1_GOLDEN_BYTES[spec.id]);

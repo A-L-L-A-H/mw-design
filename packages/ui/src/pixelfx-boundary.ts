@@ -172,17 +172,14 @@ export function isPixelfxAvailable(): boolean {
 
 /**
  * Loads a specific pixelfx effect module dynamically.
- * Returns null if pixelfx is unavailable or the effect doesn't exist.
+ * Returns null if pixelfx is unavailable or the effect doesn't exist. * Uses import.meta.glob-based loaders for static analysis by Vite.
  */
 export async function loadEffectModule(effectId: string): Promise<PixelFxModule | null> {
   const loaded = await ensurePixelfxLoaded();
   if (!loaded) return null;
 
-  try {
-    // Dynamic import of the specific effect
-    const mod = await import(`pixelfx/fx/${effectId}.js`);
-    return mod.default as PixelFxModule;
-  } catch {
-    return null;
-  }
+  // Import the static loader - this uses import.meta.glob internally
+  // which allows Vite to statically analyze and emit all effect chunks
+  const { loadEffectModuleById } = await import("./pixelfx-effect-loaders.js");
+  return loadEffectModuleById(effectId);
 }

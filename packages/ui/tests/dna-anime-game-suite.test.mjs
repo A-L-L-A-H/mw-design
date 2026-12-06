@@ -138,13 +138,17 @@ test("Phase 7: 120 typed icons exported including 32 custom anime/game icons and
   assert.match(html, /<svg/);
 });
 
-test("Phase 2 & 3: GENRE_DNA_PRESETS (6 presets) and unified global audio bus", () => {
-  assert.equal(GENRE_DNA_PRESETS.length, 6);
+test("Phase 2 & 3: GENRE_DNA_PRESETS (7 presets) and unified global audio bus", () => {
+  assert.equal(GENRE_DNA_PRESETS.length, 7);
   assert.equal(getGenreDnaPresetById("shonen-anime")?.skin, "moonwitness-ink");
   assert.equal(getGenreDnaPresetById("arcade-fighter")?.skin, "arcade-neon");
   assert.equal(
     getGenreDnaPresetById("doodlebook-funky-grunge")?.skin,
     "doodlebook",
+  );
+  assert.equal(
+    getGenreDnaPresetById("avatar-tactile-bench")?.skin,
+    "avatar-tactile",
   );
 
   let observed = null;

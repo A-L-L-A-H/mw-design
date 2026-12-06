@@ -146,8 +146,8 @@ export function runUrlStateSelfTest(): readonly string[] {
   assert("unregistered preset rejected", rejected.dna === null);
   let presetOnly = parseShowcaseQuery(`?dna=${firstPreset.id}`);
   assert("preset selects its registered skin", presetOnly.skin === firstPreset.skin);
-  assert("all 9 skins registered", SKINS.length === 9);
-  assert("all 6 DNA presets registered", PRESETS.length === 6);
+  assert("all 10 skins registered", SKINS.length === 10);
+  assert("all 7 DNA presets registered", PRESETS.length === 7);
   return checks;
 }
 

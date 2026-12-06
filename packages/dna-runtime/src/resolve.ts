@@ -9,6 +9,7 @@ export const DNA_IDS = [
   "cozy-jrpg",
   "saturday-cartoon",
   "doodlebook-funky-grunge",
+  "avatar-tactile-bench",
 ] as const;
 export type DnaId = (typeof DNA_IDS)[number];
 
@@ -304,6 +305,15 @@ export function createBuiltinDnaSpecs(): readonly DnaSpec[] {
       description: "Classroom activity-book energy with chunky ink, bright doodles, and playful zine motion.",
       requires: { skin: "doodlebook", mode: "light", density: "comfortable" },
       motionProfile: "cartoon",
+    },
+    {
+      id: "avatar-tactile-bench",
+      label: "AVATAR Tactile Bench",
+      badge: "AVT",
+      description:
+        "06°S editorial hardware instrument: Sang Saka Merah signal, Perak Kapur chalk, obsidian ink, archival paper, 22° Split-A bar, strict 0px radii.",
+      requires: { skin: "avatar-tactile", mode: "light", density: "comfortable" },
+      motionProfile: "subtle",
     },
   ];
   return presets.map((preset) => ({

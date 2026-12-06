@@ -1,6 +1,6 @@
 {
   "name": "mw-design",
-  "version": "11.0.0",
+  "version": "12.0.0",
   "private": true,
   "type": "module",
   "description": "MoonWitness Design System (@moonwitness/ui, @moonwitness/assets, @moonwitness/design-tokens, ui-catalog)",
@@ -32,6 +32,7 @@
   },
   "dependencies": {
     "@google/genai": "3.7.0",
+    "ioredis": "^6.1.1",
     "pixelfx": "github:patch-gg/pixelfx",
     "vite-plugin-pwa": "2.0.0"
   },

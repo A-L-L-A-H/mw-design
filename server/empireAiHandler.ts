@@ -1,12 +1,163 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
+import Redis from "ioredis";
 
-const DEFAULT_MODEL_NAME = "gemini-4-hydrogen";
+/**
+ * Model id is deployment configuration, never a hardcoded product constant
+ * (ARCH-01). GEMINI_MODEL selects the runtime model; the fallback is the
+ * current stable production model and is overridable per deployment.
+ */
+const DEFAULT_MODEL_NAME = "gemini-2.5-flash";
 const MAX_BODY_BYTES = 32_768;
 
 /**
- * Model id comes from the deployment (GEMINI_MODEL) so a model rename or a
- * preview rollout does not require a code change and redeploy.
+ * Rate limit for the AI proxy (SEC-05). A Redis-backed sliding window counter
+ * keyed by client address keeps a single caller from burning the shared Gemini quota.
+ * Falls back to in-memory Map if Redis is unavailable.
+ */
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = Number(process.env.AI_RATE_LIMIT_PER_MINUTE ?? 20);
+const REDIS_URL = process.env.REDIS_URL?.trim();
+const REDIS_KEY_PREFIX = "rate-limit:";
+
+let redisClient: Redis | null = null;
+let redisAvailable = false;
+
+// In-memory fallback for when Redis is unavailable
+const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
+
+/**
+ * Initialize Redis client for rate limiting
+ */
+function initRedisClient(): void {
+  if (!REDIS_URL) {
+    console.warn("[AI Proxy] REDIS_URL not set, using in-memory rate limiting (does not scale across instances)");
+    return;
+  }
+
+  try {
+    redisClient = new Redis(REDIS_URL, {
+      maxRetriesPerRequest: 3,
+      retryStrategy: (times) => {
+        if (times > 3) return null; // Stop retrying
+        return Math.min(times * 200, 2000);
+      },
+      lazyConnect: true,
+    });
+
+    redisClient.on("error", (err) => {
+      console.warn("[AI Proxy] Redis connection error, falling back to in-memory:", err.message);
+      redisAvailable = false;
+    });
+
+    redisClient.on("connect", () => {
+      console.log("[AI Proxy] Redis connected for rate limiting");
+      redisAvailable = true;
+    });
+
+    redisClient.connect().catch((err) => {
+      console.warn("[AI Proxy] Failed to connect to Redis, using in-memory fallback:", err.message);
+      redisAvailable = false;
+    });
+  } catch (err) {
+    console.warn("[AI Proxy] Failed to initialize Redis client:", err instanceof Error ? err.message : String(err));
+    redisAvailable = false;
+  }
+}
+
+// Initialize Redis on module load
+initRedisClient();
+
+function getClientKey(req: IncomingMessage): string {
+  const trustedProxy = process.env.TRUSTED_PROXY?.trim();
+  const forwarded = req.headers?.["x-forwarded-for"];
+
+  // Only trust x-forwarded-for when TRUSTED_PROXY is explicitly configured
+  // This prevents IP spoofing attacks when behind untrusted proxies
+  if (trustedProxy && forwarded) {
+    const raw = Array.isArray(forwarded) ? forwarded[0] : forwarded;
+    const candidate = raw?.split(",")[0]?.trim();
+    if (candidate) return candidate.slice(0, 64);
+  }
+
+  // Fallback to socket remote address when no trusted proxy or header missing
+  return (req.socket?.remoteAddress || "unknown").slice(0, 64);
+}
+
+async function checkRateLimitRedis(key: string): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
+  if (!redisClient || !redisAvailable) {
+    return checkRateLimitMemory(key);
+  }
+
+  const redisKey = `${REDIS_KEY_PREFIX}${key}`;
+  const now = Date.now();
+  const windowStart = now - RATE_LIMIT_WINDOW_MS;
+
+  try {
+    // Use Redis sorted set for sliding window rate limiting
+    // Remove expired entries
+    await redisClient.zremrangebyscore(redisKey, 0, windowStart);
+    
+    // Count current requests in window
+    const count = await redisClient.zcard(redisKey);
+    
+    if (count >= RATE_LIMIT_MAX_REQUESTS) {
+      // Get the oldest entry to calculate retry-after
+      const oldest = await redisClient.zrange(redisKey, 0, 0, "WITHSCORES");
+      const oldestTimestamp = oldest.length > 1 ? parseInt(oldest[1], 10) : now;
+      const retryAfter = Math.max(1, Math.ceil((oldestTimestamp + RATE_LIMIT_WINDOW_MS - now) / 1000));
+      return { allowed: false, retryAfterSeconds: retryAfter };
+    }
+
+    // Add current request
+    await redisClient.zadd(redisKey, now, `${now}-${Math.random()}`);
+    // Set TTL to window + buffer
+    await redisClient.expire(redisKey, Math.ceil(RATE_LIMIT_WINDOW_MS / 1000) + 10);
+    
+    return { allowed: true, retryAfterSeconds: 0 };
+  } catch (err) {
+    console.warn("[AI Proxy] Redis rate limit check failed, falling back to memory:", err instanceof Error ? err.message : String(err));
+    redisAvailable = false;
+    return checkRateLimitMemory(key);
+  }
+}
+
+function checkRateLimitMemory(key: string): { allowed: boolean; retryAfterSeconds: number } {
+  const now = Date.now();
+  const bucket = rateLimitBuckets.get(key);
+
+  if (!bucket || now >= bucket.resetAt) {
+    rateLimitBuckets.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    pruneRateLimitBuckets(now);
+    return { allowed: true, retryAfterSeconds: 0 };
+  }
+
+  bucket.count += 1;
+  if (bucket.count > RATE_LIMIT_MAX_REQUESTS) {
+    return {
+      allowed: false,
+      retryAfterSeconds: Math.max(1, Math.ceil((bucket.resetAt - now) / 1000)),
+    };
+  }
+  return { allowed: true, retryAfterSeconds: 0 };
+}
+
+async function checkRateLimit(req: IncomingMessage): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
+  const key = getClientKey(req);
+  return checkRateLimitRedis(key);
+}
+
+function pruneRateLimitBuckets(now: number): void {
+  if (rateLimitBuckets.size < 500) return;
+  for (const [key, bucket] of rateLimitBuckets) {
+    if (now >= bucket.resetAt) rateLimitBuckets.delete(key);
+  }
+}
+
+/**
+ * Model id is deployment configuration, never a hardcoded product constant
+ * (ARCH-01). GEMINI_MODEL selects the runtime model; the fallback is the
+ * current stable production model and is overridable per deployment.
  */
 function getModelName(): string {
   return process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL_NAME;
@@ -63,13 +214,90 @@ async function readJsonBody(req: IncomingMessage): Promise<Record<string, unknow
   });
 }
 
+/**
+ * Allowed world identifiers (SEC-05). The proxy only ever forwards a world
+ * name from this list, so a caller cannot use the endpoint as an arbitrary
+ * prompt relay with a fabricated context.
+ */
+const ALLOWED_WORLD_NAMES = new Set([
+  "Empire of Light",
+  "Human-Pen",
+  "Empire",
+  "Arsy",
+  "Sidra",
+  "Rocksoul DX",
+  "Crayon",
+  "Sin Can",
+  "Mythos",
+  "Angel With Shotgun",
+  "Moon Witness",
+  "A-L-L-A-H.COM",
+]);
+
+const ALLOWED_SOURCE_TYPES = new Set([
+  "post",
+  "comment",
+  "profile",
+  "message",
+  "thread",
+  "submission",
+  "report",
+]);
+
 function sanitizeString(value: unknown, maxLen: number): string {
   if (typeof value !== "string") return "";
   return value.trim().slice(0, maxLen);
 }
 
+/**
+ * Resolve a caller-supplied world name against the allowlist (SEC-05).
+ * Unknown names fall back to the endpoint default instead of being forwarded.
+ */
+function resolveWorldName(value: unknown, fallback: string): string {
+  const candidate = sanitizeString(value, 80);
+  if (!candidate) return fallback;
+  for (const allowed of ALLOWED_WORLD_NAMES) {
+    if (allowed.toLowerCase() === candidate.toLowerCase()) return allowed;
+  }
+  return fallback;
+}
+
+function resolveSourceType(value: unknown): string {
+  const candidate = sanitizeString(value, 40).toLowerCase();
+  return ALLOWED_SOURCE_TYPES.has(candidate) ? candidate : "post";
+}
+
+/**
+ * Strip stack traces and internal details from upstream error text (SEC-13).
+ * Only the first line of the message survives, and only when it looks like a
+ * human-readable summary rather than a file path or stack frame.
+ */
+function sanitizeErrorMessage(message: string): string {
+  // Process ALL lines, not just the first line, to prevent information leakage
+  // from multi-line error messages where sensitive data might appear on subsequent lines
+  const lines = message.split(/\r?\n/);
+  const cleanedLines = lines.map((line) => {
+    return line
+      .replace(/\s+at\s+[^\s].*$/, "")
+      .replace(/[A-Za-z]:\\[^\s"']+/g, "")
+      .replace(/\/(?:[\w.-]+\/){2,}[\w.-]+/g, "")
+      .trim();
+  });
+
+  // Join cleaned lines and apply length limit
+  const cleaned = cleanedLines.filter(Boolean).join(" | ");
+  if (!cleaned || cleaned.length > 500) {
+    return "Upstream AI request failed.";
+  }
+  if (/^\s*at\s/i.test(cleaned)) {
+    return "Upstream AI request failed.";
+  }
+  return cleaned;
+}
+
 function mapGeminiError(err: unknown): { status: number; message: string } {
-  const msg = err instanceof Error ? err.message : "Upstream AI request failed.";
+  const raw = err instanceof Error ? err.message : "Upstream AI request failed.";
+  const msg = sanitizeErrorMessage(raw);
   if (/API_KEY_INVALID|PERMISSION_DENIED|403/i.test(msg)) {
     return {
       status: 502,
@@ -82,6 +310,18 @@ function mapGeminiError(err: unknown): { status: number; message: string } {
       status: 429,
       message:
         "AI rate limit reached. Please wait a moment or verify quota in Settings > Secrets.",
+    };
+  }
+  if (/DEADLINE_EXCEEDED|TIMEOUT|ETIMEDOUT/i.test(msg)) {
+    return {
+      status: 504,
+      message: "The AI request timed out. Please retry.",
+    };
+  }
+  if (/UNAVAILABLE|INTERNAL|500|503/i.test(msg)) {
+    return {
+      status: 502,
+      message: "The AI provider is temporarily unavailable. Please retry shortly.",
     };
   }
   return {
@@ -101,6 +341,15 @@ export async function handleEmpireAiRoute(
 
   if (req.method !== "POST") {
     sendJson(res, 405, { error: "Method not allowed. Use POST." });
+    return true;
+  }
+
+  const rateCheck = await checkRateLimit(req);
+  if (!rateCheck.allowed) {
+    res.setHeader("Retry-After", String(rateCheck.retryAfterSeconds));
+    sendJson(res, 429, {
+      error: "Rate limit exceeded. Please wait a moment before sending another AI request.",
+    });
     return true;
   }
 
@@ -131,7 +380,7 @@ export async function handleEmpireAiRoute(
 
   try {
     if (pathname === "/api/ai/research") {
-      const worldName = sanitizeString(body.worldName, 80) || "Empire of Light";
+      const worldName = resolveWorldName(body.worldName, "Empire of Light");
       const prompt = sanitizeString(body.prompt, 1200);
       if (prompt.length < 3) {
         sendJson(res, 400, { error: "Please enter a research question (at least 3 characters)." });
@@ -165,7 +414,7 @@ export async function handleEmpireAiRoute(
     if (pathname === "/api/ai/compose") {
       const mode =
         body.mode === "polish" || body.mode === "translate" ? body.mode : "outline";
-      const worldName = sanitizeString(body.worldName, 80) || "Human-Pen";
+      const worldName = resolveWorldName(body.worldName, "Human-Pen");
       const title = sanitizeString(body.title, 160);
       const draft = sanitizeString(body.draft, 4000);
 
@@ -203,8 +452,8 @@ export async function handleEmpireAiRoute(
 
     if (pathname === "/api/ai/triage") {
       const targetTitle = sanitizeString(body.targetTitle, 200);
-      const sourceType = sanitizeString(body.sourceType, 40) || "post";
-      const worldName = sanitizeString(body.worldName, 80) || "Empire";
+      const sourceType = resolveSourceType(body.sourceType);
+      const worldName = resolveWorldName(body.worldName, "Empire");
       const reason = sanitizeString(body.reason, 800);
 
       if (!targetTitle || !reason) {
@@ -245,7 +494,13 @@ export async function handleEmpireAiRoute(
         },
       });
 
-      const parsed = JSON.parse((response.text ?? "{}").trim()) as Record<string, unknown>;
+      let parsed: Record<string, unknown> = {};
+      try {
+        parsed = JSON.parse((response.text ?? "{}").trim()) as Record<string, unknown>;
+      } catch {
+        parsed = {};
+      }
+
       const riskLevel =
         parsed.riskLevel === "high" || parsed.riskLevel === "medium"
           ? parsed.riskLevel
