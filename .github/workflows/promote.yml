@@ -119,6 +119,8 @@ jobs:
           # be scraped from git history later.
           release_meta="$(bun .github/scripts/next-version.mjs \
             --current "$current_tag" --range "${current_tag}..HEAD")"
+          echo "current_tag=$current_tag"
+          printf '%s\n' "$release_meta"
           version="$(printf '%s\n' "$release_meta" | sed -n 's/^version=//p')"
           bump="$(printf '%s\n' "$release_meta" | sed -n 's/^bump=//p')"
           if [ "$(printf '%s\n' "$release_meta" | sed -n 's/^release=//p')" != "true" ]; then
