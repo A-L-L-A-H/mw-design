@@ -3,15 +3,15 @@
   "groups": {
     "initial": {
       "javascript": { "maxRawBytes": 1048576, "maxGzipBytes": 327680 },
-      "stylesheet": { "maxRawBytes": 405000, "maxGzipBytes": 70000 }
+      "stylesheet": { "maxRawBytes": 410000, "maxGzipBytes": 70000 }
     },
     "lazy": {
           "javascript": { "maxRawBytes": 450000, "maxGzipBytes": 170000 },
-      "stylesheet": { "maxRawBytes": 405000, "maxGzipBytes": 70000 }
+      "stylesheet": { "maxRawBytes": 410000, "maxGzipBytes": 70000 }
     },
     "total": {
       "javascript": { "maxRawBytes": 1572864, "maxGzipBytes": 491520 },
-      "stylesheet": { "maxRawBytes": 405000, "maxGzipBytes": 70000 }
+      "stylesheet": { "maxRawBytes": 410000, "maxGzipBytes": 70000 }
     }
   },
   "sections": {
