@@ -109,7 +109,7 @@ The identity's semantic components are expressed as `@moonwitness/ui` primitives
 
 ## 7. Asset registration
 
-The AVATAR emblem is registered in `@moonwitness/assets` under `icons/avatar/` with a manifest entry (provenance: AVATAR brand system, ISC-compatible). Consumers resolve it through `@moonwitness/ui/lib/asset-registry` or import the SVG through `@moonwitness/assets/icons/avatar/*` — never by copying a second editable source into a consumer app.
+The AVATAR emblem is registered in `@moonwitness/assets` under `brand/avatar/` as `kind: "symbol"` manifest entries (provenance: AVATAR brand system, ISC-compatible). Consumers render it through the `AvatarSplitAMark` / `BrandMark` component in `@moonwitness/ui/components/brand-mark` or import the SVG through `@moonwitness/assets/brand/avatar/*` — never by copying a second editable source into a consumer app.
 
 ## 8. Consumer contract
 
