@@ -117,8 +117,20 @@ jobs:
           # The release workflow reads this value from the merged PR body. The
           # squash commit deliberately has an empty body, so the version cannot
           # be scraped from git history later.
+          # Anchor the range to the dev SHA of the last promoted pull request.
+          # Squash merges put a copy of those commits on main, not the dev
+          # objects, so "${current_tag}..HEAD" on dev re-walks already-released
+          # history and re-counts old BREAKING CHANGE footers as new majors.
+          last_promoted="$(gh pr list --base main --head dev --state merged --limit 20 \
+            --json headRefOid,mergedAt --jq 'sort_by(.mergedAt) | .[-1].headRefOid // empty')"
+          base="${last_promoted:-$current_tag}"
+          if ! git merge-base --is-ancestor "$base" HEAD 2>/dev/null; then
+            base="$current_tag"
+          fi
           release_meta="$(bun .github/scripts/next-version.mjs \
-            --current "$current_tag" --range "${current_tag}..HEAD")"
+            --current "$current_tag" --range "${base}..HEAD")"
+          echo "current_tag=$current_tag base=$base"
+          printf '%s\n' "$release_meta"
           version="$(printf '%s\n' "$release_meta" | sed -n 's/^version=//p')"
           bump="$(printf '%s\n' "$release_meta" | sed -n 's/^bump=//p')"
           if [ "$(printf '%s\n' "$release_meta" | sed -n 's/^release=//p')" != "true" ]; then
