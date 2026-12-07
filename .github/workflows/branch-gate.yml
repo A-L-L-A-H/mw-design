@@ -16,7 +16,7 @@ permissions:
 jobs:
   branch-gate:
     name: branch-gate
-    runs-on: [self-hosted, Linux, X64, default]
+    runs-on: [self-hosted, linux, X64, default]
     timeout-minutes: 5
     steps:
       - name: Require head branch dev

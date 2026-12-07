@@ -37,7 +37,7 @@ concurrency:
 
 jobs:
   prepare-release:
-    runs-on: [self-hosted, Linux, X64, default]
+    runs-on: [self-hosted, linux, X64, default]
     timeout-minutes: 60
     outputs:
       release_created: ${{ steps.prepare.outputs.release_created }}
@@ -170,7 +170,7 @@ jobs:
   npm-publish:
     needs: prepare-release
     if: ${{ needs.prepare-release.outputs.release_created == 'true' }}
-    runs-on: [self-hosted, Linux, X64, default]
+    runs-on: [self-hosted, linux, X64, default]
     timeout-minutes: 45
     environment: npm
     permissions:
@@ -268,7 +268,7 @@ jobs:
   container:
     needs: prepare-release
     if: ${{ needs.prepare-release.result == 'success' }}
-    runs-on: [self-hosted, Linux, X64, default]
+    runs-on: [self-hosted, linux, X64, default]
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

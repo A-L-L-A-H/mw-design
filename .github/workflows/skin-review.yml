@@ -23,7 +23,7 @@ concurrency:
 jobs:
   validate-submission:
     name: Validate skin submission
-    runs-on: [self-hosted, Linux, X64, default]
+    runs-on: [self-hosted, linux, X64, default]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -41,7 +41,7 @@ jobs:
     name: Human review gate
     needs: validate-submission
     if: github.event_name == 'pull_request'
-    runs-on: [self-hosted, Linux, X64, default]
+    runs-on: [self-hosted, linux, X64, default]
     environment:
       name: skin-review-approval
     steps:
@@ -54,7 +54,7 @@ jobs:
     name: Sign registry on merge
     needs: validate-submission
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: [self-hosted, Linux, X64, default]
+    runs-on: [self-hosted, linux, X64, default]
     permissions:
       contents: write
     steps:
