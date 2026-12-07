@@ -366,6 +366,11 @@
       "import": "./dist/components/layered-scene.js",
       "default": "./dist/components/layered-scene.js"
     },
+    "./components/link": {
+      "types": "./dist/components/link.d.ts",
+      "import": "./dist/components/link.js",
+      "default": "./dist/components/link.js"
+    },
     "./components/log-console": {
       "types": "./dist/components/log-console.d.ts",
       "import": "./dist/components/log-console.js",

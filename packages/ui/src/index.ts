@@ -46,6 +46,7 @@ export * from "./components/input.js";
 export * from "./components/kanban-board.js";
 export * from "./components/label.js";
 export * from "./components/layered-scene.js";
+export * from "./components/link.js";
 export * from "./components/log-console.js";
 export * from "./components/metric-tile.js";
 export * from "./components/mode-picker.js";

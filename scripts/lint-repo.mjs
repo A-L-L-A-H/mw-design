@@ -5,13 +5,24 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 
-// On Windows the `bunx`/`bun` shims are `.cmd` files, which `execFileSync`
+// On Windows the `bunx`/`bun` shims may be `.cmd` files, which `execFileSync`
 // cannot resolve without a shell. Invoke them through cmd.exe explicitly so
 // `bun run lint` works on every developer platform, not only on Linux CI.
+// Not every Bun install ships a `.cmd` shim (standalone `bun.exe` installs do
+// not), so fall back to the extension-less binary when the shim is absent.
 function run(cmd, args) {
   const options = { cwd: root, stdio: "inherit" };
   if (process.platform === "win32") {
-    execFileSync("cmd.exe", ["/d", "/s", "/c", `${cmd}.cmd`, ...args], options);
+    const cmdShim = `${cmd}.cmd`;
+    const shimExists = (process.env.PATH ?? "")
+      .split(path.delimiter)
+      .filter(Boolean)
+      .some((dir) => fs.existsSync(path.join(dir, cmdShim)));
+    if (shimExists) {
+      execFileSync("cmd.exe", ["/d", "/s", "/c", cmdShim, ...args], options);
+      return;
+    }
+    execFileSync(cmd, args, options);
     return;
   }
   execFileSync(cmd, args, options);

@@ -2437,6 +2437,84 @@
     font-size: 1.25rem;
   }
 
+  /* DropdownMenu (packages/ui/src/components/dropdown-menu.tsx) emits the
+     .mw-ui-dropdown-* family; alias it onto the .mw-ui-menu-* primitives
+     above so both menu surfaces share one visual language. */
+  .mw-ui-dropdown-content {
+    z-index: var(--mw-layer-popover);
+    max-height: var(--radix-dropdown-menu-content-available-height);
+    overflow: auto;
+    padding: 0.25rem;
+    border: 2px solid var(--mw-ink);
+    color: var(--mw-foreground);
+    background: var(--mw-surface);
+    box-shadow: 4px 4px 0 var(--mw-ink);
+  }
+  .mw-ui-dropdown-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.625rem;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    font-size: 0.875rem;
+    text-align: start;
+    cursor: default;
+    user-select: none;
+  }
+  .mw-ui-dropdown-item[data-highlighted] {
+    color: var(--mw-on-accent);
+    background: var(--mw-primary);
+    clip-path: var(--mw-grunge-clip-tape);
+    font-weight: 700;
+  }
+  .mw-ui-dropdown-item[data-disabled] {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+  .mw-ui-dropdown-item[data-variant="destructive"] {
+    color: var(--mw-destructive);
+  }
+  .mw-ui-dropdown-item[data-variant="destructive"][data-highlighted] {
+    color: var(--mw-destructive-foreground);
+    background: var(--mw-destructive);
+  }
+  .mw-ui-dropdown-label {
+    padding: 0.375rem 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .mw-ui-dropdown-separator {
+    height: 1px;
+    margin: 0.25rem -0.25rem;
+    background: var(--mw-border);
+  }
+  .mw-ui-dropdown-trigger {
+    display: inline-flex;
+    min-height: 2.25rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-color: var(--mw-ink);
+    font: inherit;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+  .mw-ui-dropdown-trigger:focus-visible {
+    outline: 3px solid var(--mw-focus);
+    outline-offset: 2px;
+  }
+
+  /* SelectField (packages/ui/src/components/select-field.tsx) */
+  .mw-ui-select-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
   .mw-ui-select-trigger {
     display: inline-flex;
     width: fit-content;
@@ -3665,6 +3743,24 @@
   .mw-ui-breadcrumbs-link:hover {
     color: var(--mw-foreground);
     text-decoration: underline;
+  }
+
+  /* Link (packages/ui/src/components/link.tsx). The component sets its own
+     color inline; this rule owns decoration, focus, and the disabled state. */
+  .mw-ui-link {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .mw-ui-link:hover {
+    text-decoration-thickness: 2px;
+  }
+  .mw-ui-link:focus-visible {
+    outline: 3px solid var(--mw-focus);
+    outline-offset: 2px;
+  }
+  .mw-ui-link--disabled {
+    text-decoration: none;
+    cursor: not-allowed;
   }
   .mw-ui-breadcrumbs-current {
     border: 2px solid var(--mw-border);
