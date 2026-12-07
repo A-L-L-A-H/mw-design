@@ -25,7 +25,7 @@ concurrency:
 jobs:
   commitlint:
     name: commitlint
-    runs-on: [self-hosted, linux, x64, default]
+    runs-on: [self-hosted, Linux, X64, default]
     if: (github.event_name != 'pull_request' || github.base_ref != 'main' || github.head_ref != 'dev') && (github.event_name == 'pull_request' || github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/release-please--branches--main' || github.ref == 'refs/heads/main')
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -57,7 +57,7 @@ jobs:
   verify:
     name: verify
     if: (github.event_name != 'pull_request' || github.base_ref != 'main' || github.head_ref != 'dev')
-    runs-on: [self-hosted, linux, x64, default]
+    runs-on: [self-hosted, Linux, X64, default]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -140,7 +140,7 @@ jobs:
   docker:
     name: docker
     if: (github.event_name != 'pull_request' || github.base_ref != 'main' || github.head_ref != 'dev')
-    runs-on: [self-hosted, linux, x64, default]
+    runs-on: [self-hosted, Linux, X64, default]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -173,7 +173,7 @@ jobs:
   security:
     name: security
     if: (github.event_name != 'pull_request' || github.base_ref != 'main' || github.head_ref != 'dev')
-    runs-on: [self-hosted, linux, x64, default]
+    runs-on: [self-hosted, Linux, X64, default]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
