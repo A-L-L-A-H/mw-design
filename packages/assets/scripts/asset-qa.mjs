@@ -51,6 +51,17 @@ export const SPECIFIC_PATH_BUDGETS = {
   "illustrations/reference-vault/media_1796029548861_097fc7a0.jpg": 700 * 1024,
   "illustrations/reference-vault/media_1796029556015_998e1f7e.jpg": 700 * 1024,
   "illustrations/reference-vault/media_1796029589926_fd140636.jpg": 700 * 1024,
+  // Pre-optimization 1536x1024 world plate masters shipped as full-resolution PNG; replace with WebP derivatives upstream.
+  "illustrations/world-plates/astrolabe-orrery-plate.png": 3.5 * 1024 * 1024,
+  "illustrations/world-plates/celestial-gate-bg.png": 3.5 * 1024 * 1024,
+  "illustrations/world-plates/meridian-sky-chart.png": 3.5 * 1024 * 1024,
+  "illustrations/world-plates/nonagram-sanctuary-dial.png": 3.5 * 1024 * 1024,
+  "illustrations/world-plates/sidra-lote-constellation.png": 3.5 * 1024 * 1024,
+  "illustrations/world-plates/story-plate-01.png": 3.5 * 1024 * 1024,
+  "illustrations/world-plates/story-plate-02.png": 3.5 * 1024 * 1024,
+  "illustrations/world-plates/story-plate-03.png": 3.5 * 1024 * 1024,
+  "illustrations/world-plates/story-plate-04.png": 3.5 * 1024 * 1024,
+  "illustrations/world-plates/tawhid-100center-orb.png": 3.5 * 1024 * 1024,
 };
 
 export const DOCUMENTED_DUPLICATE_EXCEPTIONS = new Map([

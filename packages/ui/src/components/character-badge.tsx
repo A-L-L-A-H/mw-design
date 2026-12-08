@@ -1,3 +1,4 @@
+"use client";
 import { getCharacterById, CHARACTER_FACTIONS } from "../characters.js";
 import { useComponentPixelFx } from "../pixelfx.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";

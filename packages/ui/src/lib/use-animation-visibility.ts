@@ -1,3 +1,4 @@
+"use client";
 import { useCallback, useEffect, useState, type Ref } from "react";
 
 /** Pause decorative and pending-state CSS animations while their element is offscreen. */

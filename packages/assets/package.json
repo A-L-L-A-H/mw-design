@@ -59,10 +59,17 @@
     "crayon-pack.json",
     "doodlebook-pack.json",
     "licenses.json",
+    "index.js",
+    "index.d.ts",
     "README.md",
     "LICENSE"
   ],
   "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js",
+      "default": "./index.js"
+    },
     "./brand/*": "./brand/*",
     "./fonts/*": "./fonts/*",
     "./fonts.css": "./fonts.css",

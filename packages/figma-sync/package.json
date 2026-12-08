@@ -1,0 +1,19 @@
+{
+  "name": "@moonwitness/figma-sync",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Figma Variables sync prototype for MoonWitness Design System",
+  "main": "./src/roundtrip.ts",
+  "types": "./src/roundtrip.ts",
+  "exports": {
+    ".": "./src/roundtrip.ts"
+  },
+  "scripts": {
+    "test": "bun test src/*.test.ts"
+  },
+  "devDependencies": {
+    "bun-types": "^1.4.5",
+    "vitest": "^5.1.2"
+  },
+  "private": true
+}

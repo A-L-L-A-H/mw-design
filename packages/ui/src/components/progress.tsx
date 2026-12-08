@@ -44,6 +44,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
       fxPalette,
       fxTrigger,
       className,
+      "aria-label": ariaLabel,
       onMouseEnter,
       onMouseLeave,
       ...props
@@ -67,8 +68,10 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
       className={className ? `mw-ui-progress ${className}` : "mw-ui-progress"}
       data-variant={variant}
       data-size={size}
+      data-indeterminate={indeterminate ? "true" : "false"}
       data-pixelfx={resolvedEffectId ?? undefined}
       data-pixelfx-ready={resolvedEffectId ? "true" : undefined}
+      {...props}
       onMouseEnter={(event) => {
         if (resolvedEffectId && effectiveTrigger === "hover") setHovered(true);
         onMouseEnter?.(event);
@@ -77,25 +80,25 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
         if (resolvedEffectId && effectiveTrigger === "hover") setHovered(false);
         onMouseLeave?.(event);
       }}
-      {...props}
     >
       {label || showValue ? (
-        <div className="mw-ui-progress-head">
-          <span>{label}</span>
-          {showValue && !indeterminate ? <span>{pct}%</span> : null}
+        <div className="mw-ui-progress-header">
+          <span className="mw-ui-progress-label">{label}</span>
+          {showValue && !indeterminate ? (
+            <span className="mw-ui-progress-value">{pct}%</span>
+          ) : null}
         </div>
       ) : null}
       <div
         className="mw-ui-progress-track"
         role="progressbar"
-        aria-label={label ?? "Progress"}
+        aria-label={ariaLabel ?? label ?? "Progress"}
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={indeterminate ? undefined : clamped}
       >
         <div
-          className="mw-ui-progress-fill"
-          data-indeterminate={indeterminate ? "true" : "false"}
+          className="mw-ui-progress-indicator"
           style={
             indeterminate
               ? { position: "relative", overflow: "hidden" }

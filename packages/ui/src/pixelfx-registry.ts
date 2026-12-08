@@ -365,6 +365,7 @@ export type ComponentFxKind =
   | "kanban-board"
   | "label"
   | "layered-scene"
+  | "link"
   | "log-console"
   | "mode-picker"
   | "number-input"
@@ -481,6 +482,7 @@ export const COMPONENT_PIXELFX_MAP: Record<ComponentFxKind, ResolvedComponentFx>
   "kanban-board": makeFx("kanban-board", "weather/aurora", "cyber-cyan", "hover", 151, 1.0, 1.15, "front"),
   label: makeFx("label", "lightning/spark-arc", "empire-yellow", "hover", 152, 1.2, 1.12, "front"),
   "layered-scene": makeFx("layered-scene", "weather/shooting-stars", "empire-yellow", "hover", 153, 1.0, 1.18, "front"),
+  link: makeFx("link", "lightning/spark-arc", "cyber-cyan", "hover", 153, 1.15, 1.1, "front"),
   "log-console": makeFx("log-console", "scifi/hologram", "cyber-cyan", "hover", 154, 1.15, 1.16, "front"),
   "mode-picker": makeFx("mode-picker", "lightning/spark-arc", "neon-magenta", "burst", 155, 1.75, 1.2, "all"),
   "number-input": makeFx("number-input", "lightning/spark-arc", "empire-yellow", "burst", 156, 1.75, 1.18, "front"),

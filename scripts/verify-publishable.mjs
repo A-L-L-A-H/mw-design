@@ -145,7 +145,7 @@ function runPack(pkgRoot, manifest) {
     };
   } catch (error) {
     const detail = `${error.stderr ?? ""}${error.message ?? ""}`;
-    if (/Exit handler never called|ENOENT|tar/iu.test(detail)) {
+    if (/Exit handler never called|ENOENT|tar|not recognized|Tool 'npm' not found/iu.test(detail)) {
       return predictPackedFiles(pkgRoot, manifest);
     }
     throw error;

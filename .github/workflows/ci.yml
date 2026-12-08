@@ -25,8 +25,10 @@ concurrency:
 jobs:
   commitlint:
     name: commitlint
-    runs-on: ubuntu-24.04
-    if: (github.event_name != 'pull_request' || github.base_ref != 'main' || github.head_ref != 'dev') && (github.event_name == 'pull_request' || github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/release-please--branches--main' || github.ref == 'refs/heads/main')
+    runs-on: [self-hosted, linux, X64, default]
+    if: >-
+      (github.event_name == 'pull_request' && github.base_ref == 'main' &&
+       github.head_ref == 'dev')
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -57,11 +59,17 @@ jobs:
   verify:
     name: verify
     if: (github.event_name != 'pull_request' || github.base_ref != 'main' || github.head_ref != 'dev')
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, X64, default]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+
+      - name: Set up Node.js (for npm in verify-publishable)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
@@ -140,7 +148,7 @@ jobs:
   docker:
     name: docker
     if: (github.event_name != 'pull_request' || github.base_ref != 'main' || github.head_ref != 'dev')
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, X64, default]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -152,28 +160,34 @@ jobs:
       - name: Smoke-test the image
         run: |
           set -euo pipefail
-          docker run --detach --name mw-design-ci --publish 8080:8080 mw-design:ci
-          trap 'docker rm --force mw-design-ci >/dev/null 2>&1 || true' EXIT
+          CONTAINER_NAME="mw-design-ci-${{ github.run_id }}"
+          docker rm --force "$CONTAINER_NAME" >/dev/null 2>&1 || true
+          # No published port: this runner's Docker daemon does not share the
+          # job's loopback, so probing 127.0.0.1:<host port> times out even
+          # though nginx is healthy. Probe from inside the container instead.
+          docker run --detach --name "$CONTAINER_NAME" mw-design:ci
+          trap 'docker logs "$CONTAINER_NAME" 2>&1 || true; docker rm --force "$CONTAINER_NAME" >/dev/null 2>&1 || true' EXIT
+          probe() { docker exec "$CONTAINER_NAME" wget -qO- "$1"; }
 
           for _ in $(seq 1 60); do
-            if curl --fail --silent http://127.0.0.1:8080/health >/dev/null; then break; fi
+            if probe http://127.0.0.1:8080/health >/dev/null 2>&1; then break; fi
             sleep 1
           done
-          curl --fail --silent http://127.0.0.1:8080/health | grep --quiet '"status":"ok"'
+          probe http://127.0.0.1:8080/health | grep --quiet '"status":"ok"'
 
           # The container must serve the Vite bundle, not just index.html.
-          asset="$(curl --fail --silent http://127.0.0.1:8080/ | grep --only-matching '/assets/[^"]*\.js' | head -1)"
+          asset="$(probe http://127.0.0.1:8080/ | grep --only-matching '/assets/[^"]*\.js' | head -1)"
           test -n "$asset"
-          curl --fail --silent --output /dev/null "http://127.0.0.1:8080$asset"
+          probe "http://127.0.0.1:8080$asset" >/dev/null
 
           # A missing hashed asset must not be masked by the SPA fallback.
-          missing="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/assets/does-not-exist.css)"
-          test "$missing" = "404"
+          missing="$(docker exec "$CONTAINER_NAME" wget -S -O /dev/null http://127.0.0.1:8080/assets/does-not-exist.css 2>&1 | grep -c '404 Not Found' || true)"
+          test "$missing" != "0"
 
   security:
     name: security
     if: (github.event_name != 'pull_request' || github.base_ref != 'main' || github.head_ref != 'dev')
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, X64, default]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

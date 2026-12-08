@@ -118,3 +118,4 @@ export { VolumeOffIcon } from './volume-off.js';
 export { VolumeIcon } from './volume.js';
 export { WarningIcon } from './warning.js';
 export { WorkflowIcon } from './workflow.js';
+export { ScriptureFolio, MtimeHorizon } from '../icons/scripture-folio.js';

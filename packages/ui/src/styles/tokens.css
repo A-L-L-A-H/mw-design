@@ -63,7 +63,7 @@
   --mw-destructive-foreground: var(--mw-on-error);
   --mw-border: var(--mw-ink);
   --mw-border-strong: var(--mw-ink);
-  --mw-border-subtle: color-mix(in srgb, var(--mw-ink) 35%, var(--mw-paper));
+  --mw-border-subtle: color-mix(in srgb, var(--mw-ink) 45%, var(--mw-paper));
   --mw-input: var(--mw-ink);
   --mw-focus: var(--mw-ink);
   --mw-backdrop: color-mix(in srgb, #0d0d0d 50%, transparent);
@@ -316,7 +316,7 @@
   --mw-destructive-foreground: var(--mw-on-error);
   --mw-border: var(--mw-ink);
   --mw-border-strong: var(--mw-ink);
-  --mw-border-subtle: color-mix(in srgb, var(--mw-ink) 35%, var(--mw-paper));
+  --mw-border-subtle: color-mix(in srgb, var(--mw-ink) 45%, var(--mw-paper));
   --mw-input: var(--mw-ink);
 }
 

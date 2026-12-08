@@ -1,3 +1,4 @@
+"use client";
 import { Toaster, toast } from "sonner";
 import { useComponentPixelFx } from "../pixelfx.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";

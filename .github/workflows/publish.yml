@@ -17,7 +17,7 @@ on:
         type: boolean
         default: true
       packages:
-        description: Comma-separated package dirs (tokens,assets,ui,skin-registry,cli,component-dna,dna-runtime,skin-spec). Empty = tokens,assets,ui.
+        description: Comma-separated package dirs (tokens,assets,ui). Empty = tokens,assets,ui.
         required: false
         type: string
 
@@ -32,7 +32,7 @@ concurrency:
 jobs:
   publish:
     name: Publish to npm
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, X64, default]
     timeout-minutes: 45
     environment: npm
     permissions:
@@ -79,7 +79,7 @@ jobs:
           # Determine which packages to publish
           if [ -n "${TARGET_PACKAGES:-}" ]; then
             # Normalize: split by comma, trim whitespace, skip blank,
-            # convert bare names (tokens,assets,ui,etc.) to packages/<name>
+            # convert bare names (tokens,assets,ui) to packages/<name>
             raw_dirs=()
             IFS=',' read -ra raw_dirs <<< "$TARGET_PACKAGES"
             pkg_dirs=()

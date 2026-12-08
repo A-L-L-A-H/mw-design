@@ -95,6 +95,14 @@
         "vitest": "^5.1.2",
       },
     },
+    "packages/figma-sync": {
+      "name": "@moonwitness/figma-sync",
+      "version": "0.1.0",
+      "devDependencies": {
+        "bun-types": "^1.4.5",
+        "vitest": "^5.1.2",
+      },
+    },
     "packages/mcp": {
       "name": "@moonwitness/mcp",
       "version": "0.1.0",
@@ -486,6 +494,8 @@
     "@moonwitness/design-tokens": ["@moonwitness/design-tokens@workspace:packages/tokens"],
 
     "@moonwitness/dna-runtime": ["@moonwitness/dna-runtime@workspace:packages/dna-runtime"],
+
+    "@moonwitness/figma-sync": ["@moonwitness/figma-sync@workspace:packages/figma-sync"],
 
     "@moonwitness/mcp": ["@moonwitness/mcp@workspace:packages/mcp"],
 

@@ -22,7 +22,7 @@ concurrency:
 jobs:
   canary:
     name: Consumer Canary (Node ${{ matrix.node }})
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, X64, default]
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -76,7 +76,7 @@ jobs:
 
   canary-react-matrix:
     name: Consumer Canary React Matrix
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, X64, default]
     timeout-minutes: 15
     needs: canary
     strategy:

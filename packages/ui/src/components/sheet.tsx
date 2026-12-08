@@ -6,8 +6,30 @@ import type { PixelFxProp } from "../pixelfx-registry.js";
 import { cn } from "../utils.js";
 
 export const Sheet = RadixDialog.Root;
-export const SheetTrigger = RadixDialog.Trigger;
-export const SheetClose = RadixDialog.Close;
+export function SheetTrigger({
+  className,
+  ...props
+}: ComponentProps<typeof RadixDialog.Trigger>) {
+  return (
+    <RadixDialog.Trigger
+      data-slot="sheet-trigger"
+      className={cn("mw-ui-sheet-trigger", className)}
+      {...props}
+    />
+  );
+}
+export function SheetClose({
+  className,
+  ...props
+}: ComponentProps<typeof RadixDialog.Close>) {
+  return (
+    <RadixDialog.Close
+      data-slot="sheet-close"
+      className={cn("mw-ui-sheet-close", className)}
+      {...props}
+    />
+  );
+}
 
 export function SheetContent({
   className,
@@ -23,14 +45,17 @@ export function SheetContent({
   });
   return (
     <RadixDialog.Portal>
-      <RadixDialog.Overlay className="mw-ui-overlay" />
+      <RadixDialog.Overlay
+        className="mw-ui-sheet-overlay"
+        data-slot="sheet-overlay"
+      />
       <RadixDialog.Content
         className={cn("mw-ui-sheet-content", className)}
         data-slot="sheet-content"
         data-side={side}
         {...pfx.dataAttributes}
-        {...pfx.handlers}
         {...props}
+        {...pfx.handlers}
       >
         {pfx.layer}
         {children}

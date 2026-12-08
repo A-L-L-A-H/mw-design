@@ -1,3 +1,4 @@
+"use client";
 import { Badge } from "./badge.js";
 import { useComponentPixelFx } from "../pixelfx.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";
