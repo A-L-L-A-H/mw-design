@@ -224,6 +224,22 @@ test("Progress renders accessible progressbar and indeterminate mode", () => {
   assert.match(indeterminateHtml, /data-indeterminate="true"/);
 });
 
+test("Progress forwards consumer aria-label to the progressbar node", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(Progress, {
+      label: "Upload",
+      value: 45,
+      "aria-label": "Avatar upload progress",
+    }),
+  );
+
+  assert.match(
+    html,
+    /class="mw-ui-progress-track"[^>]*role="progressbar"[^>]*aria-label="Avatar upload progress"/,
+  );
+  assert.doesNotMatch(html, /aria-label="Upload"/);
+});
+
 test("Spinner, Separator, Card, Accordion, RadioGroup, and CopyButton render cleanly", () => {
   const spinnerHtml = renderToStaticMarkup(
     React.createElement(Spinner, {

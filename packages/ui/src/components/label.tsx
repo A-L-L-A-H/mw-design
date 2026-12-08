@@ -1,3 +1,4 @@
+"use client";
 import type { LabelHTMLAttributes } from "react";
 import { useComponentPixelFx } from "../pixelfx.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";

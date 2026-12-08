@@ -1,3 +1,4 @@
+"use client";
 import { forwardRef, type InputHTMLAttributes } from "react";
 import { useComponentPixelFx } from "../pixelfx.js";
 import type { PixelFxProp } from "../pixelfx-registry.js";

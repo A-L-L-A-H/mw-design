@@ -112,7 +112,7 @@ const CORE_TOKEN_SEEDS: readonly TokenSeed[] = [
   ["border-strong", "#0d0d0d", "color", "#f3efe4"],
   [
     "border-subtle",
-    "color-mix(in srgb, var(--mw-ink) 35%, var(--mw-paper))",
+    "color-mix(in srgb, var(--mw-ink) 45%, var(--mw-paper))",
     "color",
   ],
   ["input", "#0d0d0d", "color", "#f3efe4"],

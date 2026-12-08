@@ -47,6 +47,11 @@
       "types": "./dist/icons/*.d.ts",
       "import": "./dist/icons/*.js"
     },
+    "./imperium": {
+      "types": "./dist/imperium.d.ts",
+      "import": "./dist/imperium.js",
+      "default": "./dist/imperium.js"
+    },
     "./lib/*": {
       "types": "./dist/lib/*.d.ts",
       "import": "./dist/lib/*.js",
@@ -495,6 +500,21 @@
       "types": "./dist/components/xv-primitives.d.ts",
       "import": "./dist/components/xv-primitives.js",
       "default": "./dist/components/xv-primitives.js"
+    },
+    "./components/slider": {
+      "types": "./dist/components/slider.d.ts",
+      "import": "./dist/components/slider.js",
+      "default": "./dist/components/slider.js"
+    },
+    "./components/radial-gauge": {
+      "types": "./dist/components/radial-gauge.d.ts",
+      "import": "./dist/components/radial-gauge.js",
+      "default": "./dist/components/radial-gauge.js"
+    },
+    "./components/imperium-visuals": {
+      "types": "./dist/components/imperium-visuals.d.ts",
+      "import": "./dist/components/imperium-visuals.js",
+      "default": "./dist/components/imperium-visuals.js"
     },
     "./skin-catalog": {
       "types": "./dist/skin-catalog.d.ts",

@@ -531,9 +531,9 @@ test("package tarball contains every public manifest asset and export target", a
       `${packedPath} must not ship high-resolution source masters in consumer package tarballs`,
     );
   }
-  for (const target of Object.values(packageJson.exports).filter(
-    (path) => !path.includes("*"),
-  )) {
+  for (const target of Object.values(packageJson.exports)
+    .flatMap((value) => (typeof value === "string" ? [value] : Object.values(value)))
+    .filter((path) => !path.includes("*"))) {
     assert.ok(
       packedPaths.has(target.slice(2)),
       `${target} is present in the package tarball`,

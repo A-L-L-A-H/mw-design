@@ -12272,6 +12272,126 @@
       "status": "review",
       "license": "ISC",
       "source": "MoonWitness contributors"
+    },
+    {
+      "path": "illustrations/world-plates/astrolabe-orrery-plate.png",
+      "kind": "illustration",
+      "format": "png",
+      "width": 1024,
+      "height": 1024,
+      "pack": "world-plates",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "packages/assets/illustrations/world-plates"
+    },
+    {
+      "path": "illustrations/world-plates/celestial-gate-bg.png",
+      "kind": "illustration",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "pack": "world-plates",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "packages/assets/illustrations/world-plates"
+    },
+    {
+      "path": "illustrations/world-plates/meridian-sky-chart.png",
+      "kind": "illustration",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "pack": "world-plates",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "packages/assets/illustrations/world-plates"
+    },
+    {
+      "path": "illustrations/world-plates/nonagram-sanctuary-dial.png",
+      "kind": "illustration",
+      "format": "png",
+      "width": 1024,
+      "height": 1024,
+      "pack": "world-plates",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "packages/assets/illustrations/world-plates"
+    },
+    {
+      "path": "illustrations/world-plates/sidra-lote-constellation.png",
+      "kind": "illustration",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "pack": "world-plates",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "packages/assets/illustrations/world-plates"
+    },
+    {
+      "path": "illustrations/world-plates/story-plate-01.png",
+      "kind": "illustration",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "pack": "world-plates",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "packages/assets/illustrations/world-plates"
+    },
+    {
+      "path": "illustrations/world-plates/story-plate-02.png",
+      "kind": "illustration",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "pack": "world-plates",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "packages/assets/illustrations/world-plates"
+    },
+    {
+      "path": "illustrations/world-plates/story-plate-03.png",
+      "kind": "illustration",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "pack": "world-plates",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "packages/assets/illustrations/world-plates"
+    },
+    {
+      "path": "illustrations/world-plates/story-plate-04.png",
+      "kind": "illustration",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "pack": "world-plates",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "packages/assets/illustrations/world-plates"
+    },
+    {
+      "path": "illustrations/world-plates/tawhid-100center-orb.png",
+      "kind": "illustration",
+      "format": "png",
+      "width": 1024,
+      "height": 1024,
+      "pack": "world-plates",
+      "domain": "visual-universe",
+      "status": "review",
+      "license": "ISC",
+      "source": "packages/assets/illustrations/world-plates"
     }
   ]
 }

@@ -73,7 +73,10 @@ export function DialogContent({
 
   return (
     <RadixDialog.Portal>
-      <RadixDialog.Overlay className="mw-ui-overlay" />
+      <RadixDialog.Overlay
+        className="mw-ui-dialog-overlay"
+        data-slot="dialog-overlay"
+      />
       <RadixDialog.Content
         className={
           className
@@ -83,6 +86,7 @@ export function DialogContent({
         data-jagged={jagged ? "true" : undefined}
         data-pixelfx={resolvedEffectId ?? undefined}
         data-pixelfx-ready={resolvedEffectId ? "true" : undefined}
+        data-slot="dialog-content"
         {...props}
       >
         {jagged ? <JaggedBorderSvg color="var(--mw-magenta)" /> : null}

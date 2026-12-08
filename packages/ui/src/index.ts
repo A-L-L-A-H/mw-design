@@ -91,3 +91,7 @@ export * from "./components/toolbar.js";
 export * from "./components/tooltip.js";
 export * from "./components/update-banner.js";
 export * from "./components/xv-primitives.js";
+export * from "./components/slider.js";
+export * from "./components/radial-gauge.js";
+export * from "./components/imperium-visuals.js";
+export { ScriptureFolio, MtimeHorizon, type ScriptureFolioProps, type MtimeHorizonProps } from "./icons/scripture-folio.js";

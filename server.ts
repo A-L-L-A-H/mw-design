@@ -65,7 +65,7 @@ function safeDecodeURIComponent(value: string): string | null {
 function buildCspHeader(nonce: string): string {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'unsafe-eval'`,
+    `script-src 'self' 'nonce-${nonce}'`,
     "style-src 'self' 'unsafe-inline' fonts.googleapis.com",
     "font-src 'self' data: fonts.gstatic.com",
     "img-src 'self' data: https:",
@@ -96,7 +96,17 @@ function serveFile(res: http.ServerResponse, filePath: string, cspNonce?: string
     return;
   }
 
-  fs.createReadStream(filePath).pipe(res);
+  const stream = fs.createReadStream(filePath);
+  stream.on("error", (err) => {
+    console.error("[Server] File stream error:", err.message);
+    if (!res.headersSent) {
+      res.statusCode = 500;
+      res.end("Internal Server Error");
+    } else {
+      res.destroy();
+    }
+  });
+  stream.pipe(res);
 }
 
 /**
@@ -118,98 +128,177 @@ function injectCspNonce(html: string, nonce: string): string {
     );
 }
 
+// Graceful shutdown handling
+let isShuttingDown = false;
+
+async function shutdown(signal: string): Promise<void> {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  console.info(`[Server] Received ${signal}, starting graceful shutdown...`);
+
+  // Stop accepting new connections
+  server.close((err) => {
+    if (err) {
+      console.error("[Server] Error during server close:", err.message);
+      process.exit(1);
+    }
+    console.info("[Server] HTTP server closed");
+    process.exit(0);
+  });
+
+  // Force close after 10 seconds
+  setTimeout(() => {
+    console.error("[Server] Forced shutdown after timeout");
+    process.exit(1);
+  }, 10_000);
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
+
 const server = http.createServer(async (req, res) => {
-  const pathname = (req.url ?? "/").split("?")[0];
-  // Generate CSP nonce for this request
-  const cspNonce = generateCspNonce();
+  try {
+    const pathname = (req.url ?? "/").split("?")[0];
+    // Generate CSP nonce for this request
+    const cspNonce = generateCspNonce();
 
-  // Liveness/readiness probe with build info (ISS-0023)
-  if (pathname === "/health") {
-    res.statusCode = 200;
-    res.setHeader("Content-Type", "application/json; charset=utf-8");
-    res.setHeader("Cache-Control", "no-store");
-    res.end(
-      JSON.stringify({
-        status: "ok",
-        service: SERVICE_NAME,
-        version: packageVersion,
-        commit: commitSha,
-        uptimeSeconds: Math.round((Date.now() - serverStartedAt) / 1000),
-        timestamp: new Date().toISOString(),
-      }),
-    );
-    return;
-  }
+    // Liveness/readiness probe with build info (ISS-0023)
+    if (pathname === "/health") {
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store");
+      res.end(
+        JSON.stringify({
+          status: "ok",
+          service: SERVICE_NAME,
+          version: packageVersion,
+          commit: commitSha,
+          uptimeSeconds: Math.round((Date.now() - serverStartedAt) / 1000),
+          timestamp: new Date().toISOString(),
+        }),
+      );
+      return;
+    }
 
-  // Readiness probe (SEC-11)
-  if (pathname === "/ready") {
-    const hasApiKey = Boolean(process.env.GEMINI_API_KEY?.trim());
-    res.statusCode = hasApiKey ? 200 : 503;
-    res.setHeader("Content-Type", "application/json; charset=utf-8");
-    res.setHeader("Cache-Control", "no-store");
-    res.end(
-      JSON.stringify({
-        status: hasApiKey ? "ready" : "degraded",
-        geminiConfigured: hasApiKey,
-        timestamp: new Date().toISOString(),
-      }),
-    );
-    return;
-  }
+    // Readiness probe (SEC-11)
+    if (pathname === "/ready") {
+      // Check if dist/index.html exists
+      const indexHtml = path.join(distDir, "index.html");
+      const hasDist = fs.existsSync(indexHtml) && fs.statSync(indexHtml).isFile();
 
-  // Server-side Gemini AI proxy endpoints (/api/ai/*)
-  if (pathname.startsWith("/api/ai/")) {
-    await handleEmpireAiRoute(req, res, pathname);
-    return;
-  }
+      // Check Redis if configured
+      let redisOk = true;
+      const redisUrl = process.env.REDIS_URL?.trim();
+      if (redisUrl) {
+        try {
+          const Redis = (await import("ioredis")).default;
+          const client = new Redis(redisUrl, { maxRetriesPerRequest: 1, lazyConnect: true });
+          await client.ping();
+          await client.quit();
+        } catch {
+          redisOk = false;
+        }
+      }
 
-  // Workspace assets fallback
-  if (ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
-    const decodedAssetPath = safeDecodeURIComponent(pathname.slice(1));
-    if (decodedAssetPath === null || decodedAssetPath.includes("\0")) {
+      const ready = hasDist && redisOk;
+      res.statusCode = ready ? 200 : 503;
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store");
+      res.end(
+        JSON.stringify({
+          status: ready ? "ready" : "degraded",
+          dist: hasDist,
+          redis: redisOk ? "connected" : (redisUrl ? "unavailable" : "not-configured"),
+          timestamp: new Date().toISOString(),
+        }),
+      );
+      return;
+    }
+
+    // Server-side Gemini AI proxy endpoints (/api/ai/*)
+    if (pathname.startsWith("/api/ai/")) {
+      await handleEmpireAiRoute(req, res, pathname);
+      return;
+    }
+
+    // Workspace assets fallback
+    if (ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+      const decodedAssetPath = safeDecodeURIComponent(pathname.slice(1));
+      if (decodedAssetPath === null || decodedAssetPath.includes("\0")) {
+        res.statusCode = 400;
+        res.end("Bad Request");
+        return;
+      }
+      const resolved = path.resolve(assetsDir, decodedAssetPath);
+      // Symlink containment check
+      let realResolved: string;
+      try {
+        realResolved = fs.realpathSync(resolved);
+      } catch {
+        res.statusCode = 404;
+        res.end("Not Found");
+        return;
+      }
+      const realAssetsDir = fs.realpathSync(assetsDir);
+      if (realResolved.startsWith(realAssetsDir + path.sep) && fs.existsSync(realResolved) && fs.statSync(realResolved).isFile()) {
+        serveFile(res, realResolved, cspNonce);
+        return;
+      }
+    }
+
+    // Built static catalog files
+    const cleanDecoded = safeDecodeURIComponent(pathname === "/" ? "index.html" : pathname.slice(1));
+    if (cleanDecoded === null || cleanDecoded.includes("\0")) {
       res.statusCode = 400;
       res.end("Bad Request");
       return;
     }
-    const resolved = path.resolve(assetsDir, decodedAssetPath);
-    if (resolved.startsWith(assetsDir + path.sep) && fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
-      serveFile(res, resolved, cspNonce);
+    const target = path.resolve(distDir, cleanDecoded);
+    // Symlink containment check
+    let realTarget: string;
+    try {
+      realTarget = fs.realpathSync(target);
+    } catch {
+      res.statusCode = 404;
+      res.end("Not Found");
       return;
     }
-  }
+    const realDistDir = fs.realpathSync(distDir);
+    if (realTarget.startsWith(realDistDir + path.sep) && fs.existsSync(realTarget) && fs.statSync(realTarget).isFile()) {
+      serveFile(res, realTarget, cspNonce);
+      return;
+    }
 
-  // Built static catalog files
-  const cleanDecoded = safeDecodeURIComponent(pathname === "/" ? "index.html" : pathname.slice(1));
-  if (cleanDecoded === null || cleanDecoded.includes("\0")) {
-    res.statusCode = 400;
-    res.end("Bad Request");
-    return;
-  }
-  const target = path.resolve(distDir, cleanDecoded);
-  if (target.startsWith(distDir + path.sep) && fs.existsSync(target) && fs.statSync(target).isFile()) {
-    serveFile(res, target, cspNonce);
-    return;
-  }
+    // SPA fallback: only for navigation requests. A missing asset must answer
+    // 404 — serving index.html with text/html makes the browser parse HTML as
+    // CSS/JS and hides broken paths (see ISS-0028).
+    const acceptsHtml = (req.headers.accept ?? "").includes("text/html");
+    const looksLikeAsset =
+      path.extname(pathname) !== "" ||
+      (pathname.endsWith("/") && pathname !== "/");
+    const indexHtml = path.join(distDir, "index.html");
+    if (!looksLikeAsset && acceptsHtml && fs.existsSync(indexHtml)) {
+      serveFile(res, indexHtml, cspNonce);
+      return;
+    }
 
-  // SPA fallback: only for navigation requests. A missing asset must answer
-  // 404 — serving index.html with text/html makes the browser parse HTML as
-  // CSS/JS and hides broken paths (see ISS-0028).
-  const acceptsHtml = (req.headers.accept ?? "").includes("text/html");
-  const looksLikeAsset =
-    path.extname(pathname) !== "" ||
-    (pathname.endsWith("/") && pathname !== "/");
-  const indexHtml = path.join(distDir, "index.html");
-  if (!looksLikeAsset && acceptsHtml && fs.existsSync(indexHtml)) {
-    serveFile(res, indexHtml, cspNonce);
-    return;
+    res.statusCode = 404;
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    res.end("Not Found");
+  } catch (err) {
+    console.error("[Server] Unhandled request error:", err instanceof Error ? err.message : String(err));
+    if (!res.headersSent) {
+      res.statusCode = 500;
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store");
+      res.end(JSON.stringify({ error: "Internal Server Error" }));
+    } else {
+      res.destroy();
+    }
   }
-
-  res.statusCode = 404;
-  res.setHeader("Content-Type", "text/plain; charset=utf-8");
-  res.setHeader("Cache-Control", "no-store");
-  res.end("Not Found");
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`A-L-L-A-H.COM — Empire of Light server listening on http://0.0.0.0:${PORT}`);
+  console.info(`A-L-L-A-H.COM — Empire of Light server listening on http://0.0.0.0:${PORT}`);
 });

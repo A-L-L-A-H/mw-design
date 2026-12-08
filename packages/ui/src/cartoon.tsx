@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState, type ReactNode } from "react";
 import { getCharacterById } from "./characters.js";
 import { Button } from "./components/button.js";

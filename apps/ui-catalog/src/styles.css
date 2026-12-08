@@ -139,6 +139,19 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-wrap: balance;
+}
+
+:focus-visible {
+  scroll-margin-top: 5rem;
+}
+
 a:focus-visible {
   outline: 3px solid var(--mw-focus);
   outline-offset: 3px;
@@ -386,10 +399,28 @@ a:focus-visible {
 
 @media (max-width: 768px) {
   .catalog-sidebar {
-    display: none;
+    position: static;
+    width: auto;
+    border-right: 0;
+    border-bottom: 2px solid var(--mw-border);
   }
   .catalog-main {
     margin-left: 0;
+  }
+  .catalog-nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 0.35rem;
+    margin-top: 1rem;
+    padding-bottom: 0.25rem;
+  }
+  .catalog-nav-label,
+  .catalog-sidebar-footer {
+    display: none;
+  }
+  .catalog-nav a {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
   .catalog-topbar {
     padding: 0.5rem 0.75rem;

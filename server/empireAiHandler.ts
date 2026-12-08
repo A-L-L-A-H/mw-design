@@ -16,7 +16,12 @@ const MAX_BODY_BYTES = 32_768;
  * Falls back to in-memory Map if Redis is unavailable.
  */
 const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX_REQUESTS = Number(process.env.AI_RATE_LIMIT_PER_MINUTE ?? 20);
+const RATE_LIMIT_MAX_REQUESTS = (() => {
+  const raw = process.env.AI_RATE_LIMIT_PER_MINUTE?.trim();
+  const parsed = raw ? Number(raw) : 20;
+  if (!Number.isFinite(parsed) || parsed < 1) return 20;
+  return Math.min(parsed, 1000);
+})();
 const REDIS_URL = process.env.REDIS_URL?.trim();
 const REDIS_KEY_PREFIX = "rate-limit:";
 
@@ -51,7 +56,7 @@ function initRedisClient(): void {
     });
 
     redisClient.on("connect", () => {
-      console.log("[AI Proxy] Redis connected for rate limiting");
+      console.info("[AI Proxy] Redis connected for rate limiting");
       redisAvailable = true;
     });
 
@@ -71,17 +76,34 @@ initRedisClient();
 function getClientKey(req: IncomingMessage): string {
   const trustedProxy = process.env.TRUSTED_PROXY?.trim();
   const forwarded = req.headers?.["x-forwarded-for"];
+  const socketAddress = req.socket?.remoteAddress || "unknown";
 
   // Only trust x-forwarded-for when TRUSTED_PROXY is explicitly configured
+  // and the socket remote address matches one of the trusted proxy IPs
   // This prevents IP spoofing attacks when behind untrusted proxies
   if (trustedProxy && forwarded) {
-    const raw = Array.isArray(forwarded) ? forwarded[0] : forwarded;
-    const candidate = raw?.split(",")[0]?.trim();
-    if (candidate) return candidate.slice(0, 64);
+    const trustedIps = trustedProxy.split(",").map((ip) => ip.trim()).filter(Boolean);
+    if (trustedIps.length > 0 && trustedIps.includes(socketAddress)) {
+      const raw = Array.isArray(forwarded) ? forwarded[0] : forwarded;
+      // Take the rightmost untrusted hop (first in the list that is not a trusted proxy)
+      const ips = raw?.split(",").map((ip) => ip.trim()).filter(Boolean) || [];
+      let clientIp = "unknown";
+      for (const ip of ips) {
+        if (!trustedIps.includes(ip)) {
+          clientIp = ip;
+          break;
+        }
+      }
+      // If all hops are trusted, fall back to the first one
+      if (clientIp === "unknown" && ips.length > 0) {
+        clientIp = ips[0];
+      }
+      return clientIp.slice(0, 64);
+    }
   }
 
   // Fallback to socket remote address when no trusted proxy or header missing
-  return (req.socket?.remoteAddress || "unknown").slice(0, 64);
+  return socketAddress.slice(0, 64);
 }
 
 async function checkRateLimitRedis(key: string): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
@@ -94,13 +116,22 @@ async function checkRateLimitRedis(key: string): Promise<{ allowed: boolean; ret
   const windowStart = now - RATE_LIMIT_WINDOW_MS;
 
   try {
-    // Use Redis sorted set for sliding window rate limiting
+    // Use Redis pipeline for atomic operations
+    const pipeline = redisClient.pipeline();
+    
     // Remove expired entries
-    await redisClient.zremrangebyscore(redisKey, 0, windowStart);
-    
+    pipeline.zremrangebyscore(redisKey, 0, windowStart);
+
     // Count current requests in window
-    const count = await redisClient.zcard(redisKey);
-    
+    pipeline.zcard(redisKey);
+
+    const results = await pipeline.exec();
+    if (!results) {
+      throw new Error("Redis pipeline returned null");
+    }
+
+    const count = results[1]?.[1] as number ?? 0;
+
     if (count >= RATE_LIMIT_MAX_REQUESTS) {
       // Get the oldest entry to calculate retry-after
       const oldest = await redisClient.zrange(redisKey, 0, 0, "WITHSCORES");
@@ -109,10 +140,11 @@ async function checkRateLimitRedis(key: string): Promise<{ allowed: boolean; ret
       return { allowed: false, retryAfterSeconds: retryAfter };
     }
 
-    // Add current request
-    await redisClient.zadd(redisKey, now, `${now}-${Math.random()}`);
-    // Set TTL to window + buffer
-    await redisClient.expire(redisKey, Math.ceil(RATE_LIMIT_WINDOW_MS / 1000) + 10);
+    // Add current request and set TTL atomically
+    const addPipeline = redisClient.pipeline();
+    addPipeline.zadd(redisKey, now, `${now}-${Math.random()}`);
+    addPipeline.expire(redisKey, Math.ceil(RATE_LIMIT_WINDOW_MS / 1000) + 10);
+    await addPipeline.exec();
     
     return { allowed: true, retryAfterSeconds: 0 };
   } catch (err) {
@@ -330,6 +362,50 @@ function mapGeminiError(err: unknown): { status: number; message: string } {
   };
 }
 
+// Check if request origin is allowed (same-origin or explicitly configured CORS_ALLOWED_ORIGINS)
+function isOriginAllowed(req: IncomingMessage): boolean {
+  const origin = req.headers?.origin;
+  if (!origin) return true; // No origin header = not a browser cross-origin request
+
+  const allowedOrigins = process.env.CORS_ALLOWED_ORIGINS?.trim();
+  if (allowedOrigins) {
+    const allowedList = allowedOrigins.split(",").map((o) => o.trim()).filter(Boolean);
+    if (allowedList.includes(origin)) return true;
+  }
+
+  // Same-origin check: compare origin host with request host
+  const host = req.headers?.host;
+  if (!host) return false;
+
+  try {
+    const originUrl = new URL(origin);
+    // Allow if origin host matches request host (same-origin)
+    if (originUrl.host === host) return true;
+  } catch {
+    return false;
+  }
+
+  return false;
+}
+
+// Check optional AI_PROXY_TOKEN bearer auth
+function checkProxyAuth(req: IncomingMessage): boolean {
+  const expectedToken = process.env.AI_PROXY_TOKEN?.trim();
+  if (!expectedToken) return true; // No token configured = auth disabled
+
+  const authHeader = req.headers?.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) return false;
+
+  const providedToken = authHeader.slice(7).trim();
+  // Constant-time comparison to prevent timing attacks
+  if (providedToken.length !== expectedToken.length) return false;
+  let result = 0;
+  for (let i = 0; i < providedToken.length; i++) {
+    result |= providedToken.charCodeAt(i) ^ expectedToken.charCodeAt(i);
+  }
+  return result === 0;
+}
+
 export async function handleEmpireAiRoute(
   req: IncomingMessage,
   res: ServerResponse,
@@ -337,6 +413,26 @@ export async function handleEmpireAiRoute(
 ): Promise<boolean> {
   if (!pathname.startsWith("/api/ai/")) {
     return false;
+  }
+
+  // Header-less callers (contract tests, HTTP/1.1 GET) still reach the method and
+  // body guards; only a declared non-JSON type is rejected here.
+  const contentType = req.headers?.["content-type"];
+  if (contentType && !contentType.includes("application/json")) {
+    sendJson(res, 415, { error: "Content-Type must be application/json" });
+    return true;
+  }
+
+  // Same-origin / CORS check
+  if (!isOriginAllowed(req)) {
+    sendJson(res, 403, { error: "Cross-origin request not allowed" });
+    return true;
+  }
+
+  // Optional bearer token auth
+  if (!checkProxyAuth(req)) {
+    sendJson(res, 401, { error: "Invalid or missing AI proxy token" });
+    return true;
   }
 
   if (req.method !== "POST") {

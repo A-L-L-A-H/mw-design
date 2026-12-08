@@ -20,19 +20,19 @@
   }
   .mw-ui-xv-tone-magenta {
     background: var(--mw-magenta);
-    color: var(--mw-paper);
+    color: var(--mw-on-magenta);
   }
   .mw-ui-xv-tone-cyan {
     background: var(--mw-cyan);
     color: var(--mw-night);
   }
   .mw-ui-xv-tone-ok {
-    background: var(--mw-success-readable, var(--mw-yellow));
-    color: var(--mw-night);
+    background: var(--mw-success);
+    color: var(--mw-on-success);
   }
   .mw-ui-xv-tone-err {
     background: var(--mw-error-readable, var(--mw-magenta));
-    color: var(--mw-paper);
+    color: var(--mw-on-magenta);
   }
   .mw-ui-xv-tone-cream {
     background: var(--mw-paper-cream);
@@ -74,10 +74,11 @@
     color: var(--mw-paper-cream);
     font: 2rem/1 var(--mw-font-display);
   }
-  .mw-ui-xv-stat-tile small {
+  .mw-ui-xv-stat-tile small,
+  .mw-ui-xv-stat-tile p {
     display: block;
     padding: 0 0.8rem 0.8rem;
-    color: var(--mw-ink-faint);
+    color: var(--mw-paper-cream);
     font: 700 0.6875rem var(--mw-font-mono);
     text-transform: uppercase;
   }
@@ -104,7 +105,7 @@
   }
   .mw-ui-xv-stage-hero p,
   .mw-ui-xv-section-card p {
-    color: var(--mw-ink-faint);
+    color: var(--mw-paper-cream);
     font: 0.75rem var(--mw-font-mono);
   }
   .mw-ui-xv-hazard {

@@ -19,12 +19,23 @@ function formatExecError(err) {
 
 function runPackageCmd(bin, args, cwd) {
   if (isWindows) {
-    return execFileSync("cmd.exe", ["/d", "/s", "/c", `${bin}.cmd`, ...args], {
-      cwd,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-      windowsHide: true,
-    });
+    // Some Windows toolchains ship only <bin>.exe; try the .cmd shim first.
+    try {
+      return execFileSync("cmd.exe", ["/d", "/s", "/c", `${bin}.cmd`, ...args], {
+        cwd,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        windowsHide: true,
+      });
+    } catch (error) {
+      if (!/not recognized|not found/iu.test(formatExecError(error))) throw error;
+      return execFileSync("cmd.exe", ["/d", "/s", "/c", `${bin}.exe`, ...args], {
+        cwd,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        windowsHide: true,
+      });
+    }
   }
   return execFileSync(bin, args, {
     cwd,
@@ -61,7 +72,7 @@ function readPackedFileSet(packageDir) {
     const code =
       err && typeof err === "object" && "code" in err ? String(err.code) : "";
     // Windows Node 24 + npm 11 node-tar can drop its exit handler; fall back to bun pm pack.
-    if (/Exit handler never called|ENOENT/iu.test(`${code} ${detail}`)) {
+    if (/Exit handler never called|ENOENT|not recognized|not found/iu.test(`${code} ${detail}`)) {
       return readPackedFilesWithBun(packageDir);
     }
     throw err;
