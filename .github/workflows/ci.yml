@@ -65,6 +65,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up Node.js (for npm in verify-publishable)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+
       - name: Set up Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
@@ -156,22 +162,24 @@ jobs:
           set -euo pipefail
           # A previous run on this self-hosted runner may have left the container behind.
           docker rm --force mw-design-ci >/dev/null 2>&1 || true
-          docker run --detach --name mw-design-ci --publish 8080:8080 mw-design:ci
+          # Use a random port to avoid collisions on shared runners
+          TEST_PORT=$(( 8080 + (RANDOM % 1000) ))
+          docker run --detach --name mw-design-ci --publish ${TEST_PORT}:8080 mw-design:ci
           trap 'docker rm --force mw-design-ci >/dev/null 2>&1 || true' EXIT
 
           for _ in $(seq 1 60); do
-            if curl --fail --silent http://127.0.0.1:8080/health >/dev/null; then break; fi
+            if curl --fail --silent http://127.0.0.1:${TEST_PORT}/health >/dev/null; then break; fi
             sleep 1
           done
-          curl --fail --silent http://127.0.0.1:8080/health | grep --quiet '"status":"ok"'
+          curl --fail --silent http://127.0.0.1:${TEST_PORT}/health | grep --quiet '"status":"ok"'
 
           # The container must serve the Vite bundle, not just index.html.
-          asset="$(curl --fail --silent http://127.0.0.1:8080/ | grep --only-matching '/assets/[^"]*\.js' | head -1)"
+          asset="$(curl --fail --silent http://127.0.0.1:${TEST_PORT}/ | grep --only-matching '/assets/[^"]*\.js' | head -1)"
           test -n "$asset"
-          curl --fail --silent --output /dev/null "http://127.0.0.1:8080$asset"
+          curl --fail --silent --output /dev/null "http://127.0.0.1:${TEST_PORT}$asset"
 
           # A missing hashed asset must not be masked by the SPA fallback.
-          missing="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/assets/does-not-exist.css)"
+          missing="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:${TEST_PORT}/assets/does-not-exist.css)"
           test "$missing" = "404"
 
   security:
