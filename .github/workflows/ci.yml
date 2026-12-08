@@ -160,12 +160,11 @@ jobs:
       - name: Smoke-test the image
         run: |
           set -euo pipefail
-          # A previous run on this self-hosted runner may have left the container behind.
-          docker rm --force mw-design-ci >/dev/null 2>&1 || true
-          # Use a random port to avoid collisions on shared runners
+          CONTAINER_NAME="mw-design-ci-${{ github.run_id }}"
+          docker rm --force "$CONTAINER_NAME" >/dev/null 2>&1 || true
           TEST_PORT=$(( 8080 + (RANDOM % 1000) ))
-          docker run --detach --name mw-design-ci --publish ${TEST_PORT}:8080 mw-design:ci
-          trap 'docker rm --force mw-design-ci >/dev/null 2>&1 || true' EXIT
+          docker run --detach --name "$CONTAINER_NAME" --publish ${TEST_PORT}:8080 mw-design:ci
+          trap 'docker rm --force "$CONTAINER_NAME" >/dev/null 2>&1 || true' EXIT
 
           for _ in $(seq 1 60); do
             if curl --fail --silent http://127.0.0.1:${TEST_PORT}/health >/dev/null; then break; fi

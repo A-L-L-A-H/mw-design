@@ -243,7 +243,12 @@ jobs:
               continue
             fi
 
-            publish_args=(--access public --provenance)
+            publish_args=(--access public)
+            # Provenance is supplied automatically by npm OIDC trusted publishing.
+            # With a classic NPM_TOKEN, --provenance makes npm reject scoped publishes.
+            if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
+              publish_args+=(--provenance)
+            fi
             # A prerelease must never take the `latest` tag away from a stable
             # release, so publish it under its own channel.
             if printf '%s' "$version" | grep -q -- '-'; then

@@ -272,12 +272,11 @@ const server = http.createServer(async (req, res) => {
     // SPA fallback: only for navigation requests. A missing asset must answer
     // 404 — serving index.html with text/html makes the browser parse HTML as
     // CSS/JS and hides broken paths (see ISS-0028).
-    const acceptsHtml = (req.headers.accept ?? "").includes("text/html");
-    const looksLikeAsset =
-      path.extname(pathname) !== "" ||
-      (pathname.endsWith("/") && pathname !== "/");
+    const isAssetPrefix = ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+    const hasExtension = path.extname(pathname) !== "";
+    const isRoute = !hasExtension && !isAssetPrefix;
     const indexHtml = path.join(distDir, "index.html");
-    if (!looksLikeAsset && acceptsHtml && fs.existsSync(indexHtml)) {
+    if (isRoute && fs.existsSync(indexHtml)) {
       serveFile(res, indexHtml, cspNonce);
       return;
     }
