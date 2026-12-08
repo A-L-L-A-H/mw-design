@@ -81,8 +81,9 @@ export async function ensurePixelfxLoaded(): Promise<boolean> {
 
   _loadPromise = (async () => {
     try {
-      // Dynamic import - won't crash if pixelfx isn't installed
-      const mod = await import("pixelfx");
+      // Dynamic bundler-opaque import - won't fail consumer webpack/vite builds if pixelfx isn't installed
+      const pixelfxPkg = "pixelfx";
+      const mod = await import(/* @vite-ignore */ /* webpackIgnore: true */ pixelfxPkg);
       _pixelfxModule = {
         createFrame: mod.createFrame,
         clearFrame: mod.clearFrame,
