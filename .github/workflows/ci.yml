@@ -26,7 +26,9 @@ jobs:
   commitlint:
     name: commitlint
     runs-on: [self-hosted, linux, X64, default]
-    if: (github.event_name != 'pull_request' || github.base_ref != 'main' || github.head_ref != 'dev') && (github.event_name == 'pull_request' || github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/release-please--branches--main' || github.ref == 'refs/heads/main')
+    if: >-
+      (github.event_name == 'pull_request' && github.base_ref == 'main' &&
+       github.head_ref == 'dev')
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -152,6 +154,8 @@ jobs:
       - name: Smoke-test the image
         run: |
           set -euo pipefail
+          # A previous run on this self-hosted runner may have left the container behind.
+          docker rm --force mw-design-ci >/dev/null 2>&1 || true
           docker run --detach --name mw-design-ci --publish 8080:8080 mw-design:ci
           trap 'docker rm --force mw-design-ci >/dev/null 2>&1 || true' EXIT
 

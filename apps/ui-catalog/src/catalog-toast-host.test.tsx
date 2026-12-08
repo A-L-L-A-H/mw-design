@@ -16,10 +16,13 @@ describe("catalog toast host (ISS-0039)", () => {
 
     render(<Catalog />);
 
-    await screen.findByRole("heading", { name: "Foundations" });
+    // Catalog mounts behind a lazy provider, so allow slow CI runners to resolve it.
+    await screen.findByRole("heading", { name: "Foundations" }, { timeout: 10_000 });
 
     toast.success("Docs toast probe");
-    expect(await screen.findByText("Docs toast probe")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Docs toast probe", {}, { timeout: 10_000 }),
+    ).toBeInTheDocument();
 
     // Sonner only renders its <ol data-sonner-toaster> while a toast is live.
     // Exactly one means the single global shell host caught the toast; a
