@@ -162,25 +162,27 @@ jobs:
           set -euo pipefail
           CONTAINER_NAME="mw-design-ci-${{ github.run_id }}"
           docker rm --force "$CONTAINER_NAME" >/dev/null 2>&1 || true
-          docker run --detach --name "$CONTAINER_NAME" --publish 127.0.0.1::8080 mw-design:ci
+          # No published port: this runner's Docker daemon does not share the
+          # job's loopback, so probing 127.0.0.1:<host port> times out even
+          # though nginx is healthy. Probe from inside the container instead.
+          docker run --detach --name "$CONTAINER_NAME" mw-design:ci
           trap 'docker logs "$CONTAINER_NAME" 2>&1 || true; docker rm --force "$CONTAINER_NAME" >/dev/null 2>&1 || true' EXIT
-          TEST_PORT="$(docker inspect -f '{{(index (index .NetworkSettings.Ports "8080/tcp") 0).HostPort}}' "$CONTAINER_NAME")"
-          test -n "$TEST_PORT"
+          probe() { docker exec "$CONTAINER_NAME" wget -qO- "$1"; }
 
           for _ in $(seq 1 60); do
-            if curl --fail --silent http://127.0.0.1:${TEST_PORT}/health >/dev/null; then break; fi
+            if probe http://127.0.0.1:8080/health >/dev/null 2>&1; then break; fi
             sleep 1
           done
-          curl --fail --silent http://127.0.0.1:${TEST_PORT}/health | grep --quiet '"status":"ok"'
+          probe http://127.0.0.1:8080/health | grep --quiet '"status":"ok"'
 
           # The container must serve the Vite bundle, not just index.html.
-          asset="$(curl --fail --silent http://127.0.0.1:${TEST_PORT}/ | grep --only-matching '/assets/[^"]*\.js' | head -1)"
+          asset="$(probe http://127.0.0.1:8080/ | grep --only-matching '/assets/[^"]*\.js' | head -1)"
           test -n "$asset"
-          curl --fail --silent --output /dev/null "http://127.0.0.1:${TEST_PORT}$asset"
+          probe "http://127.0.0.1:8080$asset" >/dev/null
 
           # A missing hashed asset must not be masked by the SPA fallback.
-          missing="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:${TEST_PORT}/assets/does-not-exist.css)"
-          test "$missing" = "404"
+          missing="$(docker exec "$CONTAINER_NAME" wget -S -O /dev/null http://127.0.0.1:8080/assets/does-not-exist.css 2>&1 | grep -c '404 Not Found' || true)"
+          test "$missing" != "0"
 
   security:
     name: security

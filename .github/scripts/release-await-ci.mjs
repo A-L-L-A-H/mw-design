@@ -86,8 +86,10 @@ async function main() {
       } else if (run.conclusion === 'skipped') {
         // A skipped check (e.g. a CI job gated off for dev→main PRs) is not a
         // failure: the dev SHA already has green checks from its own push CI.
-        // Keep polling so the push's successful run can be found.
+        // Keep polling so the push's successful run can be found — a skipped
+        // run must never count as a pass, or the gate opens before CI runs.
         console.log(`  ${check}: skipped (continuing to poll)`);
+        allPassed = false;
         anyPending = true;
       } else {
         console.log(`  ${check}: ${run.conclusion}`);
