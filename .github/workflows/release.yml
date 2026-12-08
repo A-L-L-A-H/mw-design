@@ -67,8 +67,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          # Only checks that actually run on a push to main belong here.
+          # commitlint is gated off for non-pull_request events, so requiring it
+          # made every release poll a skipped check until the timeout.
           bun .github/scripts/release-await-ci.mjs --sha "${{ github.sha }}" --repo "$GH_REPO" \
-            --checks '["verify", "commitlint", "security"]' \
+            --checks '["verify", "security"]' \
             --timeout-seconds 2400 --interval-seconds 30
 
       - name: Resolve the version for this commit
