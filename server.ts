@@ -255,13 +255,11 @@ const server = http.createServer(async (req, res) => {
     }
     const target = path.resolve(distDir, cleanDecoded);
     // Symlink containment check
-    let realTarget: string;
+    let realTarget = "";
     try {
       realTarget = fs.realpathSync(target);
     } catch {
-      res.statusCode = 404;
-      res.end("Not Found");
-      return;
+      // Fall through to SPA fallback for extensionless navigation paths.
     }
     const realDistDir = fs.realpathSync(distDir);
     if (realTarget.startsWith(realDistDir + path.sep) && fs.existsSync(realTarget) && fs.statSync(realTarget).isFile()) {
