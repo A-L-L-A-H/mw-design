@@ -162,9 +162,10 @@ jobs:
           set -euo pipefail
           CONTAINER_NAME="mw-design-ci-${{ github.run_id }}"
           docker rm --force "$CONTAINER_NAME" >/dev/null 2>&1 || true
-          TEST_PORT=$(( 8080 + (RANDOM % 1000) ))
-          docker run --detach --name "$CONTAINER_NAME" --publish ${TEST_PORT}:8080 mw-design:ci
-          trap 'docker rm --force "$CONTAINER_NAME" >/dev/null 2>&1 || true' EXIT
+          docker run --detach --name "$CONTAINER_NAME" --publish 127.0.0.1::8080 mw-design:ci
+          trap 'docker logs "$CONTAINER_NAME" 2>&1 || true; docker rm --force "$CONTAINER_NAME" >/dev/null 2>&1 || true' EXIT
+          TEST_PORT="$(docker inspect -f '{{(index (index .NetworkSettings.Ports "8080/tcp") 0).HostPort}}' "$CONTAINER_NAME")"
+          test -n "$TEST_PORT"
 
           for _ in $(seq 1 60); do
             if curl --fail --silent http://127.0.0.1:${TEST_PORT}/health >/dev/null; then break; fi
