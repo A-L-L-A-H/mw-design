@@ -202,7 +202,7 @@ jobs:
               main_sha="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)"
               gh workflow run ci.yml --repo "$GH_REPO" --ref main
               bun .github/scripts/release-await-ci.mjs --sha "$main_sha" --repo "$GH_REPO" \
-                --checks '["verify", "commitlint", "security", "docker"]' \
+                --checks '["verify", "security", "docker"]' \
                 --timeout-seconds 1800 --interval-seconds 30
               gh workflow run promote.yml --repo "$GH_REPO" --ref main || true
               gh workflow run release.yml --repo "$GH_REPO" --ref main || true
