@@ -157,8 +157,11 @@ jobs:
           EXPECTED_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
+          # commitlint is skipped on PRs from bots; requiring it makes the gate
+          # wait for a check that will never complete. Only require checks that
+          # actually run on the promotion PR.
           if bun .github/scripts/release-await-ci.mjs --sha "$EXPECTED_SHA" --repo "$GH_REPO" \
-              --checks '["verify", "commitlint", "security", "docker"]' \
+              --checks '["verify", "security", "docker"]' \
               --timeout-seconds 2400 --interval-seconds 30; then
             echo "pass=true" >> "$GITHUB_OUTPUT"
           else
