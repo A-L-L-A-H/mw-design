@@ -82,6 +82,9 @@ jobs:
       - name: Typecheck (packages)
         run: bun run typecheck
 
+      - name: Release-train version consistency
+        run: node scripts/sync-versions.mjs --check
+
       - name: Typecheck (server)
         run: bunx tsc -p server/tsconfig.json --noEmit
 
@@ -105,6 +108,9 @@ jobs:
 
       - name: Verify consumer pack
         run: bun run verify:pack
+
+      - name: Published version drift gate
+        run: bun run verify:registry
 
       - name: Health endpoint probe
         run: |

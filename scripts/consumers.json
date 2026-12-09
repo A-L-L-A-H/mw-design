@@ -1,0 +1,20 @@
+{
+  "$comment": "All ecosystem consumers declaring @moonwitness/* deps, per continuous-upgrade plan W1/T02 and W1/T07, plus remote drift radar config for upgrade-radar W1/T01.",
+  "packages": [
+    "@moonwitness/ui",
+    "@moonwitness/assets",
+    "@moonwitness/design-tokens"
+  ],
+  "consumers": [
+    "mw-mylove",
+    "mw-web",
+    "mw-corpus",
+    "mw-echo",
+    "mw-moonwitness",
+    "mw-web-avatar"
+  ],
+  "remote": {
+    "org": "A-L-L-A-H",
+    "branch": "dev"
+  }
+}

@@ -128,6 +128,14 @@ function runPack(pkgRoot, manifest) {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
+    timeout: 10_000,
+    killSignal: "SIGKILL",
+  };
+  const unreliable = (error) => {
+    const detail = `${error.stderr ?? ""}${error.message ?? ""}`;
+    // ETIMEDOUT is our own guard. The other patterns are known npm.cmd/tar
+    // failures on Windows; Linux CI must fail instead of trusting a prediction.
+    return /ETIMEDOUT|Exit handler never called|ENOENT|tar|not recognized|Tool 'npm' not found/iu.test(detail);
   };
   try {
     // Node cannot execFile a .cmd shim without a shell; use cmd.exe directly so
@@ -144,10 +152,7 @@ function runPack(pkgRoot, manifest) {
       predicted: false,
     };
   } catch (error) {
-    const detail = `${error.stderr ?? ""}${error.message ?? ""}`;
-    if (/Exit handler never called|ENOENT|tar|not recognized|Tool 'npm' not found/iu.test(detail)) {
-      return predictPackedFiles(pkgRoot, manifest);
-    }
+    if (isWindows && unreliable(error)) return predictPackedFiles(pkgRoot, manifest);
     throw error;
   }
 }
@@ -361,7 +366,7 @@ for (const pkg of PACKAGES) {
     }
   }
   const note = predicted
-    ? " (predicted from `files`; npm pack crashed on Windows — CI verifies for real)"
+    ? " (predicted from `files`; npm pack unavailable/hung locally — CI verifies for real)"
     : "";
   console.log(
     `  ✓ ${pkg.name} — ${packed.size} files, ${targets.length} export targets resolved${note}`,

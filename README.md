@@ -40,6 +40,25 @@ docker run -p 8080:8080 mw-design
 
 > Demo mode is not a security boundary: credentials are stored in plaintext in `localStorage`, the demo accounts are intentionally public, and no request leaves the browser for authentication.
 
+## Consumer npm sync (`mw-mylove`, `mw-web`, `mw-corpus`, `mw-echo`, `mw-moonwitness`, `mw-web-avatar`)
+
+`scripts/sync-consumers.mjs` menyamakan versi `@moonwitness/ui`, `@moonwitness/assets`, dan `@moonwitness/design-tokens` di semua repo consumer dengan versi `latest` yang terpublikasi di npm. Daftar consumer dibaca dari `scripts/consumers.json`; skrip hanya mengubah dependency yang sudah ada, rentang `^`/`~` dipertahankan.
+
+```bash
+# Satu command: update package.json consumer + refresh bun.lock
+node scripts/sync-consumers.mjs --write
+
+# Periksa drift tanpa menulis file (exit 1 bila ada yang outdated)
+node scripts/sync-consumers.mjs --check
+
+# Batasi consumer / paket / versi
+node scripts/sync-consumers.mjs --write --consumer mw-web
+node scripts/sync-consumers.mjs --write --package @moonwitness/ui
+node scripts/sync-consumers.mjs --write --version 15.1.1
+```
+
+Defaultnya `--write`. `--root <path>` mengganti lokasi parent repo consumer; `--registry <url>` mengganti registry npm. Setelah `package.json` berubah, skrip menjalankan `bun install --lockfile-only` di repo consumer yang terdampak. Perubahan tidak di-commit oleh skrip.
+
 ## Notes
 
 The catalog is served at `/`; workspace assets are served from `/brand/`, `/illustrations/`, `/animation/`, `/environments/`, `/materials/`, `/scenes/`, and `/sounds/`.

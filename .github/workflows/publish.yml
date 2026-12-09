@@ -66,6 +66,9 @@ jobs:
         run: bun run scripts/verify-token-purity.mjs
 
       - name: Publishability gate (tarballs install cleanly from npm)
+        # npm pack --dry-run hangs on some Windows npm.cmd shims. Linux is the
+        # strict authority; the script's prediction fallback is local-only.
+        timeout-minutes: 15
         run: bun run scripts/verify-publishable.mjs
 
       - name: Publish to npm (OIDC trusted publishing with provenance)
