@@ -36,7 +36,9 @@ export function Table({
   });
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!keyboardScroll) return;
+    if (!keyboardScroll && !scrollLabel) return;
+    // Never steal arrow keys from editable or interactive descendants.
+    if (event.target !== event.currentTarget) return;
     const target = event.currentTarget;
     const { scrollLeft, scrollWidth, clientWidth } = target;
     const maxScroll = scrollWidth - clientWidth;

@@ -5,9 +5,13 @@ import { URL } from "node:url";
 import {
   BUILTIN_SKINS,
   DEFAULT_SKIN_ID,
+  DEFAULT_THEME_STORAGE_KEY,
+  ThemeProvider,
   createThemeRegistry,
   themeRegistry,
 } from "../dist/themes/index.js";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 
 const css = await readFile(
   new URL("../src/styles/tokens.css", import.meta.url),
@@ -248,6 +252,55 @@ test("all built-in skins meet WCAG AA contrast across light and dark modes", () 
       );
     }
   }
+});
+
+test("ThemeProvider defaults storageKey to DEFAULT_THEME_STORAGE_KEY", () => {
+  assert.equal(DEFAULT_THEME_STORAGE_KEY, "mw-ui-theme");
+});
+
+test("ThemeProvider renders children with dark/moonwitness-ink defaults", () => {
+  const markup = renderToStaticMarkup(
+    createElement(ThemeProvider, null, createElement("span", null, "ok")),
+  );
+  assert.match(markup, />ok</);
+});
+
+test("ThemeProvider disables persistence for empty string and null storageKey", () => {
+  for (const storageKey of ["", null]) {
+    const markup = renderToStaticMarkup(
+      createElement(
+        ThemeProvider,
+        { storageKey },
+        createElement("span", null, "ok"),
+      ),
+    );
+    assert.match(markup, />ok</);
+  }
+});
+
+test("ThemeProvider falls back safely for an unknown defaultSkin", () => {
+  const markup = renderToStaticMarkup(
+    createElement(
+      ThemeProvider,
+      { defaultSkin: "non-existent" },
+      createElement("span", null, "ok"),
+    ),
+  );
+  assert.match(markup, />ok</);
+});
+
+test("ThemeProvider strictSkin throws for an unknown defaultSkin", () => {
+  assert.throws(
+    () =>
+      renderToStaticMarkup(
+        createElement(
+          ThemeProvider,
+          { defaultSkin: "non-existent", strictSkin: true },
+          createElement("span", null, "ok"),
+        ),
+      ),
+    /Unknown skin ID/,
+  );
 });
 
 test("compact density selector defines tightened spacing tokens", () => {

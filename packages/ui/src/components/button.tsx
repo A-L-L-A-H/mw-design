@@ -153,8 +153,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         "data-loading": loading ? "true" : undefined,
         "aria-disabled": isBlocked ? "true" : undefined,
         "aria-busy": loading ? "true" : undefined,
-        // Preserve child tabIndex; disabled asChild buttons keep aria-disabled semantics
-        ...(isBlocked ? {} : { tabIndex: child.props.tabIndex }),
+        // Preserve child tabIndex; disabled/loading asChild buttons drop out of the tab order
+        tabIndex:
+          isBlocked
+            ? -1
+            : typeof child.props.tabIndex === "number"
+              ? child.props.tabIndex
+              : undefined,
         "data-slot": "button",
         onClick: (event: MouseEvent) => {
           if (isBlocked) {

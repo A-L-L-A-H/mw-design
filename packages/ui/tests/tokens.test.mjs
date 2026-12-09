@@ -10,6 +10,9 @@ const css = await readFile(
 const packageJson = JSON.parse(
   await readFile(new URL("../package.json", import.meta.url), "utf8"),
 );
+const rootPackageJson = JSON.parse(
+  await readFile(new URL("../../../package.json", import.meta.url), "utf8"),
+);
 
 function declaration(token, selector = ":root") {
   const headerPattern = `(?:^|\\n|\\})\\s*(?:[^\\{]*,\\s*)?${selector}(?:\\s*,[^\\{]*)?\\s*\\{([^}]+)\\}`;
@@ -100,7 +103,7 @@ test("package exposes explicit stylesheet and tree-shakeable typed icon entries"
   assert.deepEqual(packageJson.sideEffects, ["**/*.css"]);
   assert.equal(packageJson.publishConfig.access, "public");
   assert.equal(packageJson.engines.node, ">=22");
-  assert.equal(packageJson.version, "1.0.0-rc.1");
+  assert.equal(packageJson.version, rootPackageJson.version);
   for (const component of [
     "dialog",
     "dropdown-menu",

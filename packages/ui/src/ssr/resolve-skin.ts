@@ -42,7 +42,7 @@ export interface ResolveSkinOptions {
 }
 
 const THEME_VALUE_KEYS = new Set(["skin", "mode", "theme", "density"]);
-const VALID_MODES = new Set<string>(["light", "dark"]);
+const VALID_MODES = new Set<string>(["light", "dark", "high-contrast"]);
 const VALID_DENSITIES = new Set<string>(["comfortable", "compact"]);
 
 function hasGet(input: CookieInput): input is Headers {
@@ -209,7 +209,13 @@ export function parseSkinCookie(
   const result: Partial<MutableUserThemePreferences> = {};
   if (parsed.skin && (!registry || registry.has(parsed.skin))) result.skin = parsed.skin;
   const rawMode = parsed.mode ?? parsed.theme;
-  if (rawMode === "light" || rawMode === "dark") result.theme_mode = rawMode;
+  if (
+    rawMode === "light" ||
+    rawMode === "dark" ||
+    rawMode === "high-contrast"
+  ) {
+    result.theme_mode = rawMode as ColorMode;
+  }
   if (parsed.density === "compact" || parsed.density === "comfortable") {
     result.density = parsed.density;
   }
