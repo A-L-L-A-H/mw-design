@@ -1,0 +1,15 @@
+{
+  "harness": "antigravity",
+  "tool": "Write",
+  "file": "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\docs\\strategy\\continuous-upgrade.md",
+  "before": {
+    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0
+  },
+  "after": {
+    "hash": "cdc264683421451c1acecc4a6324af217ea155eceff844dba77e27c40762dc50",
+    "length": 4437
+  },
+  "timestamp": "2026-12-09T07:14:44.012Z",
+  "taskUrn": "urn:mw:work:local/repo:continuous-upgrade:W1/T01"
+}

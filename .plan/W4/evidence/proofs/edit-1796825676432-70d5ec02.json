@@ -1,0 +1,15 @@
+{
+  "harness": "antigravity",
+  "tool": "Write",
+  "file": "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\.plan\\release-train-push\\specs\\W1.md",
+  "before": {
+    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0
+  },
+  "after": {
+    "hash": "1d4a4daeb136b8225fec8c170e35c39af1cc09b86348d324e38d526e302fb332",
+    "length": 1213
+  },
+  "timestamp": "2026-12-09T14:14:36.431Z",
+  "taskUrn": "urn:mw:work:local/repo:mw-design-ui-prod:W4/W4-T07"
+}

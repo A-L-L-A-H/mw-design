@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "release-train-push",
+  "title": "Commit dan push release train 15.1.1",
+  "repo": {
+    "org": "A-L-L-A-H",
+    "name": "mw-design",
+    "target_branch": "dev"
+  },
+  "adr_file": ".plan/release-train-push/ADR-001-release-train-push.md",
+  "execution_policy": {
+    "max_attempts_per_task": 3,
+    "default_model_tier": "standard",
+    "escalation_chain": ["fast", "standard", "deep", "human"],
+    "require_clean_scope": true,
+    "auto_commit": false
+  },
+  "projections": {
+    "github_fold_mode": "wave",
+    "taskos_project": "release-train-push",
+    "orm_project_code": "release-train-push"
+  },
+  "waves": [
+    {
+      "id": "W1",
+      "title": "Publish release train",
+      "wave_file": ".plan/release-train-push/waves/W1.json",
+      "spec_file": ".plan/release-train-push/specs/W1.md",
+      "depends_on": []
+    }
+  ],
+  "documents": []
+}

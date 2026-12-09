@@ -1,0 +1,15 @@
+{
+  "harness": "antigravity",
+  "tool": "Write",
+  "file": "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\packages\\ui\\src\\icons\\search-lens.tsx",
+  "before": {
+    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0
+  },
+  "after": {
+    "hash": "aa9cbc2abe3e20b2ab3170d79c2f7b3d3e6fa64ae7b778b769f10520018ec916",
+    "length": 1006
+  },
+  "timestamp": "2026-12-09T06:13:40.783Z",
+  "taskUrn": "urn:mw:work:local/repo:ecosystem-dedup-v1:W5/W5T04"
+}

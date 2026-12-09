@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "release-15-1-0",
+  "wave_id": "W1",
+  "title": "Release gate on main",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/repo:release-15-1-0:W1/T01",
+      "code": "T01",
+      "kind": "task",
+      "title": "Release gate: await only checks that run on main",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          ".github/workflows/release.yml"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/release-15-1-0/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/release-15-1-0/ADR-001-release-15-1-0.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node C:/Users/bjo16/.gemini/antigravity/brain/b713e905-c6f9-4ba2-b910-d7a289dcdd28/scratch/verify-release-gate.mjs",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "release.yml awaits verify+security, commitlint no longer required"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T01",
+        "evidence_ref": ".plan/release-15-1-0/evidence/T01.proof.json"
+      }
+    }
+  ]
+}

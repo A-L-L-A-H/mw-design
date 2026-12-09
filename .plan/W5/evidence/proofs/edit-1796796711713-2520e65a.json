@@ -1,0 +1,15 @@
+{
+  "harness": "antigravity",
+  "tool": "Write",
+  "file": "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\packages\\ui\\src\\icons\\crown-emblem.tsx",
+  "before": {
+    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0
+  },
+  "after": {
+    "hash": "72a8af1d1454783fcaa6349ba864dbedf7be0d46e87153d31815cd1d79cc3df6",
+    "length": 1055
+  },
+  "timestamp": "2026-12-09T06:11:51.712Z",
+  "taskUrn": "urn:mw:work:local/repo:ecosystem-dedup-v1:W5/W5T04"
+}

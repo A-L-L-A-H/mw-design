@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "wcag-a11y-remediation",
+  "title": "WCAG 2.2 AA remediation for mw-mylove and mw-web",
+  "repo": {
+    "org": "local",
+    "name": "repo",
+    "target_branch": "main"
+  },
+  "adr_file": ".plan/wcag-a11y-remediation/ADR-001-wcag-a11y-remediation.md",
+  "execution_policy": {
+    "max_attempts_per_task": 3,
+    "default_model_tier": "fast",
+    "escalation_chain": [
+      "fast",
+      "standard",
+      "deep",
+      "human"
+    ],
+    "require_clean_scope": true,
+    "auto_commit": false
+  },
+  "projections": {
+    "github_fold_mode": "wave",
+    "taskos_project": "wcag-a11y-remediation",
+    "orm_project_code": "wcag-a11y-remediation"
+  },
+  "waves": [
+    {
+      "id": "W0",
+      "title": "Wave 0",
+      "wave_file": ".plan/wcag-a11y-remediation/waves/W0.json",
+      "depends_on": []
+    },
+    {
+      "id": "W1",
+      "title": "Consumer WCAG fixes",
+      "wave_file": ".plan/wcag-a11y-remediation/waves/W1.json",
+      "spec_file": ".plan/wcag-a11y-remediation/specs/W1.md",
+      "depends_on": [
+        "W0"
+      ]
+    }
+  ],
+  "documents": []
+}

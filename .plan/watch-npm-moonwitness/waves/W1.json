@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "watch-npm-moonwitness",
+  "wave_id": "W1",
+  "title": "Implementasi watcher npm dan dokumentasi",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/repo:watch-npm-moonwitness:W1/T01",
+      "code": "T01",
+      "kind": "task",
+      "title": "Buat watcher versi npm dan docs penjadwalan",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "human",
+        "risk_tier": "R1",
+        "attempts": 3,
+        "blocked_reason": "SCOPE_VIOLATION_MAX_ATTEMPTS"
+      },
+      "governance": {
+        "owner_files": [
+          "scripts/watch-npm.mjs",
+          "docs/watch-npm.md"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/watch-npm-moonwitness/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/watch-npm-moonwitness/ADR-001-watch-npm-moonwitness.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node --check scripts/watch-npm.mjs",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "dokumentasi penjadwalan"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T01",
+        "evidence_ref": ".plan/watch-npm-moonwitness/evidence/T01.proof.json"
+      }
+    }
+  ]
+}

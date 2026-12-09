@@ -1,0 +1,15 @@
+{
+  "harness": "antigravity",
+  "tool": "Write",
+  "file": "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\tests\\a11y-audit.mjs",
+  "before": {
+    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0
+  },
+  "after": {
+    "hash": "c776d5cd500b883341f88c518eeed7cc307a6a9b7fc95fd3b5cff3646e00503b",
+    "length": 13112
+  },
+  "timestamp": "2026-12-09T08:42:52.007Z",
+  "taskUrn": "urn:mw:work:local/repo:deep-audit-remediation:W5/T501"
+}

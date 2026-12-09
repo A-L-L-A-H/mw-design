@@ -1,0 +1,15 @@
+{
+  "harness": "antigravity",
+  "tool": "Write",
+  "file": "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\packages\\ui\\src\\icons\\qalam-nib.tsx",
+  "before": {
+    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0
+  },
+  "after": {
+    "hash": "cdd8df7e3123b8889a8b16e919faad8582d3786877f401f771b5d3d3e8be91e8",
+    "length": 970
+  },
+  "timestamp": "2026-12-09T06:15:18.410Z",
+  "taskUrn": "urn:mw:work:local/repo:ecosystem-dedup-v1:W5/W5T04"
+}

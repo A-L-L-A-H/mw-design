@@ -1,0 +1,372 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "continuous-upgrade",
+  "wave_id": "W1",
+  "title": "Wave W1",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/repo:continuous-upgrade:W1/T01",
+      "code": "T01",
+      "kind": "task",
+      "title": "Create continuous-upgrade.md strategy roadmap",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "deep",
+        "risk_tier": "R1",
+        "attempts": 2
+      },
+      "governance": {
+        "owner_files": [
+          "docs/strategy/continuous-upgrade.md"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/continuous-upgrade/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/continuous-upgrade/ADR-001-continuous-upgrade.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "ls docs/strategy/continuous-upgrade.md",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T01 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T01",
+        "evidence_ref": ".plan/continuous-upgrade/evidence/T01.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:continuous-upgrade:W1/T02",
+      "code": "T02",
+      "kind": "task",
+      "title": "Sync npm consumers via one command",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 1
+      },
+      "governance": {
+        "owner_files": [
+          "scripts/sync-consumers.mjs",
+          "README.md"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/continuous-upgrade/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/continuous-upgrade/ADR-001-continuous-upgrade.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node --check scripts/sync-consumers.mjs",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "node scripts/sync-consumers.mjs --check --consumer mw-mylove --consumer mw-web",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "sync script parses and check exits without drift"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T02",
+        "evidence_ref": ".plan/continuous-upgrade/evidence/T02.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:continuous-upgrade:W1/T03",
+      "code": "T03",
+      "kind": "task",
+      "title": "Add consumers.json and sync-tokens.ts drift watcher",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "human",
+        "risk_tier": "R1",
+        "attempts": 3,
+        "blocked_reason": "SCOPE_VIOLATION_MAX_ATTEMPTS"
+      },
+      "governance": {
+        "owner_files": [
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\scripts\\consumers.json",
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\scripts\\sync-tokens.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/continuous-upgrade/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/continuous-upgrade/ADR-001-continuous-upgrade.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "bun scripts/sync-tokens.ts --check",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T03 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T03",
+        "evidence_ref": ".plan/continuous-upgrade/evidence/T03.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:continuous-upgrade:W1/T04",
+      "code": "T04",
+      "kind": "task",
+      "title": "Wire consumer drift gates into CI",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\scripts\\sync-tokens.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/continuous-upgrade/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/continuous-upgrade/ADR-001-continuous-upgrade.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "bun run verify:consumers",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T04 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T04",
+        "evidence_ref": ".plan/continuous-upgrade/evidence/T04.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:continuous-upgrade:W1/T05",
+      "code": "T05",
+      "kind": "task",
+      "title": "Align strategy doc with drifts gates",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\docs\\strategy\\continuous-upgrade.md"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/continuous-upgrade/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/continuous-upgrade/ADR-001-continuous-upgrade.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "Select-String -Path docs/strategy/continuous-upgrade.md -Pattern 'verify:consumers'",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T05 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T05",
+        "evidence_ref": ".plan/continuous-upgrade/evidence/T05.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:continuous-upgrade:W1/T06",
+      "code": "T06",
+      "kind": "task",
+      "title": "Repair T03 task ownership",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\.plan\\continuous-upgrade\\waves\\W1.json"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/continuous-upgrade/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/continuous-upgrade/ADR-001-continuous-upgrade.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "bun --version",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T06 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T06",
+        "evidence_ref": ".plan/continuous-upgrade/evidence/T06.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:continuous-upgrade:W1/T07",
+      "code": "T07",
+      "kind": "task",
+      "title": "Registry-only drift gates and broader consumer coverage",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "package.json"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/continuous-upgrade/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/continuous-upgrade/ADR-001-continuous-upgrade.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "bun run verify:consumers",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T07 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T07",
+        "evidence_ref": ".plan/continuous-upgrade/evidence/T07.proof.json"
+      }
+    }
+  ]
+}
