@@ -10,8 +10,8 @@
       "kind": "task",
       "title": "Commit dan push paket UI 15.1.1 di mw-design",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "standard",
         "risk_tier": "R1",
         "attempts": 1
@@ -27,12 +27,20 @@
           "packages/ui/**"
         ],
         "invariants": [],
-        "do_not": ["Never modify files outside owner_files/owner_globs"]
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
       },
-      "graph": { "depends_on": [] },
+      "graph": {
+        "depends_on": []
+      },
       "knowledge": {
-        "spec_files": [".plan/release-train-push/specs/W1.md"],
-        "adr_files": [".plan/release-train-push/ADR-001-release-train-push.md"],
+        "spec_files": [
+          ".plan/release-train-push/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/release-train-push/ADR-001-release-train-push.md"
+        ],
         "invariant_urns": [],
         "doc_urns": []
       },
@@ -43,9 +51,14 @@
             "expected_exit_code": 0
           }
         ],
-        "acceptance_criteria": ["commit paket UI dipush ke origin/dev"]
+        "acceptance_criteria": [
+          "commit paket UI dipush ke origin/dev"
+        ]
       },
-      "projections": { "taskos_code": "T01" }
+      "projections": {
+        "taskos_code": "T01",
+        "evidence_ref": ".plan/release-train-push/evidence/T01.proof.json"
+      }
     },
     {
       "urn": "urn:mw:work:local/repo:release-train-push:W1/T02",
@@ -74,12 +87,22 @@
           ".plan/**"
         ],
         "invariants": [],
-        "do_not": ["Never modify files outside owner_files/owner_globs"]
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
       },
-      "graph": { "depends_on": ["T01"] },
+      "graph": {
+        "depends_on": [
+          "T01"
+        ]
+      },
       "knowledge": {
-        "spec_files": [".plan/release-train-push/specs/W1.md"],
-        "adr_files": [".plan/release-train-push/ADR-001-release-train-push.md"],
+        "spec_files": [
+          ".plan/release-train-push/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/release-train-push/ADR-001-release-train-push.md"
+        ],
         "invariant_urns": [],
         "doc_urns": []
       },
@@ -107,7 +130,9 @@
           "manifest consumer di enam repo dipush"
         ]
       },
-      "projections": { "taskos_code": "T02" }
+      "projections": {
+        "taskos_code": "T02"
+      }
     }
   ]
 }
