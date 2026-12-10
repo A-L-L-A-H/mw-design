@@ -1,0 +1,15 @@
+{
+  "harness": "antigravity",
+  "tool": "Write",
+  "file": "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\scripts\\consumers.json",
+  "before": {
+    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0
+  },
+  "after": {
+    "hash": "3c6f0445da602a66bdf5a15797f19de469071cc7fb2e680691970b49bb281d9d",
+    "length": 473
+  },
+  "timestamp": "2026-12-09T13:27:38.681Z",
+  "taskUrn": "urn:mw:work:local/repo:upgrade-radar:W1/T01"
+}

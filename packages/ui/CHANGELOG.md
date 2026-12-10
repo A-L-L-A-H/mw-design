@@ -2,6 +2,20 @@
 
 All notable changes to `@moonwitness/ui` are documented in this file.
 
+## 15.1.1 (Production Release)
+
+### W1–W3 Production Fixes
+
+- Imported `visual-universe.css` from `styles.css` and added scoped `.mw-ui-*` overlay rules for jagged SVG, button FX, PixelFX layer, and jagged frame without layout shift.
+- Restored disabled `asChild` button tab semantics (`aria-disabled="true"`, no `tabindex="-1"` on slotted children) with `data-slot="button"` preserved on every branch; added `button.test.mjs` coverage.
+- Aligned `Checkbox` `fx` prop to `PixelFxProp`, added `fxPlacement`, added Table horizontal-scroll keyboard navigation, reused a single `AudioContext` with persisted sound-enabled state, unified Theme/MoonWitness provider defaults with safe skin fallback, and added `high-contrast` to SSR `VALID_MODES`.
+
+### Breaking / Default Changes
+
+- Root `package.json` version is now a mirror of the release tag (`v15.1.1`); release-please and changeset configs are inert. `version-drift-check.mjs` and `sync-versions.mjs --check` enforce the train at 15.1.1.
+- `files` allowlist is `["dist", "src/styles", "styles.css", "README.md", "CHANGELOG.md", "TOKENS.md", "LICENSE"]`; `./styles/visual-universe.css` is exported; `pixelfx` stays an optional peer dependency.
+- `export-contract.mjs` now uses the Windows-safe `npm pack` timeout/fallback so the export contract check does not hang on large trees; Linux CI remains the tarball authority.
+
 ## 11.0.0 (Published Release)
 
 ### Production CSS, Overlays & SSR

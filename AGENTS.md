@@ -15,7 +15,7 @@ mw-design — Visual Design Studio.
 | Key | Value |
 |---|---|
 | Mode | Autonomous. Zero micro-confirmations on safe tasks. |
-| Repo | `A-L-L-A-H/mw-design` · branch `main` |
+| Repo | `A-L-L-A-H/mw-design` · branch `dev` |
 | Stack | TypeScript/Bun |
 | Profile | saas |
 | Loop | `DISCOVER → PLAN → AUDIT → IMPLEMENT → VERIFY → DOCUMENT → PUSH → EVOLVE` |

@@ -1,0 +1,15 @@
+{
+  "harness": "antigravity",
+  "tool": "Write",
+  "file": "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\scripts\\sync-consumers.mjs",
+  "before": {
+    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0
+  },
+  "after": {
+    "hash": "aaea0936e0fb984d615b1a601548e454103fa35cd73df98bc552651cd05f11e3",
+    "length": 9432
+  },
+  "timestamp": "2026-12-09T07:16:49.356Z",
+  "taskUrn": "urn:mw:work:local/repo:continuous-upgrade:W1/T02"
+}

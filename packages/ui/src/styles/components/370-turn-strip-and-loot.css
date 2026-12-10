@@ -1,0 +1,194 @@
+  .mw-ui-turn-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mw-space-2);
+    padding: 0.45rem 0.65rem;
+    border: 2px solid var(--mw-border-strong);
+    border-radius: var(--mw-radius-md);
+    background-color: var(--mw-surface);
+  }
+  .mw-ui-turn-strip-tag {
+    font-family: var(--mw-font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 0.2rem 0.45rem;
+    background-color: var(--mw-ink);
+    color: var(--mw-paper);
+  }
+  .mw-ui-turn-strip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .mw-ui-turn-node {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.5rem 0.2rem 0.25rem;
+    border: 2px solid var(--mw-border);
+    border-radius: var(--mw-radius-sm);
+    background-color: var(--mw-background);
+    color: var(--mw-foreground);
+    cursor: pointer;
+    text-align: left;
+  }
+  .mw-ui-turn-node[data-team="enemy"] {
+    border-color: var(--mw-error);
+  }
+  .mw-ui-turn-node[data-active="true"] {
+    background-color: var(--mw-primary);
+    color: var(--mw-primary-foreground);
+    border-color: var(--mw-border-strong);
+    box-shadow: 2px 2px 0 var(--mw-border-strong);
+  }
+  .mw-ui-turn-avatar {
+    width: 1.85rem;
+    height: 1.85rem;
+    display: block;
+  }
+  .mw-ui-turn-avatar .mw-ui-cartoon-puppet-svg {
+    width: 100%;
+    height: 100%;
+  }
+  .mw-ui-turn-meta {
+    display: grid;
+    line-height: 1.1;
+    font-size: 0.72rem;
+  }
+  .mw-ui-turn-meta small {
+    font-family: var(--mw-font-mono);
+    font-size: 0.64rem;
+    opacity: 0.8;
+  }
+
+  .mw-ui-loot-card {
+    display: inline-block;
+    width: 100%;
+    max-width: 15.5rem;
+  }
+  .mw-ui-loot-card-trigger {
+    position: relative;
+    width: 100%;
+    min-height: 14.5rem;
+    padding: var(--mw-space-3);
+    border: var(--mw-dna-border-heavy, 3px) solid var(--mw-border-strong);
+    border-radius: var(--mw-radius-lg);
+    background-color: var(--mw-surface);
+    color: var(--mw-foreground);
+    box-shadow: var(--mw-shadow-ink);
+    cursor: pointer;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+  .mw-ui-loot-card[data-rarity="epic"] .mw-ui-loot-card-trigger {
+    border-color: var(--mw-violet);
+    box-shadow: 4px 4px 0 var(--mw-violet);
+  }
+  .mw-ui-loot-card[data-rarity="legendary"] .mw-ui-loot-card-trigger {
+    border-color: var(--mw-warning);
+    box-shadow: 4px 4px 0 var(--mw-warning);
+  }
+  .mw-ui-loot-card[data-rarity="mythic"] .mw-ui-loot-card-trigger {
+    border-color: var(--mw-magenta);
+    box-shadow:
+      4px 4px 0 var(--mw-magenta),
+      8px 8px 0 var(--mw-cyan);
+  }
+  .mw-ui-loot-card-back,
+  .mw-ui-loot-card-front {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+  }
+  .mw-ui-loot-card-foil {
+    position: absolute;
+    inset: -20%;
+    width: 45%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--mw-dna-cel-highlight),
+      transparent
+    );
+    pointer-events: none;
+    animation: mw-ui-foil-sweep 2.6s linear infinite;
+  }
+  .mw-ui-loot-card-rarity {
+    padding: 0.12rem 0.5rem;
+    border: 1px solid var(--mw-border-strong);
+    background-color: var(--mw-primary);
+    color: var(--mw-primary-foreground);
+    font-family: var(--mw-font-mono);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+  .mw-ui-loot-card-art {
+    width: 5.5rem;
+    height: 5.5rem;
+    display: block;
+  }
+  .mw-ui-loot-card-art .mw-ui-cartoon-puppet-svg {
+    width: 100%;
+    height: 100%;
+  }
+  .mw-ui-loot-card-name,
+  .mw-ui-loot-card-seal {
+    font-family: var(--mw-font-display);
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .mw-ui-loot-card-sub {
+    font-size: 0.72rem;
+    color: var(--mw-muted-foreground);
+  }
+  .mw-ui-loot-card-stats {
+    display: flex;
+    gap: 0.6rem;
+    font-family: var(--mw-font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+  }
+
+  .mw-ui-trophy-toast {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mw-space-3);
+    padding: var(--mw-space-3) var(--mw-space-4);
+    border: var(--mw-dna-border-heavy, 3px) solid var(--mw-border-strong);
+    border-radius: var(--mw-radius-md);
+    background-color: var(--mw-surface);
+    box-shadow: var(--mw-shadow-anime-impact);
+  }
+  .mw-ui-trophy-toast-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 2px solid var(--mw-border-strong);
+    border-radius: var(--mw-radius-full);
+    background-color: var(--mw-yellow);
+    color: var(--mw-ink-black);
+  }
+  .mw-ui-trophy-toast-copy {
+    display: grid;
+    gap: 0.1rem;
+    flex: 1;
+    min-width: 10rem;
+  }
+  .mw-ui-trophy-toast-eyebrow {
+    font-family: var(--mw-font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--mw-magenta-readable);
+    letter-spacing: 0.06em;
+  }
+

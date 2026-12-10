@@ -1,0 +1,221 @@
+  .mw-ui-radar {
+    display: grid;
+    gap: var(--mw-space-2);
+    padding: var(--mw-space-3);
+    border: 2px solid var(--mw-border-strong);
+    border-radius: var(--mw-radius-md);
+    background-color: var(--mw-surface);
+    justify-items: center;
+  }
+  .mw-ui-radar-head {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--mw-space-2);
+    font-family: var(--mw-font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+  }
+  .mw-ui-radar-dial {
+    position: relative;
+    width: 8.75rem;
+    height: 8.75rem;
+  }
+  .mw-ui-radar-svg {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--mw-radius-full);
+    border: 2px solid var(--mw-border-strong);
+    background-color: var(--mw-background);
+  }
+  .mw-ui-radar-ring,
+  .mw-ui-radar-axis {
+    fill: none;
+    stroke: color-mix(in srgb, var(--mw-border) 38%, transparent);
+    stroke-width: 1;
+  }
+  .mw-ui-radar-sweep {
+    fill: color-mix(in srgb, var(--mw-cyan) 28%, transparent);
+    transform-origin: 70px 70px;
+  }
+  .mw-ui-radar[data-scanning="true"] .mw-ui-radar-sweep {
+    animation: mw-ui-radar-spin 3.4s linear infinite;
+  }
+  .mw-ui-radar-player {
+    fill: var(--mw-primary);
+    stroke: var(--mw-border-strong);
+    stroke-width: 1.5;
+  }
+  .mw-ui-radar-blip circle {
+    fill: var(--mw-success);
+    stroke: var(--mw-border-strong);
+    stroke-width: 1.5;
+  }
+  .mw-ui-radar-blip[data-kind="enemy"] circle {
+    fill: var(--mw-error);
+  }
+  .mw-ui-radar-blip[data-kind="boss"] circle {
+    fill: var(--mw-magenta);
+  }
+  .mw-ui-radar-blip[data-kind="objective"] circle {
+    fill: var(--mw-yellow);
+  }
+  .mw-ui-radar-dir {
+    position: absolute;
+    font-family: var(--mw-font-mono);
+    font-size: 0.62rem;
+    font-weight: 800;
+  }
+  .mw-ui-radar-dir-n {
+    top: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .mw-ui-radar-dir-s {
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .mw-ui-radar-dir-e {
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .mw-ui-radar-dir-w {
+    left: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .mw-ui-skill-tree {
+    display: grid;
+    gap: var(--mw-space-2);
+    padding: var(--mw-space-3);
+    border: 2px solid var(--mw-border-strong);
+    border-radius: var(--mw-radius-md);
+    background-color: var(--mw-surface);
+  }
+  .mw-ui-skill-tree-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mw-font-mono);
+    font-size: 0.75rem;
+  }
+  .mw-ui-skill-tree-sp {
+    padding: 0.15rem 0.55rem;
+    border: 2px solid var(--mw-border-strong);
+    background-color: var(--mw-primary);
+    color: var(--mw-primary-foreground);
+    font-weight: 800;
+  }
+  .mw-ui-skill-tree-canvas {
+    position: relative;
+    height: 13.5rem;
+    border: 2px solid var(--mw-border);
+    border-radius: var(--mw-radius-sm);
+    background-color: var(--mw-background);
+    background-image: radial-gradient(
+      var(--mw-halftone-dot) 1.5px,
+      transparent 1.5px
+    );
+    background-size: var(--mw-dna-halftone-size, 7px)
+      var(--mw-dna-halftone-size, 7px);
+  }
+  .mw-ui-skill-tree-edges {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .mw-ui-skill-tree-edge {
+    stroke: var(--mw-border-subtle);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 2;
+  }
+  .mw-ui-skill-tree-edge[data-active="true"] {
+    stroke: var(--mw-magenta);
+    stroke-width: 2.5;
+    stroke-dasharray: none;
+  }
+  .mw-ui-skill-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    min-width: 5.5rem;
+    padding: 0.35rem 0.55rem;
+    border: 2px solid var(--mw-border-strong);
+    border-radius: var(--mw-radius-sm);
+    background-color: var(--mw-surface);
+    color: var(--mw-foreground);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--mw-border-strong);
+  }
+  .mw-ui-skill-node[data-state="locked"] {
+    opacity: 0.55;
+    border-style: dashed;
+    cursor: not-allowed;
+  }
+  .mw-ui-skill-node[data-state="available"] {
+    border-color: var(--mw-cyan);
+    box-shadow: 3px 3px 0 var(--mw-cyan);
+  }
+  .mw-ui-skill-node[data-state="unlocked"],
+  .mw-ui-skill-node[data-state="maxed"] {
+    background-color: var(--mw-primary);
+    color: var(--mw-primary-foreground);
+  }
+  .mw-ui-skill-node-meta {
+    font-family: var(--mw-font-mono);
+    font-size: 0.62rem;
+  }
+
+  .mw-ui-template-game {
+    background-image: radial-gradient(
+      var(--mw-halftone-dot) 1.5px,
+      transparent 1.5px
+    );
+    background-size: var(--mw-dna-halftone-size, 7px)
+      var(--mw-dna-halftone-size, 7px);
+  }
+  .mw-ui-template-battle-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mw-space-2);
+  }
+  .mw-ui-template-battle-pickers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mw-space-2);
+    font-family: var(--mw-font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  .mw-ui-template-battle-select {
+    padding: 0.3rem 0.55rem;
+    border: 2px solid var(--mw-border-strong);
+    border-radius: var(--mw-radius-sm);
+    background-color: var(--mw-surface);
+    color: var(--mw-foreground);
+    font-family: var(--mw-font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  .mw-ui-template-battle-stage {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--mw-space-3);
+    align-items: center;
+    padding: var(--mw-space-3);
+    border: 2px solid var(--mw-border-strong);
+    border-radius: var(--mw-radius-md);
+    background-color: var(--mw-surface);
+  }

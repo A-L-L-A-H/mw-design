@@ -29,11 +29,13 @@ export interface SkinInitScriptOptionsSsr {
   dev?: boolean;
   /** Theme registry to validate against */
   registry?: ThemeRegistry;
+  /** Default mode when no valid preference is found */
+  defaultMode?: "light" | "dark" | "high-contrast";
   /** Storage key for legacy localStorage fallback */
   storageKey?: string;
 }
 
-const VALID_MODES = new Set<ColorMode>(["light", "dark"]);
+const VALID_MODES = new Set<string>(["light", "dark", "high-contrast"]);
 const VALID_DENSITIES = new Set<SkinDensity>(["comfortable", "compact"]);
 
 function isValidMode(value: unknown): value is ColorMode {
@@ -116,6 +118,7 @@ export function createSkinInitScript(
     cookieValue,
     dev = false,
     registry = themeRegistry,
+    defaultMode = "dark",
     storageKey = "mw-ui-theme",
   } = options;
 
@@ -132,6 +135,7 @@ export function createSkinInitScript(
   // Serialize registry skin IDs for client-side validation
   const skinIdsJson = JSON.stringify(registry.list().map((s) => s.id));
   const defaultSkinIdJson = JSON.stringify(DEFAULT_SKIN_ID);
+  const defaultModeJson = JSON.stringify(defaultMode);
   const storageKeyJson = JSON.stringify(storageKey);
 
   // Build the IIFE body as a template
@@ -194,7 +198,7 @@ export function createSkinInitScript(
         `var k=p&&typeof p.skin==='string'&&allowed.indexOf(p.skin)!==-1?p.skin:${defaultSkinIdJson};`,
         `var d=p&&p.density==='compact'?'compact':'comfortable';`,
         `var rawMode=p&&(p.mode||p.theme);`,
-        `var m=(rawMode==='dark'||rawMode==='light'||rawMode==='high-contrast')?rawMode:'light';`,
+        `var m=(rawMode==='dark'||rawMode==='light'||rawMode==='high-contrast')?rawMode:${defaultModeJson};`,
         `document.documentElement.dataset.skin=k;`,
         `document.documentElement.dataset.density=d;`,
         `document.documentElement.dataset.theme=m;`,
@@ -236,7 +240,7 @@ export function createSkinInitScript(
       `var k=p&&typeof p.skin==='string'&&allowed.indexOf(p.skin)!==-1?p.skin:${defaultSkinIdJson};`,
       `var d=p&&p.density==='compact'?'compact':'comfortable';`,
       `var rawMode=p&&(p.mode||p.theme);`,
-      `var m=(rawMode==='dark'||rawMode==='light'||rawMode==='high-contrast')?rawMode:'light';`,
+      `var m=(rawMode==='dark'||rawMode==='light'||rawMode==='high-contrast')?rawMode:${defaultModeJson};`,
       `document.documentElement.dataset.skin=k;`,
       `document.documentElement.dataset.density=d;`,
       `document.documentElement.dataset.theme=m;`,

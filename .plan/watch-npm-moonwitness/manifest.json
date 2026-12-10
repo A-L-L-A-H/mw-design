@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "watch-npm-moonwitness",
+  "title": "Watcher versi npm @moonwitness untuk konsumen",
+  "repo": {
+    "org": "local",
+    "name": "repo",
+    "target_branch": "main"
+  },
+  "adr_file": ".plan/watch-npm-moonwitness/ADR-001-watch-npm-moonwitness.md",
+  "execution_policy": {
+    "max_attempts_per_task": 3,
+    "default_model_tier": "fast",
+    "escalation_chain": [
+      "fast",
+      "standard",
+      "deep",
+      "human"
+    ],
+    "require_clean_scope": true,
+    "auto_commit": false
+  },
+  "projections": {
+    "github_fold_mode": "wave",
+    "taskos_project": "watch-npm-moonwitness",
+    "orm_project_code": "watch-npm-moonwitness"
+  },
+  "waves": [
+    {
+      "id": "W0",
+      "title": "Wave 0",
+      "wave_file": ".plan/watch-npm-moonwitness/waves/W0.json",
+      "depends_on": []
+    },
+    {
+      "id": "W1",
+      "title": "Implementasi watcher npm dan dokumentasi",
+      "wave_file": ".plan/watch-npm-moonwitness/waves/W1.json",
+      "spec_file": ".plan/watch-npm-moonwitness/specs/W1.md",
+      "depends_on": []
+    }
+  ],
+  "documents": []
+}

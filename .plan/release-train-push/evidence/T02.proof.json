@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/repo:release-train-push:W1/T02",
+  "code": "T02",
+  "parent_proof_hashes": [
+    "fc3eb4ca20d28b677f4c6100a3bdcfd5d758141d6651e085c603f7dba5621a2d"
+  ],
+  "commands": [
+    {
+      "cmd": "git diff --quiet origin/dev HEAD -- scripts docs .github README.md package.json .repo-policy.json",
+      "exit_code": 0,
+      "duration_ms": 767,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n"
+    },
+    {
+      "cmd": "git -C ../mw-web diff --quiet origin/dev HEAD -- apps/web",
+      "exit_code": 0,
+      "duration_ms": 817,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n"
+    },
+    {
+      "cmd": "git -C ../mw-echo diff --quiet origin/dev HEAD -- web",
+      "exit_code": 0,
+      "duration_ms": 809,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n"
+    },
+    {
+      "cmd": "git -C ../mw-moonwitness diff --quiet origin/dev HEAD -- apps/board",
+      "exit_code": 0,
+      "duration_ms": 757,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n"
+    }
+  ],
+  "diff_files": [],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "tooling dan plan state dipush ke origin/dev",
+      "satisfied": true
+    },
+    {
+      "criterion": "manifest consumer di enam repo dipush",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "standard",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-09T15:15:14.561Z",
+  "envelope_sha256": "66ecb55b1849919d0c9024302f97c3c84d84d6f0ced74c59bc6ff9732a6102b7"
+}

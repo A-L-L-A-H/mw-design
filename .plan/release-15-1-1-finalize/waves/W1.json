@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "release-15-1-1-finalize",
+  "wave_id": "W1",
+  "title": "Finalize release artifacts",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/repo:release-15-1-1-finalize:W1/T01",
+      "code": "T01",
+      "kind": "task",
+      "title": "Set promotion metadata and verify release artifacts",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 1
+      },
+      "governance": {
+        "owner_files": [
+          ".github/workflows/release.yml"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/release-15-1-1-finalize/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/release-15-1-1-finalize/ADR-001-release-15-1-1-finalize.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "gh release view v15.1.1 --repo A-L-L-A-H/mw-design --json tagName,publishedAt,url",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "release_created true"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T01"
+      }
+    }
+  ]
+}

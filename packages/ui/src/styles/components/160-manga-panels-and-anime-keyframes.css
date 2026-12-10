@@ -1,0 +1,241 @@
+  .mw-ui-zine-sticker {
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.35rem;
+    border: 2px solid var(--mw-ink-black);
+    padding: 0.45rem 0.8rem;
+    background: var(--mw-paper-cream);
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--mw-ink-black) 10%, transparent) 1px,
+      transparent 1.2px
+    );
+    background-size: 6px 6px;
+    color: var(--mw-ink-black);
+    clip-path: var(--mw-grunge-clip-torn-card);
+    filter: drop-shadow(3px 3px 0 var(--mw-ink-black));
+    font-family: var(--mw-font-brush);
+    font-size: 1.05rem;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    transition:
+      transform var(--mw-motion-fast) var(--mw-motion-ease-emphasis),
+      filter var(--mw-motion-fast) var(--mw-motion-ease);
+  }
+  .mw-ui-zine-sticker[data-tone="yellow"] {
+    background: var(--mw-yellow);
+    color: var(--mw-on-accent);
+  }
+  .mw-ui-zine-sticker[data-tone="magenta"] {
+    background: var(--mw-magenta);
+    color: var(--mw-on-magenta);
+  }
+  .mw-ui-zine-sticker[data-tone="cyan"] {
+    background: var(--mw-signal-blue);
+    color: var(--mw-on-accent);
+  }
+  .mw-ui-zine-sticker[data-tone="ink"] {
+    border-color: var(--mw-paper-cream);
+    background: var(--mw-ink-panel);
+    color: var(--mw-paper-cream);
+  }
+  .mw-ui-zine-sticker[data-tilt="left"] {
+    transform: rotate(-2.4deg);
+  }
+  .mw-ui-zine-sticker[data-tilt="right"] {
+    transform: rotate(2.4deg);
+  }
+  .mw-ui-zine-sticker[data-tape="true"]::before {
+    content: "";
+    position: absolute;
+    top: -0.35rem;
+    left: 50%;
+    width: 2.8rem;
+    height: 0.6rem;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--mw-paper-cream) 80%, var(--mw-yellow));
+    border: 1px solid color-mix(in srgb, var(--mw-ink-black) 40%, transparent);
+    clip-path: var(--mw-grunge-clip-tape);
+    transform: translateX(-50%) rotate(-3deg);
+  }
+  .mw-ui-manga-panel {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    overflow: hidden;
+    border: 3px solid var(--mw-paper-cream);
+    border-radius: var(--mw-grunge-radius-hand);
+    padding: 1.15rem;
+    background: var(--mw-ink-panel);
+    background-image:
+      radial-gradient(
+        color-mix(in srgb, var(--mw-paper-cream) 11%, transparent) 1px,
+        transparent 1.3px
+      ),
+      repeating-linear-gradient(
+        -24deg,
+        transparent 0 13px,
+        color-mix(in srgb, var(--mw-paper-cream) 5%, transparent) 13px 14px
+      );
+    background-size:
+      7px 7px,
+      auto;
+    color: var(--mw-paper-cream);
+    box-shadow:
+      4px 4px 0 var(--mw-ink-black),
+      7px 7px 0 var(--mw-magenta);
+  }
+  .mw-ui-manga-panel.mw-ui-motion-visible {
+    animation: mw-ui-anime-slam var(--mw-motion-anime-snap)
+      var(--mw-motion-ease-emphasis) both;
+  }
+  .mw-ui-manga-panel[data-surface="paper"] {
+    border-color: var(--mw-ink-black);
+    background: var(--mw-paper-cream);
+    background-image:
+      radial-gradient(
+        color-mix(in srgb, var(--mw-ink-black) 11%, transparent) 1px,
+        transparent 1.3px
+      ),
+      repeating-linear-gradient(
+        -24deg,
+        transparent 0 13px,
+        color-mix(in srgb, var(--mw-ink-black) 5%, transparent) 13px 14px
+      );
+    color: var(--mw-ink-black);
+  }
+  .mw-ui-manga-panel[data-accent="yellow"] {
+    box-shadow:
+      4px 4px 0 var(--mw-ink-black),
+      7px 7px 0 var(--mw-yellow);
+  }
+  .mw-ui-manga-panel[data-accent="cyan"] {
+    box-shadow:
+      4px 4px 0 var(--mw-ink-black),
+      7px 7px 0 var(--mw-signal-blue);
+  }
+  .mw-ui-manga-panel::before {
+    background: currentColor;
+  }
+  .mw-ui-manga-panel-lines {
+    opacity: 0.14;
+    color: var(--mw-magenta);
+    z-index: 0;
+  }
+  .mw-ui-manga-panel[data-accent="yellow"] .mw-ui-manga-panel-lines {
+    color: var(--mw-yellow);
+  }
+  .mw-ui-manga-panel[data-accent="cyan"] .mw-ui-manga-panel-lines {
+    color: var(--mw-signal-blue);
+  }
+  .mw-ui-manga-panel-badge {
+    position: relative;
+    z-index: 3;
+    margin-bottom: 0.65rem;
+  }
+  .mw-ui-manga-panel-body {
+    position: relative;
+    z-index: 3;
+    min-width: 0;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .mw-ui-zine-sticker:hover {
+      animation: mw-ui-grunge-cel-shake var(--mw-motion-grunge-jitter)
+        steps(3, end) infinite;
+      filter: drop-shadow(4px 4px 0 var(--mw-magenta));
+    }
+    .mw-ui-grunge-stamp:hover {
+      animation: mw-ui-grunge-cel-shake var(--mw-motion-grunge-jitter)
+        steps(3, end) infinite;
+    }
+  }
+  @keyframes mw-ui-anime-slam {
+    0% {
+      opacity: 0;
+      scale: 0.9;
+      translate: 0 6px;
+    }
+    70% {
+      opacity: 1;
+      scale: 1.03;
+      translate: 0 -1px;
+    }
+    100% {
+      opacity: 1;
+      scale: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes mw-ui-anime-slash {
+    0% {
+      opacity: 0;
+      transform: translateX(-160%) skewX(-24deg);
+    }
+    25% {
+      opacity: 0.95;
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(320%) skewX(-24deg);
+    }
+  }
+  @keyframes mw-ui-anime-impact-burst {
+    0%,
+    100% {
+      transform: scale(0.95) rotate(-3deg);
+    }
+    50% {
+      transform: scale(1.08) rotate(3deg);
+    }
+  }
+  @keyframes mw-ui-grunge-cel-shake {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(-1deg);
+    }
+    33% {
+      transform: translate(-1px, 1px) rotate(1deg);
+    }
+    66% {
+      transform: translate(1px, -1px) rotate(-0.5deg);
+    }
+  }
+  @keyframes mw-ui-anime-speed-sweep {
+    0%,
+    100% {
+      opacity: 0.85;
+      transform: translateX(0);
+    }
+    50% {
+      opacity: 0.55;
+      transform: translateX(4px);
+    }
+  }
+  @keyframes mw-ui-anime-badge-pop {
+    from {
+      opacity: 0;
+      scale: 0.94;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes mw-ui-anime-brush-wipe {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes mw-ui-anime-bar-grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }

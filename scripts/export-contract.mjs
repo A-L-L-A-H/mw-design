@@ -142,6 +142,8 @@ function readPackedFiles() {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
+    timeout: 10_000,
+    killSignal: "SIGKILL",
   };
   try {
     const stdout = isWindows
@@ -155,8 +157,11 @@ function readPackedFiles() {
       predicted: false,
     };
   } catch (error) {
+    if (!isWindows) throw error;
     const detail = `${error.stderr ?? ""}${error.message ?? ""}`;
-    if (/Exit handler never called|ENOENT|tar/iu.test(detail)) {
+    // ETIMEDOUT is our own guard; the rest are known Windows npm.cmd/tar
+    // failures (npm/cli#8035). Linux CI must fail, not trust a prediction.
+    if (/ETIMEDOUT|Exit handler never called|ENOENT|tar|Tool 'npm' not found|not recognized/iu.test(detail)) {
       return { files: predictPackedFiles(), predicted: true };
     }
     throw error;

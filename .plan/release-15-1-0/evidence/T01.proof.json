@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/repo:release-15-1-0:W1/T01",
+  "code": "T01",
+  "parent_proof_hashes": [],
+  "commands": [
+    {
+      "cmd": "node C:/Users/bjo16/.gemini/antigravity/brain/b713e905-c6f9-4ba2-b910-d7a289dcdd28/scratch/verify-release-gate.mjs",
+      "exit_code": 0,
+      "duration_ms": 741,
+      "stdout_sha256": "56df75afa94b93267458a6c46f9c12d95a49cba91dbe1c27c0fe9905d378d8c3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "OK: release gate requires verify + security only\n\n"
+    }
+  ],
+  "diff_files": [
+    ".plan/W1/evidence/ghost-audit.jsonl",
+    ".plan/W1/evidence/proofs/edit-1796767651430-bcaa63a7.json",
+    ".plan/W1/evidence/proofs/edit-1796788478200-2aaedb23.json",
+    ".plan/branch-gate.remote.yml",
+    ".plan/ecosystem-dedup-v1/evidence/ghost-audit.jsonl",
+    ".plan/ecosystem-dedup-v1/evidence/proofs/edit-1796768213208-858dc077.json",
+    ".plan/local/repo/evidence/ghost-audit.jsonl",
+    ".plan/local/repo/evidence/proofs/edit-1796760721004-e246ebb2.json",
+    ".plan/pr98-body.json",
+    ".plan/release-15-1-0.md",
+    ".plan/release-15-1-0/ADR-001-release-15-1-0.md",
+    ".plan/release-15-1-0/evidence/T01.proof.json",
+    ".plan/release-15-1-0/manifest.json",
+    ".plan/release-15-1-0/specs/W0.md",
+    ".plan/release-15-1-0/specs/W1.md",
+    ".plan/release-15-1-0/waves/W0.json",
+    ".plan/release-15-1-0/waves/W1.json",
+    ".plan/release-15-1-1-finalize.md",
+    ".plan/release-15-1-1-finalize/ADR-001-release-15-1-1-finalize.md",
+    ".plan/release-15-1-1-finalize/manifest.json",
+    ".plan/release-15-1-1-finalize/specs/W0.md",
+    ".plan/release-15-1-1-finalize/specs/W1.md",
+    ".plan/release-15-1-1-finalize/waves/W0.json",
+    ".plan/release-15-1-1-finalize/waves/W1.json",
+    ".plan/release-15-1-1.md",
+    ".plan/release-15-1-1/ADR-001-release-15-1-1.md",
+    ".plan/release-15-1-1/evidence/T01.proof.json",
+    ".plan/release-15-1-1/evidence/T02.proof.json",
+    ".plan/release-15-1-1/evidence/T03.proof.json",
+    ".plan/release-15-1-1/evidence/T04.proof.json",
+    ".plan/release-15-1-1/manifest.json",
+    ".plan/release-15-1-1/specs/W0.md",
+    ".plan/release-15-1-1/specs/W1.md",
+    ".plan/release-15-1-1/waves/W0.json",
+    ".plan/release-15-1-1/waves/W1.json"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "release.yml awaits verify+security, commitlint no longer required",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "fast",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-09T03:54:53.237Z",
+  "envelope_sha256": "7e228cb4f3c0823d2f9d3e40b1622fa6ab44dd84fcaa458316e8a06b5eaf0a79"
+}

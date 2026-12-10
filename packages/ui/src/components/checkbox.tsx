@@ -2,32 +2,32 @@
 import { forwardRef, type InputHTMLAttributes } from "react";
 import { PixelFxComponentLayer, usePixelFxBurst } from "../pixelfx.js";
 import {
-  resolveComponentPixelFx,
+  resolveComponentFxProp,
   type EmpirePaletteId,
   type PixelFxEffectId,
+  type PixelFxProp,
 } from "../pixelfx-registry.js";
 
 export interface CheckboxProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
-  fx?: PixelFxEffectId | "auto" | false;
+  fx?: PixelFxProp;
   fxPalette?: EmpirePaletteId;
+  fxPlacement?: "background" | "burst" | "inline" | "compact";
 }
 
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   function Checkbox(
-    { fx = "auto", fxPalette, className, onChange, ...props },
+    { fx = "auto", fxPalette, fxPlacement = "burst", className, onChange, ...props },
     ref,
   ) {
     const burst = usePixelFxBurst();
-    const autoFx = resolveComponentPixelFx("checkbox");
-    const resolvedEffectId =
-      fx === false ? null : fx === "auto" ? autoFx.effectId : fx;
+    const resolved = resolveComponentFxProp("checkbox", undefined, fx);
 
     return (
       <span
         className="mw-ui-checkbox-wrap"
-        data-pixelfx={resolvedEffectId ?? undefined}
-        data-pixelfx-ready={resolvedEffectId ? "true" : undefined}
+        data-pixelfx={resolved?.effectId ?? undefined}
+        data-pixelfx-ready={resolved ? "true" : undefined}
       >
         <input
           ref={ref}
@@ -36,23 +36,23 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             className ? `mw-ui-checkbox ${className}` : "mw-ui-checkbox"
           }
           onChange={(event) => {
-            if (resolvedEffectId) burst.trigger();
+            if (resolved) burst.trigger();
             onChange?.(event);
           }}
           {...props}
         />
-        {resolvedEffectId ? (
+        {resolved ? (
           <PixelFxComponentLayer
-            effectId={resolvedEffectId}
-            paletteId={fxPalette ?? autoFx.paletteId}
-            layer={autoFx.layer}
+            effectId={resolved.effectId}
+            paletteId={fxPalette ?? resolved.paletteId}
+            layer={resolved.layer}
             loop={false}
             active={burst.active}
-            speed={autoFx.speed}
-            seed={autoFx.seed + burst.triggerKey}
-            lightK={autoFx.lightK}
+            speed={resolved.speed}
+            seed={resolved.seed + burst.triggerKey}
+            lightK={resolved.lightK}
             triggerKey={burst.triggerKey}
-            placement="burst"
+            placement={fxPlacement}
             width={56}
             height={56}
             onComplete={burst.handleComplete}

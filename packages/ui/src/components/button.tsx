@@ -153,8 +153,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         "data-loading": loading ? "true" : undefined,
         "aria-disabled": isBlocked ? "true" : undefined,
         "aria-busy": loading ? "true" : undefined,
-        // Preserve child tabIndex; disabled asChild buttons keep aria-disabled semantics
-        ...(isBlocked ? {} : { tabIndex: child.props.tabIndex }),
+        // Props merge onto the slotted child. Never stamp tabIndex here: a native
+        // <a> cannot be disabled, and aria-disabled already conveys the blocked
+        // state without silently removing the element from the tab order.
+        // The child's own tabIndex survives the clone; an explicit tabIndex prop
+        // passed by the caller wins because ...props is spread above.
         "data-slot": "button",
         onClick: (event: MouseEvent) => {
           if (isBlocked) {

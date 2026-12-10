@@ -146,6 +146,16 @@ export function SoundProvider({
     }
   }, [enabled]);
 
+  // Release the shared AudioContext when the provider unmounts.
+  useEffect(() => {
+    return () => {
+      if (sharedAudioContext) {
+        void sharedAudioContext.close().catch(() => {});
+        sharedAudioContext = null;
+      }
+    };
+  }, []);
+
   const play = useCallback(
     (cue: SfxCue) => {
       if (!enabled || typeof window === "undefined") return;

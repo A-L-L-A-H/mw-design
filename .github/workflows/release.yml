@@ -57,9 +57,11 @@ jobs:
       - name: Fail on version drift (single active version source)
         run: |
           set -euo pipefail
-          # Equivalent to node scripts/version-drift-check.mjs; the dedicated
-          # wrapper is outside this task's owner_files, so the gate lives here.
+          # Tag is the source of truth; every manifest in the release train
+          # must mirror it. The wrapper runs the same check as
+          # .github/scripts/next-version.mjs --check.
           node .github/scripts/next-version.mjs --check
+          node scripts/sync-versions.mjs --check
 
       - name: Wait for CI on the exact main commit
         env:

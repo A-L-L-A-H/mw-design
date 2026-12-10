@@ -1,0 +1,191 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "upgrade-radar",
+  "wave_id": "W1",
+  "title": "Radar drift consumer dan normalisasi manifest",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/repo:upgrade-radar:W1/T01",
+      "code": "T01",
+      "kind": "task",
+      "title": "Add --remote drift mode to sync-consumers.mjs",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\scripts\\sync-consumers.mjs",
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\scripts\\consumers.json"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/upgrade-radar/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/upgrade-radar/ADR-001-upgrade-radar.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node scripts/sync-consumers.mjs --self-test",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "node scripts/sync-consumers.mjs --check",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Remote mode reports 0 drift and local sibling check stays green"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T01",
+        "evidence_ref": ".plan/upgrade-radar/evidence/T01.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:upgrade-radar:W1/T02",
+      "code": "T02",
+      "kind": "task",
+      "title": "Add scheduled upgrade-radar workflow",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "deep",
+        "risk_tier": "R1",
+        "attempts": 1
+      },
+      "governance": {
+        "owner_files": [
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\.github\\workflows\\upgrade-radar.yml",
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\docs\\strategy\\continuous-upgrade.md"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": [
+          "T01"
+        ]
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/upgrade-radar/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/upgrade-radar/ADR-001-upgrade-radar.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node scripts/sync-consumers.mjs --self-test",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "if (Test-Path .github/workflows/upgrade-radar.yml) { 'exists' } else { exit 1 }",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Workflow file exists at .github/workflows/upgrade-radar.yml",
+          "Scheduled command (verify:registry) exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T02",
+        "evidence_ref": ".plan/upgrade-radar/evidence/T02.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:upgrade-radar:W1/T03",
+      "code": "T03",
+      "kind": "task",
+      "title": "Normalize consumer ranges to caret and declare radix-ui peer",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "standard",
+        "risk_tier": "R2",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-mylove\\apps\\web\\package.json",
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-mylove\\bun.lock",
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-web\\apps\\web\\package.json",
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-web\\bun.lock",
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-corpus\\apps\\web\\package.json",
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-corpus\\bun.lock",
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-echo\\web\\package.json",
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-echo\\web\\bun.lock",
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-moonwitness\\apps\\board\\package.json",
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-moonwitness\\bun.lock",
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-web-avatar\\packages\\web\\package.json",
+          "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-web-avatar\\bun.lock"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": [
+          "T01"
+        ]
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/upgrade-radar/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/upgrade-radar/ADR-001-upgrade-radar.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node scripts/sync-consumers.mjs --self-test",
+            "expected_exit_code": 0
+          },
+          {
+            "cmd": "bun run verify:tokens",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "All consumers declare caret ranges for @moonwitness/* and a radix-ui dependency"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T03",
+        "evidence_ref": ".plan/upgrade-radar/evidence/T03.proof.json"
+      }
+    }
+  ]
+}

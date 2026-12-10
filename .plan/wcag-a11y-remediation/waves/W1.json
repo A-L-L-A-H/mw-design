@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "wcag-a11y-remediation",
+  "wave_id": "W1",
+  "title": "Consumer WCAG fixes",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/repo:wcag-a11y-remediation:W1/T02",
+      "code": "T02",
+      "kind": "task",
+      "title": "Restore CI smoke gate baseline",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          ".github/workflows/ci.yml"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/wcag-a11y-remediation/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/wcag-a11y-remediation/ADR-001-wcag-a11y-remediation.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "git diff --check -- .github/workflows/ci.yml",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "ci.yml diff shows only version gate addition"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T02",
+        "evidence_ref": ".plan/wcag-a11y-remediation/evidence/T02.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:wcag-a11y-remediation:W1/T03",
+      "code": "T03",
+      "kind": "task",
+      "title": "Re-audit mw-web and mw-mylove for WCAG 2.2 AA after fixes",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "tests/a11y-audit.mjs"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/wcag-a11y-remediation/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/wcag-a11y-remediation/ADR-001-wcag-a11y-remediation.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node tests/a11y-audit.mjs",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T03 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T03",
+        "evidence_ref": ".plan/wcag-a11y-remediation/evidence/T03.proof.json"
+      }
+    }
+  ]
+}

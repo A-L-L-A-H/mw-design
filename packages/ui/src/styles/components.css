@@ -8201,7 +8201,8 @@
   }
 
   /* ===== W1-T02: Overlay Selectors ===== */
-  .mw-ui-jagged-svg {
+  .mw-ui-jagged-svg,
+  .mw-ui-button-jagged-svg {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -8240,6 +8241,19 @@
     height: 100%;
     pointer-events: none;
     isolation: isolate;
+  }
+
+  .mw-ui-jagged-frame {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .mw-ui-jagged-frame-fx {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
 
   .mw-ui-jagged-frame-top,
@@ -8293,6 +8307,19 @@
     height: 100%;
     pointer-events: none;
     border-radius: inherit;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mw-ui-button-fx,
+    .mw-ui-button-fx-ambient,
+    .mw-ui-button-fx-hover,
+    .mw-ui-button-fx-loading,
+    .mw-ui-pixelfx-layer,
+    .mw-ui-pixelfx-surface,
+    .mw-ui-jagged-frame-fx {
+      animation: none !important;
+      transition: none !important;
+    }
   }
   /* ===== Shared interactive affordances (WCAG 2.2 AA) ===== */
   .mw-ui-button,

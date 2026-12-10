@@ -1,6 +1,6 @@
 {
   "name": "@moonwitness/assets",
-  "version": "1.0.0-rc.2",
+  "version": "15.1.1",
   "description": "Framework-independent MoonWitness brand and visual assets",
   "type": "module",
   "license": "MIT",

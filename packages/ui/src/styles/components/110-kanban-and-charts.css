@@ -1,0 +1,221 @@
+  .mw-ui-kanban {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: 1fr;
+    min-width: 0;
+  }
+  @media (min-width: 720px) {
+    .mw-ui-kanban {
+      grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    }
+  }
+  .mw-ui-kanban-column {
+    border-top: 4px solid var(--mw-ink);
+    display: flex;
+    flex-direction: column;
+  }
+  .mw-ui-kanban-column:nth-child(4n + 2) {
+    border-top-color: var(--mw-magenta);
+  }
+  .mw-ui-kanban-column:nth-child(4n + 3) {
+    border-top-color: var(--mw-yellow);
+  }
+  .mw-ui-kanban-column:nth-child(4n + 4) {
+    border-top-color: var(--mw-signal-blue);
+  }
+  .mw-ui-kanban-column-header {
+    align-items: center;
+    border-bottom: 2px solid var(--mw-border);
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+  }
+  .mw-ui-kanban-column-title {
+    font-family: var(--mw-font-display);
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  .mw-ui-kanban-column-count {
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--mw-border);
+    background: var(--mw-muted);
+    clip-path: var(--mw-grunge-clip-tape);
+    color: var(--mw-foreground);
+    font-family: var(--mw-font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .mw-ui-kanban-column-body {
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+  .mw-ui-kanban-card,
+  .mw-ui-filter-facet {
+    background: var(--mw-background);
+    border: 2px solid var(--mw-border);
+    border-radius: var(--mw-grunge-radius-hand);
+    box-shadow: 2px 2px 0 var(--mw-ink);
+    color: var(--mw-foreground);
+    cursor: pointer;
+    font: inherit;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.625rem;
+  }
+  .mw-ui-kanban-card {
+    text-align: start;
+    width: 100%;
+  }
+  .mw-ui-kanban-card-main {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    flex: 1 1 auto;
+    font: inherit;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0;
+    text-align: start;
+  }
+  .mw-ui-kanban-card-move {
+    align-items: center;
+    background: var(--mw-surface);
+    border: 1.5px solid var(--mw-border);
+    border-radius: var(--mw-grunge-radius-hand);
+    color: var(--mw-foreground);
+    cursor: pointer;
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 1.75rem;
+    justify-content: center;
+    padding: 0;
+    width: 1.75rem;
+  }
+  .mw-ui-kanban-card-move svg {
+    height: 0.875rem;
+    width: 0.875rem;
+  }
+  .mw-ui-chart {
+    min-width: 0;
+    color: var(--mw-foreground);
+  }
+  .mw-ui-chart-title {
+    margin-bottom: 0.75rem;
+    font-family: var(--mw-font-display);
+    font-size: 1rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .mw-ui-chart-bar {
+    transform-origin: left center;
+    animation: mw-ui-anime-bar-grow var(--mw-motion-slow)
+      var(--mw-motion-ease-emphasis) both;
+  }
+  .mw-ui-chart-bar-hatch {
+    pointer-events: none;
+  }
+  .mw-ui-chart-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: mw-ui-ink-draw var(--mw-motion-draw) var(--mw-motion-ease)
+      forwards;
+  }
+  .mw-ui-chart-point {
+    transition: transform var(--mw-motion-fast) var(--mw-motion-ease-emphasis);
+  }
+  .mw-ui-chart-scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+  .mw-ui-bar-chart,
+  .mw-ui-line-chart {
+    display: block;
+    width: 100%;
+    min-width: 20rem;
+    height: auto;
+    overflow: visible;
+  }
+  .mw-ui-bar-chart {
+    min-width: 0;
+    max-height: 14rem;
+  }
+  .mw-ui-chart-label {
+    fill: var(--mw-muted-foreground);
+    font-family: var(--mw-font-mono, monospace);
+    font-size: 11px;
+  }
+  .mw-ui-chart-value {
+    fill: var(--mw-foreground);
+    font-family: var(--mw-font-mono, monospace);
+    font-size: 10px;
+  }
+  .mw-ui-chart-track {
+    fill: var(--mw-muted);
+  }
+  .mw-ui-chart-state {
+    display: grid;
+    min-height: 10rem;
+    place-items: center;
+    border: 1px dashed var(--mw-border);
+    padding: 1rem;
+    color: var(--mw-muted-foreground);
+    text-align: center;
+  }
+  .mw-ui-chart-error {
+    border-color: var(--mw-destructive);
+    color: var(--mw-ink);
+  }
+  .mw-ui-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mw-ui-chart-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+  }
+  .mw-ui-chart-legend li span {
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 1px solid var(--mw-border);
+  }
+
+  @keyframes mw-ui-pulse {
+    50% {
+      opacity: 0.55;
+    }
+  }
+
+  .mw-ui-dialog-overlay,
+  .mw-ui-sheet-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--mw-layer-overlay);
+    background: var(--mw-backdrop);
+  }
+  .mw-ui-mode-picker {
+    z-index: var(--mw-layer-dialog);
+  }
+  .mw-ui-dialog-content,
+  .mw-ui-sheet-content {
+    z-index: var(--mw-layer-dialog);
+  }
+  .mw-ui-popover-content {
+    z-index: var(--mw-layer-popover);
+  }
+  .mw-ui-dialog-overlay,
+  .mw-ui-sheet-overlay {
+    animation-duration: var(--mw-motion-fast) !important;
+    animation-timing-function: var(--mw-motion-ease) !important;
+  }

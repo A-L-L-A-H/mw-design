@@ -79,9 +79,27 @@ test("Phase 8: CHARACTER_REGISTRY exports 30 unique characters across 6 factions
   assert.ok(getCharacterById(rolled.id));
 });
 
-test("Phase 7: 120 typed icons exported including 32 custom anime/game icons and DnaIcon treatments", () => {
+test("Phase 7: 135 typed icons exported (120 Phase 7 + 15 brand marks) including 32 custom anime/game icons and DnaIcon treatments", () => {
   const iconKeys = Object.keys(AllIcons).filter((key) => key.endsWith("Icon"));
-  assert.equal(iconKeys.length, 120);
+
+  // Measured truth: src/icons/index.ts is the barrel the package actually ships
+  // (this test imports ../dist/icons/index.js, built from it). It exports 135
+  // typed icon components, not the 120 this assertion used to hardcode: T01
+  // added 15 brand marks (ArsyTower, AwsScales, CrayonPrism, CrescentStar,
+  // CrownEmblem, DiamondStarOrnament, MoonwitnessCrest, MythosArch,
+  // OctagramMandala, PortalAstrolabe, QalamNib, RocksoulCube, SearchLens,
+  // SidraPolyhedron, SinCanMirror). Comparing against the source barrel keeps
+  // the number honest: a new icon file cannot land without a matching export,
+  // and an unexported icon makes this fail.
+  const barrelSource = readFileSync(
+    resolve(import.meta.dirname, "..", "src", "icons", "index.ts"),
+    "utf8",
+  );
+  const sourceIconExports = [
+    ...barrelSource.matchAll(/export \{ ([A-Za-z0-9]+Icon) \}/gu),
+  ].length;
+  assert.equal(sourceIconExports, 135);
+  assert.equal(iconKeys.length, sourceIconExports);
 
   const requiredCustomIcons = [
     "KatanaIcon",

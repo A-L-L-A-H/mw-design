@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { auditLaw1, stripCssComments, writeColorBaselineCli } from "./color-ratchet.mjs";
+
 const root = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 // On Windows the `bunx`/`bun` shims may be `.cmd` files, which `execFileSync`
@@ -32,10 +34,6 @@ function readUtf8(relPath) {
   return fs.readFileSync(path.join(root, relPath), "utf8");
 }
 
-function stripCssComments(src) {
-  return src.replace(/\/\*[\s\S]*?\*\//g, "");
-}
-
 function collectFilesRecursive(dir, results = []) {
   if (!fs.existsSync(dir)) return results;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -61,35 +59,11 @@ function runConstitutionAudit() {
   const xvPrimitivesCss = stripCssComments(readUtf8("packages/ui/src/styles/xv-primitives.css"));
   const catalogCss = stripCssComments(readUtf8("apps/ui-catalog/src/styles.css"));
 
-  // LAW 1 — Token Purity: zero raw hex, %23hex, functional color literals, or named colors in CSS
-  const rawHexRe = /(?:#|%23)[0-9a-fA-F]{3,8}\b/g;
-  const functionalColorRe = /\b(?:rgba?|hsla?|hwb|oklab|oklch|lab|lch)\s*\([^)]+\)/gi;
-  const namedColorPropRe =
-    /(?:^|[;{\n])\s*(?:color|background|background-color|border-color|outline-color|fill|stroke|caret-color|accent-color)\s*:\s*(?:white|black|red|blue|green|yellow|cyan|magenta|pink|purple|orange|gold|gray|grey|silver)\b/gi;
-
-  for (const [label, css] of [
-    ["packages/ui/src/styles/components.css", componentsCss],
-    ["packages/ui/src/styles/xv-primitives.css", xvPrimitivesCss],
-    ["apps/ui-catalog/src/styles.css", catalogCss],
-  ]) {
-    const hexes = css.match(rawHexRe) ?? [];
-    if (hexes.length > 0) {
-      failures.push(`[LAW 1] Raw hex literals in ${label}: ${[...new Set(hexes)].join(", ")}`);
-    }
-    const funcs = css.match(functionalColorRe) ?? [];
-    if (funcs.length > 0) {
-      failures.push(`[LAW 1] Raw functional colors in ${label}: ${[...new Set(funcs)].join(", ")}`);
-    }
-    const named = css.match(namedColorPropRe) ?? [];
-    if (named.length > 0) {
-      failures.push(`[LAW 1] Hardcoded CSS named colors in ${label}: ${named.length} match(es)`);
-    }
-  }
-
-  const tokensFuncs = tokensCss.match(functionalColorRe) ?? [];
-  if (tokensFuncs.length > 0) {
-    failures.push(`[LAW 1] Raw functional colors in packages/ui/src/styles/tokens.css: ${tokensFuncs.join(", ")}`);
-  }
+  // LAW 1 — Token Purity: strict on the shipped stylesheets, ratcheted over tracked
+  // consumer CSS. All colour logic lives in color-ratchet.mjs (one code path, one baseline).
+  const law1 = auditLaw1(root);
+  failures.push(...law1.failures);
+  console.log(law1.report);
 
   // LAW 2 — Zero Undefined --mw-* CSS Variables
   const definedTokens = new Set();
@@ -353,6 +327,9 @@ function runConstitutionAudit() {
     `MoonWitness Constitution Audit passed (10/10 laws · ${componentFiles.length}/${componentFiles.length} components exported & PixelFX-wired · ${manifestPaths.size} manifest assets verified).`,
   );
 }
+
+// --write-baseline regenerates scripts/color-baseline.json; it refuses without --allow-rebaseline.
+if (process.argv.includes("--write-baseline")) writeColorBaselineCli(process.argv.slice(2));
 
 run("bunx", ["tsc", "-p", "packages/ui/tsconfig.json", "--noEmit"]);
 run("bunx", ["tsc", "-p", "apps/ui-catalog/tsconfig.json", "--noEmit"]);

@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "release-15-1-0",
+  "title": "Publish @moonwitness 15.1.0",
+  "repo": {
+    "org": "local",
+    "name": "repo",
+    "target_branch": "main"
+  },
+  "adr_file": ".plan/release-15-1-0/ADR-001-release-15-1-0.md",
+  "execution_policy": {
+    "max_attempts_per_task": 3,
+    "default_model_tier": "fast",
+    "escalation_chain": [
+      "fast",
+      "standard",
+      "deep",
+      "human"
+    ],
+    "require_clean_scope": true,
+    "auto_commit": false
+  },
+  "projections": {
+    "github_fold_mode": "wave",
+    "taskos_project": "release-15-1-0",
+    "orm_project_code": "release-15-1-0"
+  },
+  "waves": [
+    {
+      "id": "W0",
+      "title": "Wave 0",
+      "wave_file": ".plan/release-15-1-0/waves/W0.json",
+      "depends_on": []
+    },
+    {
+      "id": "W1",
+      "title": "Release gate on main",
+      "wave_file": ".plan/release-15-1-0/waves/W1.json",
+      "spec_file": ".plan/release-15-1-0/specs/W1.md",
+      "depends_on": []
+    }
+  ],
+  "documents": []
+}

@@ -1,6 +1,6 @@
 {
   "name": "@moonwitness/design-tokens",
-  "version": "1.0.0",
+  "version": "15.1.1",
   "type": "module",
   "description": "Canonical framework-agnostic MoonWitness design tokens, CSS/W3C/Tailwind exporters, and adoption helpers. Zero React.",
   "license": "MIT",

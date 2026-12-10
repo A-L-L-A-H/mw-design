@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import type { SkinDensity, SkinId } from "./types.js";
-import { themeRegistry } from "./index.js";
+import { DEFAULT_SKIN_ID, themeRegistry } from "./index.js";
 
 export const DEFAULT_THEME_STORAGE_KEY = "mw-ui-theme";
 
@@ -34,7 +34,9 @@ export interface ThemeProviderProps {
   defaultMode?: ThemeMode;
   defaultSkin?: SkinId;
   defaultDensity?: SkinDensity;
-  storageKey?: string;
+  storageKey?: string | null;
+  /** Throw on an unknown defaultSkin instead of falling back to DEFAULT_SKIN_ID. */
+  strictSkin?: boolean;
   targetElement?: HTMLElement | null;
 }
 
@@ -46,12 +48,20 @@ const DEFAULT_THEME_STATE: ThemeState = {
 
 const VALID_MODES = new Set<ThemeMode>(["light", "dark", "high-contrast"]);
 
-function validateSkinProp(skin: SkinId | undefined): SkinId {
+function validateSkinProp(skin: SkinId | undefined, strict = false): SkinId {
   if (skin !== undefined && !themeRegistry.has(skin)) {
-    const available = themeRegistry.list().map((s) => s.id).join(", ");
-    throw new Error(
-      `Unknown skin ID "${skin}". Available skins: ${available}`,
-    );
+    if (strict) {
+      const available = themeRegistry.list().map((s) => s.id).join(", ");
+      throw new Error(
+        `Unknown skin ID "${skin}". Available skins: ${available}`,
+      );
+    }
+    if (typeof console !== "undefined") {
+      console.warn(
+        `[MoonWitness Theme] Unknown skin "${skin}"; falling back to ${DEFAULT_SKIN_ID}.`,
+      );
+    }
+    return DEFAULT_SKIN_ID;
   }
   return skin ?? DEFAULT_THEME_STATE.skin;
 }
@@ -73,7 +83,7 @@ export function applyThemeState(
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function readStoredTheme(
-  storageKey: string | undefined,
+  storageKey: string | null | undefined,
   fallback: ThemeState,
 ): ThemeState {
   if (!storageKey || typeof window === "undefined") return fallback;
@@ -91,13 +101,15 @@ function readStoredTheme(
       parsed.density === "compact" || parsed.density === "comfortable"
         ? parsed.density
         : fallback.density;
-    // Unknown skin fallback: validate against registry, fallback to default
+    // Unknown skin fallback: resolve via themeRegistry.resolve() to DEFAULT_SKIN_ID
     let skin: SkinId = fallback.skin;
     if (typeof parsed.skin === "string" && parsed.skin) {
-      if (themeRegistry.has(parsed.skin)) {
-        skin = parsed.skin;
+      if (!themeRegistry.has(parsed.skin) && typeof console !== "undefined") {
+        console.warn(
+          `[MoonWitness Theme] Unknown stored skin "${parsed.skin}"; falling back to ${DEFAULT_SKIN_ID}.`,
+        );
       }
-      // else keep fallback.skin (unknown skin fallback)
+      skin = themeRegistry.resolve(parsed.skin).id;
     }
     return { mode, skin, density };
   } catch {
@@ -110,11 +122,12 @@ export function ThemeProvider({
   defaultMode = DEFAULT_THEME_STATE.mode,
   defaultSkin = DEFAULT_THEME_STATE.skin,
   defaultDensity = DEFAULT_THEME_STATE.density,
-  storageKey,
+  storageKey = DEFAULT_THEME_STORAGE_KEY,
+  strictSkin = false,
   targetElement,
 }: ThemeProviderProps) {
   // Validate defaultSkin prop at provider creation time
-  const validatedDefaultSkin = validateSkinProp(defaultSkin);
+  const validatedDefaultSkin = validateSkinProp(defaultSkin, strictSkin);
 
   const [state, setState] = useState<ThemeState>(() =>
     readStoredTheme(storageKey, {

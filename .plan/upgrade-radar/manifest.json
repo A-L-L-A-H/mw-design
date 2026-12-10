@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "upgrade-radar",
+  "title": "Upgrade Radar: automasi drift consumer dan normalisasi range",
+  "repo": {
+    "org": "local",
+    "name": "repo",
+    "target_branch": "main"
+  },
+  "adr_file": ".plan/upgrade-radar/ADR-001-upgrade-radar.md",
+  "execution_policy": {
+    "max_attempts_per_task": 3,
+    "default_model_tier": "fast",
+    "escalation_chain": [
+      "fast",
+      "standard",
+      "deep",
+      "human"
+    ],
+    "require_clean_scope": true,
+    "auto_commit": false
+  },
+  "projections": {
+    "github_fold_mode": "wave",
+    "taskos_project": "upgrade-radar",
+    "orm_project_code": "upgrade-radar"
+  },
+  "waves": [
+    {
+      "id": "W0",
+      "title": "Wave 0",
+      "wave_file": ".plan/upgrade-radar/waves/W0.json",
+      "depends_on": []
+    },
+    {
+      "id": "W1",
+      "title": "Radar drift consumer dan normalisasi manifest",
+      "wave_file": ".plan/upgrade-radar/waves/W1.json",
+      "spec_file": ".plan/upgrade-radar/specs/W1.md",
+      "depends_on": []
+    }
+  ],
+  "documents": []
+}

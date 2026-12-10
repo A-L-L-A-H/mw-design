@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-10T10:46:01.692Z",
+  "entries": {
+    "allah-com/apps/living-atlas-merge/apps/web/app/globals.css": {
+      "hex": 44,
+      "functional": 1,
+      "named": 7
+    },
+    "allah-com/apps/portal/apps/web/app/content.css": {
+      "hex": 1,
+      "functional": 0,
+      "named": 0
+    },
+    "allah-com/apps/portal/apps/web/app/hero.css": {
+      "hex": 1,
+      "functional": 0,
+      "named": 0
+    },
+    "allah-com/apps/portal/apps/web/app/world-detail.css": {
+      "hex": 1,
+      "functional": 0,
+      "named": 0
+    },
+    "allah-com/apps/portal/packages/pixelfx/gallery/style.css": {
+      "hex": 11,
+      "functional": 1,
+      "named": 0
+    },
+    "mw-platform/apps/avatar/packages/avatar-ui/tokens.css": {
+      "hex": 47,
+      "functional": 6,
+      "named": 0
+    },
+    "mw-platform/apps/avatar/packages/web/app/globals.css": {
+      "hex": 211,
+      "functional": 94,
+      "named": 0
+    },
+    "mw-platform/apps/avatar/packages/web/styles/chat.css": {
+      "hex": 19,
+      "functional": 2,
+      "named": 0
+    },
+    "mw-platform/apps/avatar/packages/web/styles/design-tokens.css": {
+      "hex": 42,
+      "functional": 6,
+      "named": 0
+    },
+    "mw-platform/apps/avatar/packages/web/styles/enterprise.css": {
+      "hex": 54,
+      "functional": 10,
+      "named": 0
+    },
+    "mw-platform/apps/avatar/packages/web/styles/tools.css": {
+      "hex": 19,
+      "functional": 0,
+      "named": 0
+    },
+    "mw-platform/apps/calo/apps/studio-web/src/styles/tokens.css": {
+      "hex": 10,
+      "functional": 0,
+      "named": 0
+    },
+    "mw-platform/apps/ops-web/apps/board/src/app/global.css": {
+      "hex": 7,
+      "functional": 20,
+      "named": 0
+    },
+    "mw-subject/apps/desktop/src/preview/Annotation.css": {
+      "hex": 0,
+      "functional": 11,
+      "named": 0
+    },
+    "mw-subject/apps/docs/theme.css": {
+      "hex": 5,
+      "functional": 2,
+      "named": 0
+    },
+    "mw-subject/apps/marketing/src/styles/retro.css": {
+      "hex": 106,
+      "functional": 0,
+      "named": 0
+    },
+    "mw-subject/apps/web/src/components/files/pdfViewer.css": {
+      "hex": 2,
+      "functional": 0,
+      "named": 0
+    },
+    "mw-subject/apps/web/src/index.css": {
+      "hex": 21,
+      "functional": 173,
+      "named": 0
+    }
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "release-15-1-1",
+  "wave_id": "W1",
+  "title": "Pixelfx bundler-safe fix",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/repo:release-15-1-1:W1/T01",
+      "code": "T01",
+      "kind": "task",
+      "title": "Make optional pixelfx imports bundler-safe",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "packages/ui/src/pixelfx-boundary.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/release-15-1-1/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/release-15-1-1/ADR-001-release-15-1-1.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node C:/Users/bjo16/.gemini/antigravity/brain/b713e905-c6f9-4ba2-b910-d7a289dcdd28/scratch/verify-pixelfx-bundler-safe.mjs",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T01 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T01",
+        "evidence_ref": ".plan/release-15-1-1/evidence/T01.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:release-15-1-1:W1/T02",
+      "code": "T02",
+      "kind": "task",
+      "title": "align root package.json to tag 15.0.0 and unblock 15.1.1 release",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "package.json"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/release-15-1-1/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/release-15-1-1/ADR-001-release-15-1-1.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node .github/scripts/next-version.mjs --check",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "root package.json version equals tag 15.0.0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T02",
+        "evidence_ref": ".plan/release-15-1-1/evidence/T02.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:release-15-1-1:W1/T03",
+      "code": "T03",
+      "kind": "task",
+      "title": "Merge main into dev to unblock promote",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "package.json"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/release-15-1-1/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/release-15-1-1/ADR-001-release-15-1-1.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "git merge-base --is-ancestor e484978 HEAD",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T03 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T03",
+        "evidence_ref": ".plan/release-15-1-1/evidence/T03.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:release-15-1-1:W1/T04",
+      "code": "T04",
+      "kind": "task",
+      "title": "fix(ui): assert pixelfx loader parity",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "packages/ui/tests/pixelfx-parity.test.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/release-15-1-1/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/release-15-1-1/ADR-001-release-15-1-1.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "bun test packages/ui/tests/pixelfx-parity.test.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T04 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T04",
+        "evidence_ref": ".plan/release-15-1-1/evidence/T04.proof.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "harness": "antigravity",
+  "tool": "Write",
+  "file": "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\packages\\ui\\src\\icons\\mythos-arch.tsx",
+  "before": {
+    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0
+  },
+  "after": {
+    "hash": "e6f33b81bd17ed7413831952c206f1433fdbb10b39c60d0f0837d50b62980ff0",
+    "length": 1003
+  },
+  "timestamp": "2026-12-09T06:20:44.714Z",
+  "taskUrn": "urn:mw:work:local/repo:ecosystem-dedup-v1:W5/W5T04"
+}

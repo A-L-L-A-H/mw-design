@@ -1,0 +1,95 @@
+name: Upgrade Radar
+
+on:
+  schedule:
+    # Daily at 02:00 UTC (after consumer canary at 03:00 UTC)
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upgrade-radar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  provider-drift:
+    name: Provider drift (registry-only)
+    runs-on: [self-hosted, linux, X64, default]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Check published versions against workspace
+        run: bun run verify:registry
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  consumer-drift:
+    name: Consumer drift (remote)
+    needs: provider-drift
+    runs-on: [self-hosted, linux, X64, default]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Check consumer manifests against npm
+        id: drift
+        run: node scripts/sync-consumers.mjs --remote --check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Open drift issue on failure
+        if: failure() && steps.drift.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'moonwitness-drift',
+            });
+            if (issues.length > 0) {
+              core.info('Drift issue already open');
+              return;
+            }
+            const body = `## :rotating_light: @moonwitness consumer drift detected
+
+Workflow: \`${context.workflow}\`
+Run: \`${context.runId}\`
+
+The scheduled **upgrade-radar** job found consumer manifests that no longer satisfy the latest @moonwitness/* versions on npm.
+
+Run \`node scripts/sync-consumers.mjs --remote --check\` locally to see the full report. When ready, bump versions with \`node scripts/sync-consumers.mjs --remote --write\` (or run locally with \`--write\`) and push.
+`;
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: 'chore(deps): @moonwitness consumer drift',
+              body,
+              labels: ['moonwitness-drift', 'dependencies'],
+            });

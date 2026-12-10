@@ -1,0 +1,15 @@
+{
+  "harness": "antigravity",
+  "tool": "Write",
+  "file": "z:\\RZ\\repository\\ecosystem\\A-L-L-A-H\\mw-design\\docs\\strategy\\versioning.md",
+  "before": {
+    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0
+  },
+  "after": {
+    "hash": "d1f975a71a5a93da591f4936ff3f87d4046082f157cbfe998b392fe9236b0710",
+    "length": 8134
+  },
+  "timestamp": "2026-12-09T07:17:19.029Z",
+  "taskUrn": "urn:mw:work:local/repo:continuous-upgrade:W1/T02"
+}
