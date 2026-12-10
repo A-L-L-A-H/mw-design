@@ -166,7 +166,7 @@ jobs:
             echo "pass=true" >> "$GITHUB_OUTPUT"
           else
             echo "pass=false" >> "$GITHUB_OUTPUT"
-            echo "Required checks (verify, commitlint, security, docker) did not pass on SHA $EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
+            echo "Required checks (verify, security, docker) did not pass on SHA $EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Enable auto-merge when all checks pass
@@ -228,3 +228,43 @@ jobs:
           gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --disable-auto || true
           echo "Promotion blocked: CI checks failed" >> "$GITHUB_STEP_SUMMARY"
           exit 1
+
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, X64, default]
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fast-forward dev to main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_MAIN_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://github-actions[bot]:${{ github.token }}@github.com/${{ github.repository }}.git"
+          current_main="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [[ "$current_main" != "$EXPECTED_MAIN_SHA" ]]; then
+            exit 0
+          fi
+          dev_sha="$(git ls-remote origin refs/heads/dev | cut -f1 || true)"
+          if [[ -z "$dev_sha" ]]; then
+            git push origin "$EXPECTED_MAIN_SHA:refs/heads/dev"
+            exit 0
+          fi
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main refs/heads/dev:refs/remotes/origin/dev
+          if git merge-base --is-ancestor "$dev_sha" "$EXPECTED_MAIN_SHA"; then
+            git push origin "$EXPECTED_MAIN_SHA:refs/heads/dev"
+          else
+            git checkout -B dev origin/dev
+            git merge --no-edit -X ours -m "chore(sync): merge main into dev" "$EXPECTED_MAIN_SHA"
+            git push origin dev:refs/heads/dev
+          fi
