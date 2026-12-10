@@ -5,7 +5,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Button } from "../dist/components/button.js";
 
-test("disabled asChild Button drops out of the tab order (tabIndex=-1)", () => {
+// asChild merges props onto a real child element. A native <a> cannot be
+// disabled, and aria-disabled is the state that reaches assistive technology, so
+// the component must never overwrite the child's tab order with tabindex="-1".
+test("disabled asChild Button preserves the child tabIndex and reports aria-disabled", () => {
   const markup = renderToStaticMarkup(
     createElement(
       Button,
@@ -13,11 +16,12 @@ test("disabled asChild Button drops out of the tab order (tabIndex=-1)", () => {
       createElement("a", { href: "/x", tabIndex: 3 }, "Link"),
     ),
   );
-  assert.match(markup, /tabindex="-1"/i);
+  assert.match(markup, /tabindex="3"/i);
+  assert.doesNotMatch(markup, /tabindex="-1"/i);
   assert.match(markup, /aria-disabled="true"/i);
 });
 
-test("loading asChild Button drops out of the tab order (tabIndex=-1)", () => {
+test("loading asChild Button preserves the child tabIndex and reports aria-busy", () => {
   const markup = renderToStaticMarkup(
     createElement(
       Button,
@@ -25,7 +29,9 @@ test("loading asChild Button drops out of the tab order (tabIndex=-1)", () => {
       createElement("a", { href: "/x", tabIndex: 2 }, "Link"),
     ),
   );
-  assert.match(markup, /tabindex="-1"/i);
+  assert.match(markup, /tabindex="2"/i);
+  assert.doesNotMatch(markup, /tabindex="-1"/i);
+  assert.match(markup, /aria-busy="true"/i);
 });
 
 test("enabled asChild Button preserves the child tabIndex", () => {
