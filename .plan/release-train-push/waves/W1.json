@@ -66,8 +66,8 @@
       "kind": "task",
       "title": "Commit dan push tooling radar, gate CI, plan state, dan manifest consumer",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
+        "status": "done",
+        "delivery_stage": "verified_dev",
         "model_tier": "standard",
         "risk_tier": "R2",
         "attempts": 1
@@ -131,7 +131,8 @@
         ]
       },
       "projections": {
-        "taskos_code": "T02"
+        "taskos_code": "T02",
+        "evidence_ref": ".plan/release-train-push/evidence/T02.proof.json"
       }
     }
   ]
