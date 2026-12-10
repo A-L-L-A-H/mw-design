@@ -1,0 +1,234 @@
+  .mw-ui-game-combat-pop[data-tone="damage"] {
+    color: var(--mw-warning-readable);
+  }
+  .mw-ui-game-combat-pop[data-tone="crit"] {
+    color: var(--mw-warning-readable);
+    font-weight: 800;
+  }
+  .mw-ui-game-combat-pop[data-tone="heal"] {
+    color: var(--mw-success-readable);
+  }
+  .mw-ui-game-combat-pop[data-tone="status"] {
+    color: var(--mw-info);
+  }
+
+  /* ===== Forced-colors fallbacks for focus rings and key borders ===== */
+  @media (forced-colors: active) {
+    .mw-ui-select-field,
+    .mw-ui-pagination-btn,
+    .mw-ui-number-input input,
+    .mw-ui-slider-track,
+    .mw-ui-slider-thumb,
+    .mw-ui-dna-button,
+    .mw-ui-reward-panel,
+    .mw-ui-dna-chamber,
+    .mw-ui-dna-portal-arch,
+    .mw-ui-cutout-artwork {
+      border: 1px solid CanvasText;
+    }
+    .mw-ui-button:focus-visible,
+    .mw-ui-input:focus-visible,
+    .mw-ui-textarea:focus-visible,
+    .mw-ui-select-field:focus-visible,
+    .mw-ui-select-trigger:focus-visible,
+    .mw-ui-tabs-trigger:focus-visible,
+    .mw-ui-checkbox:focus-visible,
+    .mw-ui-radio-item:focus-visible,
+    .mw-ui-switch:focus-visible,
+    .mw-ui-pagination-btn:focus-visible,
+    .mw-ui-slider-thumb:focus-visible,
+    .mw-ui-dna-button:focus-visible,
+    .mw-ui-dialog-trigger:focus-visible,
+    .mw-ui-sheet-trigger:focus-visible,
+    .mw-ui-tooltip-trigger:focus-visible,
+    .mw-ui-smart-button:focus-visible {
+      outline: 3px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+
+  /* ===== Imperium UI additions: token-only, WCAG 2.2 AA ===== */
+  .mw-ui-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .mw-ui-slider-header {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mw-space-2);
+    color: var(--mw-foreground);
+    font-size: var(--mw-font-size-sm);
+  }
+  .mw-ui-slider-value {
+    font-family: var(--mw-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .mw-ui-slider-fill {
+    position: relative;
+    height: 100%;
+    background-color: var(--mw-primary);
+  }
+  .mw-ui-slider-track {
+    min-height: 24px;
+    cursor: pointer;
+  }
+  .mw-ui-slider-track:focus-visible {
+    outline: 3px solid var(--mw-focus);
+    outline-offset: 2px;
+  }
+  .mw-ui-slider[data-disabled="true"] {
+    opacity: 0.6;
+  }
+  .mw-ui-slider[data-disabled="true"] .mw-ui-slider-track {
+    cursor: not-allowed;
+  }
+  .mw-ui-radial-gauge-meter {
+    position: relative;
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+  }
+  .mw-ui-radial-gauge-meter svg {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+  }
+  .mw-ui-radial-gauge-track,
+  .mw-ui-radial-gauge-value {
+    fill: none;
+    stroke-width: 4;
+  }
+  .mw-ui-radial-gauge-track {
+    stroke: var(--mw-surface-muted);
+  }
+  .mw-ui-radial-gauge-value {
+    stroke: var(--mw-primary);
+    stroke-linecap: round;
+  }
+  .mw-ui-radial-gauge[data-tone="magenta"] .mw-ui-radial-gauge-value {
+    stroke: var(--mw-magenta-readable);
+  }
+  .mw-ui-radial-gauge[data-tone="violet"] .mw-ui-radial-gauge-value {
+    stroke: var(--mw-violet-readable);
+  }
+  .mw-ui-radial-gauge[data-tone="yellow"] .mw-ui-radial-gauge-value {
+    stroke: var(--mw-yellow-readable);
+  }
+  .mw-ui-radial-gauge-center {
+    display: grid;
+    gap: var(--mw-space-1);
+    place-items: center;
+    font-size: var(--mw-font-size-xs);
+  }
+  .mw-ui-radial-gauge-number {
+    font-size: var(--mw-font-size-xl);
+    font-weight: 800;
+  }
+  .mw-ui-imperium-visual {
+    position: relative;
+    display: block;
+    min-width: var(--mw-avatar-size);
+    min-height: var(--mw-avatar-size);
+    color: var(--mw-foreground);
+  }
+  .mw-ui-imperium-visual svg {
+    display: block;
+  }
+  .mw-ui-skin-ornament-ring,
+  .mw-ui-skin-ornament-arc,
+  .mw-ui-skin-ornament-mark,
+  .mw-ui-cutout-artwork-shape,
+  .mw-ui-cutout-artwork-detail,
+  .mw-ui-lunar-disc-art-halo,
+  .mw-ui-lunar-disc-art-disc,
+  .mw-ui-lunar-disc-art-shadow,
+  .mw-ui-dna-brand-logo-strand,
+  .mw-ui-dna-brand-logo-rung,
+  .mw-ui-dna-brand-logo-wordmark {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  .mw-ui-lunar-disc-art-disc {
+    fill: var(--mw-moon);
+  }
+  .mw-ui-lunar-disc-art-shadow {
+    fill: var(--mw-surface);
+    stroke: none;
+  }
+  .mw-ui-dna-brand-logo-wordmark {
+    stroke-width: 3;
+  }
+  .mw-ui-imp-dna-button {
+    border-color: var(--mw-border);
+    color: var(--mw-primary-foreground);
+  }
+  .mw-ui-imp-dna-button[data-tone="magenta"] {
+    background-color: var(--mw-magenta);
+    color: var(--mw-on-magenta);
+  }
+  .mw-ui-imp-dna-badge {
+    border-color: var(--mw-border);
+  }
+  .mw-ui-imp-vector {
+    position: relative;
+    display: block;
+    width: 100%;
+    color: var(--mw-foreground);
+  }
+  .mw-ui-imp-vector svg {
+    display: block;
+  }
+  .mw-ui-imp-chamber {
+    min-width: var(--mw-avatar-size);
+    min-height: var(--mw-avatar-size);
+  }
+  .mw-ui-imp-portal-arch-frame,
+  .mw-ui-imp-corner-bracket,
+  .mw-ui-imp-diamond-star-shape,
+  .mw-ui-imp-diamond-star-cross,
+  .mw-ui-imp-door-portal-frame,
+  .mw-ui-imp-door-portal-seam,
+  .mw-ui-imp-gateway-waveform-line,
+  .mw-ui-imp-meridian-arc {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  .mw-ui-imp-door-portal-handle {
+    fill: currentColor;
+  }
+  .mw-ui-imp-motion-reveal[data-reduced="false"] {
+    animation: mw-ui-imp-reveal var(--mw-motion-slow) var(--mw-motion-ease) both;
+  }
+  .mw-ui-imp-motion-reveal[data-reveal="fade"] {
+    --mw-ui-imp-reveal-offset: 0;
+  }
+  .mw-ui-imp-motion-reveal[data-reveal="rise"] {
+    --mw-ui-imp-reveal-offset: 0.5rem;
+  }
+  @keyframes mw-ui-imp-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(var(--mw-ui-imp-reveal-offset));
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mw-ui-imp-motion-reveal {
+      animation: none !important;
+    }
+  }

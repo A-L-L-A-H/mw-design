@@ -1,0 +1,241 @@
+  .mw-ui-motion-timeline-keyframes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: var(--mw-space-2);
+  }
+  .mw-ui-motion-timeline-kf-card {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--mw-border);
+    border-radius: var(--mw-radius-sm);
+    background-color: var(--mw-surface-elevated);
+    color: var(--mw-foreground);
+    font-family: var(--mw-font-mono);
+    font-size: 0.72rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .mw-ui-motion-timeline-kf-card[data-active="true"] {
+    border: var(--mw-frame-width, 2px) solid var(--mw-border-strong);
+    background-color: var(--mw-primary);
+    color: var(--mw-primary-foreground);
+    box-shadow: var(--mw-shadow-ink);
+  }
+  .mw-ui-motion-timeline-kf-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 800;
+  }
+  .mw-ui-motion-timeline-kf-index {
+    opacity: 0.88;
+  }
+  .mw-ui-motion-timeline-kf-card[data-active="true"]
+    .mw-ui-motion-timeline-kf-index {
+    opacity: 1;
+    color: var(--mw-primary-foreground);
+  }
+  .mw-ui-motion-timeline-kf-label {
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mw-ui-motion-timeline-kf-time {
+    font-size: 0.68rem;
+    opacity: 0.85;
+  }
+  .mw-ui-motion-timeline-kf-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    font-size: 0.68rem;
+    opacity: 0.88;
+  }
+  .mw-ui-motion-timeline-kf-easing {
+    font-weight: 700;
+  }
+  .mw-ui-motion-timeline-presets {
+    display: grid;
+    gap: var(--mw-space-3);
+    padding-top: var(--mw-space-3);
+    border-top: 1px dashed var(--mw-border-subtle);
+  }
+  .mw-ui-motion-timeline-presets-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mw-space-2);
+  }
+  .mw-ui-motion-timeline-presets-meta {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .mw-ui-motion-timeline-presets-title {
+    font-family: var(--mw-font-mono);
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mw-foreground);
+  }
+  .mw-ui-motion-timeline-presets-hint {
+    font-family: var(--mw-font-mono);
+    font-size: 0.68rem;
+    color: var(--mw-muted-foreground);
+  }
+  .mw-ui-motion-timeline-scope,
+  .mw-ui-motion-timeline-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .mw-ui-motion-timeline-preset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: var(--mw-space-2);
+  }
+  .mw-ui-motion-timeline-preset-card {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--mw-border);
+    border-radius: var(--mw-radius-sm);
+    background-color: var(--mw-surface-elevated);
+    color: var(--mw-foreground);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      transform var(--mw-motion-fast) var(--mw-motion-ease-standard),
+      border-color var(--mw-motion-fast) var(--mw-motion-ease-standard),
+      background-color var(--mw-motion-fast) var(--mw-motion-ease-standard);
+  }
+  .mw-ui-motion-timeline-preset-card[data-active="true"] {
+    border: var(--mw-frame-width, 2px) solid var(--mw-border-strong);
+    background-color: var(--mw-primary);
+    color: var(--mw-primary-foreground);
+    box-shadow: var(--mw-shadow-ink);
+  }
+  .mw-ui-motion-timeline-preset-card:focus-visible {
+    outline: 3px solid var(--mw-focus);
+    outline-offset: 2px;
+  }
+  .mw-ui-motion-timeline-preset-svg {
+    display: block;
+    width: 100%;
+    height: 2.15rem;
+    border: 1px solid var(--mw-border-subtle);
+    border-radius: var(--mw-radius-sm);
+    background-color: var(--mw-background);
+  }
+  .mw-ui-motion-timeline-preset-guide {
+    stroke: var(--mw-border-subtle);
+    stroke-width: 1;
+    stroke-dasharray: 2 2;
+  }
+  .mw-ui-motion-timeline-preset-path {
+    fill: none;
+    stroke: var(--mw-magenta-readable);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .mw-ui-motion-timeline-preset-name {
+    font-size: 0.74rem;
+    font-weight: 800;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mw-ui-motion-timeline-preset-id {
+    font-family: var(--mw-font-mono);
+    font-size: 0.65rem;
+    opacity: 0.8;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @keyframes mw-ui-curtain-iris {
+    0% {
+      clip-path: circle(0% at 50% 50%);
+    }
+    45% {
+      clip-path: circle(120% at 50% 50%);
+    }
+    100% {
+      clip-path: circle(0% at 50% 50%);
+    }
+  }
+  @keyframes mw-ui-curtain-split {
+    0% {
+      clip-path: inset(50% 0 50% 0);
+    }
+    45% {
+      clip-path: inset(0 0 0 0);
+    }
+    100% {
+      clip-path: inset(50% 0 50% 0);
+    }
+  }
+  @keyframes mw-ui-curtain-halftone {
+    0% {
+      opacity: 0;
+    }
+    40% {
+      opacity: 0.96;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes mw-ui-anime-blink {
+    0%,
+    92%,
+    100% {
+      transform: scaleY(1);
+    }
+    95%,
+    97% {
+      transform: scaleY(0.12);
+    }
+  }
+  @keyframes mw-ui-gauge-crit {
+    0%,
+    100% {
+      filter: brightness(1);
+    }
+    50% {
+      filter: brightness(1.32);
+    }
+  }
+  @keyframes mw-ui-cutin-slam {
+    0% {
+      opacity: 0;
+      transform: translateX(-18%) skewX(var(--mw-dna-skew, -8deg));
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0) skewX(var(--mw-dna-skew, -8deg));
+    }
+  }
+  @keyframes mw-ui-radar-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes mw-ui-foil-sweep {
+    0% {
+      transform: translateX(-130%) skewX(-20deg);
+    }
+    100% {
+      transform: translateX(230%) skewX(-20deg);
+    }
+  }

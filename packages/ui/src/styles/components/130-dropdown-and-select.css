@@ -1,0 +1,212 @@
+  .mw-ui-menu-chevron {
+    margin-inline-start: auto;
+    font-size: 1.25rem;
+  }
+
+  /* DropdownMenu (packages/ui/src/components/dropdown-menu.tsx) emits the
+     .mw-ui-dropdown-* family; alias it onto the .mw-ui-menu-* primitives
+     above so both menu surfaces share one visual language. */
+  .mw-ui-dropdown-content {
+    z-index: var(--mw-layer-popover);
+    max-height: var(--radix-dropdown-menu-content-available-height);
+    overflow: auto;
+    padding: 0.25rem;
+    border: 2px solid var(--mw-ink);
+    color: var(--mw-foreground);
+    background: var(--mw-surface);
+    box-shadow: 4px 4px 0 var(--mw-ink);
+  }
+  .mw-ui-dropdown-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.625rem;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    font-size: 0.875rem;
+    text-align: start;
+    cursor: default;
+    user-select: none;
+  }
+  .mw-ui-dropdown-item[data-highlighted] {
+    color: var(--mw-on-accent);
+    background: var(--mw-primary);
+    clip-path: var(--mw-grunge-clip-tape);
+    font-weight: 700;
+  }
+  .mw-ui-dropdown-item[data-disabled] {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+  .mw-ui-dropdown-item[data-variant="destructive"] {
+    color: var(--mw-destructive);
+  }
+  .mw-ui-dropdown-item[data-variant="destructive"][data-highlighted] {
+    color: var(--mw-destructive-foreground);
+    background: var(--mw-destructive);
+  }
+  .mw-ui-dropdown-label {
+    padding: 0.375rem 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .mw-ui-dropdown-separator {
+    height: 1px;
+    margin: 0.25rem -0.25rem;
+    background: var(--mw-border);
+  }
+  .mw-ui-dropdown-trigger {
+    display: inline-flex;
+    min-height: 2.25rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-color: var(--mw-ink);
+    font: inherit;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+  .mw-ui-dropdown-trigger:focus-visible {
+    outline: 3px solid var(--mw-focus);
+    outline-offset: 2px;
+  }
+
+  /* SelectField (packages/ui/src/components/select-field.tsx) */
+  .mw-ui-select-field {
+    width: 100%;
+    min-height: 2.25rem;
+    border: 2px solid var(--mw-border);
+    border-radius: 0;
+    background-color: var(--mw-surface);
+    padding: 0.375rem 0.625rem;
+    color: var(--mw-foreground);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .mw-ui-select-field[data-size="sm"] {
+    min-height: 2rem;
+    font-size: 0.8125rem;
+  }
+  .mw-ui-select-field[data-size="md"] {
+    min-height: 2.25rem;
+    font-size: 0.875rem;
+  }
+  .mw-ui-select-field[data-size="lg"] {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+  .mw-ui-select-field option {
+    background-color: var(--mw-surface);
+    color: var(--mw-foreground);
+  }
+  .mw-ui-select-field:focus-visible {
+    outline: 3px solid var(--mw-focus);
+    outline-offset: 2px;
+  }
+
+  .mw-ui-select-trigger {
+    display: inline-flex;
+    width: fit-content;
+    min-width: 10rem;
+    min-height: 2.25rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-color: var(--mw-ink);
+    font: inherit;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+  .mw-ui-select-trigger[data-placeholder] {
+    color: var(--mw-ink-soft);
+  }
+  .mw-ui-select-trigger[data-size="sm"] {
+    min-height: 2rem;
+  }
+  .mw-ui-select-trigger[data-full-width="true"] {
+    width: 100%;
+    min-width: 0;
+  }
+  .mw-ui-pagination button:focus-visible,
+  .mw-ui-tag-remove:focus-visible,
+  .mw-ui-smart-button:focus-visible,
+  .mw-ui-kanban-card-main:focus-visible,
+  .mw-ui-kanban-card-move:focus-visible,
+  .mw-ui-filter-facet:focus-visible,
+  .mw-ui-dialog-close:focus-visible,
+  .mw-ui-sheet-close:focus-visible,
+  .mw-ui-dialog-content:focus-visible,
+  .mw-ui-sheet-content:focus-visible,
+  .mw-ui-popover-content:focus-visible,
+  .mw-ui-menu-content:focus-visible,
+  .mw-ui-select-content:focus-visible,
+  .mw-ui-tooltip-content:focus-visible,
+  .mw-ui-tabs-trigger:focus-visible,
+  .mw-ui-chart-scroll:focus-visible,
+  .mw-ui-layered-scene:focus-visible,
+  .mw-ui-breadcrumbs-link:focus-visible,
+  .mw-ui-select-trigger:focus-visible {
+    outline: 3px solid var(--mw-focus);
+    outline-offset: 2px;
+  }
+
+  .mw-ui-select-trigger[aria-invalid="true"] {
+    border-color: var(--mw-destructive);
+  }
+  .mw-ui-select-content {
+    position: relative;
+    max-height: var(--radix-select-content-available-height);
+    overflow: hidden;
+  }
+  .mw-ui-select-popper[data-side="bottom"] {
+    transform: translateY(0.25rem);
+  }
+  .mw-ui-select-popper[data-side="top"] {
+    transform: translateY(-0.25rem);
+  }
+  .mw-ui-select-popper[data-side="left"] {
+    transform: translateX(-0.25rem);
+  }
+  .mw-ui-select-popper[data-side="right"] {
+    transform: translateX(0.25rem);
+  }
+  .mw-ui-select-viewport {
+    padding: 0.25rem;
+  }
+  .mw-ui-select-label {
+    padding: 0.375rem 0.5rem;
+    color: var(--mw-muted-foreground);
+    font-size: 0.75rem;
+  }
+  .mw-ui-select-item {
+    width: 100%;
+    padding: 0.375rem 2rem 0.375rem 0.625rem;
+  }
+  .mw-ui-select-item[data-highlighted] {
+    outline: 3px solid var(--mw-focus);
+    outline-offset: -2px;
+  }
+  .mw-ui-select-indicator {
+    inset-inline-end: 0.5rem;
+  }
+  .mw-ui-select-scroll {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    padding-block: 0.25rem;
+  }
+
+  @media (min-width: 40rem) {
+    .mw-ui-dialog-header {
+      text-align: start;
+    }
+    .mw-ui-dialog-footer {
+      flex-direction: row;
+      justify-content: flex-end;
+    }
+  }
+}

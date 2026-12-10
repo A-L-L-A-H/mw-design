@@ -1,0 +1,200 @@
+  @keyframes mw-ui-emote-bob {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+    50% {
+      transform: translateY(-4px) scale(1.08);
+    }
+  }
+
+  .mw-ui-motion-stage[data-hitstop="true"] {
+    filter: contrast(1.18) saturate(1.16);
+  }
+  .mw-ui-game-gauge[data-variant="arcade-skew"] .mw-ui-game-gauge-track {
+    transform: skewX(var(--mw-dna-skew, -8deg));
+    box-shadow: var(--mw-shadow-ink);
+  }
+  .mw-ui-game-gauge[data-critical="true"] .mw-ui-game-gauge-track {
+    border-color: var(--mw-error);
+    animation: mw-ui-gauge-crit 520ms steps(2) infinite;
+  }
+  .mw-ui-game-gauge[data-hit="true"] .mw-ui-game-gauge-fill {
+    background-color: var(--mw-highlight);
+  }
+  .mw-ui-game-combo[data-tier="B"] {
+    border-color: var(--mw-info);
+  }
+  .mw-ui-game-combo[data-tier="A"] {
+    border-color: var(--mw-success);
+    box-shadow: 3px 3px 0 var(--mw-success);
+  }
+  .mw-ui-game-combo[data-tier="S"] {
+    border-color: var(--mw-warning);
+    box-shadow: 4px 4px 0 var(--mw-warning);
+  }
+  .mw-ui-game-combo[data-tier="SS"] {
+    border-color: var(--mw-magenta);
+    box-shadow: 4px 4px 0 var(--mw-magenta);
+    transform: skewX(var(--mw-dna-skew, -8deg));
+  }
+  .mw-ui-game-combo[data-tier="SSS"] {
+    border-color: var(--mw-magenta);
+    background-color: var(--mw-primary);
+    color: var(--mw-primary-foreground);
+    box-shadow:
+      4px 4px 0 var(--mw-magenta),
+      8px 8px 0 var(--mw-cyan);
+    transform: skewX(var(--mw-dna-skew, -8deg)) scale(1.04);
+  }
+  .mw-ui-game-combo[data-tier="SSS"] .mw-ui-game-combo-count {
+    color: var(--mw-primary-foreground);
+  }
+  .mw-ui-game-prompt[data-platform="keyboard"] .mw-ui-game-prompt-key {
+    border-radius: var(--mw-radius-sm);
+    background-color: var(--mw-surface);
+    color: var(--mw-foreground);
+    box-shadow: 0 2px 0 var(--mw-border-strong);
+  }
+  .mw-ui-game-prompt[data-platform="xbox"] .mw-ui-game-prompt-key {
+    border-radius: var(--mw-radius-full);
+    background-color: var(--mw-success);
+    color: var(--mw-on-success);
+    min-width: 1.5rem;
+    text-align: center;
+  }
+  .mw-ui-game-prompt[data-platform="playstation"] .mw-ui-game-prompt-key {
+    border-radius: var(--mw-radius-full);
+    background-color: var(--mw-info);
+    color: var(--mw-on-info);
+    min-width: 1.5rem;
+    text-align: center;
+  }
+
+  .mw-ui-cartoon-rig {
+    position: relative;
+  }
+  .mw-ui-cartoon-rig[data-size="sm"] .mw-ui-cartoon-puppet-svg {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+  .mw-ui-cartoon-rig[data-size="lg"] .mw-ui-cartoon-puppet-svg {
+    width: 9rem;
+    height: 9rem;
+  }
+  .mw-ui-cartoon-rig[data-blink="true"] .mw-ui-cartoon-puppet-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mw-ui-anime-blink 4.2s infinite;
+  }
+  .mw-ui-cartoon-rig[data-pose="attack"] .mw-ui-cartoon-rig-body {
+    transform: translateX(8px) skewX(-6deg) scale(1.06);
+  }
+  .mw-ui-cartoon-rig[data-pose="victory"] .mw-ui-cartoon-rig-body {
+    transform: translateY(-6px) scale(1.05);
+  }
+  .mw-ui-cartoon-rig[data-pose="hurt"] .mw-ui-cartoon-rig-body {
+    transform: translateX(-8px) rotate(-6deg);
+    filter: brightness(1.25);
+  }
+  .mw-ui-anime-aura {
+    fill: color-mix(
+      in srgb,
+      var(--mw-char-primary, var(--mw-primary)) 22%,
+      transparent
+    );
+    stroke: var(--mw-border-strong);
+    stroke-width: 2;
+    stroke-dasharray: 5 3;
+  }
+  .mw-ui-anime-suit {
+    fill: var(--mw-char-primary, var(--mw-primary));
+    stroke: var(--mw-ink-black);
+    stroke-width: 2.8;
+    stroke-linejoin: round;
+  }
+  .mw-ui-anime-collar {
+    stroke: var(--mw-char-accent, var(--mw-magenta));
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .mw-ui-anime-hair {
+    fill: var(--mw-char-hair, var(--mw-ink-black));
+    stroke: var(--mw-ink-black);
+    stroke-width: 2.6;
+    stroke-linejoin: round;
+  }
+  .mw-ui-anime-cel-sheen {
+    fill: var(--mw-dna-cel-highlight);
+  }
+  .mw-ui-anime-blush {
+    fill: color-mix(in srgb, var(--mw-magenta) 34%, transparent);
+  }
+  .mw-ui-anime-accent-fill {
+    fill: var(--mw-char-accent, var(--mw-magenta));
+  }
+  .mw-ui-anime-ink-fill {
+    fill: var(--mw-ink-black);
+  }
+  .mw-ui-anime-white-fill {
+    fill: var(--mw-highlight);
+  }
+  .mw-ui-anime-stroke {
+    stroke: var(--mw-ink-black);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .mw-ui-anime-halo {
+    stroke: var(--mw-char-accent, var(--mw-yellow));
+    stroke-width: 3;
+  }
+  .mw-ui-anime-specular {
+    stroke: var(--mw-highlight);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .mw-ui-anime-emote {
+    position: absolute;
+    top: -0.55rem;
+    right: -0.45rem;
+    z-index: 3;
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 2px solid var(--mw-ink-black);
+    border-radius: var(--mw-radius-full);
+    background-color: var(--mw-paper-cream);
+    box-shadow: 2px 2px 0 var(--mw-ink-black);
+    animation: mw-ui-emote-bob 0.9s steps(2) infinite;
+  }
+  .mw-ui-anime-emote-svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .mw-ui-anime-emote-fill {
+    fill: var(--mw-cyan);
+    stroke: var(--mw-ink-black);
+    stroke-width: 2;
+  }
+  .mw-ui-anime-emote[data-kind="sparkle"] .mw-ui-anime-emote-fill {
+    fill: var(--mw-yellow);
+  }
+  .mw-ui-anime-emote[data-kind="anger"] .mw-ui-anime-emote-stroke,
+  .mw-ui-anime-emote[data-kind="exclaim"] .mw-ui-anime-emote-stroke {
+    stroke: var(--mw-error);
+  }
+  .mw-ui-anime-emote-stroke {
+    stroke: var(--mw-ink-black);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .mw-ui-anime-emote-glint {
+    stroke: var(--mw-highlight);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+

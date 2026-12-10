@@ -1,0 +1,128 @@
+@layer components {
+  /* Sonner ships 400ms motion by default; keep toast feedback in the shared motion scale. */
+  /* Sonner injects its theme variables at runtime with the same specificity,
+     so bind the shared tokens to both the host and theme attribute to win. */
+  .mw-ui-toast-host[data-sonner-toaster][data-sonner-theme] {
+    --normal-bg: var(--mw-surface) !important;
+    --normal-border: var(--mw-border) !important;
+    --normal-text: var(--mw-foreground) !important;
+    --success-bg: var(--mw-success) !important;
+    --success-border: var(--mw-success) !important;
+    --success-text: var(--mw-on-success) !important;
+    --error-bg: var(--mw-error) !important;
+    --error-border: var(--mw-error) !important;
+    --error-text: var(--mw-on-error) !important;
+    transition-duration: var(--mw-motion-normal) !important;
+    transition-timing-function: var(--mw-motion-ease) !important;
+  }
+
+  .mw-ui-toast-host [data-sonner-toast] {
+    border: var(--mw-frame-width, 2px) solid var(--mw-border) !important;
+    border-left: 6px solid var(--mw-magenta) !important;
+    border-radius: var(--mw-grunge-radius-hand) !important;
+    box-shadow: var(--mw-shadow-comic) !important;
+    font-family: var(--mw-font-sans) !important;
+    padding-right: 2.5rem !important;
+    transition:
+      transform var(--mw-motion-normal) var(--mw-motion-ease),
+      opacity var(--mw-motion-normal) var(--mw-motion-ease),
+      height var(--mw-motion-normal) var(--mw-motion-ease),
+      box-shadow var(--mw-motion-fast) var(--mw-motion-ease) !important;
+  }
+
+  .mw-ui-toast-host [data-sonner-toast][data-type="success"] {
+    border-left-color: var(--mw-success) !important;
+  }
+
+  .mw-ui-toast-host [data-sonner-toast][data-type="error"] {
+    border-left-color: var(--mw-error) !important;
+  }
+
+  .mw-ui-toast-host [data-sonner-toast][data-type="warning"] {
+    border-left-color: var(--mw-warning) !important;
+  }
+
+  .mw-ui-toast-host [data-sonner-toast][data-type="info"] {
+    border-left-color: var(--mw-info) !important;
+  }
+
+  .mw-ui-toast-host [data-sonner-toast] [data-close-button] {
+    inset: 0.3rem 0.3rem auto auto !important;
+    transform: none !important;
+    border: 2px solid currentColor !important;
+    border-radius: var(--mw-grunge-radius-hand) !important;
+    background: var(--mw-surface) !important;
+  }
+
+  .mw-ui-toast-host [data-sonner-toast] [data-button] {
+    transition:
+      opacity var(--mw-motion-normal) var(--mw-motion-ease),
+      box-shadow var(--mw-motion-fast) var(--mw-motion-ease) !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mw-ui-toast-host[data-sonner-toaster],
+    .mw-ui-toast-host [data-sonner-toast],
+    .mw-ui-toast-host [data-sonner-toast] [data-button] {
+      transition-duration: 0ms !important;
+    }
+  }
+
+  .mw-ui-button,
+  .mw-ui-input,
+  .mw-ui-select,
+  .mw-ui-checkbox {
+    font: inherit;
+  }
+
+  .mw-ui-interactive-surface:focus-within {
+    --mw-interactive-surface-border: var(
+      --mw-interactive-accent,
+      var(--mw-magenta)
+    );
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .mw-ui-interactive-surface {
+      transition:
+        border-color var(--mw-motion-fast) var(--mw-motion-ease),
+        box-shadow var(--mw-motion-normal) var(--mw-motion-ease-emphasis),
+        transform var(--mw-motion-normal) var(--mw-motion-ease-emphasis);
+    }
+    .mw-ui-interactive-marker,
+    .mw-ui-interactive-title {
+      transition:
+        transform var(--mw-motion-fast) var(--mw-motion-ease),
+        color var(--mw-motion-fast) var(--mw-motion-ease),
+        border-color var(--mw-motion-fast) var(--mw-motion-ease);
+    }
+    .mw-ui-interactive-surface:hover {
+      --mw-interactive-surface-border: var(
+        --mw-interactive-accent,
+        var(--mw-magenta)
+      );
+      box-shadow: 4px 4px 0 var(--mw-interactive-accent, var(--mw-magenta));
+    }
+    .mw-ui-interactive-surface:hover .mw-ui-interactive-marker {
+      --mw-interactive-marker-transform: rotate(-7deg) scale(1.06);
+      --mw-interactive-marker-border: var(
+        --mw-interactive-accent,
+        var(--mw-magenta)
+      );
+      --mw-interactive-marker-color: var(
+        --mw-interactive-accent,
+        var(--mw-magenta)
+      );
+    }
+    .mw-ui-interactive-surface:hover .mw-ui-interactive-title {
+      --mw-interactive-title-color: var(
+        --mw-interactive-accent,
+        var(--mw-magenta)
+      );
+    }
+    .mw-ui-interactive-surface:hover .mw-ui-doodle.mw-ui-motion-visible {
+      animation: mw-ui-doodle-jitter var(--mw-motion-effect) steps(1, end)
+        infinite;
+    }
+  }
+

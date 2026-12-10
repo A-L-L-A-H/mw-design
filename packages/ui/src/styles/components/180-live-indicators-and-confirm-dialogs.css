@@ -1,0 +1,219 @@
+  .mw-ui-live-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 2px solid var(--mw-ink-black);
+    padding: 0.15rem 0.6rem;
+    clip-path: var(--mw-grunge-clip-tape);
+    filter: drop-shadow(2px 2px 0 var(--mw-ink-black));
+    background: var(--mw-paper-cream);
+    color: var(--mw-ink-black);
+    font-family: var(--mw-font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .mw-ui-live-indicator[data-active="true"] {
+    background: var(--mw-magenta);
+    color: var(--mw-on-magenta);
+  }
+  .mw-ui-live-indicator[data-active="true"][data-variant="on-air"] {
+    background: var(--mw-yellow);
+    color: var(--mw-on-accent);
+  }
+  .mw-ui-live-indicator-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    border: 1px solid var(--mw-ink-black);
+    border-radius: 9999px;
+    background: var(--mw-ink-black);
+  }
+  .mw-ui-live-indicator[data-active="true"] .mw-ui-live-indicator-dot {
+    animation: mw-ui-live-pulse var(--mw-motion-pulse) steps(2, end) infinite;
+  }
+  @keyframes mw-ui-live-pulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.35;
+      transform: scale(0.85);
+    }
+  }
+  @keyframes mw-ui-doodle-jitter {
+    0%,
+    100% {
+      transform: rotate(0deg) translate(0, 0);
+    }
+    33% {
+      transform: rotate(-4deg) translate(0.5px, -0.5px);
+    }
+    66% {
+      transform: rotate(4deg) translate(-0.5px, 0.5px);
+    }
+  }
+  @keyframes mw-ui-speedlines {
+    0%,
+    100% {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.65;
+      transform: scale(1.025);
+    }
+  }
+  @keyframes mw-ui-ink-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes mw-ui-speech-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6) rotate(-6deg);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) rotate(-2deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mw-ui-button,
+    .mw-ui-button::after,
+    .mw-ui-button::before,
+    .mw-ui-badge,
+    .mw-ui-avatar,
+    .mw-ui-checkbox,
+    .mw-ui-switch,
+    .mw-ui-switch-thumb,
+    .mw-ui-input,
+    .mw-ui-select,
+    .mw-ui-textarea,
+    .mw-ui-select-trigger,
+    .mw-ui-pagination button,
+    .mw-ui-smart-button,
+    .mw-ui-kanban-card,
+    .mw-ui-metric-tile,
+    .mw-ui-table-row,
+    .mw-ui-status-step,
+    .mw-ui-status-step[data-state="active"] .mw-ui-status-indicator,
+    .mw-ui-paper-note,
+    .mw-ui-paper-note.mw-ui-motion-visible,
+    .mw-ui-empty-state,
+    .mw-ui-empty-state.mw-ui-motion-visible,
+    .mw-ui-artwork-frame,
+    .mw-ui-artwork-frame-grunge::after,
+    .mw-ui-tabs-trigger,
+    .mw-ui-tabs-trigger[data-state="active"]::after,
+    .mw-ui-chart-bar,
+    .mw-ui-chart-line,
+    .mw-ui-chart-point,
+    .mw-ui-skeleton,
+    .mw-ui-speed-lines-pulse,
+    .mw-ui-motion-visible .mw-ui-ink-underline-path,
+    .mw-ui-speech-bubble.mw-ui-motion-visible,
+    .mw-ui-live-indicator[data-active="true"] .mw-ui-live-indicator-dot,
+    .mw-ui-interactive-surface:hover .mw-ui-doodle.mw-ui-motion-visible,
+    .mw-ui-anime-burst-active.mw-ui-motion-visible,
+    .mw-ui-anime-action-lines-sweep.mw-ui-motion-visible,
+    .mw-ui-grunge-stamp.mw-ui-motion-visible,
+    .mw-ui-sticker-badge,
+    .mw-ui-manga-panel.mw-ui-motion-visible,
+    .mw-ui-scene-particle,
+    .mw-ui-comic-transition,
+    .mw-ui-quest-card-fill,
+    .mw-ui-reward-panel-fill {
+      animation: none;
+      transition: none;
+    }
+    .mw-ui-dialog-overlay,
+    .mw-ui-sheet-overlay,
+    .mw-ui-dialog-content,
+    .mw-ui-dialog-close,
+    .mw-ui-sheet-content,
+    .mw-ui-sheet-close,
+    .mw-ui-popover-content,
+    .mw-ui-menu-content,
+    .mw-ui-select-content,
+    .mw-ui-tooltip-content,
+    .mw-ui-command-item,
+    .mw-ui-mode-picker [data-mode-option],
+    .mw-ui-update-banner .animate-spin,
+    .mw-ui-layered-scene-stage,
+    .mw-ui-layered-scene-layer {
+      animation: none !important;
+      transition: none !important;
+    }
+    .mw-ui-chart-line,
+    .mw-ui-ink-underline-path,
+    .mw-ui-motion-visible .mw-ui-ink-underline-path {
+      stroke-dashoffset: 0;
+    }
+    .mw-ui-speech-bubble,
+    .mw-ui-speech-bubble.mw-ui-motion-visible {
+      opacity: 1;
+      transform: rotate(-2deg);
+    }
+    .mw-ui-button:hover:not(:disabled):not([aria-disabled="true"]),
+    .mw-ui-button:active:not(:disabled):not([aria-disabled="true"]),
+    .mw-ui-button[data-treatment="brush"]:hover:not(:disabled)::before,
+    .mw-ui-button[data-treatment="brush"]:active:not(:disabled):not(
+        [aria-disabled="true"]
+      )::before,
+    .mw-ui-pagination button:hover:not(:disabled),
+    .mw-ui-dialog-close:hover,
+    .mw-ui-sheet-close:hover,
+    .mw-ui-input:focus-visible,
+    .mw-ui-select:focus-visible,
+    .mw-ui-textarea:focus-visible {
+      transform: none;
+    }
+  }
+  .mw-ui-speed-lines[data-reduced-motion="true"] .mw-ui-speed-lines-pulse,
+  .mw-ui-ink-underline[data-reduced-motion="true"] .mw-ui-ink-underline-path,
+  .mw-ui-speech-bubble[data-reduced-motion="true"],
+  .mw-ui-live-indicator[data-reduced-motion="true"] .mw-ui-live-indicator-dot,
+  .mw-ui-anime-burst[data-reduced-motion="true"],
+  .mw-ui-anime-action-lines[data-reduced-motion="true"],
+  .mw-ui-grunge-stamp[data-reduced-motion="true"],
+  .mw-ui-manga-panel[data-reduced-motion="true"],
+  .mw-ui-doodle[data-reduced-motion="true"],
+  .mw-ui-scene-particles[data-reduced-motion="true"] .mw-ui-scene-particle {
+    animation: none;
+  }
+  .mw-ui-ink-underline[data-reduced-motion="true"] .mw-ui-ink-underline-path {
+    stroke-dashoffset: 0;
+  }
+  .mw-ui-confirm-dialog-warning,
+  .mw-ui-confirm-dialog-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    border: 2px solid var(--mw-border);
+    padding: 0.75rem;
+    font-size: 0.875rem;
+  }
+  .mw-ui-confirm-dialog-warning {
+    background: color-mix(in srgb, var(--mw-warning) 18%, var(--mw-surface));
+    color: var(--mw-foreground);
+  }
+  .mw-ui-confirm-dialog-warning[data-destructive="true"],
+  .mw-ui-confirm-dialog-error {
+    border-color: var(--mw-destructive);
+    background: color-mix(
+      in srgb,
+      var(--mw-destructive) 12%,
+      var(--mw-surface)
+    );
+  }
+  .mw-ui-confirm-dialog-consequence {
+    border-left: 4px solid var(--mw-border);
+    padding-left: 0.75rem;
+    color: var(--mw-muted-foreground);
+    font-size: 0.875rem;
+  }

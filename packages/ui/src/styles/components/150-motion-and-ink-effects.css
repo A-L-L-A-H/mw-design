@@ -1,0 +1,220 @@
+
+@layer mw-ui {
+  .mw-ui-motion-paused,
+  .mw-ui-motion-paused * {
+    animation-play-state: paused !important;
+  }
+
+  .mw-ui-speed-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    color: var(--mw-ink);
+  }
+  .mw-ui-speed-lines-pulse {
+    transform-origin: 22% 50%;
+    animation: mw-ui-speedlines var(--mw-motion-effect) ease-in-out 2 alternate;
+  }
+  .mw-ui-motion-paused .mw-ui-speed-lines-pulse {
+    opacity: 1;
+  }
+  .mw-ui-ink-underline {
+    display: block;
+    width: 100%;
+    height: 0.75rem;
+  }
+  .mw-ui-ink-underline-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .mw-ui-motion-visible .mw-ui-ink-underline-path {
+    stroke-dashoffset: 1;
+    animation: mw-ui-ink-draw var(--mw-motion-draw) ease-out
+      var(--mw-motion-delay) forwards;
+  }
+  .mw-ui-doodle {
+    width: 1.5rem;
+    height: 1.5rem;
+    pointer-events: none;
+    color: var(--mw-ink);
+  }
+  .mw-ui-decorative-motif {
+    display: block;
+    pointer-events: none;
+    user-select: none;
+    color: var(--mw-ink);
+  }
+  .mw-ui-ink-frame {
+    position: relative;
+  }
+  .mw-ui-ink-frame[data-roughness="brutal"] {
+    box-shadow: var(--mw-shadow-anime-impact);
+  }
+  .mw-ui-ink-frame-outline {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .mw-ui-anime-burst {
+    display: block;
+    width: 3rem;
+    height: 3rem;
+    pointer-events: none;
+  }
+  .mw-ui-anime-burst-active.mw-ui-motion-visible {
+    animation: mw-ui-anime-impact-burst var(--mw-motion-anime-burst)
+      steps(3, end) infinite;
+  }
+  .mw-ui-grunge-canvas {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 2px solid var(--mw-ink);
+    background: var(--mw-paper);
+    color: var(--mw-ink);
+    clip-path: var(--mw-grunge-clip-rough);
+    box-shadow: var(--mw-shadow-ink);
+  }
+  .mw-ui-grunge-canvas[data-surface="ink"] {
+    background: var(--mw-ink-panel);
+    color: var(--mw-paper-cream);
+  }
+  .mw-ui-grunge-canvas[data-intensity="heavy"] {
+    border-width: 3px;
+    box-shadow: var(--mw-shadow-anime-impact);
+  }
+  .mw-ui-grunge-canvas-grain,
+  .mw-ui-grunge-canvas-scratches {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .mw-ui-grunge-canvas-scratches {
+    background-image:
+      repeating-linear-gradient(
+        -24deg,
+        transparent 0 13px,
+        color-mix(in srgb, currentColor 9%, transparent) 13px 14px
+      ),
+      repeating-linear-gradient(
+        71deg,
+        transparent 0 21px,
+        color-mix(in srgb, var(--mw-magenta) 10%, transparent) 21px 22px
+      );
+  }
+  .mw-ui-grunge-canvas-body {
+    position: relative;
+    z-index: 2;
+  }
+  .mw-ui-anime-action-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+    color: var(--mw-ink);
+  }
+  .mw-ui-anime-action-lines-sweep.mw-ui-motion-visible {
+    animation: mw-ui-anime-speed-sweep var(--mw-motion-effect) steps(4, end)
+      infinite;
+  }
+  .mw-ui-grunge-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 2px solid var(--mw-ink-black);
+    padding: 0.2rem 0.65rem;
+    font-family: var(--mw-font-display);
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    clip-path: var(--mw-grunge-clip-jagged);
+    background: var(--mw-magenta);
+    color: var(--mw-on-magenta);
+    box-shadow: 3px 3px 0 var(--mw-ink-black);
+  }
+  .mw-ui-grunge-stamp.mw-ui-motion-visible {
+    animation: mw-ui-anime-slam var(--mw-motion-anime-snap)
+      var(--mw-motion-ease-emphasis) both;
+  }
+  .mw-ui-grunge-stamp[data-tone="yellow"] {
+    background: var(--mw-yellow);
+    color: var(--mw-on-accent);
+  }
+  .mw-ui-grunge-stamp[data-tone="cyan"] {
+    background: var(--mw-signal-blue);
+    color: var(--mw-on-accent);
+  }
+  .mw-ui-grunge-stamp[data-tone="ink"] {
+    background: var(--mw-ink-panel);
+    color: var(--mw-paper-cream);
+  }
+  .mw-ui-grunge-stamp[data-tilt="left"] {
+    transform: rotate(-3deg);
+  }
+  .mw-ui-grunge-stamp[data-tilt="right"] {
+    transform: rotate(3deg);
+  }
+  .mw-ui-grunge-divider {
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-height: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    color: var(--mw-border);
+  }
+  .mw-ui-grunge-divider[data-tone="magenta"] {
+    color: var(--mw-magenta);
+  }
+  .mw-ui-grunge-divider[data-tone="yellow"] {
+    color: var(--mw-yellow);
+  }
+  .mw-ui-grunge-divider[data-tone="cyan"] {
+    color: var(--mw-signal-blue);
+  }
+  .mw-ui-grunge-divider-line {
+    display: block;
+    width: 100%;
+    height: 0.9rem;
+    pointer-events: none;
+  }
+  .mw-ui-grunge-divider-label {
+    position: absolute;
+    display: inline-block;
+    max-width: calc(100% - 1rem);
+    padding: 0.12rem 0.65rem;
+    border: 1.5px solid var(--mw-ink-black);
+    background: var(--mw-ink-panel);
+    color: var(--mw-paper-cream);
+    clip-path: var(--mw-grunge-clip-tape);
+    filter: drop-shadow(2px 2px 0 var(--mw-ink-black));
+    font-family: var(--mw-font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transform: rotate(-1deg);
+  }
+  .mw-ui-grunge-divider[data-tone="magenta"] .mw-ui-grunge-divider-label {
+    background: var(--mw-magenta);
+    color: var(--mw-on-magenta);
+  }
+  .mw-ui-grunge-divider[data-tone="yellow"] .mw-ui-grunge-divider-label {
+    background: var(--mw-yellow);
+    color: var(--mw-on-accent);
+  }
+  .mw-ui-grunge-divider[data-tone="cyan"] .mw-ui-grunge-divider-label {
+    background: var(--mw-signal-blue);
+    color: var(--mw-on-accent);
+  }

@@ -1,0 +1,250 @@
+  .mw-ui-dialog-content,
+  .mw-ui-sheet-content,
+  .mw-ui-popover-content,
+  .mw-ui-menu-content,
+  .mw-ui-select-content,
+  .mw-ui-tooltip-content {
+    animation-name: mw-ui-anime-badge-pop;
+    animation-duration: var(--mw-motion-normal) !important;
+    animation-timing-function: var(--mw-motion-ease) !important;
+    transition-duration: var(--mw-motion-normal);
+    transition-timing-function: var(--mw-motion-ease);
+  }
+  .mw-ui-dialog-content {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: var(--mw-layer-dialog);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(calc(100% - 2rem), 32rem);
+    min-width: 0;
+    gap: 1rem;
+    border: 4px solid var(--mw-ink);
+    padding: 1.5rem;
+    color: var(--mw-foreground);
+    background: var(--mw-surface);
+    box-shadow: 6px 6px 0 var(--mw-ink);
+    max-height: calc(100dvh - 2rem);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .mw-ui-dialog-body {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .mw-ui-sheet-content {
+    max-height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .mw-ui-sheet-content[data-side="top"],
+  .mw-ui-sheet-content[data-side="bottom"] {
+    max-height: calc(100dvh - 2rem);
+  }
+  .mw-ui-sheet-body {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .mw-ui-dialog-close {
+    position: absolute;
+    z-index: 3;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: inline-grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border: 2px solid var(--mw-ink);
+    color: var(--mw-foreground);
+    background: var(--mw-surface);
+    cursor: pointer;
+  }
+  .mw-ui-command-input-wrap:focus-within {
+    outline: 3px solid var(--mw-focus);
+    outline-offset: -3px;
+  }
+  .mw-ui-dialog-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .mw-ui-dialog-footer {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+  }
+  .mw-ui-dialog-title {
+    font-family: var(--mw-font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+  .mw-ui-dialog-description {
+    color: var(--mw-muted-foreground);
+    font-size: 0.875rem;
+  }
+  .mw-ui-tooltip-content {
+    z-index: var(--mw-layer-popover);
+    width: max-content;
+    max-width: min(24rem, calc(100vw - 2rem));
+    border: 2px solid var(--mw-ink);
+    padding: 0.375rem 0.75rem;
+    color: var(--mw-surface);
+    background: var(--mw-ink);
+    font-family: var(--mw-font-mono, monospace);
+    font-size: 0.75rem;
+  }
+  .mw-ui-tooltip-arrow {
+    fill: var(--mw-ink);
+  }
+  .mw-ui-tabs-list {
+    position: relative;
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    gap: 0.125rem;
+    border-bottom: 2px solid var(--mw-border);
+  }
+  .mw-ui-tabs-trigger {
+    position: relative;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    padding: 0.5rem 0.65rem;
+    color: var(--mw-muted-foreground);
+    background: transparent;
+    font-family: var(--mw-font-display);
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      color var(--mw-motion-fast) var(--mw-motion-ease),
+      border-color var(--mw-motion-fast) var(--mw-motion-ease),
+      transform var(--mw-motion-fast) var(--mw-motion-ease-emphasis);
+  }
+  .mw-ui-tabs-trigger[data-state="active"] {
+    border-bottom-width: 3px;
+    border-bottom-color: var(--mw-magenta);
+    background: color-mix(in srgb, var(--mw-magenta) 12%, transparent);
+    clip-path: var(--mw-grunge-clip-notched);
+    color: var(--mw-foreground);
+    font-weight: 700;
+  }
+  .mw-ui-tabs-trigger[data-state="active"]::after {
+    content: "";
+    position: absolute;
+    right: 0.1rem;
+    bottom: -3px;
+    left: 0.1rem;
+    height: 6px;
+    background: var(--mw-magenta);
+    clip-path: var(--mw-grunge-clip-tape);
+    transform-origin: left center;
+    animation: mw-ui-anime-brush-wipe var(--mw-motion-anime-snap)
+      var(--mw-motion-ease-emphasis) both;
+  }
+  .mw-ui-tabs-content {
+    padding-block: 0.75rem;
+  }
+
+  .mw-ui-menu-content,
+  .mw-ui-select-content {
+    z-index: var(--mw-layer-popover);
+    min-width: 8rem;
+    border: 2px solid var(--mw-ink);
+    color: var(--mw-foreground);
+    background: var(--mw-surface);
+    box-shadow: 4px 4px 0 var(--mw-ink);
+  }
+  .mw-ui-menu-content {
+    max-height: var(--radix-dropdown-menu-content-available-height);
+    overflow: auto;
+    padding: 0.25rem;
+  }
+  .mw-ui-menu-item,
+  .mw-ui-select-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    cursor: default;
+    user-select: none;
+  }
+  .mw-ui-menu-item {
+    border: 0;
+    padding: 0.375rem 0.625rem;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    font-size: 0.875rem;
+    text-align: start;
+  }
+  .mw-ui-menu-item[data-highlighted],
+  .mw-ui-select-item[data-highlighted] {
+    color: var(--mw-on-accent);
+    background: var(--mw-primary);
+    clip-path: var(--mw-grunge-clip-tape);
+    font-weight: 700;
+  }
+  .mw-ui-menu-item[data-disabled],
+  .mw-ui-select-item[data-disabled] {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+  .mw-ui-menu-item[data-variant="destructive"] {
+    color: var(--mw-destructive);
+  }
+  .mw-ui-menu-item[data-variant="destructive"][data-highlighted] {
+    color: var(--mw-destructive-foreground);
+    background: var(--mw-destructive);
+  }
+  .mw-ui-menu-item[data-inset="true"],
+  .mw-ui-menu-indented,
+  .mw-ui-menu-label[data-inset="true"] {
+    padding-inline-start: 2rem;
+  }
+  .mw-ui-menu-indicator,
+  .mw-ui-select-indicator {
+    position: absolute;
+    display: inline-grid;
+    width: 1rem;
+    place-items: center;
+  }
+  .mw-ui-menu-indicator {
+    inset-inline-start: 0.5rem;
+  }
+  .mw-ui-menu-label {
+    padding: 0.375rem 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .mw-ui-menu-separator,
+  .mw-ui-select-separator {
+    height: 1px;
+    margin: 0.25rem -0.25rem;
+    background: var(--mw-border);
+  }
+  .mw-ui-menu-shortcut {
+    margin-inline-start: auto;
+    color: var(--mw-muted-foreground);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+  }
