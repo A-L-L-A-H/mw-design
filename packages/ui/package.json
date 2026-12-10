@@ -206,6 +206,11 @@
       "import": "./dist/components/select.js",
       "default": "./dist/components/select.js"
     },
+    "./components/scroll-area": {
+      "types": "./dist/components/scroll-area.d.ts",
+      "import": "./dist/components/scroll-area.js",
+      "default": "./dist/components/scroll-area.js"
+    },
     "./components/skeleton": {
       "types": "./dist/components/skeleton.d.ts",
       "import": "./dist/components/skeleton.js",
@@ -529,15 +534,15 @@
     "build": "bunx tsc -p tsconfig.json",
     "postbuild": "bun run scripts/generate-token-artifacts.mjs",
     "typecheck": "bunx tsc -p tsconfig.json --noEmit",
-    "test": "node --test tests/**/*.test.mjs && bun test tests/pixelfx-registry.test.ts"
+    "test": "node --test --test-concurrency=2 tests/**/*.test.mjs && bun test tests/pixelfx-registry.test.ts tests/pixelfx-parity.test.ts"
   },
-  "dependencies": {},
+  "dependencies": {
+    "radix-ui": "1.8.1",
+    "sonner": "2.0.8"
+  },
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18",
-    "radix-ui": ">=1.6.7",
-    "cmdk": ">=1.1.1",
-    "sonner": ">=2",
     "pixelfx": ">=0.1.0"
   },
   "peerDependenciesMeta": {
@@ -546,15 +551,6 @@
     },
     "react-dom": {
       "optional": false
-    },
-    "radix-ui": {
-      "optional": false
-    },
-    "cmdk": {
-      "optional": true
-    },
-    "sonner": {
-      "optional": true
     },
     "pixelfx": {
       "optional": true

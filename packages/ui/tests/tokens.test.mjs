@@ -83,23 +83,17 @@ test("package exposes explicit stylesheet and tree-shakeable typed icon entries"
     packageJson.exports["./components.css"],
     "./src/styles/components.css",
   );
-  assert.deepEqual(packageJson.dependencies, {});
+  assert.equal(packageJson.dependencies["radix-ui"], "1.8.1", "radix-ui must ship as a dependency");
+  assert.equal(packageJson.dependencies.sonner, "2.0.8", "sonner must ship as a dependency");
   assert.equal(packageJson.peerDependencies.react, ">=18");
   assert.notEqual(
     packageJson.peerDependenciesMeta.react?.optional,
     true,
     "react must be a required peer",
   );
-  assert.equal(packageJson.peerDependencies["radix-ui"], ">=1.6.7");
-  assert.notEqual(
-    packageJson.peerDependenciesMeta["radix-ui"]?.optional,
-    true,
-    "radix-ui must be a required peer",
-  );
-  assert.equal(packageJson.peerDependencies.cmdk, ">=1.1.1");
-  assert.equal(packageJson.peerDependenciesMeta.cmdk.optional, true);
-  assert.equal(packageJson.peerDependencies.sonner, ">=2");
-  assert.equal(packageJson.peerDependenciesMeta.sonner.optional, true);
+  assert.equal(packageJson.peerDependencies["radix-ui"], undefined, "radix-ui is not a consumer peer");
+  assert.equal(packageJson.peerDependencies.sonner, undefined, "sonner is not a consumer peer");
+  assert.equal(packageJson.peerDependencies.cmdk, undefined, "cmdk is no longer imported");
   assert.deepEqual(packageJson.sideEffects, ["**/*.css"]);
   assert.equal(packageJson.publishConfig.access, "public");
   assert.equal(packageJson.engines.node, ">=22");

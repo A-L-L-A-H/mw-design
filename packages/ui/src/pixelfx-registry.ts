@@ -378,7 +378,7 @@ export type ComponentFxKind =
   | "select"
   | "separator"
   | "sheet"
-  | "skeleton"
+  | "skeleton" | "scroll-area"
   | "sketch-annotation"
   | "smart-button-box"
   | "speech-bubble"
@@ -496,7 +496,7 @@ export const COMPONENT_PIXELFX_MAP: Record<ComponentFxKind, ResolvedComponentFx>
   separator: makeFx("separator", "lightning/spark-arc", "neon-magenta", "hover", 164, 1.25, 1.15, "front"),
   sheet: makeFx("sheet", "holy/sunburst", "cyber-cyan", "burst", 165, 1.55, 1.2, "front"),
   skeleton: makeFx("skeleton", "weather/aurora", "moon-silver", "hover", 166, 1.1, 1.12, "front"),
-  "sketch-annotation": makeFx("sketch-annotation", "weather/fireflies", "empire-yellow", "hover", 167, 1.1, 1.16, "front"),
+  "scroll-area": makeFx("scroll-area", "weather/aurora", "moon-silver", "hover", 166, 1.05, 1.1, "front"),  "sketch-annotation": makeFx("sketch-annotation", "weather/fireflies", "empire-yellow", "hover", 167, 1.1, 1.16, "front"),
   "smart-button-box": makeFx("smart-button-box", "explosions/cartoon-pow", "empire-yellow", "hover", 168, 1.3, 1.22, "all"),
   "speech-bubble": makeFx("speech-bubble", "weather/fireflies", "neon-magenta", "hover", 169, 1.1, 1.16, "front"),
   "sprite-player": makeFx("sprite-player", "holy/halo", "cyber-cyan", "hover", 170, 1.2, 1.18, "all"),

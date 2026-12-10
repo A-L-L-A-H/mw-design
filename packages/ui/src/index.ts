@@ -65,7 +65,7 @@ export * from "./components/scene-particles.js";
 export * from "./components/scene-transitions.js";
 export * from "./components/section-ribbon.js";
 export * from "./components/select-field.js";
-export * from "./components/select.js";
+export * from "./components/select.js"; export * from "./components/scroll-area.js";
 export * from "./components/separator.js";
 export * from "./components/sheet.js";
 export * from "./components/skeleton.js";
