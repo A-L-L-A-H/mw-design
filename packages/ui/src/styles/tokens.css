@@ -866,6 +866,10 @@
   --sans: var(--font-ibm-sans), 'IBM Plex Sans', Arial, sans-serif;
   --mono: var(--font-ibm-mono), 'IBM Plex Mono', monospace;
   --tracking-body: 0em;
+  --mw-avatar-merah: var(--merah);
+  --mw-avatar-perak: var(--perak);
+  --mw-avatar-ink: var(--ink);
+  --mw-avatar-paper: var(--paper);
   --motion-snap: 160ms;
   --ease-mechanical: cubic-bezier(0.16, 1, 0.3, 1);
   --mw-paper: #faf9f7;
