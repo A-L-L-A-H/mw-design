@@ -34,11 +34,11 @@ console.log(exportTailwindThemeExtend());
 
 ## Skins
 
-Nine built-in skins ship with tokens for both light and dark modes:
+Ten built-in skins ship with tokens for both light and dark modes:
 
 `moonwitness-ink` (default), `moonwitness-compact`,
 `moonwitness-high-contrast`, `moonwitness-riot`, `cartoon-pop`, `arcade-neon`,
-`clean-motion`, `cozy-rpg`, `doodlebook`.
+`clean-motion`, `cozy-rpg`, `doodlebook`, `avatar-tactile`.
 
 ```ts
 import {

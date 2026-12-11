@@ -173,13 +173,17 @@ test("lip sync maps vowels and consonants deterministically and procedural SFX i
   assert.equal(playProceduralSfx("boing", true, true), false);
 });
 
-test("all 10 skins (including cartoon-pop, arcade-neon, clean-motion, cozy-rpg, doodlebook, avatar-tactile) meet WCAG AA contrast in light and dark modes", () => {
+test("all non-default skins meet WCAG AA contrast in light and dark modes", () => {
   assert.equal(BUILTIN_SKINS.length, 10);
-  for (const id of ["cartoon-pop", "arcade-neon", "clean-motion", "cozy-rpg", "doodlebook", "avatar-tactile"]) {
+  const nonDefaultSkins = BUILTIN_SKINS.filter(
+    (skin) => skin.id !== "moonwitness-ink",
+  );
+  assert.equal(nonDefaultSkins.length, 9);
+  for (const skin of nonDefaultSkins) {
     assert.equal(
-      themeRegistry.has(id),
+      themeRegistry.has(skin.id),
       true,
-      `Expected ${id} to be registered in themeRegistry`,
+      `Expected ${skin.id} to be registered in themeRegistry`,
     );
   }
 
@@ -190,14 +194,8 @@ test("all 10 skins (including cartoon-pop, arcade-neon, clean-motion, cozy-rpg, 
     ["primary-foreground", "primary"],
   ];
 
-  for (const skinId of [
-    "cartoon-pop",
-    "arcade-neon",
-    "clean-motion",
-    "cozy-rpg",
-    "doodlebook",
-    "avatar-tactile",
-  ]) {
+  for (const skin of nonDefaultSkins) {
+    const skinId = skin.id;
     for (const dark of [false, true]) {
       for (const [fgName, bgName] of pairs) {
         const fg = resolveSkinToken(fgName, skinId, dark);

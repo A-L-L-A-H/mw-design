@@ -78,6 +78,12 @@
   --mw-info: #175cd3;
   --mw-on-info: #fffdf6;
   --mw-error-readable: var(--mw-error);
+  --mw-brand-crimson: #D1132A;
+  --mw-signal-crimson: #9F1022;
+  /* avatar skin font aliases resolve the unprefixed font hooks below */
+  --font-barlow: var(--mw-font-condensed);
+  --font-ibm-sans: var(--mw-font-sans);
+  --font-ibm-mono: var(--mw-font-mono);
   --mw-font-size-base: 1rem;
 
   /* Charts use color plus labels, shape, or line style; color is never the sole cue. */
