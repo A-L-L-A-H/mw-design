@@ -5,11 +5,21 @@ import type { PixelFxProp } from "../pixelfx-registry.js";
 
 export { toast };
 
-export function ToastHost({ fx = "auto", theme: _theme }: { fx?: PixelFxProp; theme?: string } = {}) {
+export function ToastHost({
+  fx = "auto",
+  theme,
+}: { fx?: PixelFxProp; theme?: "light" | "dark" | "system" } = {}) {
   const pfx = useComponentPixelFx({ kind: "toast", fx });
   return (
     <div {...pfx.dataAttributes} style={{ display: "contents" }}>
-      <Toaster position="bottom-right" richColors closeButton />
+      <div role="region" aria-label="Notifications">
+        <Toaster
+          position="bottom-right"
+          richColors
+          closeButton
+          theme={theme ?? "system"}
+        />
+      </div>
     </div>
   );
 }

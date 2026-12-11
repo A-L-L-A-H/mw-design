@@ -117,7 +117,7 @@
       transparent
     );
     pointer-events: none;
-    animation: mw-ui-foil-sweep 2.6s linear infinite;
+    animation: mw-ui-foil-sweep calc(var(--mw-motion-pulse) * 1.6) linear infinite;
   }
   .mw-ui-loot-card-rarity {
     padding: 0.12rem 0.5rem;

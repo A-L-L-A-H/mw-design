@@ -39,7 +39,7 @@
     transform-origin: 70px 70px;
   }
   .mw-ui-radar[data-scanning="true"] .mw-ui-radar-sweep {
-    animation: mw-ui-radar-spin 3.4s linear infinite;
+    animation: mw-ui-radar-spin calc(var(--mw-motion-spin) * 4) linear infinite;
   }
   .mw-ui-radar-player {
     fill: var(--mw-primary);

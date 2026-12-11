@@ -166,7 +166,7 @@ jobs:
             echo "pass=true" >> "$GITHUB_OUTPUT"
           else
             echo "pass=false" >> "$GITHUB_OUTPUT"
-            echo "Required checks (verify, commitlint, security, docker) did not pass on SHA $EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
+            echo "Required checks (verify, security, docker) did not pass on SHA $EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Enable auto-merge when all checks pass
@@ -215,6 +215,67 @@ jobs:
           done
           echo "Auto-merge enabled/completed for PR #$PR_NUMBER at SHA $EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
 
+      # GitHub never fires `on: push` for a push made with the default
+      # GITHUB_TOKEN, so sync-main-to-dev.yml cannot react to the squash merge
+      # above. A promotion therefore used to leave dev exactly one commit behind
+      # main, and the next run died at "dev is behind main". The merge-back is
+      # done here, in the job that merged, so the promotion cannot report
+      # success while dev is behind main.
+      - name: Merge main back into dev
+        id: merge_back
+        # always(): a failed main-CI await must not leave dev behind main, or
+        # the next promotion deadlocks exactly like before.
+        if: always() && steps.stale.outputs.stale != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://github-actions[bot]:${GH_TOKEN}@github.com/${GH_REPO}.git"
+
+          # sync-main-to-dev.yml and a re-run of this job may merge at the same
+          # time. Re-read dev on every attempt and push with a lease so a lost
+          # race retries instead of turning a benign overlap into a red check.
+          for attempt in $(seq 1 5); do
+            git fetch --no-tags origin \
+              refs/heads/main:refs/remotes/origin/main \
+              refs/heads/dev:refs/remotes/origin/dev
+            main_sha="$(git rev-parse refs/remotes/origin/main)"
+            dev_sha="$(git rev-parse refs/remotes/origin/dev)"
+
+            if git merge-base --is-ancestor "$main_sha" "$dev_sha"; then
+              echo "dev $dev_sha already contains main $main_sha; nothing to merge back." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+
+            git checkout -B dev "$dev_sha"
+            # The squash merge put a copy of dev's own changes on main, so this
+            # is normally a clean merge. If it is not, fail rather than guess:
+            # silently dropping a main-only fix is how the two branches diverge.
+            if ! git merge --no-edit -m "chore(sync): merge main into dev" "$main_sha"; then
+              git merge --abort || true
+              echo "::error::main $main_sha does not merge cleanly into dev $dev_sha; merge it manually."
+              exit 1
+            fi
+
+            if git push --force-with-lease="refs/heads/dev:$dev_sha" origin HEAD:refs/heads/dev; then
+              after="$(git ls-remote origin refs/heads/dev | cut -f1)"
+              if ! git merge-base --is-ancestor "$main_sha" "$after"; then
+                echo "::error::dev $after still does not contain main $main_sha after the merge-back."
+                exit 1
+              fi
+              echo "dev merged up to main $main_sha; dev head $after." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "dev moved during the merge-back (attempt $attempt); retrying."
+            sleep 5
+          done
+
+          echo "::error::dev kept moving while merging main back into it; refusing to report success."
+          exit 1
+
       - name: Block promotion if checks fail
         if: steps.stale.outputs.stale != 'true' && steps.ci_gate.outputs.pass != 'true'
         env:
@@ -228,3 +289,32 @@ jobs:
           gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --disable-auto || true
           echo "Promotion blocked: CI checks failed" >> "$GITHUB_STEP_SUMMARY"
           exit 1
+
+      # The invariant, read back from the real remote refs: a promotion may only
+      # go green when dev contains every commit that is on main. If the
+      # merge-back above was skipped, lost a race, or failed, this turns the job
+      # red instead of reporting a promotion that left dev behind.
+      - name: Assert dev is not behind main
+        if: always() && steps.stale.outputs.stale != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git remote set-url origin "https://github-actions[bot]:${GH_TOKEN}@github.com/${GH_REPO}.git"
+          git fetch --no-tags origin \
+            refs/heads/main:refs/remotes/origin/main \
+            refs/heads/dev:refs/remotes/origin/dev
+          main_sha="$(git rev-parse refs/remotes/origin/main)"
+          dev_sha="$(git rev-parse refs/remotes/origin/dev)"
+          behind="$(git rev-list --count "${dev_sha}..${main_sha}")"
+          if [ "$behind" != "0" ]; then
+            echo "::error::dev $dev_sha is behind main $main_sha by $behind commit(s); a promotion must not report success."
+            echo "dev is behind main by $behind commit(s)." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "dev $dev_sha contains every commit on main $main_sha." >> "$GITHUB_STEP_SUMMARY"
+
+# The merge-back lives inside the promote job, because a separate job cannot stop
+# the promotion itself from going green. A real user push to main is still served
+# by sync-main-to-dev.yml, which this file does not replace or disable.

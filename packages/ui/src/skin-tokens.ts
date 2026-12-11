@@ -10,7 +10,7 @@ function freezeSkinMode(
   });
 }
 
-/** Per-skin light and dark CSS variable overrides for all 8 built-in skins. */
+/** Per-skin light and dark CSS variable overrides for all 10 built-in skins. */
 export const BUILTIN_SKIN_TOKENS: Readonly<
   Record<BuiltinSkinId, SkinModeTokens>
 > = Object.freeze({

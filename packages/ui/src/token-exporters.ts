@@ -155,7 +155,7 @@ export function parseTokensFromCss(
   return result;
 }
 
-/** Export the complete MoonWitness design token bundle covering all 8 built-in skins. */
+/** Export the complete MoonWitness design token bundle covering all 10 built-in skins. */
 export function exportDesignTokenBundle(
   tokens: readonly DesignTokenEntry[] = CORE_DESIGN_TOKENS,
 ): DesignTokenBundle {
@@ -185,7 +185,7 @@ export function exportTokensToW3cJson(
   return grouped;
 }
 
-/** Export per-skin overrides for all 8 built-in skins in W3C DTCG format. */
+/** Export per-skin overrides for all 10 built-in skins in W3C DTCG format. */
 export function exportSkinTokensToW3cJson(): Record<
   BuiltinSkinId,
   Record<string, W3cDesignTokenNode>

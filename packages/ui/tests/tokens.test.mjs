@@ -73,8 +73,10 @@ test("package exposes explicit stylesheet and tree-shakeable typed icon entries"
   assert.deepEqual(packageJson.exports["./icons/*"], {
     types: "./dist/icons/*.d.ts",
     import: "./dist/icons/*.js",
+    default: "./dist/icons/*.js",
   });
   assert.equal(packageJson.exports["./icons"].import, "./dist/icons/index.js");
+  assert.equal(packageJson.exports["./icons"].default, "./dist/icons/index.js");
   assert.equal(
     packageJson.exports["./components/button"].import,
     "./dist/components/button.js",
@@ -83,23 +85,17 @@ test("package exposes explicit stylesheet and tree-shakeable typed icon entries"
     packageJson.exports["./components.css"],
     "./src/styles/components.css",
   );
-  assert.deepEqual(packageJson.dependencies, {});
+  assert.equal(packageJson.dependencies["radix-ui"], "1.8.1", "radix-ui must ship as a dependency");
+  assert.equal(packageJson.dependencies.sonner, "2.0.8", "sonner must ship as a dependency");
   assert.equal(packageJson.peerDependencies.react, ">=18");
   assert.notEqual(
     packageJson.peerDependenciesMeta.react?.optional,
     true,
     "react must be a required peer",
   );
-  assert.equal(packageJson.peerDependencies["radix-ui"], ">=1.6.7");
-  assert.notEqual(
-    packageJson.peerDependenciesMeta["radix-ui"]?.optional,
-    true,
-    "radix-ui must be a required peer",
-  );
-  assert.equal(packageJson.peerDependencies.cmdk, ">=1.1.1");
-  assert.equal(packageJson.peerDependenciesMeta.cmdk.optional, true);
-  assert.equal(packageJson.peerDependencies.sonner, ">=2");
-  assert.equal(packageJson.peerDependenciesMeta.sonner.optional, true);
+  assert.equal(packageJson.peerDependencies["radix-ui"], undefined, "radix-ui is not a consumer peer");
+  assert.equal(packageJson.peerDependencies.sonner, undefined, "sonner is not a consumer peer");
+  assert.equal(packageJson.peerDependencies.cmdk, undefined, "cmdk is no longer imported");
   assert.deepEqual(packageJson.sideEffects, ["**/*.css"]);
   assert.equal(packageJson.publishConfig.access, "public");
   assert.equal(packageJson.engines.node, ">=22");
@@ -676,4 +672,43 @@ test("token exporter matches all tokens.css :root properties, ROCKSOUL crimson, 
   const bundle = exporter.exportDesignTokenBundle();
   assert.equal(bundle.skins.length, 10);
   assert.equal(Object.keys(bundle.skinTokens ?? {}).length, 10);
+});
+
+test("dropdown-menu focus-visible selector matches the emitted class", async () => {
+  const componentCss = await readFile(
+    new URL("../src/styles/components.css", import.meta.url),
+    "utf8",
+  );
+  assert.match(componentCss, /\.mw-ui-dropdown-content:focus-visible\s*[,{]/u);
+});
+
+test("infinite animations use motion tokens instead of literal durations", async () => {
+  const componentCss = await readFile(
+    new URL("../src/styles/components.css", import.meta.url),
+    "utf8",
+  );
+  const literalInfinite = componentCss.match(
+    /animation:[^;]*\b\d+(?:\.\d+)?(?:ms|s)\b[^;]*infinite/gu,
+  );
+  assert.equal(literalInfinite, null);
+});
+
+test("card/alert/dialog surfaces use grunge radius and token shadows", async () => {
+  const componentCss = await readFile(
+    new URL("../src/styles/components.css", import.meta.url),
+    "utf8",
+  );
+  const assertSurface = (selector, pattern) => {
+    const re = new RegExp(
+      `${selector.replace(".", "\\.")}\\s*\\{[\\s\\S]*?${pattern}[\\s\\S]*?\\}`
+    );
+    assert.match(componentCss, re);
+  };
+  assertSurface(".mw-ui-card", "border-radius:\\s*var\\(--mw-grunge-radius-hand\\)");
+  assertSurface(".mw-ui-alert", "border-radius:\\s*var\\(--mw-grunge-radius-hand\\)");
+  assertSurface(".mw-ui-dialog-content", "border-radius:\\s*var\\(--mw-grunge-radius-hand\\)");
+  assert.match(
+    componentCss,
+    /\.mw-ui-dialog-content\s*\{[\s\S]*?box-shadow:\s*var\(--mw-shadow-ink-lg\)[\s\S]*?\}/,
+  );
 });

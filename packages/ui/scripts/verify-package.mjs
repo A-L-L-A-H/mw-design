@@ -368,18 +368,13 @@ try {
     await readFile(join(installedUiRoot, "package.json"), "utf8"),
   );
   verificationPhase = "validate package peer metadata";
-  for (const requiredPeer of ["react", "react-dom", "radix-ui"]) {
-    assert.ok(
-      packageJson.peerDependencies[requiredPeer],
-      `${requiredPeer} must remain required`,
-    );
+  for (const requiredPeer of ["react", "react-dom"]) {
+    assert.ok(packageJson.peerDependencies[requiredPeer], `${requiredPeer} must remain required`);
   }
-  for (const optionalPeer of ["cmdk", "sonner"]) {
-    assert.equal(
-      packageJson.peerDependenciesMeta[optionalPeer]?.optional,
-      true,
-    );
-  }
+  assert.equal(packageJson.dependencies["radix-ui"], "1.8.1", "radix-ui must ship as a dependency");
+  assert.equal(packageJson.dependencies.sonner, "2.0.8", "sonner must ship as a dependency");
+  assert.equal(packageJson.peerDependencies["radix-ui"], undefined, "radix-ui must not be a consumer peer");
+  assert.equal(packageJson.peerDependenciesMeta.pixelfx?.optional, true);
   assert.ok(
     packageJson.dependencies["@moonwitness/types"],
     "@moonwitness/types must remain declared",

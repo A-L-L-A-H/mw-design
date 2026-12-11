@@ -55,6 +55,12 @@
     background: var(--mw-surface) !important;
   }
 
+  .mw-ui-toast-host [data-sonner-toast] [data-close-button]:focus-visible,
+  .mw-ui-toast-host [data-sonner-toast] [data-button]:focus-visible {
+    outline: 3px solid var(--mw-focus);
+    outline-offset: 2px;
+  }
+
   .mw-ui-toast-host [data-sonner-toast] [data-button] {
     transition:
       opacity var(--mw-motion-normal) var(--mw-motion-ease),
@@ -1762,7 +1768,7 @@
       color-mix(in srgb, currentColor 30%, transparent) 4px 8px
     );
     background-size: 12px 12px;
-    animation: mw-ui-progress-buffer 1s linear infinite;
+    animation: mw-ui-progress-buffer var(--mw-motion-progress) linear infinite;
   }
 
   @keyframes mw-ui-progress-buffer {
@@ -2205,10 +2211,11 @@
     min-width: 0;
     gap: 1rem;
     border: 4px solid var(--mw-ink);
+    border-radius: var(--mw-grunge-radius-hand);
     padding: 1.5rem;
     color: var(--mw-foreground);
     background: var(--mw-surface);
-    box-shadow: 6px 6px 0 var(--mw-ink);
+    box-shadow: var(--mw-shadow-ink-lg);
     max-height: calc(100dvh - 2rem);
     overflow: hidden;
     overscroll-behavior: contain;
@@ -2577,6 +2584,7 @@
   .mw-ui-sheet-content:focus-visible,
   .mw-ui-popover-content:focus-visible,
   .mw-ui-menu-content:focus-visible,
+  .mw-ui-dropdown-content:focus-visible,
   .mw-ui-select-content:focus-visible,
   .mw-ui-tooltip-content:focus-visible,
   .mw-ui-tabs-trigger:focus-visible,
@@ -3307,10 +3315,10 @@
   }
   .mw-ui-scene-particles[data-particle-preset="rain"] .mw-ui-scene-particle,
   .mw-ui-scene-particle {
-    animation: mw-ui-pf 1.8s linear infinite;
+    animation: mw-ui-pf var(--mw-motion-pulse) linear infinite;
   }
   .mw-ui-scene-particles[data-particle-preset="stars"] .mw-ui-scene-particle {
-    animation: mw-ui-pt 2s infinite;
+    animation: mw-ui-pt var(--mw-motion-pulse) infinite;
   }
   .mw-ui-scene-particles[data-particle-state="static"] .mw-ui-scene-particle,
   .mw-ui-comic-transition[data-reduced-motion="true"] {
@@ -3965,6 +3973,7 @@
     padding: 0.9rem 1rem;
     border: var(--mw-frame-width, 2px) solid var(--mw-border);
     border-left: 6px solid var(--mw-border);
+    border-radius: var(--mw-grunge-radius-hand);
     background-color: var(--mw-surface);
     color: var(--mw-surface-foreground);
     box-shadow: var(--mw-shadow-ink);
@@ -4193,6 +4202,7 @@
     flex-direction: column;
     gap: 0.75rem;
     border: var(--mw-frame-width, 2px) solid var(--mw-border);
+    border-radius: var(--mw-grunge-radius-hand);
     background-color: var(--mw-surface);
     color: var(--mw-surface-foreground);
     padding: 1.15rem;
@@ -4430,7 +4440,7 @@
     flex-shrink: 0;
   }
   .mw-ui-update-banner-spin {
-    animation: mw-ui-spin 0.9s linear infinite;
+    animation: mw-ui-spin var(--mw-motion-spin) linear infinite;
   }
   .mw-ui-update-banner-actions {
     display: flex;
@@ -5442,7 +5452,8 @@
     width: max-content;
     gap: var(--mw-space-6);
     padding-right: var(--mw-space-6);
-    animation: mw-ui-marquee-scroll var(--mw-marquee-duration, 24s) linear
+    animation: mw-ui-marquee-scroll
+      var(--mw-marquee-duration, calc(var(--mw-motion-pulse) * 15)) linear
       infinite;
   }
   .mw-ui-marquee[data-direction="right"] .mw-ui-marquee-track {
@@ -6114,10 +6125,10 @@
     will-change: transform;
   }
   .mw-ui-cartoon-rig[data-breathing="true"] .mw-ui-cartoon-rig-body {
-    animation: mw-ui-cartoon-idle-bob 2.2s ease-in-out infinite;
+    animation: mw-ui-cartoon-idle-bob var(--mw-motion-effect) ease-in-out infinite;
   }
   .mw-ui-cartoon-rig[data-bounce-walk="true"] .mw-ui-cartoon-rig-body {
-    animation: mw-ui-cartoon-jump-arc 620ms var(--mw-motion-ease-emphasis)
+    animation: mw-ui-cartoon-jump-arc var(--mw-motion-draw) var(--mw-motion-ease-emphasis)
       infinite;
   }
   .mw-ui-cartoon-rig[data-squashing="true"] .mw-ui-cartoon-rig-body {
@@ -7006,7 +7017,7 @@
   }
   .mw-ui-game-gauge[data-critical="true"] .mw-ui-game-gauge-track {
     border-color: var(--mw-error);
-    animation: mw-ui-gauge-crit 520ms steps(2) infinite;
+    animation: mw-ui-gauge-crit var(--mw-motion-anime-burst) steps(2) infinite;
   }
   .mw-ui-game-gauge[data-hit="true"] .mw-ui-game-gauge-fill {
     background-color: var(--mw-highlight);
@@ -7074,7 +7085,7 @@
   .mw-ui-cartoon-rig[data-blink="true"] .mw-ui-cartoon-puppet-eyes {
     transform-box: fill-box;
     transform-origin: center;
-    animation: mw-ui-anime-blink 4.2s infinite;
+    animation: mw-ui-anime-blink calc(var(--mw-motion-pulse) * 2.6) infinite;
   }
   .mw-ui-cartoon-rig[data-pose="attack"] .mw-ui-cartoon-rig-body {
     transform: translateX(8px) skewX(-6deg) scale(1.06);
@@ -7157,7 +7168,7 @@
     border-radius: var(--mw-radius-full);
     background-color: var(--mw-paper-cream);
     box-shadow: 2px 2px 0 var(--mw-ink-black);
-    animation: mw-ui-emote-bob 0.9s steps(2) infinite;
+    animation: mw-ui-emote-bob var(--mw-motion-grunge-jitter) steps(2) infinite;
   }
   .mw-ui-anime-emote-svg {
     width: 1.25rem;
@@ -7765,7 +7776,7 @@
       transparent
     );
     pointer-events: none;
-    animation: mw-ui-foil-sweep 2.6s linear infinite;
+    animation: mw-ui-foil-sweep calc(var(--mw-motion-pulse) * 1.6) linear infinite;
   }
   .mw-ui-loot-card-rarity {
     padding: 0.12rem 0.5rem;
@@ -7881,7 +7892,7 @@
     transform-origin: 70px 70px;
   }
   .mw-ui-radar[data-scanning="true"] .mw-ui-radar-sweep {
-    animation: mw-ui-radar-spin 3.4s linear infinite;
+    animation: mw-ui-radar-spin calc(var(--mw-motion-spin) * 4) linear infinite;
   }
   .mw-ui-radar-player {
     fill: var(--mw-primary);
@@ -8185,7 +8196,7 @@
 
   .mw-ui-status-pill--pulse::before {
     box-shadow: 0 0 8px var(--mw-status-pill-accent);
-    animation: mw-ui-status-pill-pulse 1.5s ease-in-out infinite;
+    animation: mw-ui-status-pill-pulse var(--mw-motion-pulse) ease-in-out infinite;
   }
 
   @keyframes mw-ui-status-pill-pulse {

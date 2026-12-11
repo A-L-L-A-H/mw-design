@@ -12,6 +12,7 @@ import { Skeleton } from "../dist/components/skeleton.js";
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -203,4 +204,37 @@ test("table overflow semantics remain opt-in", () => {
   );
   assert.ok(/class="mw-ui-table-wrap" data-slot="table-wrap"/.test(html));
   assert.doesNotMatch(html, /role="region"|tabindex=|aria-describedby=/u);
+});
+
+test("Table and sub-components preserve default styles when consumer passes custom style", () => {
+  const custom = { color: "rgb(1, 2, 3)" };
+  const html = renderToStaticMarkup(
+    React.createElement(
+      Table,
+      { style: custom },
+      React.createElement(
+        TableHead,
+        { style: custom },
+        React.createElement(
+          TableRow,
+          { style: custom },
+          React.createElement(TableHeader, { style: custom }, "Col"),
+        ),
+      ),
+      React.createElement(
+        TableBody,
+        { style: custom },
+        React.createElement(
+          TableRow,
+          { style: custom },
+          React.createElement(TableCell, { style: custom }, "A"),
+        ),
+      ),
+      React.createElement(TableCaption, { style: custom }, "Cap"),
+    ),
+  );
+
+  assert.match(html, /width:\s*100%/);
+  assert.match(html, /border-collapse:\s*collapse/);
+  assert.match(html, /color:\s*rgb\(1,\s*2,\s*3\)/);
 });

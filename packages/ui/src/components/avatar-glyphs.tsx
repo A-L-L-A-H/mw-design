@@ -166,7 +166,7 @@ export interface AvatarGlyphProps {
 export function SplitSlashGlyph({
   size = 24,
   className,
-  accent = "var(--merah)",
+  accent = "var(--mw-avatar-merah, var(--merah))",
 }: AvatarGlyphProps) {
   return (
     <svg
@@ -187,7 +187,7 @@ export function SplitSlashGlyph({
 export function RadarPulseGlyph({
   size = 24,
   className,
-  accent = "var(--merah)",
+  accent = "var(--mw-avatar-merah, var(--merah))",
 }: AvatarGlyphProps) {
   return (
     <svg
@@ -227,7 +227,7 @@ export function RadarPulseGlyph({
 export function EispLedgerGlyph({
   size = 24,
   className,
-  accent = "var(--merah)",
+  accent = "var(--mw-avatar-merah, var(--merah))",
 }: AvatarGlyphProps) {
   return (
     <svg
@@ -251,7 +251,7 @@ export function EispLedgerGlyph({
 export function CaloSwitchGlyph({
   size = 24,
   className,
-  accent = "var(--merah)",
+  accent = "var(--mw-avatar-merah, var(--merah))",
 }: AvatarGlyphProps) {
   return (
     <svg
@@ -277,7 +277,7 @@ export function CaloSwitchGlyph({
 export function DatumCrosshairGlyph({
   size = 24,
   className,
-  accent = "var(--merah)",
+  accent = "var(--mw-avatar-merah, var(--merah))",
 }: AvatarGlyphProps) {
   return (
     <svg
@@ -300,7 +300,7 @@ export function DatumCrosshairGlyph({
 export function ShutterMarkGlyph({
   size = 24,
   className,
-  accent = "var(--merah)",
+  accent = "var(--mw-avatar-merah, var(--merah))",
 }: AvatarGlyphProps) {
   return (
     <svg

@@ -3,6 +3,7 @@
     flex-direction: column;
     gap: 0.75rem;
     border: var(--mw-frame-width, 2px) solid var(--mw-border);
+    border-radius: var(--mw-grunge-radius-hand);
     background-color: var(--mw-surface);
     color: var(--mw-surface-foreground);
     padding: 1.15rem;

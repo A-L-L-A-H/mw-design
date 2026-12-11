@@ -242,6 +242,6 @@
       color-mix(in srgb, currentColor 30%, transparent) 4px 8px
     );
     background-size: 12px 12px;
-    animation: mw-ui-progress-buffer 1s linear infinite;
+    animation: mw-ui-progress-buffer var(--mw-motion-progress) linear infinite;
   }
 
