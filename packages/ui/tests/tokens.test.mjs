@@ -671,3 +671,11 @@ test("token exporter matches all tokens.css :root properties, ROCKSOUL crimson, 
   assert.equal(bundle.skins.length, 10);
   assert.equal(Object.keys(bundle.skinTokens ?? {}).length, 10);
 });
+
+test("dropdown-menu focus-visible selector matches the emitted class", async () => {
+  const componentCss = await readFile(
+    new URL("../src/styles/components.css", import.meta.url),
+    "utf8",
+  );
+  assert.match(componentCss, /\.mw-ui-dropdown-content:focus-visible\s*[,{]/u);
+});
