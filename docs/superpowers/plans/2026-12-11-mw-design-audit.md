@@ -669,6 +669,233 @@ All must exit 0.
 
 ---
 
+### Phase 4 — Consumer P1 and P2 hardening
+
+#### Task 4.1: Refresh stale version documentation
+
+**Files:**
+- Modify `docs/PACKAGE_COMPATIBILITY.md:9-14`
+- Create `tests/release/docs-version.test.mjs`
+
+**Step 1 – Write failing test**
+```mjs
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+
+const doc = readFileSync("docs/PACKAGE_COMPATIBILITY.md", "utf8");
+const root = JSON.parse(readFileSync("package.json", "utf8"));
+
+describe("PACKAGE_COMPATIBILITY.md", () => {
+  test("documents the current manifest version, not rc placeholders", () => {
+    expect(doc).toContain(root.version);
+    expect(doc).not.toContain("1.0.0-rc.1");
+    expect(doc).not.toContain("7.1.4");
+  });
+});
+```
+
+**Step 2 – Run (FAIL)**
+```bash
+bun test tests/release/docs-version.test.mjs
+```
+
+**Step 3 – Replace lines 9-14 with**
+```md
+- The current semver Git tag (`vX.Y.Z`) is the active release version.
+- The root `package.json` version and every publishable workspace manifest are kept in lockstep at `15.1.1`.
+- The release workflow publishes `@moonwitness/design-tokens`, `@moonwitness/assets`, then `@moonwitness/ui` from that same version.
+- Historical tags describe repository releases, not separate package contracts.
+```
+
+**Step 4 – Run (PASS) and commit.**
+
+#### Task 4.2: Replace the sync-consumers semver shortcut
+
+**Files:**
+- Modify `scripts/sync-consumers.mjs`
+
+**Step 1 – Extend `selfTest()`**
+```js
+assert.equal(satisfiesRange(">=15.0.0 <16.0.0", "15.1.1"), true);
+assert.equal(satisfiesRange(">=15.0.0 <15.1.0", "15.1.1"), false);
+assert.equal(satisfiesRange("^15.0.0 || ^16.0.0", "16.2.0"), true);
+assert.equal(satisfiesRange("*", "15.1.1"), true);
+```
+
+**Step 2 – Run (FAIL)**
+```bash
+node scripts/sync-consumers.mjs --self-test
+```
+
+**Step 3 – Replace `satisfiesRange` with comparator support**
+```js
+function parseVersion(value) {
+  const match = String(value).trim().match(/^v?(\d+)\.(\d+)\.(\d+)/);
+  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+}
+function compareVersions(left, right) {
+  for (let i = 0; i < 3; i += 1) {
+    if (left[i] !== right[i]) return left[i] < right[i] ? -1 : 1;
+  }
+  return 0;
+}
+function satisfiesComparator(spec, version) {
+  if (spec === "*" || spec === "x") return true;
+  const match = spec.match(/^(\^|~|>=|<=|>|<)?\s*v?(\d+)\.(\d+)\.(\d+)/);
+  if (!match) return false;
+  const [, operator = "", major, minor, patch] = match;
+  const target = [Number(major), Number(minor), Number(patch)];
+  const order = compareVersions(version, target);
+  if (operator === "^") {
+    return version[0] === target[0] && order >= 0;
+  }
+  if (operator === "~") {
+    return version[0] === target[0] && version[1] === target[1] && order >= 0;
+  }
+  if (operator === ">=") return order >= 0;
+  if (operator === "<=") return order <= 0;
+  if (operator === ">") return order > 0;
+  if (operator === "<") return order < 0;
+  return order === 0;
+}
+function satisfiesRange(spec, latest) {
+  const version = parseVersion(latest);
+  if (!version) return false;
+  return String(spec)
+    .split("||")
+    .some((group) =>
+      group
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .every((part) => satisfiesComparator(part, version)),
+    );
+}
+```
+
+**Step 4 – Run self-test (PASS) and commit.**
+
+#### Task 4.3: Add default export conditions for icons
+
+**Files:**
+- Modify `packages/ui/package.json:42-49`
+- Modify `packages/ui/tests/tokens.test.mjs`
+
+**Step 1 – Add failing assertion**
+```js
+assert.equal(packageJson.exports["./icons"].default, "./dist/icons/index.js");
+assert.equal(packageJson.exports["./icons/*"].default, "./dist/icons/*.js");
+```
+
+**Step 2 – Run (FAIL), then add `"default"` to both export entries, run (PASS), commit.**
+
+#### Task 4.4: Tokenize hardcoded infinite animation durations
+
+**Files:**
+- Modify the ten partials listed by the audit.
+- Modify `packages/ui/tests/tokens.test.mjs`
+
+**Step 1 – Add failing test**
+```js
+const literalInfinite = componentsCss.match(
+  /animation:[^;]*\b\d+(?:\.\d+)?(?:ms|s)\b[^;]*infinite/gu,
+);
+assert.equal(literalInfinite, null);
+```
+
+**Step 2 – Replace durations with motion tokens**
+```css
+/* 090 */ animation: mw-ui-progress-buffer var(--mw-motion-progress) linear infinite;
+/* 170 */ animation: mw-ui-pf var(--mw-motion-pulse) linear infinite;
+/* 170 */ animation: mw-ui-pt var(--mw-motion-pulse) infinite;
+/* 220 */ animation: mw-ui-spin var(--mw-motion-spin) linear infinite;
+/* 300 */ animation: mw-ui-cartoon-idle-bob var(--mw-motion-effect) ease-in-out infinite;
+/* 340 */ animation: mw-ui-gauge-crit var(--mw-motion-anime-burst) steps(2) infinite;
+/* 340 */ animation: mw-ui-anime-blink calc(var(--mw-motion-pulse) * 2.6) infinite;
+/* 340 */ animation: mw-ui-emote-bob var(--mw-motion-grunge-jitter) steps(2) infinite;
+/* 370 */ animation: mw-ui-foil-sweep calc(var(--mw-motion-pulse) * 1.6) linear infinite;
+/* 380 */ animation: mw-ui-radar-spin calc(var(--mw-motion-spin) * 4) linear infinite;
+/* 390 */ animation: mw-ui-status-pill-pulse var(--mw-motion-pulse) ease-in-out infinite;
+```
+
+**Step 3 – Rebuild CSS, run (PASS), commit.**
+
+#### Task 4.5: Align card/alert/dialog surface treatment
+
+**Files:**
+- Modify `210-card-accordion-and-radio.css`, `200-alerts-progress-and-spinners.css`, `120-dialog-sheet-and-menus.css`
+- Modify `packages/ui/tests/tokens.test.mjs`
+
+**Step 1 – Add failing test**
+```js
+for (const selector of [".mw-ui-card {", ".mw-ui-alert {", ".mw-ui-dialog-content {"]) {
+  assert.match(componentsCss, new RegExp(`${selector.replace(".", "\\.")}[^}]*border-radius:\\s*var\\(--mw-grunge-radius-hand\\)`));
+}
+```
+
+**Step 2 – Add `border-radius: var(--mw-grunge-radius-hand);` to card/alert/dialog; change dialog shadow to `var(--mw-shadow-ink-lg)`. Run (PASS), commit.**
+
+#### Task 4.6: Smoke-test the six uncovered components
+
+**Files:**
+- Create `packages/ui/tests/untested-components.test.mjs`
+
+**Step 1 – Add test**
+```mjs
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+test("previously untested modules export their public primitives", async () => {
+  const glyphs = await import("../dist/components/avatar-glyphs.js");
+  const primitives = await import("../dist/components/avatar-primitives.js");
+  const link = await import("../dist/components/link.js");
+  const scroll = await import("../dist/components/scroll-area.js");
+  const status = await import("../dist/components/status-pill.js");
+  const xv = await import("../dist/components/xv-primitives.js");
+
+  assert.equal(typeof glyphs.AvatarMarkGlyph, "function");
+  assert.equal(typeof primitives.AvatarSectionKicker, "function");
+  assert.equal(typeof link.Link, "object");
+  assert.equal(typeof scroll.ScrollArea, "function");
+  assert.equal(typeof status.StatusPill, "object");
+  assert.equal(typeof xv.MonoBadge, "function");
+});
+```
+
+**Step 2 – Run (PASS after build), commit.**
+
+#### Task 4.7: Namespace avatar accent tokens
+
+**Files:**
+- Modify `packages/ui/src/styles/tokens.css`
+- Modify `packages/ui/src/components/avatar-glyphs.tsx`
+
+**Step 1 – Add aliases in the avatar-tactile block**
+```css
+--mw-avatar-merah: var(--merah);
+--mw-avatar-perak: var(--perak);
+--mw-avatar-ink: var(--ink);
+--mw-avatar-paper: var(--paper);
+```
+
+**Step 2 – Change `avatar-glyphs.tsx` defaults from `"var(--merah)"` to `"var(--mw-avatar-merah, var(--merah))"`.**
+
+**Step 3 – Run `bun run test:ui`, commit.**
+
+#### Task 4.8: Document build-time font provenance
+
+**Files:**
+- Modify `packages/assets/README.md`
+
+**Step 1 – Add note**
+```md
+The gstatic URLs in `scripts/prepare-fonts.mjs` are build-time provenance for
+self-hosted WOFF2 files. Runtime CSS never imports a CDN; `fonts.css` serves the
+local files under `fonts/`.
+```
+
+**Step 2 – Run `bun run test:assets`, commit.**
+
 ## Self‑review checklist
 
 - [ ] No `TBD`, `TODO`, or incomplete sections.
