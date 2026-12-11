@@ -21,10 +21,11 @@
     min-width: 0;
     gap: 1rem;
     border: 4px solid var(--mw-ink);
+    border-radius: var(--mw-grunge-radius-hand);
     padding: 1.5rem;
     color: var(--mw-foreground);
     background: var(--mw-surface);
-    box-shadow: 6px 6px 0 var(--mw-ink);
+    box-shadow: var(--mw-shadow-ink-lg);
     max-height: calc(100dvh - 2rem);
     overflow: hidden;
     overscroll-behavior: contain;

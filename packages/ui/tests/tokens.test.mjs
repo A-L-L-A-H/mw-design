@@ -692,3 +692,23 @@ test("infinite animations use motion tokens instead of literal durations", async
   );
   assert.equal(literalInfinite, null);
 });
+
+test("card/alert/dialog surfaces use grunge radius and token shadows", async () => {
+  const componentCss = await readFile(
+    new URL("../src/styles/components.css", import.meta.url),
+    "utf8",
+  );
+  const assertSurface = (selector, pattern) => {
+    const re = new RegExp(
+      `${selector.replace(".", "\\.")}\\s*\\{[\\s\\S]*?${pattern}[\\s\\S]*?\\}`
+    );
+    assert.match(componentCss, re);
+  };
+  assertSurface(".mw-ui-card", "border-radius:\\s*var\\(--mw-grunge-radius-hand\\)");
+  assertSurface(".mw-ui-alert", "border-radius:\\s*var\\(--mw-grunge-radius-hand\\)");
+  assertSurface(".mw-ui-dialog-content", "border-radius:\\s*var\\(--mw-grunge-radius-hand\\)");
+  assert.match(
+    componentCss,
+    /\.mw-ui-dialog-content\s*\{[\s\S]*?box-shadow:\s*var\(--mw-shadow-ink-lg\)[\s\S]*?\}/,
+  );
+});

@@ -22,6 +22,7 @@
     padding: 0.9rem 1rem;
     border: var(--mw-frame-width, 2px) solid var(--mw-border);
     border-left: 6px solid var(--mw-border);
+    border-radius: var(--mw-grunge-radius-hand);
     background-color: var(--mw-surface);
     color: var(--mw-surface-foreground);
     box-shadow: var(--mw-shadow-ink);
