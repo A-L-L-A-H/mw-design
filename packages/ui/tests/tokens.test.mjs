@@ -681,3 +681,14 @@ test("dropdown-menu focus-visible selector matches the emitted class", async () 
   );
   assert.match(componentCss, /\.mw-ui-dropdown-content:focus-visible\s*[,{]/u);
 });
+
+test("infinite animations use motion tokens instead of literal durations", async () => {
+  const componentCss = await readFile(
+    new URL("../src/styles/components.css", import.meta.url),
+    "utf8",
+  );
+  const literalInfinite = componentCss.match(
+    /animation:[^;]*\b\d+(?:\.\d+)?(?:ms|s)\b[^;]*infinite/gu,
+  );
+  assert.equal(literalInfinite, null);
+});

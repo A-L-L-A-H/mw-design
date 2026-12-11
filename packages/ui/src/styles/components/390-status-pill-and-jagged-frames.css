@@ -122,7 +122,7 @@
 
   .mw-ui-status-pill--pulse::before {
     box-shadow: 0 0 8px var(--mw-status-pill-accent);
-    animation: mw-ui-status-pill-pulse 1.5s ease-in-out infinite;
+    animation: mw-ui-status-pill-pulse var(--mw-motion-pulse) ease-in-out infinite;
   }
 
   @keyframes mw-ui-status-pill-pulse {
