@@ -73,8 +73,10 @@ test("package exposes explicit stylesheet and tree-shakeable typed icon entries"
   assert.deepEqual(packageJson.exports["./icons/*"], {
     types: "./dist/icons/*.d.ts",
     import: "./dist/icons/*.js",
+    default: "./dist/icons/*.js",
   });
   assert.equal(packageJson.exports["./icons"].import, "./dist/icons/index.js");
+  assert.equal(packageJson.exports["./icons"].default, "./dist/icons/index.js");
   assert.equal(
     packageJson.exports["./components/button"].import,
     "./dist/components/button.js",

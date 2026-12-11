@@ -41,11 +41,13 @@
     },
     "./icons": {
       "types": "./dist/icons/index.d.ts",
-      "import": "./dist/icons/index.js"
+      "import": "./dist/icons/index.js",
+      "default": "./dist/icons/index.js"
     },
     "./icons/*": {
       "types": "./dist/icons/*.d.ts",
-      "import": "./dist/icons/*.js"
+      "import": "./dist/icons/*.js",
+      "default": "./dist/icons/*.js"
     },
     "./imperium": {
       "types": "./dist/imperium.d.ts",
