@@ -981,12 +981,10 @@
   --mw-panel-gap-comfortable: 0.5rem;
   --mw-panel-padding-comfortable: 0.75rem;
 }
-
 /* Motion intensity profiles */
 :root {
   --mw-motion-scale: 1;
 }
-
 [data-motion-profile="off"] {
   --mw-motion-scale: 0;
   --mw-motion-fast: 0ms;
@@ -1000,47 +998,39 @@
   --mw-motion-anime-burst: 0ms;
   --mw-motion-grunge-jitter: 0ms;
 }
-
 [data-motion-profile="subtle"] {
   --mw-motion-scale: 0.72;
 }
-
 [data-motion-profile="expressive"] {
   --mw-motion-scale: 1;
 }
-
 [data-motion-profile="cartoon"] {
   --mw-motion-scale: 1.25;
 }
-
 [data-dna="signal-riot-zine"] {
   --mw-dna-skew: -10deg;
   --mw-dna-halftone-opacity: 0.26;
   --mw-dna-speedline-opacity: 0.26;
   --mw-dna-chromatic-x: 4px;
 }
-
 [data-dna="shonen-anime"] {
   --mw-dna-skew: -11deg;
   --mw-dna-halftone-opacity: 0.22;
   --mw-dna-speedline-opacity: 0.34;
   --mw-dna-chromatic-x: 3px;
 }
-
 [data-dna="arcade-fighter"] {
   --mw-dna-skew: -13deg;
   --mw-dna-halftone-opacity: 0.15;
   --mw-dna-speedline-opacity: 0.32;
   --mw-dna-chromatic-x: 5px;
 }
-
 [data-dna="cozy-jrpg"] {
   --mw-dna-skew: -3deg;
   --mw-dna-halftone-opacity: 0.1;
   --mw-dna-speedline-opacity: 0.12;
   --mw-dna-chromatic-x: 1px;
 }
-
 [data-dna="saturday-cartoon"] {
   --mw-dna-skew: -7deg;
   --mw-dna-halftone-opacity: 0.24;

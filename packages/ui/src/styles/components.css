@@ -16,7 +16,6 @@
     transition-duration: var(--mw-motion-normal) !important;
     transition-timing-function: var(--mw-motion-ease) !important;
   }
-
   .mw-ui-toast-host [data-sonner-toast] {
     border: var(--mw-frame-width, 2px) solid var(--mw-border) !important;
     border-left: 6px solid var(--mw-magenta) !important;
@@ -30,23 +29,18 @@
       height var(--mw-motion-normal) var(--mw-motion-ease),
       box-shadow var(--mw-motion-fast) var(--mw-motion-ease) !important;
   }
-
   .mw-ui-toast-host [data-sonner-toast][data-type="success"] {
     border-left-color: var(--mw-success) !important;
   }
-
   .mw-ui-toast-host [data-sonner-toast][data-type="error"] {
     border-left-color: var(--mw-error) !important;
   }
-
   .mw-ui-toast-host [data-sonner-toast][data-type="warning"] {
     border-left-color: var(--mw-warning) !important;
   }
-
   .mw-ui-toast-host [data-sonner-toast][data-type="info"] {
     border-left-color: var(--mw-info) !important;
   }
-
   .mw-ui-toast-host [data-sonner-toast] [data-close-button] {
     inset: 0.3rem 0.3rem auto auto !important;
     transform: none !important;
@@ -54,19 +48,16 @@
     border-radius: var(--mw-grunge-radius-hand) !important;
     background: var(--mw-surface) !important;
   }
-
   .mw-ui-toast-host [data-sonner-toast] [data-close-button]:focus-visible,
   .mw-ui-toast-host [data-sonner-toast] [data-button]:focus-visible {
     outline: 3px solid var(--mw-focus);
     outline-offset: 2px;
   }
-
   .mw-ui-toast-host [data-sonner-toast] [data-button] {
     transition:
       opacity var(--mw-motion-normal) var(--mw-motion-ease),
       box-shadow var(--mw-motion-fast) var(--mw-motion-ease) !important;
   }
-
   @media (prefers-reduced-motion: reduce) {
     .mw-ui-toast-host[data-sonner-toaster],
     .mw-ui-toast-host [data-sonner-toast],
@@ -74,14 +65,12 @@
       transition-duration: 0ms !important;
     }
   }
-
   .mw-ui-button,
   .mw-ui-input,
   .mw-ui-select,
   .mw-ui-checkbox {
     font: inherit;
   }
-
   .mw-ui-interactive-surface:focus-within {
     --mw-interactive-surface-border: var(
       --mw-interactive-accent,

@@ -164,7 +164,6 @@
   .mw-ui-tabs-content {
     padding-block: 0.75rem;
   }
-
   .mw-ui-menu-content,
   .mw-ui-select-content {
     z-index: var(--mw-layer-popover);

@@ -7,6 +7,7 @@ const css = await readFile(
   new URL("../src/styles/tokens.css", import.meta.url),
   "utf8",
 );
+const componentCss = await readFile(new URL("../src/styles/components.css", import.meta.url), "utf8");
 const packageJson = JSON.parse(
   await readFile(new URL("../package.json", import.meta.url), "utf8"),
 );
@@ -101,28 +102,9 @@ test("package exposes explicit stylesheet and tree-shakeable typed icon entries"
   assert.equal(packageJson.engines.node, ">=22");
   assert.equal(packageJson.version, rootPackageJson.version);
   for (const component of [
-    "dialog",
-    "dropdown-menu",
-    "select",
-    "tabs",
-    "tooltip",
-    "toast",
-  ]) {
-    assert.equal(
-      packageJson.exports[`./components/${component}`].import,
-      `./dist/components/${component}.js`,
-    );
-  }
-  for (const component of [
-    "field",
-    "skeleton",
-    "empty-state",
-    "page-header",
-    "panel",
-    "toolbar",
-    "pagination",
-    "table",
-    "chart",
+    "dialog", "dropdown-menu", "select", "tabs", "tooltip", "toast",
+    "field", "skeleton", "empty-state", "page-header", "panel", "toolbar",
+    "pagination", "table", "chart",
   ]) {
     assert.equal(
       packageJson.exports[`./components/${component}`].import,
@@ -132,10 +114,6 @@ test("package exposes explicit stylesheet and tree-shakeable typed icon entries"
 });
 
 test("composition styles stay scoped and skeleton respects reduced motion", async () => {
-  const componentCss = await readFile(
-    new URL("../src/styles/components.css", import.meta.url),
-    "utf8",
-  );
   for (const name of [
     "field",
     "skeleton",
@@ -165,10 +143,6 @@ test("composition styles stay scoped and skeleton respects reduced motion", asyn
 });
 
 test("component CSS contains no global element or ID selectors", async () => {
-  const componentCss = await readFile(
-    new URL("../src/styles/components.css", import.meta.url),
-    "utf8",
-  );
   const cssNoComments = componentCss.replace(/\/\*[\s\S]*?\*\//gu, "");
   const selectors = [...cssNoComments.matchAll(/(^|\})\s*([^@}{][^{]*)\{/gu)]
     .map((match) => match[2].replaceAll("}", "").trim())
@@ -294,10 +268,6 @@ test("high-contrast system theme overrides meet WCAG AAA primary contrast and AA
 });
 
 test("brush variants pair semantic foregrounds with their brush backgrounds", async () => {
-  const componentCss = await readFile(
-    new URL("../src/styles/components.css", import.meta.url),
-    "utf8",
-  );
   const baseBrush = componentCss.match(
     /\.mw-ui-button\[data-treatment=["']brush["']\]\s*\{([^}]+)\}/u,
   );
@@ -337,10 +307,6 @@ test("brush variants pair semantic foregrounds with their brush backgrounds", as
 });
 
 test("overlay surfaces bound viewport height and contain internal scrolling", async () => {
-  const componentCss = await readFile(
-    new URL("../src/styles/components.css", import.meta.url),
-    "utf8",
-  );
   for (const surface of ["dialog", "sheet"]) {
     assert.match(
       componentCss,
@@ -574,10 +540,6 @@ test("type, spacing, shape, shadow and reduced-motion scales are present", () =>
 });
 
 test("shared controls and overlays use the semantic motion scale", async () => {
-  const componentCss = await readFile(
-    new URL("../src/styles/components.css", import.meta.url),
-    "utf8",
-  );
   assert.match(
     componentCss,
     /transform var\(--mw-motion-fast\) var\(--mw-motion-ease\)/u,
@@ -602,10 +564,6 @@ test("shared controls and overlays use the semantic motion scale", async () => {
 });
 
 test("interactive surfaces expose opt-in feedback only for hover pointers without reduced motion", async () => {
-  const componentCss = await readFile(
-    new URL("../src/styles/components.css", import.meta.url),
-    "utf8",
-  );
   assert.match(
     componentCss,
     /\.mw-ui-interactive-surface:focus-within\s*\{[^}]*--mw-interactive-surface-border/u,
@@ -675,18 +633,10 @@ test("token exporter matches all tokens.css :root properties, ROCKSOUL crimson, 
 });
 
 test("dropdown-menu focus-visible selector matches the emitted class", async () => {
-  const componentCss = await readFile(
-    new URL("../src/styles/components.css", import.meta.url),
-    "utf8",
-  );
   assert.match(componentCss, /\.mw-ui-dropdown-content:focus-visible\s*[,{]/u);
 });
 
 test("infinite animations use motion tokens instead of literal durations", async () => {
-  const componentCss = await readFile(
-    new URL("../src/styles/components.css", import.meta.url),
-    "utf8",
-  );
   const literalInfinite = componentCss.match(
     /animation:[^;]*\b\d+(?:\.\d+)?(?:ms|s)\b[^;]*infinite/gu,
   );
@@ -694,10 +644,6 @@ test("infinite animations use motion tokens instead of literal durations", async
 });
 
 test("card/alert/dialog surfaces use grunge radius and token shadows", async () => {
-  const componentCss = await readFile(
-    new URL("../src/styles/components.css", import.meta.url),
-    "utf8",
-  );
   const assertSurface = (selector, pattern) => {
     const re = new RegExp(
       `${selector.replace(".", "\\.")}\\s*\\{[\\s\\S]*?${pattern}[\\s\\S]*?\\}`
