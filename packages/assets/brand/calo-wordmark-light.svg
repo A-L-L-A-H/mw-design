@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" width="520" height="120" role="img" aria-label="Calo wordmark"><title>Calo wordmark</title>
+  <!--
+    CALO wordmark — blocky, stencil-broken letterforms. Each glyph is drawn as
+    an outline so it inherits the surrounding text colour and scales cleanly.
+    The breaks are intentional: the letters read as stamped or cut, not typed.
+  -->
+  <g fill="none" stroke="#f4f7f8" stroke-width="10" stroke-linecap="square" stroke-linejoin="miter">
+    <!-- C -->
+    <path d="M92 18 H26 V102 H92 V80 H50 V40 H92 Z"/>
+    <!-- A -->
+    <path d="M118 102 L152 18 H186 L220 102 H194 L186 76 H152 L144 102 Z M160 56 H178 L169 34 Z"/>
+    <!-- L -->
+    <path d="M248 18 H272 V80 H332 V102 H248 Z"/>
+    <!-- O -->
+    <path d="M360 18 H426 V102 H360 Z M384 40 V80 H402 V40 Z"/>
+  </g>
+  <!-- the cut: a slash through the wordmark -->
+  <g stroke="#f4f7f8" stroke-width="14" stroke-linecap="square">
+    <path d="M112 108 L150 12"/>
+  </g>
+</svg>

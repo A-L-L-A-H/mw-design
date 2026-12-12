@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 812 256" width="812" height="256" role="img" aria-label="Calo"><title>Calo</title>
+  <g transform="translate(0 0)"><title>Calo symbol</title>
+  <!--
+    CALO symbol — a "calo" ticket stub: a torn ticket with a punch hole and a
+    route line punched through it. Drawn by hand for this project; the geometry
+    is original and carries no third-party trademark.
+  -->
+  <g fill="none" stroke="#d8ff00" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter">
+    <!-- ticket body, torn left edge -->
+    <path d="M34 26 H214 L226 38 V86 M226 170 V218 L214 230 H34 L22 218 V170 M22 86 V38 Z"/>
+    <!-- torn edge notches on the right -->
+    <path d="M226 96 V136"/>
+  </g>
+  <!-- punch hole -->
+  <circle cx="206" cy="60" r="13" fill="#0b0f12" stroke="#d8ff00" stroke-width="7"/>
+  <!-- route line: the shortcut through the bureaucracy -->
+  <g fill="none" stroke="#d8ff00" stroke-width="9" stroke-linecap="square">
+    <path d="M58 186 L104 140 L140 176 L198 104"/>
+  </g>
+  <!-- route nodes -->
+  <g fill="#0b0f12" stroke="#d8ff00" stroke-width="7">
+    <rect x="48" y="176" width="20" height="20"/>
+    <rect x="94" y="130" width="20" height="20"/>
+    <rect x="130" y="166" width="20" height="20"/>
+  </g>
+  <!-- terminal node -->
+  <path d="M186 96 L206 76 L226 96 L206 116 Z" fill="#d8ff00"/></g>
+  <g transform="translate(292 68)"><title>Calo wordmark</title>
+  <!--
+    CALO wordmark — blocky, stencil-broken letterforms. Each glyph is drawn as
+    an outline so it inherits the surrounding text colour and scales cleanly.
+    The breaks are intentional: the letters read as stamped or cut, not typed.
+  -->
+  <g fill="none" stroke="#d8ff00" stroke-width="10" stroke-linecap="square" stroke-linejoin="miter">
+    <!-- C -->
+    <path d="M92 18 H26 V102 H92 V80 H50 V40 H92 Z"/>
+    <!-- A -->
+    <path d="M118 102 L152 18 H186 L220 102 H194 L186 76 H152 L144 102 Z M160 56 H178 L169 34 Z"/>
+    <!-- L -->
+    <path d="M248 18 H272 V80 H332 V102 H248 Z"/>
+    <!-- O -->
+    <path d="M360 18 H426 V102 H360 Z M384 40 V80 H402 V40 Z"/>
+  </g>
+  <!-- the cut: a slash through the wordmark -->
+  <g stroke="#0b0f12" stroke-width="14" stroke-linecap="square">
+    <path d="M112 108 L150 12"/>
+  </g></g>
+</svg>
