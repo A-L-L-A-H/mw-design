@@ -34,7 +34,7 @@
     flex-shrink: 0;
   }
   .mw-ui-update-banner-spin {
-    animation: mw-ui-spin 0.9s linear infinite;
+    animation: mw-ui-spin var(--mw-motion-spin) linear infinite;
   }
   .mw-ui-update-banner-actions {
     display: flex;

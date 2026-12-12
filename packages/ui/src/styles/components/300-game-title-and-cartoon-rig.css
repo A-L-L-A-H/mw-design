@@ -70,10 +70,10 @@
     will-change: transform;
   }
   .mw-ui-cartoon-rig[data-breathing="true"] .mw-ui-cartoon-rig-body {
-    animation: mw-ui-cartoon-idle-bob 2.2s ease-in-out infinite;
+    animation: mw-ui-cartoon-idle-bob var(--mw-motion-effect) ease-in-out infinite;
   }
   .mw-ui-cartoon-rig[data-bounce-walk="true"] .mw-ui-cartoon-rig-body {
-    animation: mw-ui-cartoon-jump-arc 620ms var(--mw-motion-ease-emphasis)
+    animation: mw-ui-cartoon-jump-arc var(--mw-motion-draw) var(--mw-motion-ease-emphasis)
       infinite;
   }
   .mw-ui-cartoon-rig[data-squashing="true"] .mw-ui-cartoon-rig-body {

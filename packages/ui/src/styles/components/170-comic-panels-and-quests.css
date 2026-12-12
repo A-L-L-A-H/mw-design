@@ -66,10 +66,10 @@
   }
   .mw-ui-scene-particles[data-particle-preset="rain"] .mw-ui-scene-particle,
   .mw-ui-scene-particle {
-    animation: mw-ui-pf 1.8s linear infinite;
+    animation: mw-ui-pf var(--mw-motion-pulse) linear infinite;
   }
   .mw-ui-scene-particles[data-particle-preset="stars"] .mw-ui-scene-particle {
-    animation: mw-ui-pt 2s infinite;
+    animation: mw-ui-pt var(--mw-motion-pulse) infinite;
   }
   .mw-ui-scene-particles[data-particle-state="static"] .mw-ui-scene-particle,
   .mw-ui-comic-transition[data-reduced-motion="true"] {

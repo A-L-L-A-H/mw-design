@@ -54,6 +54,12 @@
     background: var(--mw-surface) !important;
   }
 
+  .mw-ui-toast-host [data-sonner-toast] [data-close-button]:focus-visible,
+  .mw-ui-toast-host [data-sonner-toast] [data-button]:focus-visible {
+    outline: 3px solid var(--mw-focus);
+    outline-offset: 2px;
+  }
+
   .mw-ui-toast-host [data-sonner-toast] [data-button] {
     transition:
       opacity var(--mw-motion-normal) var(--mw-motion-ease),

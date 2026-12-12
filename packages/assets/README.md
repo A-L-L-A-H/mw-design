@@ -46,3 +46,9 @@ Variant suffixes describe the intended foreground palette and assume a transpare
 The `sounds/` directory contains very short original PCM interface cues with project-authored provenance. The UI package owns their named catalog, interaction gate, mute preference, and lazy playback. Do not call audio files directly from product components.
 
 SVG sources use built-in paths and have no external image/font references. The Board imports the package's local font stylesheet, so runtime rendering and visual tests do not depend on an external font CDN. Bundled fonts include Latin and Latin-ext subsets where available; Road Rage is retained as an upstream TTF source and subset to a small local WOFF2 for expressive headings. SIL Open Font License texts, file hashes, and source provenance are recorded in [`licenses.json`](./licenses.json).
+
+## Build-time font provenance
+
+The gstatic URLs in `scripts/prepare-fonts.mjs` are build-time provenance for
+self-hosted WOFF2 files. Runtime CSS never imports a CDN; `fonts.css` serves the
+local files under `fonts/`.

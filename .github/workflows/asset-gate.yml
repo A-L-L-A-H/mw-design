@@ -1,0 +1,82 @@
+name: Asset Gate
+
+# The asset gates live outside the main CI workflow on purpose. That workflow
+# runs on the org's self-hosted runners, and every job in this repository has
+# been sitting queued since the last runner went away — so a change to the
+# brand assets could sit unverified for days. This workflow runs on a hosted
+# runner so the asset gates still say something.
+#
+# The Calo brand marks are the reason this exists: a symbol whose geometry
+# falls outside its viewBox, or a duplicate of another asset, renders wrong
+# on every surface that shows it.
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+
+concurrency:
+  group: asset-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: "1.4.5"
+
+jobs:
+  asset-qa:
+    name: Asset QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      # Duplicate content, missing files and broken references in the asset
+      # manifest. The Calo marks are registered in the same manifest as
+      # everything else, so this gate covers them.
+      - name: Asset QA
+        run: bun run --cwd packages/assets qa
+
+      - name: Asset inventory
+        run: bun run --cwd packages/assets inventory
+
+  svg-bounds:
+    name: SVG bounds
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      # Every artwork must sit inside its own viewBox. The check drives a real
+      # browser, so the Chromium download is the slow part.
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+
+      - name: SVG bounds
+        run: bun run packages/assets/scripts/check-svg-bounds.mjs

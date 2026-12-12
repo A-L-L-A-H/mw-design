@@ -120,7 +120,8 @@
     width: max-content;
     gap: var(--mw-space-6);
     padding-right: var(--mw-space-6);
-    animation: mw-ui-marquee-scroll var(--mw-marquee-duration, 24s) linear
+    animation: mw-ui-marquee-scroll
+      var(--mw-marquee-duration, calc(var(--mw-motion-pulse) * 15)) linear
       infinite;
   }
   .mw-ui-marquee[data-direction="right"] .mw-ui-marquee-track {

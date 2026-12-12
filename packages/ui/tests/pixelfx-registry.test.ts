@@ -77,9 +77,9 @@ test("UI interaction presets map raw Button/Card bursts to valid effects and pal
   }
 });
 
-test("all 83 component kinds in COMPONENT_PIXELFX_MAP resolve valid PixelFX effects and variant overrides", () => {
+test("all 84 component kinds in COMPONENT_PIXELFX_MAP resolve valid PixelFX effects and variant overrides", () => {
   const kinds = Object.keys(COMPONENT_PIXELFX_MAP) as ComponentFxKind[];
-  assert.equal(kinds.length, 83);
+  assert.equal(kinds.length, 84);
 
   for (const kind of kinds) {
     const cfg = resolveComponentPixelFx(kind);

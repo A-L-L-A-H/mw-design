@@ -7,9 +7,8 @@ This document explains why versions in this repository do not always match the v
 ## Version sources
 
 - The current semver Git tag (`vX.Y.Z`) is the active release version.
-- The root `package.json` version mirrors the latest release tag. The release gate verifies this with `bun run scripts/version-drift-check.mjs`.
-- The workspace manifests for `@moonwitness/ui` and `@moonwitness/assets` keep source/release-candidate versions such as `1.0.0-rc.1`.
-- The release workflow sets each published package version to the GitHub release tag immediately before `npm publish`. npm can report `7.1.4` while the checked-in manifest still reports `1.0.0-rc.1`. Consumers must treat the npm registry version as the installed version.
+- The root `package.json` version and every publishable workspace manifest are kept in lockstep at `15.1.1`. The release gate verifies this with `bun run scripts/version-drift-check.mjs`.
+- The release workflow publishes `@moonwitness/design-tokens`, `@moonwitness/assets`, then `@moonwitness/ui` from that same version.
 - Historical `v1.0.0`, `v2.0.2`, and `v7.x` tags describe repository releases, not the semver contract of every workspace manifest at that commit.
 - `@moonwitness/design-tokens` builds TypeScript sources into `dist/` before packing. Its public entrypoints are `./`, `./css`, and `./riot-palette`.
 

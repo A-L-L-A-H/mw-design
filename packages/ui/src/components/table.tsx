@@ -27,6 +27,7 @@ export function Table({
   className = "",
   children,
   keyboardScroll = false,
+  style,
   ...rest
 }: TableProps) {
   const pfx = useComponentPixelFx({
@@ -92,7 +93,7 @@ export function Table({
           borderCollapse: "collapse",
           fontSize: density === "compact" ? "0.82rem" : "0.9rem",
           textAlign: "left",
-          ...rest.style,
+          ...style,
         }}
         {...rest}
       >
@@ -104,6 +105,7 @@ export function Table({
 
 export function TableHead({
   className = "",
+  style,
   ...rest
 }: HTMLAttributes<HTMLTableSectionElement>) {
   return (
@@ -112,7 +114,7 @@ export function TableHead({
       style={{
         background: "var(--mw-surface-muted)",
         borderBottom: "var(--mw-frame-width, 1.5px) solid var(--mw-border)",
-        ...rest.style,
+        ...style,
       }}
       {...rest}
     />
@@ -128,6 +130,7 @@ export function TableBody({
 
 export function TableRow({
   className = "",
+  style,
   ...rest
 }: HTMLAttributes<HTMLTableRowElement>) {
   return (
@@ -135,7 +138,7 @@ export function TableRow({
       className={`mw-ui-table-row ${className}`.trim()}
       style={{
         borderBottom: "1px solid var(--mw-border)",
-        ...rest.style,
+        ...style,
       }}
       {...rest}
     />
@@ -144,6 +147,7 @@ export function TableRow({
 
 export function TableHeader({
   className = "",
+  style,
   ...rest
 }: ThHTMLAttributes<HTMLTableCellElement>) {
   return (
@@ -156,7 +160,7 @@ export function TableHeader({
         letterSpacing: "0.04em",
         textTransform: "uppercase",
         color: "var(--mw-muted-foreground)",
-        ...rest.style,
+        ...style,
       }}
       {...rest}
     />
@@ -165,6 +169,7 @@ export function TableHeader({
 
 export function TableCell({
   className = "",
+  style,
   ...rest
 }: TdHTMLAttributes<HTMLTableCellElement>) {
   return (
@@ -173,7 +178,7 @@ export function TableCell({
       style={{
         padding: "0.6rem 0.85rem",
         verticalAlign: "middle",
-        ...rest.style,
+        ...style,
       }}
       {...rest}
     />
@@ -182,6 +187,7 @@ export function TableCell({
 
 export function TableCaption({
   className = "",
+  style,
   ...rest
 }: HTMLAttributes<HTMLTableCaptionElement>) {
   return (
@@ -193,7 +199,7 @@ export function TableCaption({
         fontWeight: 600,
         color: "var(--mw-muted-foreground)",
         textAlign: "left",
-        ...rest.style,
+        ...style,
       }}
       {...rest}
     />

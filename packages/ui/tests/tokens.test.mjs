@@ -7,6 +7,7 @@ const css = await readFile(
   new URL("../src/styles/tokens.css", import.meta.url),
   "utf8",
 );
+const componentCss = await readFile(new URL("../src/styles/components.css", import.meta.url), "utf8");
 const packageJson = JSON.parse(
   await readFile(new URL("../package.json", import.meta.url), "utf8"),
 );
@@ -73,8 +74,10 @@ test("package exposes explicit stylesheet and tree-shakeable typed icon entries"
   assert.deepEqual(packageJson.exports["./icons/*"], {
     types: "./dist/icons/*.d.ts",
     import: "./dist/icons/*.js",
+    default: "./dist/icons/*.js",
   });
   assert.equal(packageJson.exports["./icons"].import, "./dist/icons/index.js");
+  assert.equal(packageJson.exports["./icons"].default, "./dist/icons/index.js");
   assert.equal(
     packageJson.exports["./components/button"].import,
     "./dist/components/button.js",
@@ -83,50 +86,25 @@ test("package exposes explicit stylesheet and tree-shakeable typed icon entries"
     packageJson.exports["./components.css"],
     "./src/styles/components.css",
   );
-  assert.deepEqual(packageJson.dependencies, {});
+  assert.equal(packageJson.dependencies["radix-ui"], "1.8.1", "radix-ui must ship as a dependency");
+  assert.equal(packageJson.dependencies.sonner, "2.0.8", "sonner must ship as a dependency");
   assert.equal(packageJson.peerDependencies.react, ">=18");
   assert.notEqual(
     packageJson.peerDependenciesMeta.react?.optional,
     true,
     "react must be a required peer",
   );
-  assert.equal(packageJson.peerDependencies["radix-ui"], ">=1.6.7");
-  assert.notEqual(
-    packageJson.peerDependenciesMeta["radix-ui"]?.optional,
-    true,
-    "radix-ui must be a required peer",
-  );
-  assert.equal(packageJson.peerDependencies.cmdk, ">=1.1.1");
-  assert.equal(packageJson.peerDependenciesMeta.cmdk.optional, true);
-  assert.equal(packageJson.peerDependencies.sonner, ">=2");
-  assert.equal(packageJson.peerDependenciesMeta.sonner.optional, true);
+  assert.equal(packageJson.peerDependencies["radix-ui"], undefined, "radix-ui is not a consumer peer");
+  assert.equal(packageJson.peerDependencies.sonner, undefined, "sonner is not a consumer peer");
+  assert.equal(packageJson.peerDependencies.cmdk, undefined, "cmdk is no longer imported");
   assert.deepEqual(packageJson.sideEffects, ["**/*.css"]);
   assert.equal(packageJson.publishConfig.access, "public");
   assert.equal(packageJson.engines.node, ">=22");
   assert.equal(packageJson.version, rootPackageJson.version);
   for (const component of [
-    "dialog",
-    "dropdown-menu",
-    "select",
-    "tabs",
-    "tooltip",
-    "toast",
-  ]) {
-    assert.equal(
-      packageJson.exports[`./components/${component}`].import,
-      `./dist/components/${component}.js`,
-    );
-  }
-  for (const component of [
-    "field",
-    "skeleton",
-    "empty-state",
-    "page-header",
-    "panel",
-    "toolbar",
-    "pagination",
-    "table",
-    "chart",
+    "dialog", "dropdown-menu", "select", "tabs", "tooltip", "toast",
+    "field", "skeleton", "empty-state", "page-header", "panel", "toolbar",
+    "pagination", "table", "chart",
   ]) {
     assert.equal(
       packageJson.exports[`./components/${component}`].import,
@@ -136,10 +114,6 @@ test("package exposes explicit stylesheet and tree-shakeable typed icon entries"
 });
 
 test("composition styles stay scoped and skeleton respects reduced motion", async () => {
-  const componentCss = await readFile(
-    new URL("../src/styles/components.css", import.meta.url),
-    "utf8",
-  );
   for (const name of [
     "field",
     "skeleton",
@@ -169,10 +143,6 @@ test("composition styles stay scoped and skeleton respects reduced motion", asyn
 });
 
 test("component CSS contains no global element or ID selectors", async () => {
-  const componentCss = await readFile(
-    new URL("../src/styles/components.css", import.meta.url),
-    "utf8",
-  );
   const cssNoComments = componentCss.replace(/\/\*[\s\S]*?\*\//gu, "");
   const selectors = [...cssNoComments.matchAll(/(^|\})\s*([^@}{][^{]*)\{/gu)]
     .map((match) => match[2].replaceAll("}", "").trim())
@@ -298,10 +268,6 @@ test("high-contrast system theme overrides meet WCAG AAA primary contrast and AA
 });
 
 test("brush variants pair semantic foregrounds with their brush backgrounds", async () => {
-  const componentCss = await readFile(
-    new URL("../src/styles/components.css", import.meta.url),
-    "utf8",
-  );
   const baseBrush = componentCss.match(
     /\.mw-ui-button\[data-treatment=["']brush["']\]\s*\{([^}]+)\}/u,
   );
@@ -341,10 +307,6 @@ test("brush variants pair semantic foregrounds with their brush backgrounds", as
 });
 
 test("overlay surfaces bound viewport height and contain internal scrolling", async () => {
-  const componentCss = await readFile(
-    new URL("../src/styles/components.css", import.meta.url),
-    "utf8",
-  );
   for (const surface of ["dialog", "sheet"]) {
     assert.match(
       componentCss,
@@ -578,10 +540,6 @@ test("type, spacing, shape, shadow and reduced-motion scales are present", () =>
 });
 
 test("shared controls and overlays use the semantic motion scale", async () => {
-  const componentCss = await readFile(
-    new URL("../src/styles/components.css", import.meta.url),
-    "utf8",
-  );
   assert.match(
     componentCss,
     /transform var\(--mw-motion-fast\) var\(--mw-motion-ease\)/u,
@@ -606,10 +564,6 @@ test("shared controls and overlays use the semantic motion scale", async () => {
 });
 
 test("interactive surfaces expose opt-in feedback only for hover pointers without reduced motion", async () => {
-  const componentCss = await readFile(
-    new URL("../src/styles/components.css", import.meta.url),
-    "utf8",
-  );
   assert.match(
     componentCss,
     /\.mw-ui-interactive-surface:focus-within\s*\{[^}]*--mw-interactive-surface-border/u,
@@ -676,4 +630,31 @@ test("token exporter matches all tokens.css :root properties, ROCKSOUL crimson, 
   const bundle = exporter.exportDesignTokenBundle();
   assert.equal(bundle.skins.length, 10);
   assert.equal(Object.keys(bundle.skinTokens ?? {}).length, 10);
+});
+
+test("dropdown-menu focus-visible selector matches the emitted class", async () => {
+  assert.match(componentCss, /\.mw-ui-dropdown-content:focus-visible\s*[,{]/u);
+});
+
+test("infinite animations use motion tokens instead of literal durations", async () => {
+  const literalInfinite = componentCss.match(
+    /animation:[^;]*\b\d+(?:\.\d+)?(?:ms|s)\b[^;]*infinite/gu,
+  );
+  assert.equal(literalInfinite, null);
+});
+
+test("card/alert/dialog surfaces use grunge radius and token shadows", async () => {
+  const assertSurface = (selector, pattern) => {
+    const re = new RegExp(
+      `${selector.replace(".", "\\.")}\\s*\\{[\\s\\S]*?${pattern}[\\s\\S]*?\\}`
+    );
+    assert.match(componentCss, re);
+  };
+  assertSurface(".mw-ui-card", "border-radius:\\s*var\\(--mw-grunge-radius-hand\\)");
+  assertSurface(".mw-ui-alert", "border-radius:\\s*var\\(--mw-grunge-radius-hand\\)");
+  assertSurface(".mw-ui-dialog-content", "border-radius:\\s*var\\(--mw-grunge-radius-hand\\)");
+  assert.match(
+    componentCss,
+    /\.mw-ui-dialog-content\s*\{[\s\S]*?box-shadow:\s*var\(--mw-shadow-ink-lg\)[\s\S]*?\}/,
+  );
 });

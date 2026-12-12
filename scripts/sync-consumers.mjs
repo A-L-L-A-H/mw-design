@@ -19,6 +19,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runRemoteCheck } from "./remote-check.mjs";
 
 const SCRIPT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_ROOT = dirname(SCRIPT_ROOT);
@@ -58,7 +59,11 @@ function selfTest() {
   assert.equal(satisfiesRange("15.1.1", "15.2.0"), false);
   assert.equal(satisfiesRange("14.0.0", "15.1.1"), false);
   assert.equal(satisfiesRange("~15.0.0", "15.1.1"), false);
-  assert.equal(satisfiesRange("*", "15.1.1"), false);
+  assert.equal(satisfiesRange("*", "15.1.1"), true);
+  assert.equal(satisfiesRange(">=15.0.0 <16.0.0", "15.1.1"), true);
+  assert.equal(satisfiesRange(">=15.0.0 <15.1.0", "15.1.1"), false);
+  assert.equal(satisfiesRange("^15.0.0 || ^16.0.0", "16.2.0"), true);
+  assert.equal(satisfiesRange("^15.0.0 || ^16.0.0", "17.0.0"), false);
   assert.equal(rangePrefix("^15.1.1"), "^");
   assert.equal(rangePrefix("15.1.1"), "");
   assert.equal(parseManifestText("\ufeff{\"a\":1}", "fixture").a, 1);
@@ -203,32 +208,52 @@ function declaredTargets(manifests, packages) {
   return targets;
 }
 
-function compareSemver(a, b) {
-  const left = String(a).match(/(\d+)\.(\d+)\.(\d+)/);
-  const right = String(b).match(/(\d+)\.(\d+)\.(\d+)/);
-  if (!left || !right) return null;
-  for (let index = 1; index <= 3; index += 1) {
-    if (Number(left[index]) !== Number(right[index])) return Number(left[index]) < Number(right[index]) ? -1 : 1;
+function parseVersion(value) {
+  const match = String(value).trim().match(/^v?(\d+)\.(\d+)\.(\d+)/);
+  return match
+    ? [Number(match[1]), Number(match[2]), Number(match[3])]
+    : null;
+}
+
+function compareVersions(left, right) {
+  for (let index = 0; index < 3; index += 1) {
+    if (left[index] !== right[index]) return left[index] < right[index] ? -1 : 1;
   }
   return 0;
 }
 
-// shortcut: only exact, caret and tilde specs are evaluated; a compound range is
-// reported as out of range. Upgrade to a full semver satisficer if a consumer needs one.
-function satisfiesRange(spec, latest) {
-  const trimmed = String(spec).trim();
-  const match = trimmed.match(/^([~^]?)\s*v?(\d+)\.(\d+)\.(\d+)/);
+function satisfiesComparator(spec, version) {
+  if (spec === "*" || spec === "x") return true;
+  const match = spec.match(/^(\^|~|>=|<=|>|<)?\s*v?(\d+)\.(\d+)\.(\d+)/);
   if (!match) return false;
-  const [, operator, major, minor, patch] = match;
-  const base = `${major}.${minor}.${patch}`;
-  const order = compareSemver(base, latest);
-  if (order === 0) return true;
-  if (order === null || order > 0) return false;
-  if (!operator) return false;
-  const target = String(latest).match(/^(\d+)\.(\d+)\.(\d+)/);
-  if (!target || Number(target[1]) !== Number(major)) return false;
-  if (operator === "~") return Number(target[2]) === Number(minor);
-  return true;
+  const [, operator = "", major, minor, patch] = match;
+  const target = [Number(major), Number(minor), Number(patch)];
+  const order = compareVersions(version, target);
+  if (operator === "^") return version[0] === target[0] && order >= 0;
+  if (operator === "~") {
+    return version[0] === target[0] && version[1] === target[1] && order >= 0;
+  }
+  if (operator === ">=") return order >= 0;
+  if (operator === "<=") return order <= 0;
+  if (operator === ">") return order > 0;
+  if (operator === "<") return order < 0;
+  return order === 0;
+}
+
+// Supports exact, caret, tilde, comparator ranges (`>=1.0.0 <2.0.0`), `*`,
+// and `||` unions. Prerelease ordering is intentionally not modeled.
+function satisfiesRange(spec, latest) {
+  const version = parseVersion(latest);
+  if (!version) return false;
+  return String(spec)
+    .split("||")
+    .some((group) =>
+      group
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .every((part) => satisfiesComparator(part, version)),
+    );
 }
 
 function manifestPaths(repoRoot) {
@@ -386,37 +411,7 @@ async function main(argv) {
   // Remote mode: read consumer manifests straight from GitHub so the radar runs
   // without sibling checkouts. Read-only by design; use --write locally instead.
   if (options.remote) {
-    let drift = 0;
-    let current = 0;
-    let errors = 0;
-    for (const consumer of options.consumers) {
-      let manifests;
-      try {
-        manifests = await fetchRemoteManifests(consumer, options.remoteConfig);
-      } catch (error) {
-        process.stderr.write(`[remote] ${consumer}: ${error.message}\n`);
-        errors += 1;
-        continue;
-      }
-      const targets = declaredTargets(manifests, options.packages);
-      if (targets.length === 0) {
-        process.stdout.write(`${consumer}: no matching @moonwitness dependency found\n`);
-        continue;
-      }
-      for (const target of targets) {
-        const version = versions.get(target.name);
-        if (satisfiesRange(target.current, version)) {
-          current += 1;
-          process.stdout.write(`${consumer}  ${target.path}  ${target.name}  ${target.current} (current)\n`);
-          continue;
-        }
-        drift += 1;
-        process.stdout.write(`${consumer}  ${target.path}  ${target.name}  ${target.current} -> ${version} (update)\n`);
-      }
-    }
-    process.stdout.write(`\nRemote check: ${drift} drift, ${current} in sync, ${errors} error(s).\n`);
-    if (errors > 0) process.exitCode = 2;
-    else if (drift > 0) process.exitCode = 1;
+    await runRemoteCheck({ options, versions, fetchRemoteManifests, declaredTargets, satisfiesRange });
     return;
   }
 

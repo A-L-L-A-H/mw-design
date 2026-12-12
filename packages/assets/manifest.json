@@ -12392,6 +12392,144 @@
       "status": "review",
       "license": "ISC",
       "source": "packages/assets/illustrations/world-plates"
+    },
+    {
+      "path": "brand/source/calo-master.svg",
+      "kind": "source",
+      "variant": "calo-symbol-dark",
+      "format": "svg",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "brand/source/calo-wordmark-master.svg",
+      "kind": "source",
+      "variant": "calo-wordmark-dark",
+      "format": "svg",
+      "width": 520,
+      "height": 120
+    },
+    {
+      "path": "brand/calo-symbol-dark.svg",
+      "kind": "symbol",
+      "variant": "dark",
+      "format": "svg",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "brand/calo-symbol-light.svg",
+      "kind": "symbol",
+      "variant": "light",
+      "format": "svg",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "brand/calo-symbol-mono-dark.svg",
+      "kind": "symbol",
+      "variant": "mono-dark",
+      "format": "svg",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "brand/calo-wordmark-dark.svg",
+      "kind": "wordmark",
+      "variant": "dark",
+      "format": "svg",
+      "width": 520,
+      "height": 120
+    },
+    {
+      "path": "brand/calo-wordmark-light.svg",
+      "kind": "wordmark",
+      "variant": "light",
+      "format": "svg",
+      "width": 520,
+      "height": 120
+    },
+    {
+      "path": "brand/calo-wordmark-mono-dark.svg",
+      "kind": "wordmark",
+      "variant": "mono-dark",
+      "format": "svg",
+      "width": 520,
+      "height": 120
+    },
+    {
+      "path": "brand/calo-lockup-dark.svg",
+      "kind": "lockup",
+      "variant": "dark",
+      "format": "svg",
+      "width": 812,
+      "height": 256
+    },
+    {
+      "path": "brand/calo-lockup-light.svg",
+      "kind": "lockup",
+      "variant": "light",
+      "format": "svg",
+      "width": 812,
+      "height": 256
+    },
+    {
+      "path": "brand/calo-lockup-mono-dark.svg",
+      "kind": "lockup",
+      "variant": "mono-dark",
+      "format": "svg",
+      "width": 812,
+      "height": 256
+    },
+    {
+      "path": "brand/calo-favicon.svg",
+      "kind": "favicon",
+      "variant": "calo-dark-surface",
+      "format": "svg",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "brand/calo-app-icon-192.png",
+      "kind": "app-icon",
+      "variant": "calo-ticket",
+      "format": "png",
+      "pack": "calo-brand",
+      "domain": "brand",
+      "status": "approved",
+      "license": "MIT",
+      "source": "brand/calo-symbol-dark.svg",
+      "sourceAsset": "brand/calo-symbol-dark.svg",
+      "width": 192,
+      "height": 192
+    },
+    {
+      "path": "brand/calo-app-icon-512.png",
+      "kind": "app-icon",
+      "variant": "calo-ticket",
+      "format": "png",
+      "pack": "calo-brand",
+      "domain": "brand",
+      "status": "approved",
+      "license": "MIT",
+      "source": "brand/calo-symbol-dark.svg",
+      "sourceAsset": "brand/calo-symbol-dark.svg",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "path": "brand/calo-logo-primary.png",
+      "kind": "lockup",
+      "variant": "calo-primary-dark",
+      "format": "png",
+      "pack": "calo-brand",
+      "domain": "brand",
+      "status": "approved",
+      "license": "MIT",
+      "source": "brand/calo-lockup-dark.svg",
+      "sourceAsset": "brand/calo-lockup-dark.svg",
+      "width": 1200,
+      "height": 378
     }
   ]
 }

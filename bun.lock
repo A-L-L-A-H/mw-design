@@ -28,7 +28,7 @@
     },
     "apps/ui-catalog": {
       "name": "@moonwitness/ui-catalog",
-      "version": "1.0.0-rc.1",
+      "version": "15.1.1",
       "dependencies": {
         "@moonwitness/assets": "*",
         "@moonwitness/design-tokens": "*",
@@ -58,7 +58,7 @@
     },
     "packages/assets": {
       "name": "@moonwitness/assets",
-      "version": "1.0.0-rc.2",
+      "version": "15.1.1",
       "devDependencies": {
         "opentype.js": "2.0.0",
         "sharp": "0.35.6",
@@ -148,11 +148,15 @@
     },
     "packages/tokens": {
       "name": "@moonwitness/design-tokens",
-      "version": "1.0.0",
+      "version": "15.1.1",
     },
     "packages/ui": {
       "name": "@moonwitness/ui",
-      "version": "1.0.0-rc.1",
+      "version": "15.1.1",
+      "dependencies": {
+        "radix-ui": "1.8.1",
+        "sonner": "2.0.8",
+      },
       "devDependencies": {
         "@types/node": "^22.0.0",
         "@types/react": "19.3.3",
@@ -160,17 +164,12 @@
         "typescript-legacy": "npm:typescript@5.9.3",
       },
       "peerDependencies": {
-        "cmdk": ">=1.1.1",
         "pixelfx": ">=0.1.0",
-        "radix-ui": ">=1.6.7",
         "react": ">=18",
         "react-dom": ">=18",
-        "sonner": ">=2",
       },
       "optionalPeers": [
-        "cmdk",
         "pixelfx",
-        "sonner",
       ],
     },
   },
