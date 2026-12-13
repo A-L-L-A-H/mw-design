@@ -1,27 +1,7 @@
 @import "tailwindcss";
 @import "@xyflow/react/dist/style.css";
 
-@theme {
-  --color-asphalt: rgb(17 18 20);
-  --color-concrete: rgb(24 26 30);
-  --color-chalk: rgb(242 239 233);
-  --color-ash: rgb(154 152 146);
-  --color-volt: rgb(214 243 47);
-  --color-hazard: rgb(255 92 26);
-
-  --color-line: color-mix(in srgb, var(--color-chalk) 18%, transparent);
-  --color-surface-2: color-mix(in srgb, var(--color-concrete) 88%, var(--color-chalk));
-  --color-surface-3: color-mix(in srgb, var(--color-concrete) 78%, var(--color-chalk));
-  --color-muted-ink: color-mix(in srgb, var(--color-ash) 88%, var(--color-chalk));
-
-  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-
-  --chart-slot-1: rgb(51 140 237);
-  --chart-slot-2: rgb(231 102 36);
-  --chart-slot-3: rgb(0 168 136);
-  --chart-negative: rgb(51 140 237);
-}
+@import "../calo-theme.css";
 
 @layer base {
   * { box-sizing: border-box; }
