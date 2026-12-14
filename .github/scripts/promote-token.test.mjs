@@ -77,7 +77,31 @@ test('promote.yml wait step uses the same PAT for check polling', () => {
     'Wait step must use a secret_ref');
 });
 
-test('promote.yml has secret_ref declarations at workflow level', () => {
-  // The workflow permissions must include secrets access for the token
-  assert.ok(PROMOTE.includes('secrets:'), 'workflow must declare secrets access');
+test('release.yml uses a PAT to merge the release PR', () => {
+  // The release-please PR is opened by release-please with the workflow
+  // token. Merging it with GITHUB_TOKEN keeps its pull_request CI run at
+  // zero jobs, so the release PR never shows a green check.
+  // A repo whose release flow tags directly has no such step — skip it.
+  const release = readFileSync(join('.github', 'workflows', 'release.yml'), 'utf8');
+  const mergeStep = release.match(/Enable auto-merge on release-please PR[\s\S]*?run: \|[\s\S]*?gh pr merge/);
+  if (!mergeStep) return; // direct tag release: no release PR to merge
+  assert.ok(!mergeStep[0].includes('${{ secrets.GITHUB_TOKEN }}'),
+    'release PR merge must not use GITHUB_TOKEN (it suppresses pull_request CI dispatch)');
+  assert.ok(mergeStep[0].includes('${{ secrets.PAT_TOKEN }}'),
+    'release PR merge must use secrets.PAT_TOKEN');
+});
+
+test('promote.yml declares no invalid permission keys', () => {
+  // GitHub rejects the whole workflow when an unknown key sits under
+  // `permissions:` — `secrets` is not one of them. The workflow then fails to
+  // parse and every dispatch returns HTTP 422.
+  const invalid = ['secrets', 'id-token', 'packages', 'pages'];
+  const permBlocks = PROMOTE.match(/^\s*permissions:\n(?:\s{6,}\w[^\n]*\n)+/gm) ?? [];
+  assert.ok(permBlocks.length > 0, 'must declare permissions');
+  for (const block of permBlocks) {
+    for (const key of invalid) {
+      assert.ok(!new RegExp(`^\\s*${key}:`, 'm').test(block),
+        `permissions must not declare "${key}" — GitHub rejects the workflow`);
+    }
+  }
 });
