@@ -23,8 +23,19 @@ export function Pagination({
 }: PaginationProps) {
   const safeCount = Math.max(1, pageCount);
   const safePage = Math.min(Math.max(1, page), safeCount);
-  const pages = Array.from({ length: safeCount }, (_, i) => i + 1);
   const pfx = useComponentPixelFx({ kind: "pagination", fx });
+
+  // Window around the current page (first/last always shown, ellipsis in between).
+  // Keeps DOM size constant for large pageCounts.
+  const WINDOW = 2;
+  const pages: Array<number | "ellipsis-start" | "ellipsis-end"> = [];
+  pages.push(1);
+  const start = Math.max(2, safePage - WINDOW);
+  const end = Math.min(safeCount - 1, safePage + WINDOW);
+  if (start > 2) pages.push("ellipsis-start");
+  for (let p = start; p <= end; p++) pages.push(p);
+  if (end < safeCount - 1) pages.push("ellipsis-end");
+  if (safeCount > 1) pages.push(safeCount);
 
   return (
     <nav
@@ -49,20 +60,30 @@ export function Pagination({
       >
         Previous
       </Button>
-      {pages.map((p) => (
-        <Button
-          key={p}
-          size="xs"
-          variant={p === safePage ? "default" : "outline"}
-          className="mw-ui-pagination-btn"
-          fx={fx}
-          aria-current={p === safePage ? "page" : undefined}
-          type="button"
-          onClick={() => onPageChange(p)}
-        >
-          {p}
-        </Button>
-      ))}
+      {pages.map((p) =>
+        typeof p === "number" ? (
+          <Button
+            key={p}
+            size="xs"
+            variant={p === safePage ? "default" : "outline"}
+            className="mw-ui-pagination-btn"
+            fx={fx}
+            aria-current={p === safePage ? "page" : undefined}
+            type="button"
+            onClick={() => onPageChange(p)}
+          >
+            {p}
+          </Button>
+        ) : (
+          <span
+            key={p}
+            className="mw-ui-pagination-ellipsis"
+            aria-hidden="true"
+          >
+            …
+          </span>
+        ),
+      )}
       <Button
         size="xs"
         variant="outline"

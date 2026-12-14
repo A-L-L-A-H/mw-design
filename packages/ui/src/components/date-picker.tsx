@@ -36,18 +36,22 @@ export function DatePicker({
   error,
   required,
   invalid,
+  name,
   fx = "auto",
   className = "",
   id: providedId,
 }: DatePickerProps) {
   const generatedId = useId();
   const id = providedId ?? generatedId;
-  const isControlledEmpty = value === null;
-  const dateVal = isControlledEmpty ? '' : value?.date;
   const timeInputRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef(value?.time);
   const dateRef = useRef(value?.date);
   const pfx = useComponentPixelFx({ kind: "date-picker", fx });
+  // `value === undefined` is uncontrolled (refs mirror user input);
+  // any provided value (including null) owns both fields so external resets clear them.
+  const controlled = value !== undefined;
+  const dateVal = controlled ? (value?.date ?? "") : undefined;
+  const timeVal = controlled ? (value?.time ?? "") : undefined;
 
   return (
     <div
@@ -62,7 +66,8 @@ export function DatePicker({
         <Input
           id={`${id}-date`}
           type="date"
-          value={dateVal ?? undefined}
+          name={name}
+          value={dateVal}
           required={required}
           aria-invalid={invalid || error ? "true" : "false"}
           aria-describedby={[
@@ -92,8 +97,9 @@ export function DatePicker({
             ref={timeInputRef}
             id={`${id}-time`}
             type="time"
+            name={name ? `${name}-time` : undefined}
             aria-label={`${label} time`}
-            value={timeRef.current ?? undefined}
+            value={timeVal}
             onChange={(event) => {
               const nextTime = event.currentTarget.value;
               timeRef.current = nextTime;

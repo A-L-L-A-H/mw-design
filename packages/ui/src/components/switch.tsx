@@ -13,6 +13,10 @@ export interface SwitchProps {
   checked?: boolean;
   defaultChecked?: boolean;
   disabled?: boolean;
+  /** Form association: forwarded to the Radix switch so its value submits with the form. */
+  name?: string;
+  value?: string;
+  form?: string;
   size?: "sm" | "default";
   fx?: PixelFxEffectId | "auto" | false;
   fxPalette?: EmpirePaletteId;
