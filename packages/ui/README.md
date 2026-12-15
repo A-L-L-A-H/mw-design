@@ -28,6 +28,7 @@ export function App() {
 }
 ```
 
+- **No OS-level dark auto-switch**: themes are class-driven only (`.dark` / `data-theme`); `prefers-color-scheme` alone never flips the theme. Without `ThemeProvider` or an explicit class on `<html>`, consumers get the light theme regardless of OS setting.
 - **Prevent SSR theme flash**: embed `createSkinInitScript()` (matching `DEFAULT_THEME_STORAGE_KEY = 'mw-ui-theme'`) in your HTML `<head>` so `light`, `dark`, and `high-contrast` modes, `data-skin`, and `data-density` hydrate before first paint.
 - **Root barrel vs optional subpaths**: core primitives, overlays (`Dialog`, `Sheet`, `Popover`, `Tooltip`, `DropdownMenu`, `Select`, `Tabs`), forms, tables, and `sanitizeUrl` are exported from `@moonwitness/ui`. Optional peer-dependency components stay scoped to their subpaths (`@moonwitness/ui/components/command` for `cmdk` and `@moonwitness/ui/components/toast` for `sonner`).
 - **React Server Components**: every interactive and Radix-backed component includes a top-level `'use client'` directive.

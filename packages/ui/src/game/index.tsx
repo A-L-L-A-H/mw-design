@@ -15,6 +15,7 @@ import { cn } from "../lib/cn.js";
 import { getCharacterById } from "../lib/character-registry.js";
 import { AnimeCharacterSvg } from "../cartoon/anime-avatar.js";
 import { clampUnit, useMotion } from "../motion/index.js";
+import { useModalFocus } from "../lib/use-modal-focus.js";
 export {
   AchievementBadge,
   QuestCard,
@@ -845,10 +846,15 @@ export const PauseMenuOverlay = forwardRef<
   },
   ref,
 ) {
+  const modalRef = useModalFocus<HTMLDivElement>(onResume);
   if (!open) return null;
   return (
     <div
-      ref={ref}
+      ref={(node) => {
+        modalRef(node);
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      }}
       role="dialog"
       aria-modal="true"
       aria-label={title}

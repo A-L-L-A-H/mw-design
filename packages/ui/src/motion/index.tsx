@@ -417,7 +417,10 @@ export const StaggerGroup = forwardRef<HTMLDivElement, StaggerGroupProps>(
               className="mw-ui-stagger-item"
               data-preset={preset}
               style={
-                { "--mw-motion-delay-offset": `${delay}ms` } as CSSProperties
+                {
+                  "--mw-motion-delay-offset": `${delay}ms`,
+                  display: "contents",
+                } as CSSProperties
               }
             >
               {child}
@@ -537,6 +540,7 @@ export const KineticText = forwardRef<HTMLSpanElement, KineticTextProps>(
         data-variant={variant}
         data-reduced-motion={reducedMotion ? "true" : "false"}
         className={cn("mw-ui-kinetic-text", className)}
+        aria-label={text}
         {...props}
       >
         {segments.map((seg, idx) => (

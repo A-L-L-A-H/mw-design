@@ -8,7 +8,7 @@ last_verified: "2026-12-07"
 ---
 # AGENTS.md
 
-mw-design — Visual Design Studio.
+mw-design — Visual Design Studio. `WARP.md` at workspace root wins on precedence, safety, truth, and branch policy.
 
 ## Exec
 
@@ -29,10 +29,10 @@ mw-design — Visual Design Studio.
 
 ## Design Tokens
 
-- **Primitive tokens**: Found in `design/` directory
+- **Primitive tokens**: `design/`
 - **Semantic tokens**: Color, typography, spacing, radius, shadow tokens
-- **Themes**: Light and dark theme definitions
-- **Shared components**: Reusable UI components under design system ownership
+- **Themes**: Light & dark
+- **Shared components**: Reusable UI components
 
 ## Design Standards
 
@@ -49,9 +49,7 @@ mw-design — Visual Design Studio.
 
 ## Documentation
 
-- See `README.md` for design system overview
-- Token documentation in `docs/`
-- See `architecture/` for design decisions and ADRs
+- Overview: `README.md` · Tokens: `docs/` · Decisions/ADRs: `architecture/`
 
 ## Forbidden in Apps
 

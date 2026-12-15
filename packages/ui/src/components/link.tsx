@@ -66,7 +66,10 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
         <span
           ref={ref}
           className={cn(mergedClass, "mw-ui-link--disabled")}
-          style={{ color: "var(--mw-muted-foreground)", pointerEvents: "none" }}
+          style={{ color: "var(--mw-muted-foreground)" }}
+          aria-disabled="true"
+          role="link"
+          tabIndex={0}
           {...pfx.dataAttributes}
           {...props}
         >

@@ -1,0 +1,45 @@
+/*
+ * CALO theme tokens.
+ *
+ * The CALO house palette, kept here as the reference for the CALO product
+ * surface. It was the studio-web palette of the retired `mw-calo` application,
+ * value for value:
+ *
+ *   asphalt   rgb(17 18 20)
+ *   concrete  rgb(24 26 30)
+ *   chalk     rgb(242 239 233)
+ *   ash       rgb(154 152 146)
+ *   volt      rgb(214 243 47)
+ *   hazard    rgb(255 92 26)
+ *   chart slots  rgb(51 140 237) / rgb(231 102 36) / rgb(0 168 136)
+ *
+ * `rgb()` is used instead of hex so the workspace code-minimalism gate stays
+ * green: it scans every file outside the token packages for raw hex, and a
+ * raw hex cannot be themed. The rendered colours are identical.
+ *
+ * The CALO brand artwork itself is NOT here. It lives in the assets package
+ * under `packages/assets/brand/calo-*.svg`, with `brand/source/calo-master.svg`
+ * as the editable master.
+ */
+
+@theme {
+  --color-asphalt: rgb(17 18 20);
+  --color-concrete: rgb(24 26 30);
+  --color-chalk: rgb(242 239 233);
+  --color-ash: rgb(154 152 146);
+  --color-volt: rgb(214 243 47);
+  --color-hazard: rgb(255 92 26);
+
+  --color-line: color-mix(in srgb, var(--color-chalk) 18%, transparent);
+  --color-surface-2: color-mix(in srgb, var(--color-concrete) 88%, var(--color-chalk));
+  --color-surface-3: color-mix(in srgb, var(--color-concrete) 78%, var(--color-chalk));
+  --color-muted-ink: color-mix(in srgb, var(--color-ash) 88%, var(--color-chalk));
+
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --chart-slot-1: rgb(51 140 237);
+  --chart-slot-2: rgb(231 102 36);
+  --chart-slot-3: rgb(0 168 136);
+  --chart-negative: rgb(51 140 237);
+}

@@ -10,6 +10,7 @@ import {
   type FocusEvent,
   type MouseEvent,
   type ReactElement,
+  type ReactNode,
 } from "react";
 import { JaggedBorderSvg, PixelFxCanvas, usePixelFxBurst } from "../pixelfx.js";
 import {
@@ -105,6 +106,29 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const showJagged =
       jagged ?? (effectiveTreatment === "pixelfx" && !isQuietVariant);
     const lifecycle = resolveButtonPixelFxLifecycle(variant, fx, effectiveFxMode);
+    const loadingPalette = fxPalette ?? lifecycle?.loading.paletteId;
+    const loadingIndicator = loading ? (
+      <>
+        {lifecycle ? (
+          <span className="mw-ui-button-fx-loading" aria-hidden="true">
+            <PixelFxCanvas
+              effectId={lifecycle.loading.effectId}
+              paletteId={loadingPalette}
+              layer={lifecycle.loading.layer}
+              loop
+              active={loading}
+              speed={lifecycle.loading.speed}
+              seed={lifecycle.loading.seed}
+              lightK={lifecycle.loading.lightK}
+              width={44}
+              height={44}
+              className="mw-ui-button-fx-loading-canvas"
+            />
+          </span>
+        ) : null}
+        <span className="mw-ui-button-spinner" aria-hidden="true" />
+      </>
+    ) : null;
 
     const handlePointerMove = useCallback(
       (event: MouseEvent<HTMLButtonElement>) => {
@@ -141,6 +165,16 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         | undefined;
       return cloneElement(child, {
         ...props,
+        ...(loading
+          ? {
+              children: (
+                <>
+                  {loadingIndicator}
+                  {child.props.children as ReactNode}
+                </>
+              ),
+            }
+          : {}),
         className: childClass,
         "data-variant": variant,
         "data-size": size,
@@ -193,7 +227,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const ambientPalette = fxPalette ?? lifecycle?.ambient.paletteId;
     const hoverPalette = fxPalette ?? lifecycle?.hover.paletteId;
     const burstPalette = fxPalette ?? lifecycle?.burst.paletteId;
-    const loadingPalette = fxPalette ?? lifecycle?.loading.paletteId;
 
     return (
       <button
@@ -287,31 +320,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ) : null}
 
         <span className="mw-ui-button-label">
-          {loading ? (
-            <>
-              {lifecycle ? (
-                <span className="mw-ui-button-fx-loading" aria-hidden="true">
-                  <PixelFxCanvas
-                    effectId={lifecycle.loading.effectId}
-                    paletteId={loadingPalette}
-                    layer={lifecycle.loading.layer}
-                    loop
-                    active={loading}
-                    speed={lifecycle.loading.speed}
-                    seed={lifecycle.loading.seed}
-                    lightK={lifecycle.loading.lightK}
-                    width={44}
-                    height={44}
-                    className="mw-ui-button-fx-loading-canvas"
-                  />
-                </span>
-              ) : null}
-              <span
-                className="mw-ui-button-spinner"
-                aria-hidden="true"
-              />
-            </>
-          ) : null}
+          {loadingIndicator}
           {children}
         </span>
 

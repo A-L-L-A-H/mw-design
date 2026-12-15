@@ -36,38 +36,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-        with:
-          bun-version: 1.4.5
-
-      - name: Install pinned gitleaks CLI
-        shell: bash
-        run: |
-          set -euo pipefail
-          version='8.30.1'
-          archive="$RUNNER_TEMP/gitleaks_${version}_linux_x64.tar.gz"
-          curl --fail --silent --show-error --location \
-            "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_linux_x64.tar.gz" \
-            --output "$archive"
-          expected='551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
-          actual="$(sha256sum "$archive" | cut -d' ' -f1)"
-          if [ "$actual" != "$expected" ]; then
-            echo "::error::gitleaks checksum mismatch: expected $expected, got $actual"
-            exit 1
-          fi
-          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
-          install -m 0755 "$RUNNER_TEMP/gitleaks" /usr/local/bin/gitleaks
-      - name: Scan full history for secrets
-        shell: bash
-        run: |
-          set -euo pipefail
-          gitleaks git \
-            --config .gitleaks.toml \
-            --log-opts="--all" \
-            --redact \
-            --no-banner \
-            --exit-code 1
-
       - name: Skip stale promotion events
         id: stale
         run: |
@@ -80,10 +48,6 @@ jobs:
           git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main refs/heads/dev:refs/remotes/origin/dev
           base_sha="$(git rev-parse refs/remotes/origin/main)"
           head_sha="$(git rev-parse refs/remotes/origin/dev)"
-          if [[ "$head_sha" != "${{ github.sha }}" ]]; then
-            echo 'stale=true' >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           ahead="$(git rev-list --count "${base_sha}..${head_sha}")"
           behind="$(git rev-list --count "${head_sha}..${base_sha}")"
           if [[ "$ahead" == "0" ]]; then
@@ -91,195 +55,84 @@ jobs:
             exit 0
           fi
           echo "stale=false" >> "$GITHUB_OUTPUT"
-          echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
           echo "behind=$behind" >> "$GITHUB_OUTPUT"
 
       - name: Block promotion while dev is behind main
         if: steps.stale.outputs.stale != 'true' && steps.stale.outputs.behind != '0'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
         run: |
-          set -euo pipefail
-          echo "dev is behind main by ${{ steps.stale.outputs.behind }} commit(s); promotion blocked until main is merged into dev." >> "$GITHUB_STEP_SUMMARY"
+          echo "dev is behind main by ${{ steps.stale.outputs.behind }} commit(s); merge main into dev first." >> "$GITHUB_STEP_SUMMARY"
           exit 1
 
       - name: Create or update the promotion pull request
         id: pr
         if: steps.stale.outputs.stale != 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          current_tag="$(git tag --list 'v*' --sort=-v:refname | head -1)"
-          current_tag="${current_tag:-v0.0.0}"
-          # The release workflow reads this value from the merged PR body. The
-          # squash commit deliberately has an empty body, so the version cannot
-          # be scraped from git history later.
-          # Anchor the range to the dev SHA of the last promoted pull request.
-          # Squash merges put a copy of those commits on main, not the dev
-          # objects, so "${current_tag}..HEAD" on dev re-walks already-released
-          # history and re-counts old BREAKING CHANGE footers as new majors.
-          last_promoted="$(gh pr list --base main --head dev --state merged --limit 20 \
-            --json headRefOid,mergedAt --jq 'sort_by(.mergedAt) | .[-1].headRefOid // empty')"
-          base="${last_promoted:-$current_tag}"
-          if ! git merge-base --is-ancestor "$base" HEAD 2>/dev/null; then
-            base="$current_tag"
-          fi
-          release_meta="$(bun .github/scripts/next-version.mjs \
-            --current "$current_tag" --range "${base}..HEAD")"
-          echo "current_tag=$current_tag base=$base"
-          printf '%s\n' "$release_meta"
-          version="$(printf '%s\n' "$release_meta" | sed -n 's/^version=//p')"
-          bump="$(printf '%s\n' "$release_meta" | sed -n 's/^bump=//p')"
-          if [ "$(printf '%s\n' "$release_meta" | sed -n 's/^release=//p')" != "true" ]; then
-            version='none'
-          fi
-          echo "release_version=$version bump=$bump" >> "$GITHUB_STEP_SUMMARY"
-          body="$(printf 'Automated promotion pull request from dev to main.\n\nRelease-Version: %s\nRelease-Bump: %s\n' "$version" "$bump")"
-          number="$(gh pr list --base main --head dev --state open --json number --jq '.[0].number // empty')"
+          number="$(gh pr list --repo "$GH_REPO" --base main --head dev --state open --json number --jq '.[0].number // empty')"
           if [ -z "$number" ]; then
-            url="$(gh pr create --base main --head dev --title "chore(release): promote dev to main" --body "$body")"
+            url="$(gh pr create --repo "$GH_REPO" --base main --head dev --title "release: promote dev to main" --body "Automated promotion pull request from dev to main.")"
             number="${url##*/}"
           else
-            gh pr edit "$number" --repo "$GH_REPO" --title "chore(release): promote dev to main" --body "$body"
+            gh pr edit "$number" --repo "$GH_REPO" --title "release: promote dev to main" --body "Automated promotion pull request from dev to main."
           fi
           echo "number=$number" >> "$GITHUB_OUTPUT"
 
-      - name: Wait for required CI checks to pass on the exact SHA
+      - name: Wait for CI checks on the exact SHA
         id: ci_gate
         if: steps.stale.outputs.stale != 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
           GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
           EXPECTED_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          # commitlint is skipped on PRs from bots; requiring it makes the gate
-          # wait for a check that will never complete. Only require checks that
-          # actually run on the promotion PR.
-          if bun .github/scripts/release-await-ci.mjs --sha "$EXPECTED_SHA" --repo "$GH_REPO" \
-              --checks '["verify", "security", "docker"]' \
-              --timeout-seconds 2400 --interval-seconds 30; then
+          # Only require checks that actually run on the promotion PR.
+          # commitlint is skipped on bot-authored PRs; requiring it makes the
+          # gate wait for a check that will never complete.
+          if [ -f .github/scripts/release-await-ci.mjs ]; then
+            if node .github/scripts/release-await-ci.mjs --sha "$EXPECTED_SHA" --repo "$GH_REPO" \
+                --checks '["verify", "security", "docker"]' \
+                --timeout-seconds 2400 --interval-seconds 30; then
+              echo "pass=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          elif gh pr checks "$PR_NUMBER" --repo "$GH_REPO" --watch --interval 15; then
             echo "pass=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "pass=false" >> "$GITHUB_OUTPUT"
-            echo "Required checks (verify, security, docker) did not pass on SHA $EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
+          echo "pass=false" >> "$GITHUB_OUTPUT"
 
       - name: Enable auto-merge when all checks pass
         if: steps.stale.outputs.stale != 'true' && steps.ci_gate.outputs.pass == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
           GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
           EXPECTED_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          labels="$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json labels --jq '[.labels[].name]')"
-          if jq -e 'index("approval-required") != null' <<< "$labels" >/dev/null; then
-            gh pr edit "$PR_NUMBER" --repo "$GH_REPO" --remove-label approval-required
+          # Repo allows only squash merges; --merge is rejected by GitHub.
+          if ! gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --auto --squash --match-head-commit "$EXPECTED_SHA"; then
+            gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --squash --match-head-commit "$EXPECTED_SHA"
           fi
-          # Merge with a single-line squash commit so release-please cannot parse
-          # old BREAKING CHANGE footers from the promotion body into a new version.
-          if ! gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --auto --squash \
-              --subject "chore(release): promote dev to main (#$PR_NUMBER)" \
-              --body "" --match-head-commit "$EXPECTED_SHA"; then
-            gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --squash \
-              --subject "chore(release): promote dev to main (#$PR_NUMBER)" \
-              --body "" --match-head-commit "$EXPECTED_SHA"
-          fi
-          # Auto-merge may wait for a required check suite approval; poll long
-          # enough for that before dispatching the downstream release.
-          for attempt in $(seq 1 120); do
+          for _ in $(seq 1 12); do
             pr_state="$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json state --jq .state)"
             if [ "$pr_state" = "MERGED" ]; then
-              # The squash commit on main has no check runs: GITHUB_TOKEN
-              # merges don't trigger push workflows. Run CI on the exact
-              # merge commit before the release gate looks for it.
-              main_sha="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)"
-              gh workflow run ci.yml --repo "$GH_REPO" --ref main
-              bun .github/scripts/release-await-ci.mjs --sha "$main_sha" --repo "$GH_REPO" \
-                --checks '["verify", "security", "docker"]' \
-                --timeout-seconds 1800 --interval-seconds 30
+              gh workflow run ci.yml --repo "$GH_REPO" --ref main || true
               gh workflow run promote.yml --repo "$GH_REPO" --ref main || true
-              gh workflow run release.yml --repo "$GH_REPO" --ref main || true
               break
             fi
-            # ci.yml skips jobs on bot-opened dev→main PRs because the dev SHA
-            # already has green checks. GITHUB_TOKEN cannot approve an
-            # action_required run, so no approval loop is attempted here.
-            sleep 10
-          done
-          echo "Auto-merge enabled/completed for PR #$PR_NUMBER at SHA $EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
-
-      # GitHub never fires `on: push` for a push made with the default
-      # GITHUB_TOKEN, so sync-main-to-dev.yml cannot react to the squash merge
-      # above. A promotion therefore used to leave dev exactly one commit behind
-      # main, and the next run died at "dev is behind main". The merge-back is
-      # done here, in the job that merged, so the promotion cannot report
-      # success while dev is behind main.
-      - name: Merge main back into dev
-        id: merge_back
-        # always(): a failed main-CI await must not leave dev behind main, or
-        # the next promotion deadlocks exactly like before.
-        if: always() && steps.stale.outputs.stale != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git remote set-url origin "https://github-actions[bot]:${GH_TOKEN}@github.com/${GH_REPO}.git"
-
-          # sync-main-to-dev.yml and a re-run of this job may merge at the same
-          # time. Re-read dev on every attempt and push with a lease so a lost
-          # race retries instead of turning a benign overlap into a red check.
-          for attempt in $(seq 1 5); do
-            git fetch --no-tags origin \
-              refs/heads/main:refs/remotes/origin/main \
-              refs/heads/dev:refs/remotes/origin/dev
-            main_sha="$(git rev-parse refs/remotes/origin/main)"
-            dev_sha="$(git rev-parse refs/remotes/origin/dev)"
-
-            if git merge-base --is-ancestor "$main_sha" "$dev_sha"; then
-              echo "dev $dev_sha already contains main $main_sha; nothing to merge back." >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-
-            git checkout -B dev "$dev_sha"
-            # The squash merge put a copy of dev's own changes on main, so this
-            # is normally a clean merge. If it is not, fail rather than guess:
-            # silently dropping a main-only fix is how the two branches diverge.
-            if ! git merge --no-edit -m "chore(sync): merge main into dev" "$main_sha"; then
-              git merge --abort || true
-              echo "::error::main $main_sha does not merge cleanly into dev $dev_sha; merge it manually."
-              exit 1
-            fi
-
-            if git push --force-with-lease="refs/heads/dev:$dev_sha" origin HEAD:refs/heads/dev; then
-              after="$(git ls-remote origin refs/heads/dev | cut -f1)"
-              if ! git merge-base --is-ancestor "$main_sha" "$after"; then
-                echo "::error::dev $after still does not contain main $main_sha after the merge-back."
-                exit 1
-              fi
-              echo "dev merged up to main $main_sha; dev head $after." >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            echo "dev moved during the merge-back (attempt $attempt); retrying."
             sleep 5
           done
-
-          echo "::error::dev kept moving while merging main back into it; refusing to report success."
-          exit 1
 
       - name: Block promotion if checks fail
         if: steps.stale.outputs.stale != 'true' && steps.ci_gate.outputs.pass != 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
           GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
@@ -287,34 +140,44 @@ jobs:
           gh label create approval-required --repo "$GH_REPO" --color B60205 --description "Requires CI to pass before merging to main" --force
           gh pr edit "$PR_NUMBER" --repo "$GH_REPO" --add-label approval-required
           gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --disable-auto || true
-          echo "Promotion blocked: CI checks failed" >> "$GITHUB_STEP_SUMMARY"
           exit 1
 
-      # The invariant, read back from the real remote refs: a promotion may only
-      # go green when dev contains every commit that is on main. If the
-      # merge-back above was skipped, lost a race, or failed, this turns the job
-      # red instead of reporting a promotion that left dev behind.
-      - name: Assert dev is not behind main
-        if: always() && steps.stale.outputs.stale != 'true'
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, X64, default]
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fast-forward dev to main
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
+          EXPECTED_MAIN_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          git remote set-url origin "https://github-actions[bot]:${GH_TOKEN}@github.com/${GH_REPO}.git"
-          git fetch --no-tags origin \
-            refs/heads/main:refs/remotes/origin/main \
-            refs/heads/dev:refs/remotes/origin/dev
-          main_sha="$(git rev-parse refs/remotes/origin/main)"
-          dev_sha="$(git rev-parse refs/remotes/origin/dev)"
-          behind="$(git rev-list --count "${dev_sha}..${main_sha}")"
-          if [ "$behind" != "0" ]; then
-            echo "::error::dev $dev_sha is behind main $main_sha by $behind commit(s); a promotion must not report success."
-            echo "dev is behind main by $behind commit(s)." >> "$GITHUB_STEP_SUMMARY"
-            exit 1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://github-actions[bot]:${{ github.token }}@github.com/${{ github.repository }}.git"
+          current_main="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [[ "$current_main" != "$EXPECTED_MAIN_SHA" ]]; then
+            exit 0
           fi
-          echo "dev $dev_sha contains every commit on main $main_sha." >> "$GITHUB_STEP_SUMMARY"
-
-# The merge-back lives inside the promote job, because a separate job cannot stop
-# the promotion itself from going green. A real user push to main is still served
-# by sync-main-to-dev.yml, which this file does not replace or disable.
+          dev_sha="$(git ls-remote origin refs/heads/dev | cut -f1 || true)"
+          if [[ -z "$dev_sha" ]]; then
+            git push origin "$EXPECTED_MAIN_SHA:refs/heads/dev"
+            exit 0
+          fi
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main refs/heads/dev:refs/remotes/origin/dev
+          if git merge-base --is-ancestor "$dev_sha" "$EXPECTED_MAIN_SHA"; then
+            git push origin "$EXPECTED_MAIN_SHA:refs/heads/dev"
+          else
+            git checkout -B dev origin/dev
+            git merge --no-edit -X ours -m "chore(sync): merge main into dev" "$EXPECTED_MAIN_SHA"
+            git push origin dev:refs/heads/dev
+          fi

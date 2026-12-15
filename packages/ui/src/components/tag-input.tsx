@@ -34,6 +34,7 @@ export function TagInput({
   id: providedId,
   name,
   required,
+  invalid,
   disabled,
 }: TagInputProps) {
   const id = providedId ?? useId();
@@ -78,11 +79,15 @@ export function TagInput({
     >
       {pfx.layer}
       <Label htmlFor={id}>{label}</Label>
-      <div
+      <ul
+        role="list"
         style={{
           display: "flex",
           flexWrap: "wrap",
           gap: "0.35rem",
+          listStyle: "none",
+          margin: 0,
+          padding: 0,
         }}
       >
         {value.map((tag) => (
@@ -121,7 +126,7 @@ export function TagInput({
             </button>
           </li>
         ))}
-      </div>
+      </ul>
       {value.map((tag, i) => (
         <input
           key={`hidden-${i}`}
@@ -145,6 +150,7 @@ export function TagInput({
         type="text"
         value={draft}
         placeholder={placeholder}
+        aria-invalid={invalid ? true : undefined}
         disabled={(typeof maxTags === "number" && value.length >= maxTags) || (disabled ?? false)}
         onChange={(event) => setDraft(event.currentTarget.value)}
         onKeyDown={(event) => {

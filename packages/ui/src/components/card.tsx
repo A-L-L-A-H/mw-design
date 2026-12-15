@@ -1,5 +1,11 @@
 'use client';
-import { forwardRef, useState, type HTMLAttributes } from "react";
+import {
+  forwardRef,
+  useState,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 import { JaggedBorderSvg, PixelFxComponentLayer } from "../pixelfx.js";
 import {
   resolveComponentFxProp,
@@ -42,6 +48,8 @@ export const Card = forwardRef<HTMLDivElement, CardProps>((
     fxTrigger,
     className,
     children,
+    onClick,
+    onKeyDown,
     onMouseEnter,
     onMouseLeave,
     onFocus,
@@ -61,17 +69,33 @@ export const Card = forwardRef<HTMLDivElement, CardProps>((
   const fxActive = Boolean(
     resolvedEffectId && (effectiveTrigger === "always" || engaged),
   );
+  // Only a card that is both interactive AND has a real onClick becomes a
+  // clickable control. Skip role="button" for clickable cards that nest their
+  // own links/buttons inside: nested interactive content must keep its own
+  // semantics, so consumers should attach onClick to the inner control instead.
+  const clickable = variant === "interactive" && typeof onClick === "function";
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (clickable && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      onClick?.(event as unknown as MouseEvent<HTMLDivElement>);
+    }
+    onKeyDown?.(event);
+  };
 
   return (
     <div
       ref={ref}
       className={cn("mw-ui-card", className)}
+      role={clickable ? "button" : undefined}
+      tabIndex={clickable ? 0 : undefined}
       data-variant={variant}
       data-padding={padding}
       data-jagged={jagged ? "true" : undefined}
       data-fx-aura={resolvedEffectId ?? undefined}
       data-pixelfx={resolvedEffectId ?? undefined}
       data-pixelfx-ready={resolvedEffectId ? "true" : undefined}
+      onClick={onClick}
+      onKeyDown={handleKeyDown}
       onMouseEnter={(event) => {
         if (resolvedEffectId && effectiveTrigger === "hover") setEngaged(true);
         onMouseEnter?.(event);

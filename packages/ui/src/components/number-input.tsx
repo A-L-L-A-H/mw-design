@@ -56,11 +56,14 @@ export function NumberInput({
   label,
   value,
   onValueChange,
+  name,
   min,
   max,
   step,
   integer = false,
   description,
+  required,
+  invalid,
   fx = "auto",
   className = "",
   id: providedId,
@@ -82,6 +85,9 @@ export function NumberInput({
       <Input
         id={id}
         type="number"
+        name={name}
+        required={required}
+        aria-invalid={invalid ? true : undefined}
         min={min}
         max={max}
         step={step ?? (integer ? 1 : "any")}

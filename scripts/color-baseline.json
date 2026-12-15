@@ -27,6 +27,11 @@
       "functional": 1,
       "named": 0
     },
+    "mw-design/design/tokens/calo-theme.css": {
+      "hex": 0,
+      "functional": 10,
+      "named": 0
+    },
     "mw-platform/apps/avatar/packages/avatar-ui/tokens.css": {
       "hex": 47,
       "functional": 6,

@@ -7,6 +7,9 @@ import { cn } from "../utils.js";
 
 export const Select = RadixSelect.Root;
 export const SelectValue = RadixSelect.Value;
+export const SelectGroup = RadixSelect.Group;
+export const SelectLabel = RadixSelect.Label;
+export const SelectIndicator = RadixSelect.ItemIndicator;
 
 export function SelectTrigger({
   className,

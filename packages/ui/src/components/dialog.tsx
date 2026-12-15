@@ -130,9 +130,8 @@ export function DialogHeader({
 
 export function DialogFooter({
   style,
-  showCloseButton: _showCloseButton,
   ...props
-}: HTMLAttributes<HTMLDivElement> & { showCloseButton?: boolean }) {
+}: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       style={{
