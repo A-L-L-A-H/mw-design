@@ -115,8 +115,9 @@ jobs:
           EXPECTED_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          if ! gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --auto --merge --match-head-commit "$EXPECTED_SHA"; then
-            gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --merge --match-head-commit "$EXPECTED_SHA"
+          # Repo allows only squash merges; --merge is rejected by GitHub.
+          if ! gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --auto --squash --match-head-commit "$EXPECTED_SHA"; then
+            gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --squash --match-head-commit "$EXPECTED_SHA"
           fi
           for _ in $(seq 1 12); do
             pr_state="$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json state --jq .state)"
