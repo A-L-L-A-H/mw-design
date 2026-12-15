@@ -53,6 +53,15 @@ jobs:
             echo 'stale=true' >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          # A repo that has no main branch has nothing to promote from. Skip
+          # instead of failing the job: fetching a missing ref is an error,
+          # and this lane must not be red for a branch that does not exist.
+          main_sha="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [[ -z "$main_sha" ]]; then
+            echo 'main branch does not exist; nothing to promote'
+            echo 'stale=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main refs/heads/dev:refs/remotes/origin/dev
           base_sha="$(git rev-parse refs/remotes/origin/main)"
           head_sha="$(git rev-parse refs/remotes/origin/dev)"
