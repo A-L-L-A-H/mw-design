@@ -77,15 +77,16 @@ jobs:
               core.info('Drift issue already open');
               return;
             }
-            const body = `## :rotating_light: @moonwitness consumer drift detected
-
-Workflow: \`${context.workflow}\`
-Run: \`${context.runId}\`
-
-The scheduled **upgrade-radar** job found consumer manifests that no longer satisfy the latest @moonwitness/* versions on npm.
-
-Run \`node scripts/sync-consumers.mjs --remote --check\` locally to see the full report. When ready, bump versions with \`node scripts/sync-consumers.mjs --remote --write\` (or run locally with \`--write\`) and push.
-`;
+            const body = [
+              '## :rotating_light: @moonwitness consumer drift detected',
+              '',
+              `Workflow: \`${context.workflow}\``,
+              `Run: \`${context.runId}\``,
+              '',
+              'The scheduled **upgrade-radar** job found consumer manifests that no longer satisfy the latest @moonwitness/* versions on npm.',
+              '',
+              'Run `node scripts/sync-consumers.mjs --remote --check` locally to see the full report. When ready, bump versions with `node scripts/sync-consumers.mjs --remote --write` (or run locally with `--write`) and push.',
+            ].join('\n');
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
