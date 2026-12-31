@@ -3344,7 +3344,7 @@
   .mw-ui-speech-bubble-speaker,
   .mw-ui-comic-panel-kicker,
   .mw-ui-achievement-badge-state {
-    font: 700 0.72rem var(--mw-font-mono);
+    font: 700 0.75rem var(--mw-font-mono);
     color: var(--mw-muted-foreground);
   }
   .mw-ui-scene-particles[data-particle-preset="rain"] .mw-ui-scene-particle,
