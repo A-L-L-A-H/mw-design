@@ -131,7 +131,7 @@ export const ComicPanel = forwardRef<HTMLElement, ComicPanelProps>(
             {kicker ? (
               <div
                 style={{
-                  fontSize: "0.7rem",
+                  fontSize: "0.75rem",
                   letterSpacing: "0.1em",
                   fontWeight: 700,
                   opacity: 0.78,
@@ -274,7 +274,7 @@ export const MangaFrame = forwardRef<HTMLDivElement, ComicPanelProps>(
               {kicker ? (
                 <div
                   style={{
-                    fontSize: "0.7rem",
+                    fontSize: "0.75rem",
                     letterSpacing: "0.1em",
                     fontWeight: 700,
                     opacity: 0.78,

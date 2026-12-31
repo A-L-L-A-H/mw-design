@@ -16,6 +16,7 @@
     transition-duration: var(--mw-motion-normal) !important;
     transition-timing-function: var(--mw-motion-ease) !important;
   }
+
   .mw-ui-toast-host [data-sonner-toast] {
     border: var(--mw-frame-width, 2px) solid var(--mw-border) !important;
     border-left: 6px solid var(--mw-magenta) !important;
@@ -29,18 +30,23 @@
       height var(--mw-motion-normal) var(--mw-motion-ease),
       box-shadow var(--mw-motion-fast) var(--mw-motion-ease) !important;
   }
+
   .mw-ui-toast-host [data-sonner-toast][data-type="success"] {
     border-left-color: var(--mw-success) !important;
   }
+
   .mw-ui-toast-host [data-sonner-toast][data-type="error"] {
     border-left-color: var(--mw-error) !important;
   }
+
   .mw-ui-toast-host [data-sonner-toast][data-type="warning"] {
     border-left-color: var(--mw-warning) !important;
   }
+
   .mw-ui-toast-host [data-sonner-toast][data-type="info"] {
     border-left-color: var(--mw-info) !important;
   }
+
   .mw-ui-toast-host [data-sonner-toast] [data-close-button] {
     inset: 0.3rem 0.3rem auto auto !important;
     transform: none !important;
@@ -48,16 +54,19 @@
     border-radius: var(--mw-grunge-radius-hand) !important;
     background: var(--mw-surface) !important;
   }
+
   .mw-ui-toast-host [data-sonner-toast] [data-close-button]:focus-visible,
   .mw-ui-toast-host [data-sonner-toast] [data-button]:focus-visible {
     outline: 3px solid var(--mw-focus);
     outline-offset: 2px;
   }
+
   .mw-ui-toast-host [data-sonner-toast] [data-button] {
     transition:
       opacity var(--mw-motion-normal) var(--mw-motion-ease),
       box-shadow var(--mw-motion-fast) var(--mw-motion-ease) !important;
   }
+
   @media (prefers-reduced-motion: reduce) {
     .mw-ui-toast-host[data-sonner-toaster],
     .mw-ui-toast-host [data-sonner-toast],
@@ -65,12 +74,14 @@
       transition-duration: 0ms !important;
     }
   }
+
   .mw-ui-button,
   .mw-ui-input,
   .mw-ui-select,
   .mw-ui-checkbox {
     font: inherit;
   }
+
   .mw-ui-interactive-surface:focus-within {
     --mw-interactive-surface-border: var(
       --mw-interactive-accent,
@@ -249,6 +260,18 @@
   .mw-ui-button[data-treatment="brush"][data-variant="ghost"]::before,
   .mw-ui-button[data-treatment="brush"][data-variant="link"]::before {
     background: var(--mw-surface);
+  }
+  .mw-ui-button[data-treatment="brush"][data-variant="tab"] {
+    color: var(--mw-surface-foreground);
+  }
+  .mw-ui-button[data-treatment="brush"][data-variant="tab"][aria-pressed="true"] {
+    color: var(--mw-primary-foreground);
+  }
+  .mw-ui-button[data-treatment="brush"][data-variant="tab"]::before {
+    background: var(--mw-surface);
+  }
+  .mw-ui-button[data-treatment="brush"][data-variant="tab"][aria-pressed="true"]::before {
+    background: var(--mw-primary);
   }
   .mw-ui-button[data-treatment="brush"]:hover:not(:disabled) {
     box-shadow: none;
@@ -886,6 +909,29 @@
     color: var(--mw-surface-foreground);
     background: transparent;
     box-shadow: none;
+  }
+
+  /*
+   * Tab buttons swap the surface/ink roles with aria-pressed state instead of
+   * carrying the loud primary face. An active tab paints the primary face with
+   * its own foreground; an inactive tab paints the card face, so the light
+   * ink-soft label never sits on yellow (~1:1). Hard offset shadows stay off:
+   * the surrounding tab strip owns the framing.
+   */
+  .mw-ui-button[data-variant="tab"] {
+    border-color: var(--mw-border);
+    color: var(--mw-surface-foreground);
+    background: var(--mw-surface);
+    background-image: none;
+    box-shadow: none;
+    text-transform: none;
+  }
+
+  .mw-ui-button[data-variant="tab"][aria-pressed="true"] {
+    color: var(--mw-primary-foreground);
+    background: var(--mw-primary);
+    box-shadow: 2px 2px 0 var(--mw-ink);
+    font-weight: 700;
   }
 
   .mw-ui-button[data-variant="link"] {
@@ -2343,7 +2389,6 @@
   .mw-ui-tabs-content {
     padding-block: 0.75rem;
   }
-
   .mw-ui-menu-content,
   .mw-ui-select-content {
     z-index: var(--mw-layer-popover);
