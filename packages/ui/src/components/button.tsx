@@ -28,7 +28,8 @@ export type ButtonVariant =
   | "outline"
   | "secondary"
   | "ghost"
-  | "link";
+  | "link"
+  | "tab";
 
 export type ButtonSize =
   | "xs"
@@ -62,6 +63,7 @@ const VARIANT_JAGGED_BORDER_TOKEN: Record<ButtonVariant, string> = {
   secondary: "var(--mw-yellow)",
   ghost: "var(--mw-cyan)",
   link: "var(--mw-magenta)",
+  tab: "var(--mw-cyan)",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -94,7 +96,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const burst = usePixelFxBurst();
 
     const isBlocked = Boolean(disabled || loading);
-    const isQuietVariant = variant === "ghost" || variant === "link";
+    // Tabs swap faces with state instead of carrying the loud primary face:
+    // they run the solid treatment without ambient fx or jagged chrome.
+    const isQuietVariant =
+      variant === "ghost" || variant === "link" || variant === "tab";
     const effectiveTreatment: ButtonTreatment =
       treatment ?? (isQuietVariant ? "solid" : "pixelfx");
     const mergedClass = cn("mw-ui-button", className);

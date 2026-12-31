@@ -11,6 +11,8 @@ export type ComicPanelProps = {
   frame?: string;
   accent?: "magenta" | "cyan" | "yellow";
   halftone?: boolean;
+  /** Heading tag for the panel title; h4 keeps the historical default. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5;
   actions?: ReactNode;
   children?: ReactNode;
   fx?: boolean | "auto";
@@ -27,6 +29,7 @@ export const ComicPanel = forwardRef<HTMLElement, ComicPanelProps>(
       frame,
       accent = "magenta",
       halftone = false,
+      headingLevel = 4,
       actions,
       children,
       fx = "auto",
@@ -34,6 +37,7 @@ export const ComicPanel = forwardRef<HTMLElement, ComicPanelProps>(
     },
     ref
   ) {
+  const Heading = `h${headingLevel}` as "h1" | "h2" | "h3" | "h4" | "h5";
     const [hovered, setHovered] = useState(false);
   const fxEnabled = fx !== false;
   const resolvedFx = resolveComponentPixelFx(
@@ -137,7 +141,7 @@ export const ComicPanel = forwardRef<HTMLElement, ComicPanelProps>(
               </div>
             ) : null}
             {title ? (
-              <h4
+              <Heading
                 style={{
                   margin: 0,
                   fontFamily: "var(--mw-font-display)",
@@ -146,7 +150,7 @@ export const ComicPanel = forwardRef<HTMLElement, ComicPanelProps>(
                 }}
               >
                 {title}
-              </h4>
+              </Heading>
             ) : null}
           </div>
         </div>
@@ -168,6 +172,7 @@ export const MangaFrame = forwardRef<HTMLDivElement, ComicPanelProps>(
       frame,
       accent = "magenta",
       halftone = false,
+      headingLevel = 4,
       actions,
       children,
       fx = "auto",
@@ -175,6 +180,7 @@ export const MangaFrame = forwardRef<HTMLDivElement, ComicPanelProps>(
     },
     ref
   ) {
+    const Heading = `h${headingLevel}` as "h1" | "h2" | "h3" | "h4" | "h5";
     const [hovered, setHovered] = useState(false);
     const fxEnabled = fx !== false;
     const resolvedFx = resolveComponentPixelFx(
@@ -278,7 +284,7 @@ export const MangaFrame = forwardRef<HTMLDivElement, ComicPanelProps>(
                 </div>
               ) : null}
               {title ? (
-                <h4
+                <Heading
                   style={{
                     margin: 0,
                     fontFamily: "var(--mw-font-display)",
@@ -287,7 +293,7 @@ export const MangaFrame = forwardRef<HTMLDivElement, ComicPanelProps>(
                   }}
                 >
                   {title}
-                </h4>
+                </Heading>
               ) : null}
             </div>
           </div>

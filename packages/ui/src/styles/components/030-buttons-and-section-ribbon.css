@@ -126,6 +126,18 @@
   .mw-ui-button[data-treatment="brush"][data-variant="link"]::before {
     background: var(--mw-surface);
   }
+  .mw-ui-button[data-treatment="brush"][data-variant="tab"] {
+    color: var(--mw-surface-foreground);
+  }
+  .mw-ui-button[data-treatment="brush"][data-variant="tab"][aria-pressed="true"] {
+    color: var(--mw-primary-foreground);
+  }
+  .mw-ui-button[data-treatment="brush"][data-variant="tab"]::before {
+    background: var(--mw-surface);
+  }
+  .mw-ui-button[data-treatment="brush"][data-variant="tab"][aria-pressed="true"]::before {
+    background: var(--mw-primary);
+  }
   .mw-ui-button[data-treatment="brush"]:hover:not(:disabled) {
     box-shadow: none;
   }

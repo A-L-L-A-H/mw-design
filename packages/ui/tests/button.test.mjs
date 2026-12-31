@@ -55,3 +55,26 @@ test("default Button treatment, fxMode, and jagged contract", async () => {
   assert.match(source, /"living"/);
   assert.match(source, /jagged \?\? \(effectiveTreatment === "pixelfx" && !isQuietVariant\)/);
 });
+
+// Tab buttons swap surface/ink roles with aria-pressed state: active tabs carry
+// the primary face, inactive tabs carry the card face. They must never fall
+// back to the default variant's primary face with light ink-soft text, which
+// failed contrast at ~1:1 on yellow.
+test("tab variant emits data-variant=tab and aria-pressed state", () => {
+  const markup = renderToStaticMarkup(
+    createElement(Button, { variant: "tab", "aria-pressed": true }, "Activities"),
+  );
+  assert.match(markup, /data-variant="tab"/u);
+  assert.match(markup, /aria-pressed="true"/u);
+});
+
+test("tab variant keeps the quiet (solid, non-jagged) treatment contract", () => {
+  const markup = renderToStaticMarkup(
+    createElement(Button, { variant: "tab" }, "Vault"),
+  );
+  // Quiet variants do not run the living ambient fx or jagged chrome.
+  assert.doesNotMatch(markup, /data-fx-mode="living"/u);
+  assert.doesNotMatch(markup, /data-jagged="true"/u);
+  assert.match(markup, /data-treatment="solid"/u);
+});
+

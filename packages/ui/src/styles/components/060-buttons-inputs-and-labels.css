@@ -98,6 +98,29 @@
     box-shadow: none;
   }
 
+  /*
+   * Tab buttons swap the surface/ink roles with aria-pressed state instead of
+   * carrying the loud primary face. An active tab paints the primary face with
+   * its own foreground; an inactive tab paints the card face, so the light
+   * ink-soft label never sits on yellow (~1:1). Hard offset shadows stay off:
+   * the surrounding tab strip owns the framing.
+   */
+  .mw-ui-button[data-variant="tab"] {
+    border-color: var(--mw-border);
+    color: var(--mw-surface-foreground);
+    background: var(--mw-surface);
+    background-image: none;
+    box-shadow: none;
+    text-transform: none;
+  }
+
+  .mw-ui-button[data-variant="tab"][aria-pressed="true"] {
+    color: var(--mw-primary-foreground);
+    background: var(--mw-primary);
+    box-shadow: 2px 2px 0 var(--mw-ink);
+    font-weight: 700;
+  }
+
   .mw-ui-button[data-variant="link"] {
     border-color: transparent;
     color: var(--mw-surface-foreground);
