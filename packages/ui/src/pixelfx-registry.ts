@@ -537,6 +537,9 @@ export function resolveComponentPixelFx(
     if (v === "outline" || v === "secondary") {
       return { ...base, effectId: "lightning/spark-arc", paletteId: "cyber-cyan" };
     }
+    if (v === "tab") {
+      return { ...base, effectId: "lightning/spark-arc", paletteId: "cyber-cyan" };
+    }
     return { ...base, effectId: "lightning/spark-arc", paletteId: "empire-yellow" };
   }
 
