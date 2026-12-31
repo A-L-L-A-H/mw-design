@@ -149,13 +149,21 @@ export function CardHeader({
 
 export function CardTitle({
   className,
+  headingLevel = 4,
+  children,
   ...props
-}: HTMLAttributes<HTMLHeadingElement>) {
+}: HTMLAttributes<HTMLHeadingElement> & {
+  /** Heading tag for the card title; h4 keeps the historical default. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5;
+}) {
+  const Heading = `h${headingLevel}` as "h1" | "h2" | "h3" | "h4" | "h5";
   return (
-    <h4
+    <Heading
       className={className ? `mw-ui-card-title ${className}` : "mw-ui-card-title"}
       {...props}
-    />
+    >
+      {children}
+    </Heading>
   );
 }
 
