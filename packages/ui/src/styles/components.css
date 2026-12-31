@@ -8155,7 +8155,7 @@
     gap: 0.35rem;
     padding: 0.2rem 0.6rem;
     font-family: var(--mw-font-mono, "JetBrains Mono", monospace);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.03em;
     line-height: 1.4;
@@ -8185,7 +8185,7 @@
 
   .mw-ui-status-pill--sm {
     padding: 0.15rem 0.45rem;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
   }
 
   .mw-ui-status-pill--live,
