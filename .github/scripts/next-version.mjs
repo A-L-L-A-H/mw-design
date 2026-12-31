@@ -31,6 +31,17 @@ const PROMOTION_SQUASH =
   /^release:\s*promote\s+dev\s+to\s+main(?:\s*\(#\d+\))?$/;
 
 const ROOT_PACKAGE_JSON = "package.json";
+
+/**
+ * Conventional Commits places footers (BREAKING CHANGE, Closes #x) in the
+ * trailer block: the final paragraph of the body. Mid-body "BREAKING CHANGE:"
+ * lines are narrative prose — commonly re-quoted from older commit messages
+ * when tools concatenate histories — and must not trigger a major bump.
+ */
+export function trailerBlockOf(body) {
+  const paragraphs = String(body ?? "").trimEnd().split(/\n\s*\n/);
+  return paragraphs[paragraphs.length - 1] ?? "";
+}
 const DEAD_VERSION_CONFIGS = [
   ".release-please-manifest.json",
   ".release-please-manifest-multi.json",
@@ -92,7 +103,10 @@ export function classifyCommits(commits) {
     if (!subject || RELEASE_NOISE.test(subject)) continue;
     if (PROMOTION_SQUASH.test(subject)) continue;
     const body = commit.body ?? "";
-    if (BREAKING_SUBJECT.test(subject) || /BREAKING[ -]CHANGE:/.test(body)) {
+    if (
+      BREAKING_SUBJECT.test(subject) ||
+      /BREAKING[ -]CHANGE:/.test(trailerBlockOf(body))
+    ) {
       return "major";
     }
     if (FEATURE.test(subject)) {

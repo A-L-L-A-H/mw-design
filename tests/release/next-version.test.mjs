@@ -119,4 +119,24 @@ describe("nextRelease", () => {
       ]),
     ).toBe("minor");
   });
+
+  // Dev history keeps the original commit objects forever even after their
+  // content shipped through a promotion squash, so tag..dev re-lists old
+  // commits. Their BREAKING CHANGE lines sit mid-body (narrative text), not in
+  // the trailer block. Conventional Commits places footers in the final
+  // paragraph, so only that block may trigger a major bump.
+  test("BREAKING CHANGE only counts inside the trailer block", () => {
+    const shippedDuplicate = {
+      subject: "fix: complete audit fixes T01-T10 and resolve critical issues",
+      body: "- T01-T05: Config & docs fixes\n- T09-T10: UI fixes\n\nBREAKING CHANGE: Removed Google Fonts CDN dependency, replaced with local fonts.css\n- Added @moonwitness/assets/fonts.css import in main.tsx\n\nNote: Visual audit identified runtime errors that require follow-up work.",
+    };
+    expect(classifyCommits([shippedDuplicate])).toBe("patch");
+
+    // A genuine trailer-block footer still forces a major bump.
+    const genuine = {
+      subject: "refactor: swap runtime",
+      body: "Some prose.\n\nBREAKING CHANGE: config moved",
+    };
+    expect(classifyCommits([genuine])).toBe("major");
+  });
 });
