@@ -21,6 +21,14 @@ const PATCH =
 const BREAKING_SUBJECT = /^[a-z]+(?:\([^)]*\))?!:/;
 const RELEASE_NOISE =
   /^(?:chore\(release\)|ci(?:\([^)]*\))?:|docs(?:\([^)]*\))?:|test(?:\([^)]*\))?:|style(?:\([^)]*\))?:|chore(?:\([^)]*\))?:)/;
+/**
+ * Promotion squashes concatenate every squashed dev commit message into one
+ * merge-commit body, so a BREAKING CHANGE footer from a long-merged commit
+ * re-appears in every later promotion. The squash is an aggregate of history
+ * the range already covers through other refs; it carries no semver weight.
+ */
+const PROMOTION_SQUASH =
+  /^release:\s*promote\s+dev\s+to\s+main(?:\s*\(#\d+\))?$/;
 
 const ROOT_PACKAGE_JSON = "package.json";
 const DEAD_VERSION_CONFIGS = [
@@ -82,6 +90,7 @@ export function classifyCommits(commits) {
   for (const commit of commits) {
     const subject = (commit.subject ?? "").trim();
     if (!subject || RELEASE_NOISE.test(subject)) continue;
+    if (PROMOTION_SQUASH.test(subject)) continue;
     const body = commit.body ?? "";
     if (BREAKING_SUBJECT.test(subject) || /BREAKING[ -]CHANGE:/.test(body)) {
       return "major";

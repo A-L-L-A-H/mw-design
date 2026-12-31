@@ -96,4 +96,27 @@ describe("nextRelease", () => {
       { bump: "minor", version: "2.1.0", release: true },
     );
   });
+
+  // The promote workflow squash-merges the dev→main PR, and GitHub concatenates
+  // every squashed commit message into the merge commit body. A BREAKING CHANGE
+  // footer from a long-merged commit therefore re-appears in every later
+  // promotion squash. The squash itself is an aggregate: it must never carry
+  // semver weight of its own, because the real signal is the dev history the
+  // promote workflow reads directly.
+  test("promotion squash commits are inert regardless of their body", () => {
+    const squash = {
+      subject: "release: promote dev to main (#107)",
+      body: "* fix: old work\n\nBREAKING CHANGE: Removed Google Fonts CDN dependency, replaced with local fonts.css\n\n* feat(ui): add tab Button variant with aria-pressed state",
+    };
+    expect(classifyCommits([squash])).toBe("none");
+    // The promotion commits keep no semver weight even with real commits around
+    // them: the derived bump must come only from the genuine dev commits.
+    expect(
+      classifyCommits([
+        squash,
+        { subject: "feat(ui): tab variant" },
+        { subject: "fix(ui): kicker floor" },
+      ]),
+    ).toBe("minor");
+  });
 });

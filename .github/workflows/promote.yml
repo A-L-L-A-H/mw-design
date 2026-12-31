@@ -88,12 +88,30 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          # Derive the release version from the DEV history since the latest tag.
+          # The squash merge concatenates every squashed commit message into one
+          # body, so stale BREAKING CHANGE footers from long-merged commits used
+          # to re-derive a major bump on every promotion. release.yml prefers the
+          # "Release-Version:" line from this body, falling back to commit
+          # derivation only for manual pushes.
+          current="$(git tag --list 'v*' --sort=-v:refname | head -1)"
+          current="${current:-v0.0.0}"
+          derived="$(node .github/scripts/next-version.mjs --dry-run --current "$current" --range "${current}..refs/remotes/origin/dev" || true)"
+          release_version=""
+          if printf '%s\n' "$derived" | grep -qx 'release=true'; then
+            release_version="$(printf '%s\n' "$derived" | sed -n 's/^version=//p')"
+          fi
+          body="Automated promotion pull request from dev to main."
+          if [ -n "$release_version" ]; then
+            body="Automated promotion pull request from dev to main.
+          Release-Version: $release_version"
+          fi
           number="$(gh pr list --repo "$GH_REPO" --base main --head dev --state open --json number --jq '.[0].number // empty')"
           if [ -z "$number" ]; then
-            url="$(gh pr create --repo "$GH_REPO" --base main --head dev --title "release: promote dev to main" --body "Automated promotion pull request from dev to main.")"
+            url="$(gh pr create --repo "$GH_REPO" --base main --head dev --title "release: promote dev to main" --body "$body")"
             number="${url##*/}"
           else
-            gh pr edit "$number" --repo "$GH_REPO" --title "release: promote dev to main" --body "Automated promotion pull request from dev to main."
+            gh pr edit "$number" --repo "$GH_REPO" --title "release: promote dev to main" --body "$body"
           fi
           echo "number=$number" >> "$GITHUB_OUTPUT"
 
