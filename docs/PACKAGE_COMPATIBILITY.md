@@ -7,7 +7,7 @@ This document explains why versions in this repository do not always match the v
 ## Version sources
 
 - The current semver Git tag (`vX.Y.Z`) is the active release version.
-- The root `package.json` version and every publishable workspace manifest are kept in lockstep at `16.0.0`. The release gate verifies this with `bun run scripts/version-drift-check.mjs`.
+- The root `package.json` version and every publishable workspace manifest are kept in lockstep at `17.0.0`. The release gate verifies this with `bun run scripts/version-drift-check.mjs`.
 - The release workflow publishes `@moonwitness/design-tokens`, `@moonwitness/assets`, then `@moonwitness/ui` from that same version.
 - Historical `v1.0.0`, `v2.0.2`, and `v7.x` tags describe repository releases, not the semver contract of every workspace manifest at that commit.
 - `@moonwitness/design-tokens` builds TypeScript sources into `dist/` before packing. Its public entrypoints are `./`, `./css`, and `./riot-palette`.
