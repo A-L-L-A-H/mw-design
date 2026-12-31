@@ -1,6 +1,6 @@
 {
   "name": "@moonwitness/ui",
-  "version": "17.0.0",
+  "version": "18.0.0",
   "type": "module",
   "description": "MoonWitness Design System UI primitives, themes, motion, cartoon, game HUD, and templates.",
   "files": [
